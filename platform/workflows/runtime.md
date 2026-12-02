@@ -53,6 +53,8 @@ The Docker demo stack (`just demo-up`) sets `EGRET_WORKFLOW__WORKER_ENABLED=true
 | `kept_container_retention_days` | Days a kept task container outlives its run. | 7 |
 | `log_run_max_lines`, `log_run_max_bytes` | Caps on the log one task run may write. | 10 000 lines, 10 MiB |
 | `storage.max_file_bytes`, `max_task_bytes`, `max_read_bytes`, `max_namespace_files` | File caps. | 1 GiB, 5 GiB, 10 MiB, 10 000 |
+| `python_index_url` | The pip index a Python script task's `dependencies` are installed from. Must be an `http`/`https` URL with no credentials. | `https://pypi.org/simple` |
+| `docker.max_resources.{cpus,memory,memory_swap,memory_reservation,shm_size}` | Ceilings for the Docker runner's resource knobs; a task value above a ceiling is lowered to it. See [Script task runners](./flows/script-task-runners.md#operator-resource-caps). | unset (unbounded) |
 
 ## Behaviour when something goes wrong
 

@@ -35,7 +35,10 @@ All tasks also accept the [common task keys](./yaml-reference.md#task-keys): `id
 | `core.execution.UnsetVariables` | `variables`, `ignoreMissing` | none | Removes execution variables. |
 | `core.execution.Labels` | `labels` | none | Adds or overwrites labels on the running execution. |
 | `core.flow.Sleep` | `duration` | none | Waits for an ISO-8601 duration. |
-| `core.log.PurgeLogs` | `namespace`, `flowId`, `startDate`, `endDate`, `logLevels`, `purgeExecutionLogs`, `batchSize` | `count`, `executionLogsCount`, `nonExecutionLogsCount` | Deletes old log lines, limited to the flow's own namespace and its children. |
+| `core.log.PurgeLogs` | `namespace`, `flowId`, `executionId`, `startDate`, `endDate`, `logLevels`, `purgeExecutionLogs`, `purgeNonExecutionLogs`, `batchSize` | `count`, `executionLogsCount`, `nonExecutionLogsCount` | Deletes old log lines in the workspace. `purgeNonExecutionLogs` has no effect (egret keeps no non-execution logs; `nonExecutionLogsCount` is always 0). |
+| `core.execution.PurgeExecutions` | `namespace`, `flowId`, `startDate`, `endDate` (required), `states`, `purgeExecution`, `purgeLog`, `purgeMetric`, `purgeStorage`, `batchSize` | `executionsCount`, `logsCount`, `metricsCount`, `storagesCount`, `taskOutputsCount` | Deletes ended executions created in the window, with their logs, metrics and files. `flowId` needs `namespace`. Non-ended executions are skipped. |
+| `core.flow.PurgeFlows` | `namespace`, `flowId`, `behavior.keepAmount` (default 1), `behavior.before` | `size` | Prunes old saved versions of flows, always keeping the live one and the newest `keepAmount`. `keepAmount` and `before` cannot both be set. |
+| `core.templating.TemplatedTask` | `spec` | the inner task's outputs | Renders `spec` (a YAML task) and runs it. It can run any single runnable task the deployment serves, chosen at run time. It cannot nest, wrap a flowable, or run a type the deployment does not serve. |
 
 ```yaml
 id: assert-and-vars
@@ -88,6 +91,7 @@ Tasks that create and process files the execution owns. A file is addressed by a
 | `core.storage.DeduplicateItems` | `from`, `expr` | `uri`, `droppedItemsTotal`, `numKeys` | Drops repeated records by a key. Reads Ion records, as `FilterItems` does. |
 | `core.storage.Delete` | `uri`, `errorOnMissing` | `deleted`, `uri` | Deletes a file. |
 | `core.storage.PurgeCurrentExecutionFiles` | none | `uris` | Deletes the files this execution created. |
+| `core.storage.PurgeStorage` | `namespace`, `flowId`, `startDate`, `endDate` (required), `dryRun` | `scannedCount`, `purgedCount`, `deletedFilesCount` | Deletes stored execution files last changed in the window. `dryRun` is `true` by default, so it only reports counts until you set it `false`. `namespace` covers its child namespaces. |
 
 ```yaml
 id: storage-files
@@ -183,7 +187,9 @@ Script tasks run shell or Python in a container.
 ```
 
 :::note Not available on the Docker demo stack
-Script tasks are refused when the deployment has no container runner, and the demo stack has none. The editor reports *this egret deployment has no container runner (`workflow.container_runner`), so it cannot run `io.kestra.plugin.scripts.python.Script`*, and the flow cannot be started. They also need the **Workflow containers** feature on the workspace (a Control Plane setting, off by default) and the image on the platform's `allowed-images` list. The Python `dependencies`, `pythonVersion` and `packageManager` properties, and the `Process` task runner, are refused. This page documents them from the source; they were not run. On the demo stack the editor's **Problems** tab shows the message above and **Run** says *Fix 1 error to run*.
+Script tasks are refused when the deployment has no container runner, and the demo stack has none. The editor reports *this egret deployment has no container runner (`workflow.container_runner`), so it cannot run `io.kestra.plugin.scripts.python.Script`*, and the flow cannot be started. They also need the **Workflow containers** feature on the workspace (a Control Plane setting, off by default) and the image on the platform's `allowed-images` list. This page documents them from the source; they were not run. On the demo stack the editor's **Problems** tab shows the message above and **Run** says *Fix 1 error to run*.
+
+Where a container runner is configured, a script task also accepts a `taskRunner` (Docker or Kubernetes), Docker resource limits, and — for Python — a `dependencies` list installed with pip. The runner properties egret honours and the ones it refuses are on [Script task runners](./script-task-runners.md).
 :::
 
 ## 8. Kestra plugin tasks
@@ -218,7 +224,7 @@ So a flow cannot run SQL on an egret database, send a report or post a message t
 
 ## Tasks Kestra has that egret does not
 
-`http.Request`, `http.Download`, `http.SseRequest`, `PurgeExecutions`, `PurgeFlows`, `PurgeStorage`, `metric.Publish`, `TemplatedTask` and `ForEach` (renamed `Loop` in Kestra 2.0) are not available. A `type:` the engine does not know is an error when you save (`unknown_task_type`).
+`http.Request`, `http.Download`, `http.SseRequest`, `metric.Publish` and `ForEach` (renamed `Loop` in Kestra 2.0) are not available. A `type:` the engine does not know is an error when you save (`unknown_task_type`).
 
 ## Limits and known issues
 

@@ -45,7 +45,7 @@ You can save a flow that has problems. The editor reports them in the **Problems
 
 ## A flow's page
 
-Open a flow to see four tabs and a set of actions.
+Open a flow to see five tabs and a set of actions.
 
 ![A flow's page with the code editor and the Docs panel](/img/platform/workflows/flow-editor.png)
 
@@ -66,6 +66,7 @@ Next to a disabled action the page prints the reason, for example *Run: Save fir
 | **Revisions** | The versions of this flow. See below. |
 | **Executions** | The runs of this flow only, with the same filters as the [Executions](../executions/index.md) page. |
 | **Triggers** | This flow's triggers and their switches. See [Triggers](../triggers/index.md). |
+| **Metrics** | The metrics this flow's runs recorded, charted over time. See [Metrics](../metrics.md). |
 
 ![The Executions tab of a flow, with its runs only](/img/platform/workflows/flow-executions.png)
 

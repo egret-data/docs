@@ -36,7 +36,7 @@ The task above fails three times, one second apart. The **Gantt** tab draws each
 
 ![The Gantt tab with three attempts of import_rows, then the handler](/img/platform/workflows/execution-gantt.png)
 
-The three retry types, and `behavior`, are in the [YAML reference](./yaml-reference.md#task-retry). `warningOnRetry` is accepted and has no effect; the editor warns `ignored_property` when you save.
+The three retry types, and `behavior`, are in the [YAML reference](./yaml-reference.md#task-retry). Set `warningOnRetry: true` under a task's `retry:` to end a task that failed and then succeeded on a later attempt in the **Warning** state rather than **Success**.
 
 A `retry:` on a flowable task (a `Sequential`, a `Loop`, a `Parallel`, an `AllowFailure` and so on) is inherited by the tasks inside it; inside a `Loop`, by the tasks of each iteration. The nearest policy wins: the task's own, then its ancestors', then the flow's. See [Loop retry](./flow-control.md#loop-retry). When a task fails for good under such a policy, its parent now ends `FAILED`; before this release it stayed `RUNNING` forever. On an `AllowFailure` block the parent does not fail — a still-failed child after the retries becomes a **Warning**. See [AllowFailure](./flow-control.md#allowfailure).
 
@@ -136,6 +136,50 @@ Do your cleanup in the `errors:` list for now, or in a task placed after an `All
 The editor does not warn about a top-level `finally:` or `afterExecution:`. If a flow depends on a cleanup step, check the topology of its first run.
 :::
 
+## Service-level agreements (SLA)
+
+A flow's `sla:` list sets expectations for a run. Each entry has an `id`, a `type`, a required
+`behavior` and optional `labels`.
+
+```yaml
+id: nightly-load
+namespace: docs.demo
+sla:
+  - id: must-finish-in-an-hour
+    type: MAX_DURATION
+    duration: PT1H
+    behavior: FAIL
+tasks:
+  - id: load
+    type: io.kestra.plugin.core.flow.Sleep
+    duration: PT2H
+```
+
+A **`MAX_DURATION`** entry gives the execution a deadline (`duration`, an ISO-8601 duration,
+measured from when the execution was created). If the run is still going when the deadline passes,
+its `behavior` decides what happens:
+
+| `behavior` | When the deadline passes |
+|---|---|
+| `FAIL` | The execution ends **Failed**. |
+| `CANCEL` | The execution ends **Cancelled**. |
+| `NONE` | The breach is noted in the logs; the execution keeps running. |
+
+An **`EXECUTION_ASSERTION`** entry instead evaluates its `assert:` expression when the run ends and
+applies the same `behavior` if the expression is false.
+
+The `duration` must be a valid duration. One that egret cannot enforce precisely — shorter than a
+second, longer than 366 days, or signed — is accepted and left unenforced rather than refused, so
+a flow that Kestra accepts is never rejected. A missing `behavior`, a missing `duration` on a
+`MAX_DURATION`, or a `duration` that is not a duration at all is refused when you save
+(`sla_behavior_required`, `sla_duration_required`, `sla_duration_invalid`).
+
+:::note One deadline a run
+When a flow has more than one `MAX_DURATION` SLA, egret enforces the **shortest** one. If that
+shortest SLA has `behavior: NONE`, a longer `FAIL` or `CANCEL` SLA on the same flow does not fire.
+See KI-367.
+:::
+
 ## Kill, resume and replay
 
 A running execution can be paused or killed, a paused one resumed and a finished one replayed. See [Run actions](../executions/actions.md).
@@ -145,7 +189,8 @@ A running execution can be paused or killed, a paused one resumed and a finished
 - Flow-level `finally:` and `afterExecution:` do not run, and the editor does not warn about them.
 - `errorLogs()` and `render()` do not work yet, and `warningOnRetry` has no effect. See [Expressions](./expressions.md).
 - `Pause` runs `errors:` and `finally:` for its `tasks:` body, as an `AllowFailure` does. A `Pause` with a `finally:` but no `tasks:` is still refused when you save. See [Pause](./flow-control.md#pause).
-- Flow-level `sla:` is not enforced, so a maximum duration is not checked. `concurrency:` can queue a second run (`behavior: QUEUE`), but `CANCEL` and `FAIL` are not enforced yet. See [Flow concurrency](./concurrency.md).
+- A `MAX_DURATION` SLA with `behavior: NONE` only notes the breach in the logs; it does not change the state. See [Service-level agreements](#service-level-agreements-sla).
+- `concurrency:` can queue a second run (`behavior: QUEUE`), but `CANCEL` and `FAIL` are not enforced yet. See [Flow concurrency](./concurrency.md).
 
 ## Further reading
 
