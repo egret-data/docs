@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Execution details
 
-Open an execution to see what happened in a run: its inputs, the tasks that ran and how long each took, every log line, and each task's outputs. The page has a header that stays in place and five tabs.
+Open an execution to see what happened in a run: its inputs, the tasks that ran and how long each took, every log line, and each task's outputs. The page has a header that stays in place and six tabs.
 
 ![The Overview tab of a successful execution, with Change status, Replay, Edit labels and Delete in the header](/img/platform/workflows/execution-overview.png)
 
@@ -171,6 +171,10 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
 The **Outputs** tab lists the task runs that produced outputs. Select one to see its values. Each output has **Copy value** and **Copy expression**; the expression, such as `{{ outputs.summary.value }}`, can be pasted into another task. A file output (a `kestra:///…` URI) shows its size, a **Preview** for text files and a **Download** link.
 
 ![The Outputs tab showing the Return task's value and its expression](/img/platform/workflows/execution-outputs.png)
+
+## Metrics
+
+The **Metrics** tab lists the numbers the execution's tasks recorded — one row per metric, with the **Task**, the metric **Name** and **Type** (`counter`, `gauge` or `timer`), its **Value**, any **Tags** and the **Timestamp**. Filter by task or by one run of a task; the table is paged and, while the execution is still running, refreshes every few seconds. Only `egret.sql` records metrics today, so most executions show an empty tab. See [Metrics](../metrics.md).
 
 *No outputs* means no task run of the execution produced any. The tab lists task runs only: the flow's own [outputs](../flows/inputs-and-outputs.md#flow-outputs) are not shown here. `GET /api/ws/{workspace}/workflows/executions/{id}` returns them in an `outputs` field (a `SECRET` value is `******`); the executions list does not carry it.
 
