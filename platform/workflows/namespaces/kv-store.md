@@ -100,6 +100,14 @@ A key that is missing makes `kv()` and `Get` fail unless you pass `errorOnMissin
 | `kvDescription` | The description shown in the table. |
 | `namespace` | Defaults to the flow's own namespace, the only one a flow may write. |
 
+## From a plugin task
+
+A Kestra plugin task that runs in the [plugin host](../runtime.md#workspace-features) — the JDBC plugins and `egret.sql` — reaches the same KV store through Kestra's `namespaceKv()` run-context API. The scope matches the rest of egret: the task reads any namespace in the workspace and writes only its flow's own namespace. A write takes effect when the task succeeds; a task that ends with an error writes nothing.
+
+:::note
+No plugin shipped with egret calls `namespaceKv()` yet, so this is a capability the host provides rather than something a built-in task exercises, and it is documented from the source: the plugin host does not run on the Docker demo stack. A plugin that calls the parts of the Kestra run context egret does not provide — a local scratch path, `encrypt`/`decrypt`, namespace ACLs, the SDK or the application context — fails with a message that names what to use instead.
+:::
+
 ## Use the API
 
 ```bash
@@ -121,6 +129,7 @@ The type is inferred from the body: `3` became a `NUMBER` and `P7D` a `DURATION`
 - The most that is read into an expression is `workflow.storage.max_read_bytes` (10 MiB by default).
 - `secret()` inside the value of `Set` or `Put` is refused when you save, so a secret is never stored in clear. This stays refused even though `secret()` now works in `Log` messages, `runIf`, input defaults and trigger inputs; see [Where `secret()` works](../flows/expressions.md#where-secret-works).
 - A flow writes only to its own namespace; it can read the keys of any namespace in the workspace.
+- A plugin task's `put` with `overwrite: false` is checked only against the keys the plugin host was handed when the task started, so a second writer to the same key between start and success is overwritten rather than refused; the result is a new revision, not a lost value (KI-368). An invalid key from a plugin task fails the run as a plugin error, not a validation error (KI-369).
 
 ## Further reading
 

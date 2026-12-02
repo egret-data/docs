@@ -76,6 +76,8 @@ A workspace can switch workflow capabilities on or off under **Control Plane →
 
 Script and plugin tasks also need a `container_runner`, and the image on the platform's allowed-images list. The plugin host image is set under `workflow.plugin_host` (`image`, `jvm_max_heap` of 384m by default, `kill_grace_s` of 15). The Docker demo stack has none of this, so those parts are documented from the source.
 
+A plugin task running in the host can read and write the namespace [KV store](./namespaces/kv-store.md#from-a-plugin-task): it writes to its flow's own namespace and reads any namespace in the workspace, and a write applies only when the task succeeds. The other Kestra run-context features egret does not provide — a local scratch path, encryption, namespace ACLs, the SDK and the application context — are refused with a message that names the alternative.
+
 ## Permissions
 
 | Permission | Allows |
