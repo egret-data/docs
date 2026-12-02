@@ -80,6 +80,8 @@ A plugin task running in the host can read and write the namespace [KV store](./
 
 A plugin task's property expressions are pre-rendered by Egret before the task starts, as they are for every task. The plugin host also carries a Kestra renderer, so a plugin that renders at run time — a template evaluated per row, or with extra variables — resolves it against the same execution variables. `secret()` is resolved during Egret's pre-render and is not placed in the snapshot the host renders over; SECRET input values are masked there, so a host render that reaches for one yields `******`, never the clear value.
 
+The host runs **runnable** plugin tasks only. The packaged plugins are the seven JDBC dialects listed in the [task catalogue](./flows/task-catalogue.md#8-kestra-plugin-tasks). A **flowable or dynamic-result** plugin task (one that spawns sub-tasks) and a plugin **trigger** type are refused when you save the flow, each naming the egret feature that covers it (native flowables for the former); Egret runs flowables natively rather than in the host.
+
 ## Permissions
 
 | Permission | Allows |
