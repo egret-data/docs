@@ -78,6 +78,8 @@ Script and plugin tasks also need a `container_runner`, and the image on the pla
 
 A plugin task running in the host can read and write the namespace [KV store](./namespaces/kv-store.md#from-a-plugin-task): it writes to its flow's own namespace and reads any namespace in the workspace, and a write applies only when the task succeeds. The other Kestra run-context features egret does not provide — a local scratch path, encryption, namespace ACLs, the SDK and the application context — are refused with a message that names the alternative.
 
+A plugin task's property expressions are pre-rendered by Egret before the task starts, as they are for every task. The plugin host also carries a Kestra renderer, so a plugin that renders at run time — a template evaluated per row, or with extra variables — resolves it against the same execution variables. `secret()` is resolved during Egret's pre-render and is not placed in the snapshot the host renders over; SECRET input values are masked there, so a host render that reaches for one yields `******`, never the clear value.
+
 ## Permissions
 
 | Permission | Allows |
@@ -97,6 +99,7 @@ A plugin task running in the host can read and write the namespace [KV store](./
 - Restarting Egret while a long task runs can leave the run in *Running* until the reaper takes it back after `working_timeout_s`, an hour by default (KI-237).
 - The webhook URL is served by the backend under `/workflows/v1/`, a path the frontend's web server and the Helm ingress do not forward to the backend. Route it yourself before you switch webhooks on.
 - Deleting an execution detaches the executions its Flow triggers started from it; one that is still running loses read access to the deleted execution's files. See [Run actions](./executions/actions.md#limits-and-known-issues).
+- A plugin that renders at run time evaluates against a secret-masked snapshot of the execution variables. `secret()` is not available to such a host render; a plugin that calls it there fails as a plugin error, not a leak (KI-371). A value Egret has already rendered that still holds a literal `{{`, `{%` or `{#` is rendered again in the host, and a per-row template placed inside a property is pre-rendered away before it reaches the host raw; the JDBC plugins egret ships hit neither (KI-370).
 - Script tasks, plugin tasks and webhook calls were not run on the Docker demo stack; see the table above.
 
 ## Further reading
