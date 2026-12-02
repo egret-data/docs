@@ -194,13 +194,19 @@ Where a container runner is configured, a script task also accepts a `taskRunner
 
 ## 8. Kestra plugin tasks
 
-Plugin tasks run Kestra plugin code inside a separate Java container, the plugin host. Nine classes from three plugins are packaged.
+Plugin tasks run Kestra plugin code inside a separate Java container, the plugin host. Eighteen classes from seven JDBC dialects are packaged.
 
 | Plugin | Classes | Outputs |
 |---|---|---|
 | MySQL (`jdbc.mysql`) | `Query`, `Queries`, `Batch` | `rows`, `row`, `size`, `uri`, `outputs`, `rowCount`, `updatedCount` |
 | PostgreSQL (`jdbc.postgresql`) | `Query`, `Queries`, `Batch`, `CopyIn`, `CopyOut` | the same, plus `rowCount` and `uri` for the copy tasks |
 | Trino (`jdbc.trino`) | `Query` | `rows`, `row`, `size`, `uri` |
+| MariaDB (`jdbc.mariadb`) | `Query`, `Queries` | `rows`, `row`, `size`, `uri` |
+| Redshift (`jdbc.redshift`) | `Query`, `Queries` | `rows`, `row`, `size`, `uri` |
+| Vertica (`jdbc.vertica`) | `Query`, `Queries`, `Batch` | `rows`, `row`, `size`, `uri` |
+| Druid (`jdbc.druid`) | `Query`, `Queries` | `rows`, `row`, `size`, `uri` |
+
+Other Kestra plugin dialects that bundle a proprietary driver (Oracle, DB2, SAP HANA, Sybase, Actian Vector, AS/400), the embedded engines (DuckDB, SQLite, Access) and the heavier connectors (Pinot, Arrow Flight, Dremio) are **not** packaged, by decision. A **flowable or dynamic-result** plugin task (one that spawns sub-tasks, e.g. `ForEachItem`) is **refused when you save the flow**, naming egret's native flowables (`Sequential`, `Parallel`, `Dag`, `Loop`, `ForEach`) instead; a plugin **trigger** type is likewise refused, naming the workflow trigger support that covers it.
 
 A plugin task is written with the `kestra.` prefix, which says "runs in the plugin host":
 
