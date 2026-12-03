@@ -676,7 +676,7 @@ default, and mounts the OPA surface with no configuration change, so a profile c
 - **Installs outside Helm with `ranger.enabled` on can fail to start after the upgrade, with no config change.** Egret now validates and binds `[governance.opa] listen` (default `0.0.0.0:8082`) and runs the 1 s snapshot refresher. Start-up stops, naming the key, when: port 8082 is already taken on the host; `server.port` or `apps.listen` (with `apps.origin` set) is 8082; a leftover malformed `[governance.opa] listen` or `engine_url`, ignored while OPA was off, is now checked; or the OPA engine URL cannot be derived from `catalog.public_url`. Fix it by setting `[governance.opa] listen` and `engine_url`, or `enabled = false`. Helm installs are not affected, because the chart sets the listen value.
 - **Network:** the chart's `NetworkPolicy/egret-ingress` (with `engineNetworkPolicy.enabled`) admits the OPA port only from `engineNamespace` and `opa.extraFrom`. Outside Kubernetes, keep port 8082 reachable from the engines only.
 - **Tag-service warning:** a Trino profile with no usable tag service now carries `no_tag_service_warning` on the `PATCH …/mechanism` answer and on each explain profile, and the console shows it. See [Trino on OPA](../data-governance/engines-and-policy/trino-on-opa.md#through-the-api).
-- **Known issues** on OPA engines: KI-352, KI-353 and KI-354 in [Known issues](../known-issues.md).
+- **Known issues** on OPA engines: KI-352 in [Known limitations](../known-limitations.md) (KI-353 and KI-354 are fixed, see [Known issues](../known-issues.md)).
 
 ### StarRocks engine posture (platform #847)
 

@@ -128,9 +128,7 @@ Egret does not restart or reconfigure an external engine. Its operator installs 
 
 **Ranger to OPA.** The engine keeps enforcing the Ranger policies until its operator installs the OPA plugin files.
 
-:::warning
-**An external Trino engine bound to its own compiled profile cannot run any query on OPA.** Such a profile gets no infrastructure rows (query execution, self-impersonation), so Trino's per-query checks are refused and every query fails. Egret does **not** refuse that switch: it answers 200 and lists the engine in `external_engines_unchanged`. Keep such a profile on Ranger (KI-354, see [Known issues](../../known-issues.md)).
-:::
+An external Trino engine bound to its own compiled profile runs queries on OPA as it does on Ranger: the profile carries the per-user infrastructure rows (run queries, impersonate oneself, query time limit), and nothing more. Egret does **not** refuse that switch: it answers 200 and lists the engine in `external_engines_unchanged`; the engine itself still has to be set up for OPA by its operator.
 
 
 1. Get the two files. In the console, open **Control plane → Engines → \<engine\> → Plugin config**: for an engine whose profile is on OPA it shows the OPA files, their warnings and what you must supply. Through the API, `GET /api/control-plane/engines/{id}/opa-plugin-config` answers `{files, warnings, adminMustSupply}`. It answers 409 for a provisioned engine, for an engine bound to no profile, and for a profile on Ranger (use `ranger-plugin-config` there). Nothing is minted.
@@ -214,7 +212,7 @@ Egret compares OPA with a real Ranger 2.8.0 plugin twice: on 2032 generated case
 What readers notice on an OPA engine:
 
 - **Listings hide anything a deny covers, whatever the deny's privilege.** `SHOW SCHEMAS`, `SHOW TABLES`, `SHOW COLUMNS` and `information_schema` (and so JDBC metadata and catalog browsers) hide a schema, table or column that any deny or withheld classification covers; on Ranger they are listed. This includes a table the user can read: if a user may read `s1.t2` but a deny of **write** covers it, `SELECT` from `s1.t2` works on both mechanisms, yet on OPA `t2` is not listed (KI-352).
-- **Lineage capture through EXPLAIN does not work.** A view-lineage `EXPLAIN` by `egret-lineage` on an OPA engine fails closed, so lineage capture through an OPA engine is a gap (KI-353).
+- **Lineage capture through EXPLAIN works only where Ranger's does.** `egret-lineage` is allowed unmasked reads on an OPA profile only when every bound engine is a provisioned Trino in JWT delegation mode, the same condition under which Ranger serves it. It never writes. On an open or external engine, or a mix, the `EXPLAIN` fails closed.
 - **`information_schema`.** On both mechanisms, a user needs a read on `<catalog>.information_schema` for `SHOW TABLES` and `SHOW COLUMNS`. A mask on a whole catalog does not reach that catalog's `information_schema`.
 - `count(*)` is a read of the table, as on Ranger.
 - **Only read and write are enforced.** The privileges CREATE, MANAGE and BROWSE are reported as **Not enforced** by this mechanism, with a reason, rather than granted. See [Privileges and ownership](/platform/data-governance/data/privileges#which-enforcement-points-enforce-what).
@@ -282,7 +280,7 @@ A value outside its range stops Egret at startup, for example *governance.opa.ba
 - **In flight and parsing.** Egret counts bodies in 4 MiB units: at most 64 units (256 MiB) in flight before authentication, and 16 units (64 MiB) being parsed at once. A request reserves its declared `Content-Length`, or its route's whole limit when it declares none. A request that cannot get its units within 1 s gets 503 `{"error": "busy"}`, and its body is never read. A larger `batch_body_limit_bytes` lets one body take more of the same budget; it does not raise the memory bound.
 - **Rebuild delay.** Snapshots are rebuilt within about 1 s of a policy change.
 - **Shared tag service.** After a policy or tag change, the OPA surface answers from the previous snapshot until each affected profile is rebuilt. Profiles rebuild one at a time on the 1 s refresher, so when N profiles share one tag service, a tag change reaches the last of them after about N rebuilds. On a dev machine with profiles of about 1 000 policies each, one rebuild took about 50 ms. The last profile became current about 0.25 s after the change with 5 profiles, 0.5 s with 10 and 1 s with 20. Up to 1 s more comes on top while the change waits for the refresher's next tick. A profile's rebuild reads only the grants and rules on the catalogs that profile reaches, plus every tag rule, so grants on other catalogs do not slow it.
-- **Other gaps.** An external Trino 483 engine on its own compiled profile cannot run any query: it gets no infrastructure rows (KI-354). The mask `{col}` placeholder is substituted unquoted, as with Ranger. StarRocks has no OPA mechanism.
+- **Other gaps.** The mask `{col}` placeholder is substituted unquoted, as with Ranger. StarRocks has no OPA mechanism.
 
 ## Further reading
 
