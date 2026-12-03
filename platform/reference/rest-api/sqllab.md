@@ -12,25 +12,27 @@ This page lists 15 endpoints (OpenAPI tag `sqllab`). It is generated from `opena
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/sqllab/databases/{db}/catalogs` | `catalogs` |  |
-| GET | `/api/ws/{workspace}/sqllab/databases/{db}/columns` | `columns` |  |
-| GET | `/api/ws/{workspace}/sqllab/databases/{db}/schemas` | `schemas` |  |
-| GET | `/api/ws/{workspace}/sqllab/databases/{db}/search` | `search` |  |
-| GET | `/api/ws/{workspace}/sqllab/databases/{db}/tables` | `tables` |  |
-| GET | `/api/ws/{workspace}/sqllab/queries` | `list` |  |
-| POST | `/api/ws/{workspace}/sqllab/queries` | `save` |  |
-| GET | `/api/ws/{workspace}/sqllab/queries/{id}` | `load` |  |
-| PUT | `/api/ws/{workspace}/sqllab/queries/{id}` | `update` |  |
-| DELETE | `/api/ws/{workspace}/sqllab/queries/{id}` | `remove` |  |
-| PATCH | `/api/ws/{workspace}/sqllab/queries/{id}/folder` | `sq_set_folder` |  |
-| GET | `/api/ws/{workspace}/sqllab/snippets` | `snippets_list` |  |
-| POST | `/api/ws/{workspace}/sqllab/snippets` | `snippets_create` |  |
-| PUT | `/api/ws/{workspace}/sqllab/snippets/{id}` | `snippets_update` |  |
-| DELETE | `/api/ws/{workspace}/sqllab/snippets/{id}` | `snippets_remove` |  |
+| GET | `/api/ws/{workspace}/sqllab/databases/{db}/catalogs` | `catalogs` | List a database's catalogs |
+| GET | `/api/ws/{workspace}/sqllab/databases/{db}/columns` | `columns` | List a table's columns |
+| GET | `/api/ws/{workspace}/sqllab/databases/{db}/schemas` | `schemas` | List a database's schemas |
+| GET | `/api/ws/{workspace}/sqllab/databases/{db}/search` | `search` | Search a database's tables and columns |
+| GET | `/api/ws/{workspace}/sqllab/databases/{db}/tables` | `tables` | List a schema's tables |
+| GET | `/api/ws/{workspace}/sqllab/queries` | `list` | List saved queries |
+| POST | `/api/ws/{workspace}/sqllab/queries` | `save` | Save a query |
+| GET | `/api/ws/{workspace}/sqllab/queries/{id}` | `load` | Get a saved query |
+| PUT | `/api/ws/{workspace}/sqllab/queries/{id}` | `update` | Update a saved query |
+| DELETE | `/api/ws/{workspace}/sqllab/queries/{id}` | `remove` | Delete a saved query |
+| PATCH | `/api/ws/{workspace}/sqllab/queries/{id}/folder` | `sq_set_folder` | Move a saved query to a folder |
+| GET | `/api/ws/{workspace}/sqllab/snippets` | `snippets_list` | List SQL snippets |
+| POST | `/api/ws/{workspace}/sqllab/snippets` | `snippets_create` | Create a SQL snippet |
+| PUT | `/api/ws/{workspace}/sqllab/snippets/{id}` | `snippets_update` | Update a SQL snippet |
+| DELETE | `/api/ws/{workspace}/sqllab/snippets/{id}` | `snippets_remove` | Delete a SQL snippet |
 
 ## GET `/api/ws/{workspace}/sqllab/databases/{db}/catalogs`
 
 Operation id: `catalogs`. Auth: Session cookie. Forbidden (403): Missing query:run permission.
+
+List a database's catalogs
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -51,6 +53,8 @@ Operation id: `catalogs`. Auth: Session cookie. Forbidden (403): Missing query:r
 ## GET `/api/ws/{workspace}/sqllab/databases/{db}/columns`
 
 Operation id: `columns`. Auth: Session cookie. Forbidden (403): Missing query:run permission.
+
+List a table's columns
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -80,6 +84,8 @@ Operation id: `columns`. Auth: Session cookie. Forbidden (403): Missing query:ru
 
 Operation id: `schemas`. Auth: Session cookie. Forbidden (403): Missing query:run permission.
 
+List a database's schemas
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -100,6 +106,8 @@ Operation id: `schemas`. Auth: Session cookie. Forbidden (403): Missing query:ru
 ## GET `/api/ws/{workspace}/sqllab/databases/{db}/search`
 
 Operation id: `search`. Auth: Session cookie. Forbidden (403): Missing query:run permission.
+
+Search a database's tables and columns
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -126,6 +134,8 @@ Operation id: `search`. Auth: Session cookie. Forbidden (403): Missing query:run
 
 Operation id: `tables`. Auth: Session cookie. Forbidden (403): Missing query:run permission.
 
+List a schema's tables
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -147,6 +157,8 @@ Operation id: `tables`. Auth: Session cookie. Forbidden (403): Missing query:run
 ## GET `/api/ws/{workspace}/sqllab/queries`
 
 Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing saved_query:read permission.
+
+List saved queries
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -175,6 +187,8 @@ Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing saved_query
 ## POST `/api/ws/{workspace}/sqllab/queries`
 
 Operation id: `save`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing saved_query:manage permission.
+
+Save a query
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -213,6 +227,8 @@ Operation id: `save`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden 
 
 Operation id: `load`. Auth: Session cookie. Forbidden (403): Missing saved_query:read permission.
 
+Get a saved query
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -243,6 +259,8 @@ Operation id: `load`. Auth: Session cookie. Forbidden (403): Missing saved_query
 ## PUT `/api/ws/{workspace}/sqllab/queries/{id}`
 
 Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing saved_query:manage permission.
+
+Update a saved query
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -284,6 +302,8 @@ Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing saved_query:manage permission.
 
+Delete a saved query
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -307,6 +327,8 @@ Operation id: `remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 ## PATCH `/api/ws/{workspace}/sqllab/queries/{id}/folder`
 
 Operation id: `sq_set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing saved_query:manage permission.
+
+Move a saved query to a folder
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -338,6 +360,8 @@ Operation id: `sq_set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Operation id: `snippets_list`. Auth: Session cookie.
 
+List SQL snippets
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -359,6 +383,8 @@ Operation id: `snippets_list`. Auth: Session cookie.
 ## POST `/api/ws/{workspace}/sqllab/snippets`
 
 Operation id: `snippets_create`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Create a SQL snippet
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -389,6 +415,8 @@ Operation id: `snippets_create`. Auth: Session cookie and `X-Egret-CSRF` header.
 ## PUT `/api/ws/{workspace}/sqllab/snippets/{id}`
 
 Operation id: `snippets_update`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Update a SQL snippet
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -422,6 +450,8 @@ Operation id: `snippets_update`. Auth: Session cookie and `X-Egret-CSRF` header.
 ## DELETE `/api/ws/{workspace}/sqllab/snippets/{id}`
 
 Operation id: `snippets_remove`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Delete a SQL snippet
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

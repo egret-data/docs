@@ -12,20 +12,22 @@ This page lists 10 endpoints (OpenAPI tag `admin-workspaces`). It is generated f
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/admin/workspaces` | `list_ws` |  |
-| POST | `/api/admin/workspaces` | `create_ws` |  |
-| GET | `/api/admin/workspaces/{id}` | `get_ws` |  |
-| PUT | `/api/admin/workspaces/{id}` | `update_ws` |  |
-| DELETE | `/api/admin/workspaces/{id}` | `archive_ws` |  |
-| GET | `/api/admin/workspaces/{id}/features` | `ws_features` |  |
-| PUT | `/api/admin/workspaces/{id}/features` | `set_ws_features` |  |
-| POST | `/api/admin/workspaces/{id}/restore` | `restore_ws` |  |
-| GET | `/api/admin/workspaces/{id}/stats` | `workspace_stats` |  |
-| POST | `/api/admin/workspaces/{id}/transfer` | `transfer_owner` |  |
+| GET | `/api/admin/workspaces` | `list_ws` | List workspaces |
+| POST | `/api/admin/workspaces` | `create_ws` | Create workspace |
+| GET | `/api/admin/workspaces/{id}` | `get_ws` | Get workspace |
+| PUT | `/api/admin/workspaces/{id}` | `update_ws` | Update workspace |
+| DELETE | `/api/admin/workspaces/{id}` | `archive_ws` | Archive workspace |
+| GET | `/api/admin/workspaces/{id}/features` | `ws_features` | Get a workspace's feature switches |
+| PUT | `/api/admin/workspaces/{id}/features` | `set_ws_features` | Set workspace features |
+| POST | `/api/admin/workspaces/{id}/restore` | `restore_ws` | Restore workspace |
+| GET | `/api/admin/workspaces/{id}/stats` | `workspace_stats` | Get workspace statistics |
+| POST | `/api/admin/workspaces/{id}/transfer` | `transfer_owner` | Transfer workspace ownership |
 
 ## GET `/api/admin/workspaces`
 
 Operation id: `list_ws`. Auth: Session cookie. Forbidden (403): Missing platform permission.
+
+List workspaces
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -56,6 +58,8 @@ Operation id: `list_ws`. Auth: Session cookie. Forbidden (403): Missing platform
 ## POST `/api/admin/workspaces`
 
 Operation id: `create_ws`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing platform permission.
+
+Create workspace
 
 **Request body (application/json)**: `CreateWorkspace`
 
@@ -89,6 +93,8 @@ Operation id: `create_ws`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `get_ws`. Auth: Session cookie. Forbidden (403): Missing platform permission.
 
+Get workspace
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Workspace id |
@@ -119,6 +125,8 @@ Operation id: `get_ws`. Auth: Session cookie. Forbidden (403): Missing platform 
 
 Operation id: `update_ws`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing platform permission.
 
+Update workspace
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Workspace id |
@@ -146,6 +154,8 @@ Operation id: `update_ws`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `archive_ws`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing platform permission.
 
+Archive workspace
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Workspace id |
@@ -166,6 +176,8 @@ Operation id: `archive_ws`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 ## GET `/api/admin/workspaces/{id}/features`
 
 Operation id: `ws_features`. Auth: Session cookie. Forbidden (403): Missing platform permission.
+
+Get a workspace's feature switches
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -190,6 +202,8 @@ Operation id: `ws_features`. Auth: Session cookie. Forbidden (403): Missing plat
 ## PUT `/api/admin/workspaces/{id}/features`
 
 Operation id: `set_ws_features`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing platform permission.
+
+Set workspace features
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -222,6 +236,8 @@ Operation id: `set_ws_features`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `restore_ws`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing platform permission.
 
+Restore workspace
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Workspace id |
@@ -242,6 +258,8 @@ Operation id: `restore_ws`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 ## GET `/api/admin/workspaces/{id}/stats`
 
 Operation id: `workspace_stats`. Auth: Session cookie. Forbidden (403): Missing platform permission.
+
+Get workspace statistics
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -264,6 +282,8 @@ Operation id: `workspace_stats`. Auth: Session cookie. Forbidden (403): Missing 
 ## POST `/api/admin/workspaces/{id}/transfer`
 
 Operation id: `transfer_owner`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing platform permission.
+
+Transfer workspace ownership
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

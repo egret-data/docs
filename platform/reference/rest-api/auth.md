@@ -12,16 +12,18 @@ This page lists 6 endpoints (OpenAPI tag `auth`). It is generated from `openapi.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| POST | `/api/admin/impersonate` | `impersonate_start` |  |
-| GET | `/api/auth/config` | `auth_config` |  |
-| POST | `/api/auth/impersonation/exit` | `impersonate_exit` |  |
-| POST | `/api/auth/login` | `login` |  |
-| POST | `/api/auth/logout` | `logout` |  |
-| GET | `/api/auth/me` | `me` |  |
+| POST | `/api/admin/impersonate` | `impersonate_start` | Start impersonating a user (platform admin) |
+| GET | `/api/auth/config` | `auth_config` | Get the sign-in options |
+| POST | `/api/auth/impersonation/exit` | `impersonate_exit` | Stop impersonating |
+| POST | `/api/auth/login` | `login` | Sign in with email and password |
+| POST | `/api/auth/logout` | `logout` | Sign out |
+| GET | `/api/auth/me` | `me` | Get the signed-in user |
 
 ## POST `/api/admin/impersonate`
 
 Operation id: `impersonate_start`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a platform admin, already impersonating, or target is an admin. A target holding a NON-admin platform role (a `data_steward`, say) is permitted here: the overlay this endpoint writes is platform-scoped, and the caller already holds strictly more than the target.
+
+Start impersonating a user (platform admin)
 
 **Request body (application/json)**: `StartImpersonation`
 
@@ -44,6 +46,8 @@ Operation id: `impersonate_start`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Operation id: `auth_config`. Auth: None (public).
 
+Get the sign-in options
+
 **Response 200 (application/json)**: `AuthConfig`
 
 | Field | Type | Required | Description |
@@ -58,6 +62,8 @@ Operation id: `auth_config`. Auth: None (public).
 ## POST `/api/auth/impersonation/exit`
 
 Operation id: `impersonate_exit`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Stop impersonating
 
 **Response 200 (application/json)**: `Ack`
 
@@ -74,6 +80,8 @@ Operation id: `impersonate_exit`. Auth: Session cookie and `X-Egret-CSRF` header
 ## POST `/api/auth/login`
 
 Operation id: `login`. Auth: None (public).
+
+Sign in with email and password
 
 **Request body (application/json)**: `LoginRequest`
 
@@ -103,6 +111,8 @@ Operation id: `login`. Auth: None (public).
 
 Operation id: `logout`. Auth: None (public).
 
+Sign out
+
 **Response 200 (application/json)**: `Ack`
 
 | Field | Type | Required | Description |
@@ -117,6 +127,8 @@ Operation id: `logout`. Auth: None (public).
 ## GET `/api/auth/me`
 
 Operation id: `me`. Auth: Session cookie.
+
+Get the signed-in user
 
 **Response 200 (application/json)**: `MeResponse`
 

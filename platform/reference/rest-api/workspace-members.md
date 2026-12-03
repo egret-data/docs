@@ -12,23 +12,23 @@ This page lists 11 endpoints (OpenAPI tag `workspace-members`). It is generated 
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/access-requests` | `list_workspace_access_requests` | `GET /ws/\{workspace\}/access-requests?status=` — the workspace's join requests filtered by `status` (default `pending`). |
-| POST | `/api/ws/{workspace}/access-requests/{id}/approve` | `approve_access_request` | `POST /ws/\{workspace\}/access-requests/\{id\}/approve` — approve a pending request: add the requester as a member with the chosen role + optional expiry via the... |
-| POST | `/api/ws/{workspace}/access-requests/{id}/deny` | `deny_access_request` | `POST /ws/\{workspace\}/access-requests/\{id\}/deny` — deny a pending request with an optional note. |
-| POST | `/api/ws/{workspace}/impersonate` | `ws_impersonate_start` | `POST /api/ws/\{workspace\}/impersonate` — a `ws_admin` of `\{workspace\}` (or a platform_admin) starts impersonating a MEMBER of that workspace. |
-| GET | `/api/ws/{workspace}/invites` | `list_invites` |  |
-| DELETE | `/api/ws/{workspace}/invites/{id}` | `delete_invite` |  |
-| GET | `/api/ws/{workspace}/members` | `list_members` |  |
-| POST | `/api/ws/{workspace}/members` | `add_member` |  |
-| DELETE | `/api/ws/{workspace}/members/{ptype}/{pid}` | `remove_member` |  |
-| GET | `/api/ws/{workspace}/roles` | `list_workspace_roles` | `GET /ws/\{workspace\}/roles` — the workspace-scope role catalog with each role's direct permissions. |
-| GET | `/api/ws/{workspace}/shares` | `list_workspace_shares` | `GET /ws/\{workspace\}/shares` — every OBJECT grant whose object lives in THIS workspace (charts, dashboards, datasets, folders, saved queries, apps), enriched... |
+| GET | `/api/ws/{workspace}/access-requests` | `list_workspace_access_requests` | List workspace join requests |
+| POST | `/api/ws/{workspace}/access-requests/{id}/approve` | `approve_access_request` | Approve a join request |
+| POST | `/api/ws/{workspace}/access-requests/{id}/deny` | `deny_access_request` | Deny a join request |
+| POST | `/api/ws/{workspace}/impersonate` | `ws_impersonate_start` | Start impersonating a workspace member |
+| GET | `/api/ws/{workspace}/invites` | `list_invites` | List pending invites |
+| DELETE | `/api/ws/{workspace}/invites/{id}` | `delete_invite` | Delete an invite |
+| GET | `/api/ws/{workspace}/members` | `list_members` | List workspace members |
+| POST | `/api/ws/{workspace}/members` | `add_member` | Add a workspace member |
+| DELETE | `/api/ws/{workspace}/members/{ptype}/{pid}` | `remove_member` | Remove a workspace member |
+| GET | `/api/ws/{workspace}/roles` | `list_workspace_roles` | List workspace roles |
+| GET | `/api/ws/{workspace}/shares` | `list_workspace_shares` | List workspace shares |
 
 ## GET `/api/ws/{workspace}/access-requests`
 
 Operation id: `list_workspace_access_requests`. Auth: Session cookie. Forbidden (403): Missing workspace permission.
 
-`GET /ws/\{workspace\}/access-requests?status=` — the workspace's join requests filtered by `status` (default `pending`). Gated on `workspace:manage_members`.
+List workspace join requests
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ Operation id: `list_workspace_access_requests`. Auth: Session cookie. Forbidden 
 
 Operation id: `approve_access_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
 
-`POST /ws/\{workspace\}/access-requests/\{id\}/approve` — approve a pending request: add the requester as a member with the chosen role + optional expiry via the repo's single grant path, then mark it approved. The repo enforces the cross-workspace guard (`NotFound` → 404) and pending guard (`Conflict` → 409).
+Approve a join request
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -88,6 +88,7 @@ Operation id: `approve_access_request`. Auth: Session cookie and `X-Egret-CSRF` 
 | Status | Meaning |
 |---|---|
 | 200 | Request approved and member added |
+| 400 | The role to grant is `data_api_invoker` (granted on one Data API endpoint, never workspace-wide); the request stays pending |
 | 401 | Not authenticated |
 | 403 | Missing workspace permission |
 | 404 | No such request in this workspace |
@@ -98,7 +99,7 @@ Operation id: `approve_access_request`. Auth: Session cookie and `X-Egret-CSRF` 
 
 Operation id: `deny_access_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
 
-`POST /ws/\{workspace\}/access-requests/\{id\}/deny` — deny a pending request with an optional note. The repo enforces the cross-workspace + pending guards.
+Deny a join request
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -130,9 +131,9 @@ Operation id: `deny_access_request`. Auth: Session cookie and `X-Egret-CSRF` hea
 
 Operation id: `ws_impersonate_start`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a ws_admin, already impersonating, target not a member, target is a ws_admin here, or the target holds ANY platform-scoped role grant — wider than the platform endpoint's rule, because the overlay this one writes is workspace-scoped and no /api/control-plane route confines such an overlay.
 
-`POST /api/ws/\{workspace\}/impersonate` — a `ws_admin` of `\{workspace\}` (or a platform_admin) starts impersonating a MEMBER of that workspace. The resulting overlay is **workspace-scoped**: `WsContext` confines it to `\{workspace\}` even though the target may belong to others (see the containment guard there).
+Start impersonating a workspace member
 
-Guards run in a deliberate order so a caller learns nothing before its own authority is proven: (1) not already impersonating; (2) caller is `ws_admin` here or a platform_admin; (3) the shared target guards (not-self, reason non-empty, target exists, and — because the overlay THIS endpoint writes is workspace-scoped — the target holds NO platform-scoped role grant at all; `validate_impersonation_target`, and read its ⚠ paragraph: that third guard is what stops this endpoint minting a scoped overlay with platform authority, which no `/api/control-plane` route confines, and it is deliberately WIDER here than on the platform endpoint); (4) the target is a MEMBER of this workspace and is NOT...
+Starts a workspace-scoped impersonation of a member who is not a workspace admin. Requires step-up re-authentication: local users re-enter their password; OIDC users receive a 409 with an authorize URL.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -159,6 +160,8 @@ Guards run in a deliberate order so a caller learns nothing before its own autho
 
 Operation id: `list_invites`. Auth: Session cookie. Forbidden (403): Missing workspace permission.
 
+List pending invites
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -184,6 +187,8 @@ Operation id: `list_invites`. Auth: Session cookie. Forbidden (403): Missing wor
 
 Operation id: `delete_invite`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
 
+Delete an invite
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -207,6 +212,8 @@ Operation id: `delete_invite`. Auth: Session cookie and `X-Egret-CSRF` header. F
 ## GET `/api/ws/{workspace}/members`
 
 Operation id: `list_members`. Auth: Session cookie. Forbidden (403): Missing workspace permission.
+
+List workspace members
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -235,6 +242,8 @@ Operation id: `list_members`. Auth: Session cookie. Forbidden (403): Missing wor
 
 Operation id: `add_member`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
 
+Add a workspace member
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -257,7 +266,7 @@ Operation id: `add_member`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 | Status | Meaning |
 |---|---|
 | 200 | Member added, or (`invited`) an unknown email pre-registered for its first SSO sign-in |
-| 400 | Unknown principal or role |
+| 400 | Unknown principal or role, or `data_api_invoker` (granted on one Data API endpoint, never workspace-wide) |
 | 401 | Not authenticated |
 | 403 | Missing workspace permission |
 | 500 | Internal error |
@@ -265,6 +274,8 @@ Operation id: `add_member`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 ## DELETE `/api/ws/{workspace}/members/{ptype}/{pid}`
 
 Operation id: `remove_member`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
+
+Remove a workspace member
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -290,7 +301,7 @@ Operation id: `remove_member`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Operation id: `list_workspace_roles`. Auth: Session cookie. Forbidden (403): Missing workspace permission.
 
-`GET /ws/\{workspace\}/roles` — the workspace-scope role catalog with each role's direct permissions. Read-only, so a workspace admin can SEE what each role grants; gated on `workspace:manage_members` (the same gate as the member routes) rather than the platform-level `role:read`.
+List workspace roles
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -318,7 +329,7 @@ Operation id: `list_workspace_roles`. Auth: Session cookie. Forbidden (403): Mis
 
 Operation id: `list_workspace_shares`. Auth: Session cookie. Forbidden (403): Missing workspace permission.
 
-`GET /ws/\{workspace\}/shares` — every OBJECT grant whose object lives in THIS workspace (charts, dashboards, datasets, folders, saved queries, apps), enriched with object name, role name, principal name and effect. Read-only, so a workspace admin can SEE what has been shared; gated on `workspace:manage_members` (the same gate as the member/role routes). The object set is restricted to this workspace in SQL — a grant on an object in another workspace is never returned (cross-workspace IDOR guard).
+List workspace shares
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

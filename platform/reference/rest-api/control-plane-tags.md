@@ -12,18 +12,20 @@ This page lists 8 endpoints (OpenAPI tag `control-plane-tags`). It is generated 
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| POST | `/api/control-plane/classifications/lineage-sweep` | `run_lineage_sweep` |  |
-| GET | `/api/control-plane/classifications/{id}/view-exposure` | `get_view_exposure` |  |
-| GET | `/api/control-plane/tags` | `list_tags` |  |
-| POST | `/api/control-plane/tags` | `create_tag` |  |
-| PATCH | `/api/control-plane/tags/{id}` | `update_tag` |  |
-| DELETE | `/api/control-plane/tags/{id}` | `delete_tag` |  |
-| PUT | `/api/control-plane/tags/{id}/access-policy` | `set_access_policy` |  |
-| DELETE | `/api/control-plane/tags/{id}/access-policy` | `clear_access_policy` |  |
+| POST | `/api/control-plane/classifications/lineage-sweep` | `run_lineage_sweep` | Run a classification lineage sweep |
+| GET | `/api/control-plane/classifications/{id}/view-exposure` | `get_view_exposure` | Show view exposure of a classification |
+| GET | `/api/control-plane/tags` | `list_tags` | List tags |
+| POST | `/api/control-plane/tags` | `create_tag` | Create tag |
+| PATCH | `/api/control-plane/tags/{id}` | `update_tag` | Update tag |
+| DELETE | `/api/control-plane/tags/{id}` | `delete_tag` | Delete tag |
+| PUT | `/api/control-plane/tags/{id}/access-policy` | `set_access_policy` | Set a tag's access policy |
+| DELETE | `/api/control-plane/tags/{id}/access-policy` | `clear_access_policy` | Clear a tag's access policy |
 
 ## POST `/api/control-plane/classifications/lineage-sweep`
 
 Operation id: `run_lineage_sweep`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing tag:manage permission.
+
+Run a classification lineage sweep
 
 **Response 200 (application/json)**: `SweepReport`
 
@@ -45,6 +47,8 @@ Operation id: `run_lineage_sweep`. Auth: Session cookie and `X-Egret-CSRF` heade
 ## GET `/api/control-plane/classifications/{id}/view-exposure`
 
 Operation id: `get_view_exposure`. Auth: Session cookie. Forbidden (403): Missing tag:read permission.
+
+Show view exposure of a classification
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -72,6 +76,8 @@ Operation id: `get_view_exposure`. Auth: Session cookie. Forbidden (403): Missin
 
 Operation id: `list_tags`. Auth: Session cookie. Forbidden (403): Missing tag:read permission.
 
+List tags
+
 **Response 200 (application/json)**: array of `TagDto`
 
 | Field | Type | Required | Description |
@@ -94,6 +100,8 @@ Operation id: `list_tags`. Auth: Session cookie. Forbidden (403): Missing tag:re
 ## POST `/api/control-plane/tags`
 
 Operation id: `create_tag`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing tag:manage permission.
+
+Create tag
 
 **Request body (application/json)**: `CreateTag`
 
@@ -128,6 +136,8 @@ Operation id: `create_tag`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 ## PATCH `/api/control-plane/tags/{id}`
 
 Operation id: `update_tag`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing tag:manage permission.
+
+Update tag
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -167,6 +177,8 @@ Operation id: `update_tag`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 
 Operation id: `delete_tag`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing tag:manage permission.
 
+Delete tag
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Tag id |
@@ -176,12 +188,14 @@ Operation id: `delete_tag`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 | 204 | Tag deleted |
 | 401 | Not authenticated |
 | 403 | Missing tag:manage permission |
-| 409 | `code` is `tag_in_use`: `rules` lists the rules that still select this classification. Or `code: "profile_set_changed"` with `retryable: true`: an engine was bound, or a policy profile created, while this write ran, so a profile it... |
+| 409 | `code` is `tag_in_use`: `rules` lists the rules that still select this classification. Or `code: "profile_set_changed"` with `retryable: true`: an engine was bound, or an enforcement point created, while this write ran, so an enforcement... |
 | 500 | Internal error |
 
 ## PUT `/api/control-plane/tags/{id}/access-policy`
 
 Operation id: `set_access_policy`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing tag:manage permission.
+
+Set a tag's access policy
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -206,12 +220,14 @@ Operation id: `set_access_policy`. Auth: Session cookie and `X-Egret-CSRF` heade
 | 200 | Classification access policy set |
 | 401 | Not authenticated |
 | 403 | Missing tag:manage permission |
-| 409 | `code` is `expansion_ceiling` or `rule_overlap` (the gate cannot be compiled), or `profile_set_changed` with `retryable: true`: an engine was bound, or a policy profile created, while this write ran (#792); nothing was written, and the same... |
+| 409 | `code` is `expansion_ceiling` or `rule_overlap` (the gate cannot be compiled), or `profile_set_changed` with `retryable: true`: an engine was bound, or an enforcement point created, while this write ran (#792); nothing was written, and the... |
 | 500 | Internal error |
 
 ## DELETE `/api/control-plane/tags/{id}/access-policy`
 
 Operation id: `clear_access_policy`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing tag:manage permission.
+
+Clear a tag's access policy
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

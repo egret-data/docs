@@ -12,42 +12,44 @@ This page lists 32 endpoints (OpenAPI tag `control-plane-engines`). It is genera
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/admin/workspaces/{id}/engines` | `list_workspace_engines` |  |
-| POST | `/api/admin/workspaces/{id}/engines` | `assign_workspace_engine` |  |
-| DELETE | `/api/admin/workspaces/{id}/engines/{engine_id}` | `unassign_workspace_engine` |  |
-| GET | `/api/control-plane/engines` | `list_engines` |  |
-| POST | `/api/control-plane/engines` | `create_engine` |  |
-| POST | `/api/control-plane/engines/external` | `register_external_engine` |  |
-| GET | `/api/control-plane/engines/modelled-ranger-plugins` | `list_modelled_ranger_plugins` |  |
-| GET | `/api/control-plane/engines/{id}` | `get_engine` |  |
-| PUT | `/api/control-plane/engines/{id}` | `update_engine` |  |
-| DELETE | `/api/control-plane/engines/{id}` | `delete_engine` |  |
-| POST | `/api/control-plane/engines/{id}/catalogs/{cid}/test` | `test_catalog` | `POST /engines/\{id\}/catalogs/\{cid\}/test` — "test connection": runs `SHOW SCHEMAS FROM "&lt;catalog>"` against the engine's Trino coordinator via the native-moni... |
-| GET | `/api/control-plane/engines/{id}/cluster` | `get_cluster` |  |
-| PATCH | `/api/control-plane/engines/{id}/external` | `update_external_engine` | `PATCH /api/control-plane/engines/\{id\}/external`. |
-| GET | `/api/control-plane/engines/{id}/opa-plugin-config` | `opa_plugin_config` | `GET /api/control-plane/engines/\{id\}/opa-plugin-config`. |
-| GET | `/api/control-plane/engines/{id}/pods/{pod}/exec` | `pod_exec` | `GET /engines/\{id\}/pods/\{pod\}/exec` — upgrades to a WebSocket and bridges it to a `/bin/sh` session inside the pod via `KubeClient::exec`. |
-| GET | `/api/control-plane/engines/{id}/pods/{pod}/logs` | `pod_logs` | `GET /engines/\{id\}/pods/\{pod\}/logs?tail=&previous=&container=` — bounded tail of a pod's logs. |
-| GET | `/api/control-plane/engines/{id}/pods/{pod}/logs/follow` | `pod_logs_follow` | `GET /engines/\{id\}/pods/\{pod\}/logs/follow?tail=` — upgrades to a WebSocket and streams the pod's logs as they arrive (`kubectl logs -f` equivalent), a ONE-di... |
-| GET | `/api/control-plane/engines/{id}/queries` | `list_queries` |  |
-| GET | `/api/control-plane/engines/{id}/queries/{qid}` | `get_query` |  |
-| DELETE | `/api/control-plane/engines/{id}/queries/{qid}` | `kill_query` |  |
-| GET | `/api/control-plane/engines/{id}/query-log` | `list_query_log` |  |
-| POST | `/api/control-plane/engines/{id}/query-log/setup` | `setup_query_log` |  |
-| GET | `/api/control-plane/engines/{id}/query-log/status` | `query_log_status` |  |
-| GET | `/api/control-plane/engines/{id}/query-log/{queryId}` | `get_query_log_entry` |  |
-| GET | `/api/control-plane/engines/{id}/ranger-plugin-config` | `ranger_plugin_config` | `GET /api/control-plane/engines/\{id\}/ranger-plugin-config`. |
-| POST | `/api/control-plane/engines/{id}/restart` | `restart_engine` | `POST /engines/\{id\}/restart` — roll the engine's pods without changing config (like `kubectl rollout restart`). |
-| POST | `/api/control-plane/engines/{id}/retire-previous-ranger-credential` | `retire_previous_ranger_credential` | `POST /engines/\{id\}/retire-previous-ranger-credential` — the operator's confirmation that an EXTERNAL engine's plugin now runs with the credential named `ins... |
-| POST | `/api/control-plane/engines/{id}/rotate-ranger-credential` | `rotate_ranger_credential` | `POST /engines/\{id\}/rotate-ranger-credential` — mint a new Ranger plugin credential. |
-| POST | `/api/control-plane/engines/{id}/rotate-secrets` | `rotate_engine_secrets` | `POST /engines/\{id\}/rotate-secrets` — mint a new Trino internal-communication secret and `egret-monitor` password and re-apply the engine (pods roll). |
-| POST | `/api/control-plane/engines/{id}/security-upgrade` | `security_upgrade` | Bring a legacy StarRocks engine up to egret's security baseline |
-| GET | `/api/control-plane/engines/{id}/workspaces` | `list_engine_workspaces` |  |
-| PUT | `/api/control-plane/engines/{id}/workspaces` | `set_engine_workspaces` |  |
+| GET | `/api/admin/workspaces/{id}/engines` | `list_workspace_engines` | List workspace engines |
+| POST | `/api/admin/workspaces/{id}/engines` | `assign_workspace_engine` | Assign workspace engine |
+| DELETE | `/api/admin/workspaces/{id}/engines/{engine_id}` | `unassign_workspace_engine` | Unassign workspace engine |
+| GET | `/api/control-plane/engines` | `list_engines` | List engines |
+| POST | `/api/control-plane/engines` | `create_engine` | Create engine |
+| POST | `/api/control-plane/engines/external` | `register_external_engine` | Register external engine |
+| GET | `/api/control-plane/engines/modelled-ranger-plugins` | `list_modelled_ranger_plugins` | List modelled Ranger plugins |
+| GET | `/api/control-plane/engines/{id}` | `get_engine` | Get engine |
+| PUT | `/api/control-plane/engines/{id}` | `update_engine` | Update engine |
+| DELETE | `/api/control-plane/engines/{id}` | `delete_engine` | Delete engine |
+| POST | `/api/control-plane/engines/{id}/catalogs/{cid}/test` | `test_catalog` | Test a catalog on an engine |
+| GET | `/api/control-plane/engines/{id}/cluster` | `get_cluster` | Get an engine's cluster status |
+| PATCH | `/api/control-plane/engines/{id}/external` | `update_external_engine` | Update external engine |
+| GET | `/api/control-plane/engines/{id}/opa-plugin-config` | `opa_plugin_config` | Get the engine's OPA plugin configuration |
+| GET | `/api/control-plane/engines/{id}/pods/{pod}/exec` | `pod_exec` | Open a shell in an engine pod (WebSocket) |
+| GET | `/api/control-plane/engines/{id}/pods/{pod}/logs` | `pod_logs` | Get recent logs of an engine pod |
+| GET | `/api/control-plane/engines/{id}/pods/{pod}/logs/follow` | `pod_logs_follow` | Stream the logs of an engine pod (WebSocket) |
+| GET | `/api/control-plane/engines/{id}/queries` | `list_queries` | List running queries on an engine |
+| GET | `/api/control-plane/engines/{id}/queries/{qid}` | `get_query` | Get a running query on an engine |
+| DELETE | `/api/control-plane/engines/{id}/queries/{qid}` | `kill_query` | Kill a running query on an engine |
+| GET | `/api/control-plane/engines/{id}/query-log` | `list_query_log` | List an engine's query log |
+| POST | `/api/control-plane/engines/{id}/query-log/setup` | `setup_query_log` | Set up the engine's query log |
+| GET | `/api/control-plane/engines/{id}/query-log/status` | `query_log_status` | Get the engine's query-log status |
+| GET | `/api/control-plane/engines/{id}/query-log/{queryId}` | `get_query_log_entry` | Get query log entry |
+| GET | `/api/control-plane/engines/{id}/ranger-plugin-config` | `ranger_plugin_config` | Get the engine's Ranger plugin configuration |
+| POST | `/api/control-plane/engines/{id}/restart` | `restart_engine` | Restart engine |
+| POST | `/api/control-plane/engines/{id}/retire-previous-ranger-credential` | `retire_previous_ranger_credential` | Retire previous Ranger credential |
+| POST | `/api/control-plane/engines/{id}/rotate-ranger-credential` | `rotate_ranger_credential` | Rotate Ranger credential |
+| POST | `/api/control-plane/engines/{id}/rotate-secrets` | `rotate_engine_secrets` | Rotate engine secrets |
+| POST | `/api/control-plane/engines/{id}/security-upgrade` | `security_upgrade` | Upgrade a legacy engine to the security baseline |
+| GET | `/api/control-plane/engines/{id}/workspaces` | `list_engine_workspaces` | List engine workspaces |
+| PUT | `/api/control-plane/engines/{id}/workspaces` | `set_engine_workspaces` | Set engine workspaces |
 
 ## GET `/api/admin/workspaces/{id}/engines`
 
 Operation id: `list_workspace_engines`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
+
+List workspace engines
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -73,6 +75,8 @@ Operation id: `list_workspace_engines`. Auth: Session cookie. Forbidden (403): M
 
 Operation id: `assign_workspace_engine`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
 
+Assign workspace engine
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Workspace id |
@@ -97,6 +101,8 @@ Operation id: `assign_workspace_engine`. Auth: Session cookie and `X-Egret-CSRF`
 
 Operation id: `unassign_workspace_engine`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
 
+Unassign workspace engine
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Workspace id |
@@ -114,6 +120,8 @@ Operation id: `unassign_workspace_engine`. Auth: Session cookie and `X-Egret-CSR
 ## GET `/api/control-plane/engines`
 
 Operation id: `list_engines`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
+
+List engines
 
 **Response 200 (application/json)**: array of `EngineDto`
 
@@ -153,6 +161,8 @@ Operation id: `list_engines`. Auth: Session cookie. Forbidden (403): Missing eng
 ## POST `/api/control-plane/engines`
 
 Operation id: `create_engine`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:create permission.
+
+Create engine
 
 **Request body (application/json)**: `CreateEngineBody`
 
@@ -208,12 +218,14 @@ Operation id: `create_engine`. Auth: Session cookie and `X-Egret-CSRF` header. F
 | 400 | Unknown/unprovisioned warehouse, invalid input (including a StarRocks engine name longer than 48 characters: the operator derives 63-character pod volume names from it), or provisioning failed |
 | 401 | Not authenticated |
 | 403 | Missing engine:create permission |
-| 409 | An engine with this name already exists, or its same-name policy profile is bound to another engine; or (StarRocks, `code` = `engine_metadata_left_over`) a previous engine of this name left its front-end metadata volume. The body also carries `claim`, and the message ends with the command that removes it, `kubectl delete pvc <claim> -n <namespace>`. A live engine of the same name gets the normal "already exists" refusal instead |
+| 409 | An engine with this name already exists, its same-name enforcement point is bound to another engine, or (StarRocks, `code` = `engine_metadata_left_over`) a previous engine of this name left its front-end metadata volume; the message carries... |
 | 500 | Internal error |
 
 ## POST `/api/control-plane/engines/external`
 
 Operation id: `register_external_engine`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:create permission.
+
+Register external engine
 
 **Request body (application/json)**: `RegisterExternalEngine`
 
@@ -258,17 +270,19 @@ Operation id: `register_external_engine`. Auth: Session cookie and `X-Egret-CSRF
 
 | Status | Meaning |
 |---|---|
-| 201 | Registered. Nothing was provisioned: egret holds a row (`origin: external`), optionally bound to a policy profile, with the given catalogs declared attached (`applyStatus: declared`). The bound profile was recompiled in the same... |
-| 400 | Invalid name, type, host, port or plugin version; a catalog the engine cannot read; `authzServiceId` naming no policy profile or a Trino profile with no usable tag service; or Kubernetes-free registration was malformed |
+| 201 | Registered. Nothing was provisioned: egret holds a row (`origin: external`), optionally bound to an enforcement point, with the given catalogs declared attached (`applyStatus: declared`). The bound enforcement point was recompiled in the... |
+| 400 | Invalid name, type, host, port or plugin version; a catalog the engine cannot read; `authzServiceId` naming no enforcement point or a Trino enforcement point with no usable tag service; or Kubernetes-free registration was malformed |
 | 401 | Not authenticated |
 | 403 | Missing engine:create permission |
 | 404 | A catalog id in `catalogs` names no registry catalog (the message names it); nothing was written |
-| 409 | The name is taken, the profile has another type or is bound to another engine, or binding it would create an order-ambiguous mask or row-filter pair (`code: rule_overlap`); nothing was written |
+| 409 | The name is taken, the enforcement point has another type or is bound to another engine, or binding it would create an order-ambiguous mask or row-filter pair (`code: rule_overlap`); nothing was written |
 | 500 | Internal error |
 
 ## GET `/api/control-plane/engines/modelled-ranger-plugins`
 
 Operation id: `list_modelled_ranger_plugins`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
+
+List modelled Ranger plugins
 
 **Response 200 (application/json)**: array of `ModelledRangerPluginDto`
 
@@ -286,6 +300,8 @@ Operation id: `list_modelled_ranger_plugins`. Auth: Session cookie. Forbidden (4
 ## GET `/api/control-plane/engines/{id}`
 
 Operation id: `get_engine`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
+
+Get engine
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -330,6 +346,8 @@ Operation id: `get_engine`. Auth: Session cookie. Forbidden (403): Missing engin
 ## PUT `/api/control-plane/engines/{id}`
 
 Operation id: `update_engine`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
+
+Update engine
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -389,7 +407,7 @@ Operation id: `update_engine`. Auth: Session cookie and `X-Egret-CSRF` header. F
 | 401 | Not authenticated |
 | 403 | Missing engine:update permission |
 | 404 | No such engine |
-| 409 | The engine changed concurrently (e.g. a delete in progress), or `authz_service_id` names a profile of the wrong type or one another engine already binds; retry; The engine is external (`code` = `engine_is_external`): egret does not update,... |
+| 409 | The engine changed concurrently (e.g. a delete in progress), or `authz_service_id` names an enforcement point of the wrong type or one another engine already binds; retry; The engine is external (`code` = `engine_is_external`): egret does... |
 | 500 | Internal error |
 | 502 | Kubernetes rejected the update; the previous spec was restored |
 
@@ -397,13 +415,15 @@ Operation id: `update_engine`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Operation id: `delete_engine`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:delete permission.
 
+Delete engine
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Engine id |
 
 | Status | Meaning |
 |---|---|
-| 204 | For an external engine: egret's rows only (the engine, its declared attachments and its profile binding) are removed and nothing is sent to any cluster or provisioner, and Kubernetes need not be configured. For a provisioned engine: cluster... |
+| 204 | For an external engine: egret's rows only (the engine, its declared attachments and its enforcement point binding) are removed and nothing is sent to any cluster or provisioner, and Kubernetes need not be configured. For a provisioned... |
 | 400 | Kubernetes not configured |
 | 401 | Not authenticated |
 | 403 | Missing engine:delete permission |
@@ -416,9 +436,9 @@ Operation id: `delete_engine`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Operation id: `test_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:read permission.
 
-`POST /engines/\{id\}/catalogs/\{cid\}/test` — "test connection": runs `SHOW SCHEMAS FROM "&lt;catalog>"` against the engine's Trino coordinator via the native-monitor coordinator proxy ([`crate::monitor::coordinator_call`], same service name + auth headers as query monitoring) and reports whether the query reaches `FINISHED`. Submits `POST /v1/statement`, then follows `nextUri` (GET) until a terminal state, an `error` object, or [`CATALOG_TEST_MAX_POLLS`] iterations are exhausted (→ `ok:false`, "timed out"). Never returns a transport/coordinator-shape failure as an HTTP error status — those map to `ok:false` with an explanatory message — EXCEPT when the coordinator itself is unreachable or kubernetes isn't configured, which surface as the usual `CpError` (mirrors the other coordinator-proxied routes in this file and in `monitor.rs`).
+Test a catalog on an engine
 
-SP3c-2 Task 4 deleted this route's five siblings but KEPT this one: it is the only route in the product that tests a *named engine's* view of a catalog. The registry's `POST /catalogs/\{id\}/test` (`test_registry_catalog` in `catalogs.rs`) picks an applied Trino attachment across ALL of a catalog's engines and cannot be pointed at one, and it gates on `catalog_registry:read`, and it tests an applied attachment across ALL of a catalog's engines rather than one named engine. This route is the only ENGINE-SCOPED test, which is why it survived SP3c-2 Task 4 while its five siblings did not.
+Tests connectivity of one catalog registered on an engine. Requires `catalog_registry:read` on the catalog.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -445,6 +465,8 @@ SP3c-2 Task 4 deleted this route's five siblings but KEPT this one: it is the on
 ## GET `/api/control-plane/engines/{id}/cluster`
 
 Operation id: `get_cluster`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
+
+Get an engine's cluster status
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -473,7 +495,7 @@ Operation id: `get_cluster`. Auth: Session cookie. Forbidden (403): Missing engi
 
 Operation id: `update_external_engine`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
 
-`PATCH /api/control-plane/engines/\{id\}/external`.
+Update external engine
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -518,19 +540,19 @@ Operation id: `update_external_engine`. Auth: Session cookie and `X-Egret-CSRF` 
 
 | Status | Meaning |
 |---|---|
-| 200 | Updated. Egret's row only: nothing is sent to the engine, a provisioner or Kubernetes. The policy profile it was or is bound to were recompiled in the same transaction. `rangerPluginVersionModelled` is as at registration |
-| 400 | The engine is not external; nothing to update; invalid host, port or plugin version; or `authzServiceId` naming no profile, one of the wrong type, or a Trino profile with no usable tag service |
+| 200 | Updated. Egret's row only: nothing is sent to the engine, a provisioner or Kubernetes. The enforcement point it was or is bound to were recompiled in the same transaction. `rangerPluginVersionModelled` is as at registration |
+| 400 | The engine is not external; nothing to update; invalid host, port or plugin version; or `authzServiceId` naming no enforcement point, one of the wrong type, or a Trino enforcement point with no usable tag service |
 | 401 | Not authenticated |
 | 403 | Missing engine:update permission |
 | 404 | No such engine |
-| 409 | The engine changed concurrently (e.g. a delete); the profile is bound to another engine; or the change would create an order-ambiguous mask or row-filter pair (`code: rule_overlap`). Nothing was written |
+| 409 | The engine changed concurrently (e.g. a delete); the enforcement point is bound to another engine; or the change would create an order-ambiguous mask or row-filter pair (`code: rule_overlap`). Nothing was written |
 | 500 | Internal error |
 
 ## GET `/api/control-plane/engines/{id}/opa-plugin-config`
 
 Operation id: `opa_plugin_config`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
 
-`GET /api/control-plane/engines/\{id\}/opa-plugin-config`.
+Get the engine's OPA plugin configuration
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -557,7 +579,7 @@ Operation id: `opa_plugin_config`. Auth: Session cookie. Forbidden (403): Missin
 
 Operation id: `pod_exec`. Auth: Session cookie. Forbidden (403): Missing engine:provision permission.
 
-`GET /engines/\{id\}/pods/\{pod\}/exec` — upgrades to a WebSocket and bridges it to a `/bin/sh` session inside the pod via `KubeClient::exec`. Same ownership guard as [`pod_logs`]: the pod must be one of the engine's live pods, checked BEFORE the WS upgrade so an unknown pod 404s instead of upgrading and failing inside the socket.
+Open a shell in an engine pod (WebSocket)
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -578,7 +600,7 @@ Operation id: `pod_exec`. Auth: Session cookie. Forbidden (403): Missing engine:
 
 Operation id: `pod_logs`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
 
-`GET /engines/\{id\}/pods/\{pod\}/logs?tail=&previous=&container=` — bounded tail of a pod's logs. The pod must belong to the engine (verified against the live pod list from `EngineProvisioner::status`), so one platform admin can't read an arbitrary pod's logs by guessing a name.
+Get recent logs of an engine pod
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -608,7 +630,7 @@ Operation id: `pod_logs`. Auth: Session cookie. Forbidden (403): Missing engine:
 
 Operation id: `pod_logs_follow`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
 
-`GET /engines/\{id\}/pods/\{pod\}/logs/follow?tail=` — upgrades to a WebSocket and streams the pod's logs as they arrive (`kubectl logs -f` equivalent), a ONE-directional stream (pod -> browser), unlike [`pod_exec`]'s bidirectional bridge. Same ownership guard as [`pod_logs`]/[`pod_exec`]: the pod must be one of the engine's live pods, checked BEFORE the WS upgrade so an unknown pod 404s instead of upgrading and failing inside the socket.
+Stream the logs of an engine pod (WebSocket)
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -629,6 +651,8 @@ Operation id: `pod_logs_follow`. Auth: Session cookie. Forbidden (403): Missing 
 ## GET `/api/control-plane/engines/{id}/queries`
 
 Operation id: `list_queries`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
+
+List running queries on an engine
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -660,6 +684,8 @@ Operation id: `list_queries`. Auth: Session cookie. Forbidden (403): Missing eng
 ## GET `/api/control-plane/engines/{id}/queries/{qid}`
 
 Operation id: `get_query`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
+
+Get a running query on an engine
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -695,6 +721,8 @@ Operation id: `get_query`. Auth: Session cookie. Forbidden (403): Missing engine
 
 Operation id: `kill_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:kill permission.
 
+Kill a running query on an engine
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Engine id |
@@ -713,6 +741,8 @@ Operation id: `kill_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 ## GET `/api/control-plane/engines/{id}/query-log`
 
 Operation id: `list_query_log`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
+
+List an engine's query log
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -746,6 +776,8 @@ Operation id: `list_query_log`. Auth: Session cookie. Forbidden (403): Missing e
 
 Operation id: `setup_query_log`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
 
+Set up the engine's query log
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Engine id |
@@ -773,6 +805,8 @@ Operation id: `setup_query_log`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `query_log_status`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
 
+Get the engine's query-log status
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Engine id |
@@ -798,6 +832,8 @@ Operation id: `query_log_status`. Auth: Session cookie. Forbidden (403): Missing
 ## GET `/api/control-plane/engines/{id}/query-log/{queryId}`
 
 Operation id: `get_query_log_entry`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
+
+Get query log entry
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -845,7 +881,7 @@ Operation id: `get_query_log_entry`. Auth: Session cookie. Forbidden (403): Miss
 
 Operation id: `ranger_plugin_config`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
 
-`GET /api/control-plane/engines/\{id\}/ranger-plugin-config`.
+Get the engine's Ranger plugin configuration
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -871,14 +907,14 @@ Operation id: `ranger_plugin_config`. Auth: Session cookie. Forbidden (403): Mis
 | 401 | Not authenticated |
 | 403 | Missing engine:read permission |
 | 404 | No such engine |
-| 409 | The engine is provisioned (egret mounts these files itself), or it is bound to no policy profile (bind one first) |
+| 409 | The engine is provisioned (egret mounts these files itself), or it is bound to no enforcement point (bind one first) |
 | 500 | Internal error |
 
 ## POST `/api/control-plane/engines/{id}/restart`
 
 Operation id: `restart_engine`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:provision permission.
 
-`POST /engines/\{id\}/restart` — roll the engine's pods without changing config (like `kubectl rollout restart`). Unlike `update`, this always forces a roll: `prov.restart` patches a fresh timestamp annotation onto the pod templates regardless of whether the rendered config changed. For Trino this rolls the coordinator + worker Deployments directly; for StarRocks it merge-patches the restart stamp onto the `StarRocksCluster` CR's FE + CN specs and the operator propagates it to the pod templates.
+Restart engine
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -899,7 +935,7 @@ Operation id: `restart_engine`. Auth: Session cookie and `X-Egret-CSRF` header. 
 
 Operation id: `retire_previous_ranger_credential`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
 
-`POST /engines/\{id\}/retire-previous-ranger-credential` — the operator's confirmation that an EXTERNAL engine's plugin now runs with the credential named `installed` (the `credentialId` registration or the last rotation returned): the previous one is deleted by its exact id and stops authenticating. Standing rule: egret never deletes a credential the cluster may still hold, and for an external engine only its operator can say it no longer does — about a SPECIFIC credential, so a stale or duplicated confirmation sent before a later rotation retires nothing (409).
+Retire previous Ranger credential
 
 The check is one compare-and-set on both columns (current = `installed`, previous = the id read from the row). Idempotent: with nothing pending and a matching `installed` it answers 204 and deletes nothing. A provisioned engine's previous credential is retired by egret once the rollout of the current one is observed complete, so it is refused (409).
 
@@ -927,9 +963,9 @@ The check is one compare-and-set on both columns (current = `installed`, previou
 
 Operation id: `rotate_ranger_credential`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
 
-`POST /engines/\{id\}/rotate-ranger-credential` — mint a new Ranger plugin credential. Spec 2026-10-20-ranger-surface-auth A10/A11: the new credential is committed and the old one demoted to previous; both authenticate until the previous one is retired. A rotation is refused (409) while a previous one is still pending, so a rotation never deletes a credential.
+Rotate Ranger credential
 
-**Provisioned engine** (Trino or StarRocks): the new credential is applied and the route answers 204 once Kubernetes ACCEPTS the apply; the pods then roll. The previous credential stays valid until that rollout is OBSERVED complete — every pod that runs the plugin (Trino: coordinator and workers; StarRocks: the FE) runs the new credential and none of an older template is left — and is then deleted by its exact id, by a periodic sweep or the next read of the engine ([`crate::ranger_credential::RangerCredentialStore::retire_previous_if_rolled_out`]). A stalled rollout keeps it valid for as long as it stalls. A failed apply deletes nothing; the previous one is retired once a later apply has...
+Rotates the engine credential used for Ranger policy download and returns the new secret once.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -947,7 +983,7 @@ Operation id: `rotate_ranger_credential`. Auth: Session cookie and `X-Egret-CSRF
 |---|---|
 | 200 | External engine: the new Ranger plugin credential, shown only here (`Cache-Control: no-store`). The previous credential still authenticates until the operator, once the new one is installed, sends its `credentialId` as `installed` to `POST... |
 | 204 | Provisioned engine: Kubernetes accepted the apply of a new Ranger plugin credential; the engine's pods restart. The previous credential remains valid until the rollout is observed complete (every pod that runs the Ranger plugin runs the new... |
-| 400 | Provisioned engine bound to no policy profile (it has no Ranger credential), or Kubernetes is not configured |
+| 400 | Provisioned engine bound to no enforcement point (it has no Ranger credential), or Kubernetes is not configured |
 | 401 | Not authenticated |
 | 403 | Missing engine:update permission |
 | 404 | No such engine |
@@ -959,7 +995,7 @@ Operation id: `rotate_ranger_credential`. Auth: Session cookie and `X-Egret-CSRF
 
 Operation id: `rotate_engine_secrets`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
 
-`POST /engines/\{id\}/rotate-secrets` — mint a new Trino internal-communication secret and `egret-monitor` password and re-apply the engine (pods roll). The new pair is recorded on the row even if the apply fails — the cluster may already have received it — so a failed rotation's pair is kept resolvable, never deleted, alongside whatever it superseded. A later successful rotation deletes only the ONE pair its own apply superseded; anything further back (left by an earlier failed rotation, or by a losing concurrent apply) stays orphaned but resolvable until the engine itself is deleted — a wider sweep here could destroy a pair a DIFFERENT, still in-flight apply on this engine just minted, which is the one thing this route must never do.
+Rotate engine secrets
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -980,7 +1016,7 @@ Operation id: `rotate_engine_secrets`. Auth: Session cookie and `X-Egret-CSRF` h
 
 Operation id: `security_upgrade`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
 
-Bring a legacy StarRocks engine up to egret's security baseline
+Upgrade a legacy engine to the security baseline
 
 Mints a FE root password if the engine has none, moves FE and CN to the default patched images unless that would be a downgrade, and re-applies the engine: a Job sets the root password on the running FE and the FE and CN pods restart. The engine is re-applied on every call, so a repeat finishes a run whose apply failed.
 
@@ -1012,6 +1048,8 @@ Mints a FE root password if the engine has none, moves FE and CN to the default 
 
 Operation id: `list_engine_workspaces`. Auth: Session cookie. Forbidden (403): Missing engine:read permission.
 
+List engine workspaces
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Engine id |
@@ -1036,6 +1074,8 @@ Operation id: `list_engine_workspaces`. Auth: Session cookie. Forbidden (403): M
 ## PUT `/api/control-plane/engines/{id}/workspaces`
 
 Operation id: `set_engine_workspaces`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
+
+Set engine workspaces
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

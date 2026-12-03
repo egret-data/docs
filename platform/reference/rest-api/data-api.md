@@ -12,39 +12,41 @@ This page lists 29 endpoints (OpenAPI tag `data-api`). It is generated from `ope
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/data-api/activity/calls` | `activity_calls` |  |
-| GET | `/api/ws/{workspace}/data-api/activity/summary` | `activity_summary` |  |
-| DELETE | `/api/ws/{workspace}/data-api/clients/{id}` | `revoke_client` |  |
-| GET | `/api/ws/{workspace}/data-api/endpoints` | `list_endpoints` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints` | `create_endpoint` |  |
-| GET | `/api/ws/{workspace}/data-api/endpoints/{id}` | `get_endpoint` |  |
-| PATCH | `/api/ws/{workspace}/data-api/endpoints/{id}` | `update_endpoint` |  |
-| DELETE | `/api/ws/{workspace}/data-api/endpoints/{id}` | `delete_endpoint` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/bookmark` | `bookmark_endpoint` |  |
-| DELETE | `/api/ws/{workspace}/data-api/endpoints/{id}/bookmark` | `unbookmark_endpoint` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/disable` | `disable_endpoint` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/enable` | `enable_endpoint` | The other half of `disable`, and the reason `disable` keeps `live_version_id`: without this route that promise is unfalsifiable, and an endpoint taken out of... |
-| GET | `/api/ws/{workspace}/data-api/endpoints/{id}/grants` | `list_endpoint_grants` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/grants` | `grant_endpoint_invoke` |  |
-| DELETE | `/api/ws/{workspace}/data-api/endpoints/{id}/grants/{service_account_id}` | `revoke_endpoint_invoke` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/preview` | `preview_endpoint` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/publish` | `publish_endpoint` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/restore` | `restore_endpoint` | The other half of `trash`, and the reason trash keeps the invoke grants and the live version pointer: without this route that promise is unfalsifiable. |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/rollback` | `rollback_endpoint` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/trash` | `trash_endpoint` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/try` | `try_endpoint` |  |
-| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/validate` | `validate_endpoint` |  |
-| GET | `/api/ws/{workspace}/data-api/endpoints/{id}/versions` | `list_endpoint_versions` |  |
-| GET | `/api/ws/{workspace}/data-api/openapi` | `get_openapi` |  |
-| GET | `/api/ws/{workspace}/data-api/service-accounts` | `list_service_accounts` |  |
-| POST | `/api/ws/{workspace}/data-api/service-accounts` | `create_service_account` |  |
-| DELETE | `/api/ws/{workspace}/data-api/service-accounts/{id}` | `delete_service_account` |  |
-| GET | `/api/ws/{workspace}/data-api/service-accounts/{id}/clients` | `list_clients` |  |
-| POST | `/api/ws/{workspace}/data-api/service-accounts/{id}/clients` | `issue_client` |  |
+| GET | `/api/ws/{workspace}/data-api/activity/calls` | `activity_calls` | List recent Data API calls |
+| GET | `/api/ws/{workspace}/data-api/activity/summary` | `activity_summary` | Summarize Data API activity |
+| DELETE | `/api/ws/{workspace}/data-api/clients/{id}` | `revoke_client` | Revoke a Data API client |
+| GET | `/api/ws/{workspace}/data-api/endpoints` | `list_endpoints` | List endpoints |
+| POST | `/api/ws/{workspace}/data-api/endpoints` | `create_endpoint` | Create endpoint |
+| GET | `/api/ws/{workspace}/data-api/endpoints/{id}` | `get_endpoint` | Get endpoint |
+| PATCH | `/api/ws/{workspace}/data-api/endpoints/{id}` | `update_endpoint` | Update endpoint |
+| DELETE | `/api/ws/{workspace}/data-api/endpoints/{id}` | `delete_endpoint` | Delete endpoint |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/bookmark` | `bookmark_endpoint` | Bookmark a Data API endpoint |
+| DELETE | `/api/ws/{workspace}/data-api/endpoints/{id}/bookmark` | `unbookmark_endpoint` | Remove an endpoint bookmark |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/disable` | `disable_endpoint` | Disable a Data API endpoint |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/enable` | `enable_endpoint` | Enable a Data API endpoint |
+| GET | `/api/ws/{workspace}/data-api/endpoints/{id}/grants` | `list_endpoint_grants` | List who may invoke an endpoint |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/grants` | `grant_endpoint_invoke` | Let a service account invoke an endpoint |
+| DELETE | `/api/ws/{workspace}/data-api/endpoints/{id}/grants/{service_account_id}` | `revoke_endpoint_invoke` | Stop a service account invoking an endpoint |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/preview` | `preview_endpoint` | Preview a Data API endpoint |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/publish` | `publish_endpoint` | Publish a Data API endpoint |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/restore` | `restore_endpoint` | Restore a Data API endpoint from the trash |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/rollback` | `rollback_endpoint` | Roll a Data API endpoint back to an earlier version |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/trash` | `trash_endpoint` | Move a Data API endpoint to the trash |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/try` | `try_endpoint` | Try a Data API endpoint |
+| POST | `/api/ws/{workspace}/data-api/endpoints/{id}/validate` | `validate_endpoint` | Validate a Data API endpoint |
+| GET | `/api/ws/{workspace}/data-api/endpoints/{id}/versions` | `list_endpoint_versions` | List a Data API endpoint's versions |
+| GET | `/api/ws/{workspace}/data-api/openapi` | `get_openapi` | Get the workspace's Data API contract |
+| GET | `/api/ws/{workspace}/data-api/service-accounts` | `list_service_accounts` | List service accounts |
+| POST | `/api/ws/{workspace}/data-api/service-accounts` | `create_service_account` | Create service account |
+| DELETE | `/api/ws/{workspace}/data-api/service-accounts/{id}` | `delete_service_account` | Delete a Data API service account |
+| GET | `/api/ws/{workspace}/data-api/service-accounts/{id}/clients` | `list_clients` | List a service account's clients |
+| POST | `/api/ws/{workspace}/data-api/service-accounts/{id}/clients` | `issue_client` | Issue a client for a service account |
 
 ## GET `/api/ws/{workspace}/data-api/activity/calls`
 
 Operation id: `activity_calls`. Auth: Session cookie. Forbidden (403): Missing data_api_endpoint:read permission.
+
+List recent Data API calls
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -88,6 +90,8 @@ Operation id: `activity_calls`. Auth: Session cookie. Forbidden (403): Missing d
 
 Operation id: `activity_summary`. Auth: Session cookie. Forbidden (403): Missing data_api_endpoint:read permission.
 
+Summarize Data API activity
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -112,6 +116,8 @@ Operation id: `activity_summary`. Auth: Session cookie. Forbidden (403): Missing
 
 Operation id: `revoke_client`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing service_account:manage permission.
 
+Revoke a Data API client
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -135,6 +141,8 @@ Operation id: `revoke_client`. Auth: Session cookie and `X-Egret-CSRF` header. F
 ## GET `/api/ws/{workspace}/data-api/endpoints`
 
 Operation id: `list_endpoints`. Auth: Session cookie. Forbidden (403): Missing data_api_endpoint:read permission.
+
+List endpoints
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -180,6 +188,8 @@ Operation id: `list_endpoints`. Auth: Session cookie. Forbidden (403): Missing d
 ## POST `/api/ws/{workspace}/data-api/endpoints`
 
 Operation id: `create_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission — :read does not imply authoring.
+
+Create endpoint
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -246,6 +256,8 @@ Operation id: `create_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `get_endpoint`. Auth: Session cookie. Forbidden (403): Missing data_api_endpoint:read permission.
 
+Get endpoint
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -291,6 +303,8 @@ Operation id: `get_endpoint`. Auth: Session cookie. Forbidden (403): Missing dat
 ## PATCH `/api/ws/{workspace}/data-api/endpoints/{id}`
 
 Operation id: `update_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission.
+
+Update endpoint
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -352,12 +366,14 @@ Operation id: `update_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header.
 | 401 | Not authenticated |
 | 403 | Missing data_api_endpoint:manage permission |
 | 404 | No such endpoint, or no such database, in this workspace |
-| 409 | Another endpoint's draft already sits at that method and path, or the endpoint is in the trash — restore it before editing it. A new path or method on a live endpoint's draft is saved but not served: it goes live at the next publish |
+| 409 | Another endpoint's draft already sits at that method and path, another endpoint is serving it live (the same refusal publish gives), or the endpoint is in the trash — restore it before editing it. A new path or method on a live endpoint's... |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/data-api/endpoints/{id}`
 
 Operation id: `delete_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission.
+
+Delete endpoint
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -383,6 +399,8 @@ Operation id: `delete_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `bookmark_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:read permission.
 
+Bookmark a Data API endpoint
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -407,6 +425,8 @@ Operation id: `bookmark_endpoint`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Operation id: `unbookmark_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:read permission.
 
+Remove an endpoint bookmark
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -430,6 +450,8 @@ Operation id: `unbookmark_endpoint`. Auth: Session cookie and `X-Egret-CSRF` hea
 ## POST `/api/ws/{workspace}/data-api/endpoints/{id}/disable`
 
 Operation id: `disable_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission.
+
+Disable a Data API endpoint
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -478,7 +500,7 @@ Operation id: `disable_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Operation id: `enable_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission.
 
-The other half of `disable`, and the reason `disable` keeps `live_version_id`: without this route that promise is unfalsifiable, and an endpoint taken out of service could only come back by publishing a NEW version — a fresh describe, a new version number, and a fresh chance for the definition to have drifted in the meantime.
+Enable a Data API endpoint
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -527,6 +549,8 @@ The other half of `disable`, and the reason `disable` keeps `live_version_id`: w
 
 Operation id: `list_endpoint_grants`. Auth: Session cookie. Forbidden (403): Missing data_api_endpoint:manage — listing the grantees is a manage operation, not a read.
 
+List who may invoke an endpoint
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -554,6 +578,8 @@ Operation id: `list_endpoint_grants`. Auth: Session cookie. Forbidden (403): Mis
 ## POST `/api/ws/{workspace}/data-api/endpoints/{id}/grants`
 
 Operation id: `grant_endpoint_invoke`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage — granting invoke rights mutates the authorization graph, so :read does not reach it.
+
+Let a service account invoke an endpoint
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -589,6 +615,8 @@ Operation id: `grant_endpoint_invoke`. Auth: Session cookie and `X-Egret-CSRF` h
 
 Operation id: `revoke_endpoint_invoke`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage.
 
+Stop a service account invoking an endpoint
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -613,6 +641,8 @@ Operation id: `revoke_endpoint_invoke`. Auth: Session cookie and `X-Egret-CSRF` 
 ## POST `/api/ws/{workspace}/data-api/endpoints/{id}/preview`
 
 Operation id: `preview_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission, or the engine's policy denies a table the query names.
+
+Preview a Data API endpoint
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -654,6 +684,8 @@ Operation id: `preview_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Operation id: `publish_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission, or the engine's policy denies a table.
 
+Publish a Data API endpoint
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -692,7 +724,7 @@ Operation id: `publish_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Operation id: `restore_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission.
 
-The other half of `trash`, and the reason trash keeps the invoke grants and the live version pointer: without this route that promise is unfalsifiable.
+Restore a Data API endpoint from the trash
 
 Comes back `disabled`, never `live`. See [`EndpointStore::restore`].
 
@@ -743,6 +775,8 @@ Comes back `disabled`, never `live`. See [`EndpointStore::restore`].
 
 Operation id: `rollback_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission.
 
+Roll a Data API endpoint back to an earlier version
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -780,6 +814,8 @@ Operation id: `rollback_endpoint`. Auth: Session cookie and `X-Egret-CSRF` heade
 ## POST `/api/ws/{workspace}/data-api/endpoints/{id}/trash`
 
 Operation id: `trash_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission.
+
+Move a Data API endpoint to the trash
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -828,6 +864,8 @@ Operation id: `trash_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. 
 
 Operation id: `try_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage — a trial runs a query as somebody else, so :read does not reach it.
 
+Try a Data API endpoint
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -862,6 +900,8 @@ Operation id: `try_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `validate_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission, or the engine's policy denies a table the query names.
 
+Validate a Data API endpoint
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -888,6 +928,8 @@ Operation id: `validate_endpoint`. Auth: Session cookie and `X-Egret-CSRF` heade
 ## GET `/api/ws/{workspace}/data-api/endpoints/{id}/versions`
 
 Operation id: `list_endpoint_versions`. Auth: Session cookie. Forbidden (403): Missing data_api_endpoint:read permission.
+
+List a Data API endpoint's versions
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -922,6 +964,8 @@ Operation id: `list_endpoint_versions`. Auth: Session cookie. Forbidden (403): M
 
 Operation id: `get_openapi`. Auth: Session cookie. Forbidden (403): Missing data_api_endpoint:manage permission. The gate matches `/grants` LIST, not the other read routes: this document is the grant roster, resolved per service account.
 
+Get the workspace's Data API contract
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -943,6 +987,8 @@ Operation id: `get_openapi`. Auth: Session cookie. Forbidden (403): Missing data
 ## GET `/api/ws/{workspace}/data-api/service-accounts`
 
 Operation id: `list_service_accounts`. Auth: Session cookie. Forbidden (403): Missing service_account:read permission.
+
+List service accounts
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -968,6 +1014,8 @@ Operation id: `list_service_accounts`. Auth: Session cookie. Forbidden (403): Mi
 ## POST `/api/ws/{workspace}/data-api/service-accounts`
 
 Operation id: `create_service_account`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing service_account:manage permission.
+
+Create service account
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1003,6 +1051,8 @@ Operation id: `create_service_account`. Auth: Session cookie and `X-Egret-CSRF` 
 
 Operation id: `delete_service_account`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing service_account:manage permission.
 
+Delete a Data API service account
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1027,6 +1077,8 @@ Operation id: `delete_service_account`. Auth: Session cookie and `X-Egret-CSRF` 
 ## GET `/api/ws/{workspace}/data-api/service-accounts/{id}/clients`
 
 Operation id: `list_clients`. Auth: Session cookie. Forbidden (403): Missing service_account:read permission.
+
+List a service account's clients
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1057,6 +1109,8 @@ Operation id: `list_clients`. Auth: Session cookie. Forbidden (403): Missing ser
 ## POST `/api/ws/{workspace}/data-api/service-accounts/{id}/clients`
 
 Operation id: `issue_client`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing service_account:manage permission — :read does not imply issuing.
+
+Issue a client for a service account
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

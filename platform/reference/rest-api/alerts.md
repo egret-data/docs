@@ -12,33 +12,33 @@ This page lists 21 endpoints (OpenAPI tag `alerts`). It is generated from `opena
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/render/payload` | `render_payload` | The print page's ONE request. |
-| GET | `/api/ws/{workspace}/alerts` | `list` |  |
-| POST | `/api/ws/{workspace}/alerts` | `create` |  |
-| GET | `/api/ws/{workspace}/alerts/{id}` | `detail` |  |
-| PUT | `/api/ws/{workspace}/alerts/{id}` | `update` |  |
-| DELETE | `/api/ws/{workspace}/alerts/{id}` | `remove` |  |
-| PUT | `/api/ws/{workspace}/alerts/{id}/active` | `set_active` |  |
-| POST | `/api/ws/{workspace}/alerts/{id}/bookmark` | `bookmark_add` | A bookmark is the CALLER's own, so it needs no `alert:manage` — a viewer may star what they can READ, which is now a permission that exists and is therefore ... |
-| DELETE | `/api/ws/{workspace}/alerts/{id}/bookmark` | `bookmark_remove` |  |
-| PATCH | `/api/ws/{workspace}/alerts/{id}/folder` | `set_folder` |  |
-| POST | `/api/ws/{workspace}/alerts/{id}/restore` | `restore` |  |
-| POST | `/api/ws/{workspace}/alerts/{id}/run` | `run_now` | Run one schedule immediately (P5's "Run now"). |
-| GET | `/api/ws/{workspace}/alerts/{id}/runs` | `runs` |  |
-| POST | `/api/ws/{workspace}/alerts/{id}/trash` | `trash` | Move to the trash (soft delete), so the list keeps a Restore path and the scheduler stops claiming it — `deleted_at IS NULL` is part of the claim predicate, ... |
-| GET | `/api/ws/{workspace}/notifications/slack` | `slack_get` | The workspace's Slack app. |
-| PUT | `/api/ws/{workspace}/notifications/slack` | `slack_put` |  |
-| DELETE | `/api/ws/{workspace}/notifications/slack` | `slack_delete` |  |
-| GET | `/api/ws/{workspace}/notifications/smtp` | `smtp_get` |  |
-| PUT | `/api/ws/{workspace}/notifications/smtp` | `smtp_put` |  |
-| DELETE | `/api/ws/{workspace}/notifications/smtp` | `smtp_delete` |  |
-| POST | `/api/ws/{workspace}/notifications/smtp/test` | `smtp_test` | Send a probe message. |
+| GET | `/api/render/payload` | `render_payload` | Get the data for a rendered page |
+| GET | `/api/ws/{workspace}/alerts` | `list` | List alerts |
+| POST | `/api/ws/{workspace}/alerts` | `create` | Create an alert |
+| GET | `/api/ws/{workspace}/alerts/{id}` | `detail` | Get an alert |
+| PUT | `/api/ws/{workspace}/alerts/{id}` | `update` | Update an alert |
+| DELETE | `/api/ws/{workspace}/alerts/{id}` | `remove` | Delete an alert |
+| PUT | `/api/ws/{workspace}/alerts/{id}/active` | `set_active` | Activate or pause an alert |
+| POST | `/api/ws/{workspace}/alerts/{id}/bookmark` | `bookmark_add` | Bookmark an alert |
+| DELETE | `/api/ws/{workspace}/alerts/{id}/bookmark` | `bookmark_remove` | Remove an alert bookmark |
+| PATCH | `/api/ws/{workspace}/alerts/{id}/folder` | `set_folder` | Move an alert to a folder |
+| POST | `/api/ws/{workspace}/alerts/{id}/restore` | `restore` | Restore an alert from the trash |
+| POST | `/api/ws/{workspace}/alerts/{id}/run` | `run_now` | Run an alert now |
+| GET | `/api/ws/{workspace}/alerts/{id}/runs` | `runs` | List an alert's runs |
+| POST | `/api/ws/{workspace}/alerts/{id}/trash` | `trash` | Move an alert to the trash |
+| GET | `/api/ws/{workspace}/notifications/slack` | `slack_get` | Get the Slack notification settings |
+| PUT | `/api/ws/{workspace}/notifications/slack` | `slack_put` | Save the Slack notification settings |
+| DELETE | `/api/ws/{workspace}/notifications/slack` | `slack_delete` | Remove the Slack notification settings |
+| GET | `/api/ws/{workspace}/notifications/smtp` | `smtp_get` | Get the email (SMTP) notification settings |
+| PUT | `/api/ws/{workspace}/notifications/smtp` | `smtp_put` | Save the email (SMTP) notification settings |
+| DELETE | `/api/ws/{workspace}/notifications/smtp` | `smtp_delete` | Remove the email (SMTP) notification settings |
+| POST | `/api/ws/{workspace}/notifications/smtp/test` | `smtp_test` | Send a test email |
 
 ## GET `/api/render/payload`
 
 Operation id: `render_payload`. Auth: Session cookie.
 
-The print page's ONE request.
+Get the data for a rendered page
 
 Deliberately token-only: there is no `WsContext` extractor here, so an ordinary session cookie authenticates nothing on this route — widening it to sessions would make it a second, unaudited read path for any chart or dashboard.
 
@@ -61,6 +61,8 @@ Deliberately token-only: there is no `WsContext` extractor here, so an ordinary 
 ## GET `/api/ws/{workspace}/alerts`
 
 Operation id: `list`. Auth: Session cookie.
+
+List alerts
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -96,6 +98,8 @@ Operation id: `list`. Auth: Session cookie.
 ## POST `/api/ws/{workspace}/alerts`
 
 Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Create an alert
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -186,6 +190,8 @@ Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `detail`. Auth: Session cookie.
 
+Get an alert
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug. |
@@ -241,6 +247,8 @@ Operation id: `detail`. Auth: Session cookie.
 ## PUT `/api/ws/{workspace}/alerts/{id}`
 
 Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Update an alert
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -332,6 +340,8 @@ Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `remove`. Auth: Session cookie and `X-Egret-CSRF` header.
 
+Delete an alert
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug. |
@@ -346,6 +356,8 @@ Operation id: `remove`. Auth: Session cookie and `X-Egret-CSRF` header.
 ## PUT `/api/ws/{workspace}/alerts/{id}/active`
 
 Operation id: `set_active`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Activate or pause an alert
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -389,7 +401,7 @@ Operation id: `set_active`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header.
 
-A bookmark is the CALLER's own, so it needs no `alert:manage` — a viewer may star what they can READ, which is now a permission that exists and is therefore checked rather than described.
+Bookmark an alert
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -413,6 +425,8 @@ A bookmark is the CALLER's own, so it needs no `alert:manage` — a viewer may s
 
 Operation id: `bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` header.
 
+Remove an alert bookmark
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug. |
@@ -434,6 +448,8 @@ Operation id: `bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` header.
 ## PATCH `/api/ws/{workspace}/alerts/{id}/folder`
 
 Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Needs alert:manage.
+
+Move an alert to a folder
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -465,6 +481,8 @@ Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 
 Operation id: `restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Needs alert:manage.
 
+Restore an alert from the trash
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug. |
@@ -489,7 +507,7 @@ Operation id: `restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidd
 
 Operation id: `run_now`. Auth: Session cookie and `X-Egret-CSRF` header.
 
-Run one schedule immediately (P5's "Run now"). Goes through the exact same `AutomationRunner::run_now` the tick's own claim loop calls `evaluate_and_deliver` through — see that function's doc comment for why a manual run is not a second evaluator and does not bypass the grace period. Returns the run-log row it just wrote, so the caller can show the result without a second request.
+Run an alert now
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -518,6 +536,8 @@ Run one schedule immediately (P5's "Run now"). Goes through the exact same `Auto
 
 Operation id: `runs`. Auth: Session cookie.
 
+List an alert's runs
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug. |
@@ -544,7 +564,7 @@ Operation id: `runs`. Auth: Session cookie.
 
 Operation id: `trash`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Needs alert:manage.
 
-Move to the trash (soft delete), so the list keeps a Restore path and the scheduler stops claiming it — `deleted_at IS NULL` is part of the claim predicate, not merely a display filter.
+Move an alert to the trash
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -570,7 +590,7 @@ Move to the trash (soft delete), so the list keeps a Restore path and the schedu
 
 Operation id: `slack_get`. Auth: Session cookie.
 
-The workspace's Slack app.
+Get the Slack notification settings
 
 Gated on `SMTP_MANAGE` — the same permission as the relay, and for the same reason: a bot token is workspace administration, not alert authoring. An editor who may write a schedule still may not swap the credential every schedule posts with.
 
@@ -594,6 +614,8 @@ Gated on `SMTP_MANAGE` — the same permission as the relay, and for the same re
 ## PUT `/api/ws/{workspace}/notifications/slack`
 
 Operation id: `slack_put`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Save the Slack notification settings
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -622,6 +644,8 @@ Operation id: `slack_put`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `slack_delete`. Auth: Session cookie and `X-Egret-CSRF` header.
 
+Remove the Slack notification settings
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug. |
@@ -639,6 +663,8 @@ Operation id: `slack_delete`. Auth: Session cookie and `X-Egret-CSRF` header.
 ## GET `/api/ws/{workspace}/notifications/smtp`
 
 Operation id: `smtp_get`. Auth: Session cookie.
+
+Get the email (SMTP) notification settings
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -665,6 +691,8 @@ Operation id: `smtp_get`. Auth: Session cookie.
 ## PUT `/api/ws/{workspace}/notifications/smtp`
 
 Operation id: `smtp_put`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Save the email (SMTP) notification settings
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -703,6 +731,8 @@ Operation id: `smtp_put`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `smtp_delete`. Auth: Session cookie and `X-Egret-CSRF` header.
 
+Remove the email (SMTP) notification settings
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug. |
@@ -715,7 +745,7 @@ Operation id: `smtp_delete`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `smtp_test`. Auth: Session cookie and `X-Egret-CSRF` header.
 
-Send a probe message.
+Send a test email
 
 This endpoint is the whole reason the settings page is trustworthy: "configured" and "configured correctly" are otherwise indistinguishable until an alert fires at 3am and silently does not arrive. The relay's own error text is returned verbatim, because "authentication failed" and "connection refused" send the operator to different places.
 

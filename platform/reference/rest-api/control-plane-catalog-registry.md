@@ -12,24 +12,26 @@ This page lists 14 endpoints (OpenAPI tag `control-plane-catalog-registry`). It 
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/control-plane/catalogs` | `list_registry_catalogs` |  |
-| POST | `/api/control-plane/catalogs` | `create_registry_catalog` |  |
-| GET | `/api/control-plane/catalogs/{id}` | `get_registry_catalog` |  |
-| PUT | `/api/control-plane/catalogs/{id}` | `update_registry_catalog` |  |
-| DELETE | `/api/control-plane/catalogs/{id}` | `delete_registry_catalog` |  |
-| POST | `/api/control-plane/catalogs/{id}/engines/{engine_id}` | `registry_attach_catalog` |  |
-| DELETE | `/api/control-plane/catalogs/{id}/engines/{engine_id}` | `detach_catalog` |  |
-| GET | `/api/control-plane/catalogs/{id}/impact` | `catalog_impact` |  |
-| POST | `/api/control-plane/catalogs/{id}/reapply` | `reapply_registry_catalog` |  |
-| POST | `/api/control-plane/catalogs/{id}/test` | `test_registry_catalog` |  |
-| GET | `/api/control-plane/catalogs/{id}/workspaces` | `list_catalog_workspaces` |  |
-| PUT | `/api/control-plane/catalogs/{id}/workspaces` | `set_catalog_workspaces` |  |
-| POST | `/api/control-plane/engines/{id}/catalogs/{cid}` | `attach_catalog` |  |
-| POST | `/api/control-plane/engines/{id}/catalogs/{cid}/apply` | `retry_catalog_apply` |  |
+| GET | `/api/control-plane/catalogs` | `list_registry_catalogs` | List registry catalogs |
+| POST | `/api/control-plane/catalogs` | `create_registry_catalog` | Create registry catalog |
+| GET | `/api/control-plane/catalogs/{id}` | `get_registry_catalog` | Get registry catalog |
+| PUT | `/api/control-plane/catalogs/{id}` | `update_registry_catalog` | Update registry catalog |
+| DELETE | `/api/control-plane/catalogs/{id}` | `delete_registry_catalog` | Delete registry catalog |
+| POST | `/api/control-plane/catalogs/{id}/engines/{engine_id}` | `registry_attach_catalog` | Attach a registry catalog to an engine |
+| DELETE | `/api/control-plane/catalogs/{id}/engines/{engine_id}` | `detach_catalog` | Detach a registry catalog from an engine |
+| GET | `/api/control-plane/catalogs/{id}/impact` | `catalog_impact` | Preview the impact of changing a registry catalog |
+| POST | `/api/control-plane/catalogs/{id}/reapply` | `reapply_registry_catalog` | Reapply registry catalog |
+| POST | `/api/control-plane/catalogs/{id}/test` | `test_registry_catalog` | Test registry catalog |
+| GET | `/api/control-plane/catalogs/{id}/workspaces` | `list_catalog_workspaces` | List catalog workspaces |
+| PUT | `/api/control-plane/catalogs/{id}/workspaces` | `set_catalog_workspaces` | Set catalog workspaces |
+| POST | `/api/control-plane/engines/{id}/catalogs/{cid}` | `attach_catalog` | Attach a catalog to an engine |
+| POST | `/api/control-plane/engines/{id}/catalogs/{cid}/apply` | `retry_catalog_apply` | Retry applying a catalog to an engine |
 
 ## GET `/api/control-plane/catalogs`
 
 Operation id: `list_registry_catalogs`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
+
+List registry catalogs
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -63,6 +65,8 @@ Operation id: `list_registry_catalogs`. Auth: Session cookie. Forbidden (403): M
 ## POST `/api/control-plane/catalogs`
 
 Operation id: `create_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:create permission.
+
+Create registry catalog
 
 **Request body (application/json)**: `CreateRegistryCatalogBody`
 
@@ -104,6 +108,8 @@ Operation id: `create_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF`
 
 Operation id: `get_registry_catalog`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+Get registry catalog
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Registry catalog id |
@@ -137,6 +143,8 @@ Operation id: `get_registry_catalog`. Auth: Session cookie. Forbidden (403): Mis
 
 Operation id: `update_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
 
+Update registry catalog
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Registry catalog id |
@@ -169,6 +177,8 @@ Operation id: `update_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF`
 
 Operation id: `delete_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:delete permission.
 
+Delete registry catalog
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Registry catalog id |
@@ -185,6 +195,8 @@ Operation id: `delete_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF`
 ## POST `/api/control-plane/catalogs/{id}/engines/{engine_id}`
 
 Operation id: `registry_attach_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
+
+Attach a registry catalog to an engine
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -219,6 +231,8 @@ Operation id: `registry_attach_catalog`. Auth: Session cookie and `X-Egret-CSRF`
 
 Operation id: `detach_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
 
+Detach a registry catalog from an engine
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Registry catalog id |
@@ -238,6 +252,8 @@ Operation id: `detach_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. 
 ## GET `/api/control-plane/catalogs/{id}/impact`
 
 Operation id: `catalog_impact`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
+
+Preview the impact of changing a registry catalog
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -260,6 +276,8 @@ Operation id: `catalog_impact`. Auth: Session cookie. Forbidden (403): Missing c
 ## POST `/api/control-plane/catalogs/{id}/reapply`
 
 Operation id: `reapply_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
+
+Reapply registry catalog
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -285,6 +303,8 @@ Operation id: `reapply_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF
 ## POST `/api/control-plane/catalogs/{id}/test`
 
 Operation id: `test_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:read permission.
+
+Test registry catalog
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -314,6 +334,8 @@ Operation id: `test_registry_catalog`. Auth: Session cookie and `X-Egret-CSRF` h
 
 Operation id: `list_catalog_workspaces`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+List catalog workspaces
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Registry catalog id |
@@ -338,6 +360,8 @@ Operation id: `list_catalog_workspaces`. Auth: Session cookie. Forbidden (403): 
 ## PUT `/api/control-plane/catalogs/{id}/workspaces`
 
 Operation id: `set_catalog_workspaces`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
+
+Set catalog workspaces
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -369,6 +393,8 @@ Operation id: `set_catalog_workspaces`. Auth: Session cookie and `X-Egret-CSRF` 
 ## POST `/api/control-plane/engines/{id}/catalogs/{cid}`
 
 Operation id: `attach_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing engine:update permission.
+
+Attach a catalog to an engine
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -402,6 +428,8 @@ Operation id: `attach_catalog`. Auth: Session cookie and `X-Egret-CSRF` header. 
 ## POST `/api/control-plane/engines/{id}/catalogs/{cid}/apply`
 
 Operation id: `retry_catalog_apply`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
+
+Retry applying a catalog to an engine
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

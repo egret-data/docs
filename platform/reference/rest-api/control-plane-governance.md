@@ -12,23 +12,23 @@ This page lists 11 endpoints (OpenAPI tag `control-plane-governance`). It is gen
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/control-plane/classifications/{id}/handwritten` | `tag_handwritten` | Hand-written tag policies of a classification. |
-| GET | `/api/control-plane/classifications/{id}/usage` | `tag_usage` | Where a classification is used. |
-| GET | `/api/control-plane/governance/attention` | `attention` | What needs attention in governance, per the reader's permissions. |
-| GET | `/api/control-plane/governance/browse/{catalog_id}` | `browse` |  |
-| GET | `/api/control-plane/governance/catalogs` | `list_catalogs` | `GET /governance/catalogs`: every registry catalog, by name, for the Governance Data tree. |
-| GET | `/api/control-plane/governance/changes` | `changes` | Recent governance changes, newest first. |
-| GET | `/api/control-plane/governance/engines/{id}/plugin` | `engine_plugin` | What the Ranger plugins of an engine's profile report downloading. |
-| GET | `/api/control-plane/governance/lineage/{catalog_id}` | `object_lineage` |  |
-| GET | `/api/control-plane/governance/objects/{catalog_id}/handwritten` | `object_handwritten` | Hand-written policies that reach a Data object. |
-| GET | `/api/control-plane/governance/principals/{kind}/{id}/handwritten` | `principal_handwritten` | Hand-written policies that name a principal. |
-| GET | `/api/control-plane/governance/tags/{catalog_id}` | `object_tags` |  |
+| GET | `/api/control-plane/classifications/{id}/handwritten` | `tag_handwritten` | List hand-written tag policies of a classification |
+| GET | `/api/control-plane/classifications/{id}/usage` | `tag_usage` | Show where a classification is used |
+| GET | `/api/control-plane/governance/attention` | `attention` | List what needs attention in governance |
+| GET | `/api/control-plane/governance/browse/{catalog_id}` | `browse` | Browse a catalog in the governance tree |
+| GET | `/api/control-plane/governance/catalogs` | `list_catalogs` | List catalogs for the governance tree |
+| GET | `/api/control-plane/governance/changes` | `changes` | List recent governance changes |
+| GET | `/api/control-plane/governance/engines/{id}/plugin` | `engine_plugin` | Show what an engine's Ranger plugins report |
+| GET | `/api/control-plane/governance/lineage/{catalog_id}` | `object_lineage` | Get lineage of a catalog object |
+| GET | `/api/control-plane/governance/objects/{catalog_id}/handwritten` | `object_handwritten` | List hand-written policies that reach an object |
+| GET | `/api/control-plane/governance/principals/{kind}/{id}/handwritten` | `principal_handwritten` | List hand-written policies that name a principal |
+| GET | `/api/control-plane/governance/tags/{catalog_id}` | `object_tags` | List tags on a catalog object |
 
 ## GET `/api/control-plane/classifications/{id}/handwritten`
 
 Operation id: `tag_handwritten`. Auth: Session cookie. Forbidden (403): Lacks policy:read.
 
-Hand-written tag policies of a classification.
+List hand-written tag policies of a classification
 
 Every hand-written (operator) policy of every usable tag service whose tag resource matches this classification's NAME through the tag service-def's matcher (wildcards yes, case folding no), with the Trino profiles and engines that download it. Classification names are unique ignoring case (migration 0207), so no other classification shares the name. `no_tag_service` when no Trino profile has a tag service. Requires policy:read.
 
@@ -57,7 +57,7 @@ Every hand-written (operator) policy of every usable tag service whose tag resou
 
 Operation id: `tag_usage`. Auth: Session cookie. Forbidden (403): Lacks both tag:read and policy:read.
 
-Where a classification is used.
+Show where a classification is used
 
 The tables and columns of egret catalogs carrying the classification (grouped by table; assignments in a warehouse no catalog names are counted as `orphaned`), and the BI objects carrying it: each is checked with the caller's read permission, in workspace, kind, id order, up to 500 per request; readable ones are listed, unreadable ones only counted (no name, no workspace), the rest reported as `remaining`, and assignments to deleted objects counted. Each table of an embedded catalog says whether the catalog has it (`state`: live, dropped or missing) and which of its tagged columns it lacks, with the column's likely new name (`missingColumns`). Requires tag:read or policy:read.
 
@@ -85,7 +85,7 @@ The tables and columns of egret catalogs carrying the classification (grouped by
 
 Operation id: `attention`. Auth: Session cookie. Forbidden (403): Holds neither policy:read nor tag:read.
 
-What needs attention in governance, per the reader's permissions.
+List what needs attention in governance
 
 Findings computed from egret's own records, each only for a reader holding its source's permissions; the rest are listed in `notChecked`. A source that fails is reported as a `source_unavailable` finding and the others still answer. Counts the reader may not read are `null`.
 
@@ -108,6 +108,8 @@ Findings computed from egret's own records, each only for a reader holding its s
 ## GET `/api/control-plane/governance/browse/{catalog_id}`
 
 Operation id: `browse`. Auth: Session cookie. Forbidden (403): Missing policy:read and tag:read permission.
+
+Browse a catalog in the governance tree
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -138,7 +140,7 @@ Operation id: `browse`. Auth: Session cookie. Forbidden (403): Missing policy:re
 
 Operation id: `list_catalogs`. Auth: Session cookie. Forbidden (403): Missing policy:read and tag:read permission.
 
-`GET /governance/catalogs`: every registry catalog, by name, for the Governance Data tree. Gated like browse, on `policy:read` OR `tag:read`, so a steward who cannot read the catalog registry (`catalog_registry:read`) can still pick a catalog to browse.
+List catalogs for the governance tree
 
 **Response 200 (application/json)**: array of `GovernanceCatalog`
 
@@ -164,7 +166,7 @@ Operation id: `list_catalogs`. Auth: Session cookie. Forbidden (403): Missing po
 
 Operation id: `changes`. Auth: Session cookie. Forbidden (403): Holds neither policy:read nor tag:read.
 
-Recent governance changes, newest first.
+List recent governance changes
 
 Governance events, newest first: grant, rule, hand-written policy, migration and compile changes and role assignments for a `policy:read` reader; clearance changes and catalog-column tags for a `tag:read` reader; user deletes for a reader who also holds `user:read`; catalog-grant moves and removals for a reader who also holds `catalog_registry:read`. Recorded from the version that introduced this feed on; role assignments and catalog tags are best-effort (recorded after commit).
 
@@ -193,9 +195,9 @@ Governance events, newest first: grant, rule, hand-written policy, migration and
 
 Operation id: `engine_plugin`. Auth: Session cookie. Forbidden (403): Lacks policy:read or engine:read.
 
-What the Ranger plugins of an engine's profile report downloading.
+Show what an engine's Ranger plugins report
 
-The plugin download ledger of the engine's policy profile, judged by the same rules as the Governance Overview's plugin findings. Records what plugins report holding. Requires policy:read and engine:read.
+The plugin download ledger of the engine's enforcement point, judged by the same rules as the Governance Overview's plugin findings. Records what plugins report holding. Requires policy:read and engine:read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -226,6 +228,8 @@ The plugin download ledger of the engine's policy profile, judged by the same ru
 
 Operation id: `object_lineage`. Auth: Session cookie. Forbidden (403): Missing policy:read and tag:read permission.
 
+Get lineage of a catalog object
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `catalog_id` | path | string (uuid) | yes | Registry catalog id |
@@ -255,9 +259,9 @@ Operation id: `object_lineage`. Auth: Session cookie. Forbidden (403): Missing p
 
 Operation id: `object_handwritten`. Auth: Session cookie. Forbidden (403): Lacks policy:read.
 
-Hand-written policies that reach a Data object.
+List hand-written policies that reach an object
 
-Every hand-written (operator) Ranger policy of the profiles whose engines reach the catalog, and of their tag services, that reaches the object: `applies` (the policy names this object, or it and everything below it), `part` (it names something below), `parent` (it names a parent only, which engines do not apply to this object's data) or `unknown` (the body cannot be read). A resource match, not an access decision. egret-seeded policies are counted per profile. External engines are read from the database only. Requires policy:read.
+Every hand-written (operator) Ranger policy of the enforcement points whose engines reach the catalog, and of their tag services, that reaches the object: `applies` (the policy names this object, or it and everything below it), `part` (it names something below), `parent` (it names a parent only, which engines do not apply to this object's data) or `unknown` (the body cannot be read). A resource match, not an access decision. egret-seeded policies are counted per profile. External engines are read from the database only. Requires policy:read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -291,9 +295,9 @@ Every hand-written (operator) Ranger policy of the profiles whose engines reach 
 
 Operation id: `principal_handwritten`. Auth: Session cookie. Forbidden (403): Lacks policy:read.
 
-Hand-written policies that name a principal.
+List hand-written policies that name a principal
 
-Every hand-written (operator) Ranger policy, in every profile and tag service, with an item naming the principal: a user's username (`direct`), or a group or role the user holds (`group` / `role`, with `onEngines: false`: engines resolve no groups or roles, so such an item reaches nobody there). Items naming `public` or `\{USER\}` are reported under `everyone`, never attributed. A user with no username is `no_username` with only the `everyone` policies. Requires policy:read.
+Every hand-written (operator) Ranger policy, in every enforcement point and tag service, with an item naming the principal: a user's username (`direct`), or a group or role the user holds (`group` / `role`, with `onEngines: false`: engines resolve no groups or roles, so such an item reaches nobody there). Items naming `public` or `\{USER\}` are reported under `everyone`, never attributed. A user with no username is `no_username` with only the `everyone` policies. Requires policy:read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -322,6 +326,8 @@ Every hand-written (operator) Ranger policy, in every profile and tag service, w
 ## GET `/api/control-plane/governance/tags/{catalog_id}`
 
 Operation id: `object_tags`. Auth: Session cookie. Forbidden (403): Missing policy:read and tag:read permission.
+
+List tags on a catalog object
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

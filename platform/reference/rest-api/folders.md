@@ -12,14 +12,16 @@ This page lists 4 endpoints (OpenAPI tag `folders`). It is generated from `opena
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/folders/{kind}` | `folders_list` |  |
-| POST | `/api/ws/{workspace}/folders/{kind}` | `folders_create` |  |
-| PATCH | `/api/ws/{workspace}/folders/{kind}/{id}` | `folders_rename` |  |
-| DELETE | `/api/ws/{workspace}/folders/{kind}/{id}` | `folders_delete` |  |
+| GET | `/api/ws/{workspace}/folders/{kind}` | `folders_list` | List folders |
+| POST | `/api/ws/{workspace}/folders/{kind}` | `folders_create` | Create a folder |
+| PATCH | `/api/ws/{workspace}/folders/{kind}/{id}` | `folders_rename` | Rename a folder |
+| DELETE | `/api/ws/{workspace}/folders/{kind}/{id}` | `folders_delete` | Delete a folder |
 
 ## GET `/api/ws/{workspace}/folders/{kind}`
 
 Operation id: `folders_list`. Auth: Session cookie. Forbidden (403): Missing the entity kind's read permission.
+
+List folders
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -45,6 +47,8 @@ Operation id: `folders_list`. Auth: Session cookie. Forbidden (403): Missing the
 ## POST `/api/ws/{workspace}/folders/{kind}`
 
 Operation id: `folders_create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing the entity kind's manage permission.
+
+Create a folder
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -77,6 +81,8 @@ Operation id: `folders_create`. Auth: Session cookie and `X-Egret-CSRF` header. 
 
 Operation id: `folders_rename`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing the entity kind's manage permission.
 
+Rename a folder
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -108,6 +114,8 @@ Operation id: `folders_rename`. Auth: Session cookie and `X-Egret-CSRF` header. 
 ## DELETE `/api/ws/{workspace}/folders/{kind}/{id}`
 
 Operation id: `folders_delete`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing the entity kind's manage permission.
+
+Delete a folder
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

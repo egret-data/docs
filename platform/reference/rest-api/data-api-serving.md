@@ -13,8 +13,8 @@ This page lists 3 endpoints (OpenAPI tag `data-api-serving`). It is generated fr
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
 | GET | `/data-api/v1/{ws}` | `serve_contract` | Fetch this service account's own API contract |
-| GET | `/data-api/v1/{ws}/{path}` | `serve_get` |  |
-| POST | `/data-api/v1/{ws}/{path}` | `serve_post` |  |
+| GET | `/data-api/v1/{ws}/{path}` | `serve_get` | Call a published Data API endpoint (GET) |
+| POST | `/data-api/v1/{ws}/{path}` | `serve_post` | Call a published Data API endpoint (POST) |
 
 ## GET `/data-api/v1/{ws}`
 
@@ -44,6 +44,8 @@ Returns an OpenAPI 3.0.3 document describing every published endpoint THIS servi
 ## GET `/data-api/v1/{ws}/{path}`
 
 Operation id: `serve_get`. Auth: Bearer token (a `data-api` JWT from `POST /oauth/token`). Forbidden (403): `data_access_denied` — the engine refused this service account the underlying data, either because it lacks a data permission (a Ranger grant, say) or because its engine credential is bad or expired; one code, because the two recognitions available (Trino's typed 401/403 from the coordinator, and every other engine failure matched on its own message) cannot tell those causes apart. `not_granted` — egret refused the call because the service account holds no invoke grant on this endpoint.
+
+Call a published Data API endpoint (GET)
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -78,6 +80,8 @@ Operation id: `serve_get`. Auth: Bearer token (a `data-api` JWT from `POST /oaut
 ## POST `/data-api/v1/{ws}/{path}`
 
 Operation id: `serve_post`. Auth: Bearer token (a `data-api` JWT from `POST /oauth/token`). Forbidden (403): `data_access_denied` — the engine refused this service account the underlying data, either because it lacks a data permission (a Ranger grant, say) or because its engine credential is bad or expired; one code, because the two recognitions available (Trino's typed 401/403 from the coordinator, and every other engine failure matched on its own message) cannot tell those causes apart. `not_granted` — egret refused the call because the service account holds no invoke grant on this endpoint.
+
+Call a published Data API endpoint (POST)
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

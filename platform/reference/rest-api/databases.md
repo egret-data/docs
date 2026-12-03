@@ -12,19 +12,21 @@ This page lists 9 endpoints (OpenAPI tag `databases`). It is generated from `ope
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/databases` | `list` |  |
-| POST | `/api/ws/{workspace}/databases` | `create` |  |
-| POST | `/api/ws/{workspace}/databases/test` | `test_unsaved` |  |
-| GET | `/api/ws/{workspace}/databases/{id}` | `detail` |  |
-| PUT | `/api/ws/{workspace}/databases/{id}` | `update` |  |
-| DELETE | `/api/ws/{workspace}/databases/{id}` | `remove` |  |
-| POST | `/api/ws/{workspace}/databases/{id}/test` | `test_saved` |  |
-| GET | `/api/ws/{workspace}/engines` | `list_engines` |  |
-| GET | `/api/ws/{workspace}/engines/{engine_id}` | `engine_detail` |  |
+| GET | `/api/ws/{workspace}/databases` | `list` | List databases |
+| POST | `/api/ws/{workspace}/databases` | `create` | Create a database connection |
+| POST | `/api/ws/{workspace}/databases/test` | `test_unsaved` | Test an unsaved database connection |
+| GET | `/api/ws/{workspace}/databases/{id}` | `detail` | Get a database connection |
+| PUT | `/api/ws/{workspace}/databases/{id}` | `update` | Update a database connection |
+| DELETE | `/api/ws/{workspace}/databases/{id}` | `remove` | Delete a database connection |
+| POST | `/api/ws/{workspace}/databases/{id}/test` | `test_saved` | Test a saved database connection |
+| GET | `/api/ws/{workspace}/engines` | `list_engines` | List engines available to the workspace |
+| GET | `/api/ws/{workspace}/engines/{engine_id}` | `engine_detail` | Get an engine available to the workspace |
 
 ## GET `/api/ws/{workspace}/databases`
 
 Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing workspace permission.
+
+List databases
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -42,6 +44,8 @@ Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing workspace p
 ## POST `/api/ws/{workspace}/databases`
 
 Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
+
+Create a database connection
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -89,6 +93,8 @@ Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `test_unsaved`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
 
+Test an unsaved database connection
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -123,6 +129,8 @@ Operation id: `test_unsaved`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `detail`. Auth: Session cookie. Forbidden (403): Missing workspace permission.
 
+Get a database connection
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -156,6 +164,8 @@ Operation id: `detail`. Auth: Session cookie. Forbidden (403): Missing workspace
 ## PUT `/api/ws/{workspace}/databases/{id}`
 
 Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
+
+Update a database connection
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -206,6 +216,8 @@ Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
 
+Delete a database connection
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -229,6 +241,8 @@ Operation id: `remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 ## POST `/api/ws/{workspace}/databases/{id}/test`
 
 Operation id: `test_saved`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workspace permission.
+
+Test a saved database connection
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -256,6 +270,8 @@ Operation id: `test_saved`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 
 Operation id: `list_engines`. Auth: Session cookie. Forbidden (403): Missing workspace permission.
 
+List engines available to the workspace
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -279,6 +295,8 @@ Operation id: `list_engines`. Auth: Session cookie. Forbidden (403): Missing wor
 ## GET `/api/ws/{workspace}/engines/{engine_id}`
 
 Operation id: `engine_detail`. Auth: Session cookie. Forbidden (403): Missing workspace permission.
+
+Get an engine available to the workspace
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

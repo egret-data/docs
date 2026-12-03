@@ -8,44 +8,53 @@ description: REST endpoints in the control-plane-catalog group.
 
 Embedded-catalog warehouse management: warehouses, catalog roles/grants/clients, browse, and admin ops.
 
-This page lists 30 endpoints (OpenAPI tag `control-plane-catalog`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 37 endpoints (OpenAPI tag `control-plane-catalog`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| DELETE | `/api/control-plane/clients/{id}` | `revoke_client` |  |
-| DELETE | `/api/control-plane/grants/{grant_id}` | `revoke_grant` |  |
-| DELETE | `/api/control-plane/roles/{role_id}` | `delete_role` |  |
-| GET | `/api/control-plane/roles/{role_id}/grants` | `list_grants` |  |
-| POST | `/api/control-plane/roles/{role_id}/grants` | `add_grant` |  |
-| GET | `/api/control-plane/warehouses` | `list_warehouses` |  |
-| POST | `/api/control-plane/warehouses` | `create_warehouse` |  |
-| GET | `/api/control-plane/warehouses/{id}` | `get_warehouse` |  |
-| DELETE | `/api/control-plane/warehouses/{id}` | `delete_warehouse` |  |
-| GET | `/api/control-plane/warehouses/{id}/clients` | `list_clients` |  |
-| POST | `/api/control-plane/warehouses/{id}/clients` | `create_client` |  |
-| GET | `/api/control-plane/warehouses/{id}/config` | `warehouse_config` |  |
-| PUT | `/api/control-plane/warehouses/{id}/delete-profile` | `set_delete_profile_route` |  |
-| GET | `/api/control-plane/warehouses/{id}/deleted-tabulars` | `browse_deleted` |  |
-| PUT | `/api/control-plane/warehouses/{id}/format-policy` | `set_format_policy` |  |
-| GET | `/api/control-plane/warehouses/{id}/namespaces` | `browse_namespaces` |  |
-| GET | `/api/control-plane/warehouses/{id}/namespaces/{ns}/tables` | `browse_tables` |  |
-| GET | `/api/control-plane/warehouses/{id}/namespaces/{ns}/tables/{table}` | `browse_schema` |  |
-| GET | `/api/control-plane/warehouses/{id}/namespaces/{ns}/views/{view}` | `browse_view` |  |
-| PUT | `/api/control-plane/warehouses/{id}/protection` | `set_protection` |  |
-| GET | `/api/control-plane/warehouses/{id}/roles` | `list_roles` |  |
-| POST | `/api/control-plane/warehouses/{id}/roles` | `create_role` |  |
-| GET | `/api/control-plane/warehouses/{id}/search` | `search_tabulars` |  |
-| PUT | `/api/control-plane/warehouses/{id}/status` | `set_warehouse_status` |  |
-| PUT | `/api/control-plane/warehouses/{id}/storage-credential` | `rotate_credential` |  |
-| GET | `/api/control-plane/warehouses/{id}/tasks` | `list_tasks` |  |
-| POST | `/api/control-plane/warehouses/{id}/undrop` | `undrop_tabular` |  |
-| GET | `/api/control-plane/warehouses/{warehouse_id}/resource-tags` | `list_resource_tags` |  |
-| PUT | `/api/control-plane/warehouses/{warehouse_id}/resource-tags` | `assign_resource_tag` |  |
-| DELETE | `/api/control-plane/warehouses/{warehouse_id}/resource-tags` | `unassign_resource_tag` |  |
+| DELETE | `/api/control-plane/clients/{id}` | `revoke_client` | Revoke a warehouse client |
+| DELETE | `/api/control-plane/grants/{grant_id}` | `revoke_grant` | Revoke a warehouse grant |
+| POST | `/api/control-plane/perm/catalog-migrate/{catalog}/finalize` | `catalog_migrate_finalize` | Finalize a catalog's move to the unified permission store |
+| POST | `/api/control-plane/perm/catalog-migrate/{catalog}/plan` | `catalog_migrate_plan` | Plan a catalog's move to the unified permission store |
+| POST | `/api/control-plane/perm/catalog-migrate/{catalog}/switch` | `catalog_migrate_switch` | Switch a catalog to the unified permission store |
+| POST | `/api/control-plane/perm/catalog-migrate/{catalog}/undo` | `catalog_migrate_undo` | Undo a catalog's move to the unified permission store |
+| POST | `/api/control-plane/perm/iceberg-rest/{catalog}/plan` | `iceberg_rest_plan` | Preview rule enforcement on a catalog |
+| POST | `/api/control-plane/perm/iceberg-rest/{catalog}/switch` | `iceberg_rest_switch` | Enable rule enforcement on a catalog |
+| POST | `/api/control-plane/perm/iceberg-rest/{catalog}/undo` | `iceberg_rest_undo` | Disable rule enforcement on a catalog |
+| DELETE | `/api/control-plane/roles/{role_id}` | `delete_role` | Delete a warehouse role |
+| GET | `/api/control-plane/roles/{role_id}/grants` | `list_grants` | List a warehouse role's grants |
+| POST | `/api/control-plane/roles/{role_id}/grants` | `add_grant` | Add a grant to a warehouse role |
+| GET | `/api/control-plane/warehouses` | `list_warehouses` | List warehouses |
+| POST | `/api/control-plane/warehouses` | `create_warehouse` | Create warehouse |
+| GET | `/api/control-plane/warehouses/{id}` | `get_warehouse` | Get warehouse |
+| DELETE | `/api/control-plane/warehouses/{id}` | `delete_warehouse` | Delete warehouse |
+| GET | `/api/control-plane/warehouses/{id}/clients` | `list_clients` | List a warehouse's clients |
+| POST | `/api/control-plane/warehouses/{id}/clients` | `create_client` | Create a warehouse client |
+| GET | `/api/control-plane/warehouses/{id}/config` | `warehouse_config` | Get a warehouse's configuration |
+| PUT | `/api/control-plane/warehouses/{id}/delete-profile` | `set_delete_profile_route` | Set a warehouse's soft-delete profile |
+| GET | `/api/control-plane/warehouses/{id}/deleted-tabulars` | `browse_deleted` | List deleted tables and views |
+| PUT | `/api/control-plane/warehouses/{id}/format-policy` | `set_format_policy` | Set a warehouse's table format policy |
+| GET | `/api/control-plane/warehouses/{id}/namespaces` | `browse_namespaces` | List a warehouse's namespaces |
+| GET | `/api/control-plane/warehouses/{id}/namespaces/{ns}/tables` | `browse_tables` | List tables in a namespace |
+| GET | `/api/control-plane/warehouses/{id}/namespaces/{ns}/tables/{table}` | `browse_schema` | Get a table's schema |
+| GET | `/api/control-plane/warehouses/{id}/namespaces/{ns}/views/{view}` | `browse_view` | Get a view's definition |
+| PUT | `/api/control-plane/warehouses/{id}/protection` | `set_protection` | Set a warehouse's protection |
+| GET | `/api/control-plane/warehouses/{id}/roles` | `list_roles` | List a warehouse's roles |
+| POST | `/api/control-plane/warehouses/{id}/roles` | `create_role` | Create a warehouse role |
+| GET | `/api/control-plane/warehouses/{id}/search` | `search_tabulars` | Search a warehouse's tables and views |
+| PUT | `/api/control-plane/warehouses/{id}/status` | `set_warehouse_status` | Set a warehouse's status |
+| PUT | `/api/control-plane/warehouses/{id}/storage-credential` | `rotate_credential` | Rotate a warehouse's storage credential |
+| GET | `/api/control-plane/warehouses/{id}/tasks` | `list_tasks` | List a warehouse's background tasks |
+| POST | `/api/control-plane/warehouses/{id}/undrop` | `undrop_tabular` | Restore a deleted table or view |
+| GET | `/api/control-plane/warehouses/{warehouse_id}/resource-tags` | `list_resource_tags` | List tags on a warehouse's objects |
+| PUT | `/api/control-plane/warehouses/{warehouse_id}/resource-tags` | `assign_resource_tag` | Assign a tag to a warehouse object |
+| DELETE | `/api/control-plane/warehouses/{warehouse_id}/resource-tags` | `unassign_resource_tag` | Remove a tag from a warehouse object |
 
 ## DELETE `/api/control-plane/clients/{id}`
 
 Operation id: `revoke_client`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:delete permission.
+
+Revoke a warehouse client
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -62,6 +71,8 @@ Operation id: `revoke_client`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Operation id: `revoke_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:delete permission.
 
+Revoke a warehouse grant
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `grant_id` | path | string (uuid) | yes | Grant id |
@@ -73,9 +84,189 @@ Operation id: `revoke_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 | 403 | Missing catalog_registry:delete permission |
 | 500 | Internal error |
 
+## POST `/api/control-plane/perm/catalog-migrate/{catalog}/finalize`
+
+Operation id: `catalog_migrate_finalize`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a platform admin.
+
+Finalize a catalog's move to the unified permission store
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `catalog` | path | string (uuid) | yes | Registry catalog id |
+
+**Response 200 (application/json)**: `FinalizeSummary`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `catalogId` | string (uuid) | yes |  |
+| `clientsDetached` | integer (int64) | yes | Clients whose `catalog_role_id` was NULLed (the clients themselves survive). |
+| `grantsDropped` | integer (int64) | yes | `catalog.catalog_grants` rows dropped for the warehouse. |
+| `rolesDropped` | integer (int64) | yes | `catalog.catalog_roles` rows dropped for the warehouse. |
+
+| Status | Meaning |
+|---|---|
+| 200 | Finalized; what was removed |
+| 401 | Not authenticated |
+| 403 | Not a platform admin |
+| 404 | No such registry catalog |
+| 409 | Nothing changed: not switched to unified, or a non-ASCII folded name |
+| 500 | Internal error |
+
+## POST `/api/control-plane/perm/catalog-migrate/{catalog}/plan`
+
+Operation id: `catalog_migrate_plan`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a platform admin.
+
+Plan a catalog's move to the unified permission store
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `catalog` | path | string (uuid) | yes | Registry catalog id |
+
+**Response 200 (application/json)**: `EquivalenceReport`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `catalogId` | string (uuid) | yes |  |
+| `principals` | integer | yes | Authenticatable principals sampled (valid clients' `(sa, role)` pairs). |
+| `objects` | integer | yes | Distinct objects sampled (named namespaces/tables + sibling probes). |
+| `comparisons` | integer | yes | Total (principal, object, access) comparisons made. |
+| `divergences` | Divergence[] | yes | Every disagreement found. Empty ⇒ the catalog may switch. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The catalog is folded; its legacy/unified equivalence report (clean ⇒ it may switch) |
+| 401 | Not authenticated |
+| 403 | Not a platform admin |
+| 404 | No such registry catalog |
+| 409 | The catalog's RBAC is malformed or unmappable |
+| 500 | Internal error |
+
+## POST `/api/control-plane/perm/catalog-migrate/{catalog}/switch`
+
+Operation id: `catalog_migrate_switch`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a platform admin.
+
+Switch a catalog to the unified permission store
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `catalog` | path | string (uuid) | yes | Registry catalog id |
+
+**Response 200 (application/json)**: `EquivalenceReport`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `catalogId` | string (uuid) | yes |  |
+| `principals` | integer | yes | Authenticatable principals sampled (valid clients' `(sa, role)` pairs). |
+| `objects` | integer | yes | Distinct objects sampled (named namespaces/tables + sibling probes). |
+| `comparisons` | integer | yes | Total (principal, object, access) comparisons made. |
+| `divergences` | Divergence[] | yes | Every disagreement found. Empty ⇒ the catalog may switch. |
+
+| Status | Meaning |
+|---|---|
+| 200 | Switched to the unified store; the (clean) equivalence report |
+| 401 | Not authenticated |
+| 403 | Not a platform admin |
+| 404 | No such registry catalog |
+| 409 | Nothing changed: not folded, or not equivalent |
+| 500 | Internal error |
+
+## POST `/api/control-plane/perm/catalog-migrate/{catalog}/undo`
+
+Operation id: `catalog_migrate_undo`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a platform admin.
+
+Undo a catalog's move to the unified permission store
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `catalog` | path | string (uuid) | yes | Registry catalog id |
+
+| Status | Meaning |
+|---|---|
+| 204 | Reverted to the legacy store; folded rows removed |
+| 401 | Not authenticated |
+| 403 | Not a platform admin |
+| 409 | Nothing changed: the catalog RBAC changed since the fold, or was finalized |
+| 500 | Internal error |
+
+## POST `/api/control-plane/perm/iceberg-rest/{catalog}/plan`
+
+Operation id: `iceberg_rest_plan`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a platform admin.
+
+Preview rule enforcement on a catalog
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `catalog` | path | string (uuid) | yes | Registry catalog id |
+
+**Response 200 (application/json)**: `IcebergRestPlan`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `grantSourceUnified` | boolean | yes | Whether the catalog's grants are on the unified store (the precondition). |
+| `grantsIdentical` | boolean | yes | `false` ⇒ `switch` is refused (grants not proven unchanged). |
+| `grantDivergences` | Divergence[] | yes | Legacy-vs-unified grant disagreements; empty when identical or skipped. |
+| `newDenies` | RuleDeny[] | yes | The intended allow→deny flips (reported, not refused). |
+| `previewComplete` | boolean | yes | `true` when every restricting rule resolved to enumerated tables, so `new_denies` is the whole story. `false` means a catalog-wide or schema-wide path rule exists (or nothing was computed): ADDITIONAL tables beyond `new_denies` will be... |
+
+| Status | Meaning |
+|---|---|
+| 200 | The rule-enforcement preview |
+| 401 | Not authenticated |
+| 403 | Not a platform admin |
+| 404 | No such registry catalog |
+| 500 | Internal error |
+
+## POST `/api/control-plane/perm/iceberg-rest/{catalog}/switch`
+
+Operation id: `iceberg_rest_switch`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a platform admin.
+
+Enable rule enforcement on a catalog
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `catalog` | path | string (uuid) | yes | Registry catalog id |
+
+**Response 200 (application/json)**: `IcebergRestPlan`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `grantSourceUnified` | boolean | yes | Whether the catalog's grants are on the unified store (the precondition). |
+| `grantsIdentical` | boolean | yes | `false` ⇒ `switch` is refused (grants not proven unchanged). |
+| `grantDivergences` | Divergence[] | yes | Legacy-vs-unified grant disagreements; empty when identical or skipped. |
+| `newDenies` | RuleDeny[] | yes | The intended allow→deny flips (reported, not refused). |
+| `previewComplete` | boolean | yes | `true` when every restricting rule resolved to enumerated tables, so `new_denies` is the whole story. `false` means a catalog-wide or schema-wide path rule exists (or nothing was computed): ADDITIONAL tables beyond `new_denies` will be... |
+
+| Status | Meaning |
+|---|---|
+| 200 | Enforcement is on; the plan it switched on |
+| 401 | Not authenticated |
+| 403 | Not a platform admin |
+| 404 | No such registry catalog |
+| 409 | Nothing changed: grants not on the unified store, or not identical |
+| 500 | Internal error |
+
+## POST `/api/control-plane/perm/iceberg-rest/{catalog}/undo`
+
+Operation id: `iceberg_rest_undo`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a platform admin.
+
+Disable rule enforcement on a catalog
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `catalog` | path | string (uuid) | yes | Registry catalog id |
+
+| Status | Meaning |
+|---|---|
+| 204 | Rule enforcement is off |
+| 401 | Not authenticated |
+| 403 | Not a platform admin |
+| 500 | Internal error |
+
 ## DELETE `/api/control-plane/roles/{role_id}`
 
 Operation id: `delete_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:delete permission.
+
+Delete a warehouse role
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -92,6 +283,8 @@ Operation id: `delete_role`. Auth: Session cookie and `X-Egret-CSRF` header. For
 ## GET `/api/control-plane/roles/{role_id}/grants`
 
 Operation id: `list_grants`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
+
+List a warehouse role's grants
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -118,6 +311,8 @@ Operation id: `list_grants`. Auth: Session cookie. Forbidden (403): Missing cata
 
 Operation id: `add_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:create permission.
 
+Add a grant to a warehouse role
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `role_id` | path | string (uuid) | yes | Catalog role id |
@@ -143,6 +338,8 @@ Operation id: `add_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `list_warehouses`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+List warehouses
+
 **Response 200 (application/json)**: array of `WarehouseDto`
 
 | Field | Type | Required | Description |
@@ -163,6 +360,8 @@ Operation id: `list_warehouses`. Auth: Session cookie. Forbidden (403): Missing 
 ## POST `/api/control-plane/warehouses`
 
 Operation id: `create_warehouse`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:create permission.
+
+Create warehouse
 
 **Request body (application/json)**: `CreateWarehouseBody`
 
@@ -196,6 +395,8 @@ Operation id: `create_warehouse`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Operation id: `get_warehouse`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+Get warehouse
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -222,6 +423,8 @@ Operation id: `get_warehouse`. Auth: Session cookie. Forbidden (403): Missing ca
 
 Operation id: `delete_warehouse`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:delete permission.
 
+Delete warehouse
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -237,6 +440,8 @@ Operation id: `delete_warehouse`. Auth: Session cookie and `X-Egret-CSRF` header
 ## GET `/api/control-plane/warehouses/{id}/clients`
 
 Operation id: `list_clients`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
+
+List a warehouse's clients
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -262,6 +467,8 @@ Operation id: `list_clients`. Auth: Session cookie. Forbidden (403): Missing cat
 ## POST `/api/control-plane/warehouses/{id}/clients`
 
 Operation id: `create_client`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:create permission.
+
+Create a warehouse client
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -297,6 +504,8 @@ Operation id: `create_client`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Operation id: `warehouse_config`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+Get a warehouse's configuration
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -324,6 +533,8 @@ Operation id: `warehouse_config`. Auth: Session cookie. Forbidden (403): Missing
 
 Operation id: `set_delete_profile_route`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
 
+Set a warehouse's soft-delete profile
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -346,6 +557,8 @@ Operation id: `set_delete_profile_route`. Auth: Session cookie and `X-Egret-CSRF
 ## GET `/api/control-plane/warehouses/{id}/deleted-tabulars`
 
 Operation id: `browse_deleted`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
+
+List deleted tables and views
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -374,6 +587,8 @@ Operation id: `browse_deleted`. Auth: Session cookie. Forbidden (403): Missing c
 
 Operation id: `set_format_policy`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
 
+Set a warehouse's table format policy
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -398,6 +613,8 @@ Operation id: `set_format_policy`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Operation id: `browse_namespaces`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+List a warehouse's namespaces
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -421,6 +638,8 @@ Operation id: `browse_namespaces`. Auth: Session cookie. Forbidden (403): Missin
 ## GET `/api/control-plane/warehouses/{id}/namespaces/{ns}/tables`
 
 Operation id: `browse_tables`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
+
+List tables in a namespace
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -447,6 +666,8 @@ Operation id: `browse_tables`. Auth: Session cookie. Forbidden (403): Missing ca
 ## GET `/api/control-plane/warehouses/{id}/namespaces/{ns}/tables/{table}`
 
 Operation id: `browse_schema`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
+
+Get a table's schema
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -482,6 +703,8 @@ Operation id: `browse_schema`. Auth: Session cookie. Forbidden (403): Missing ca
 
 Operation id: `browse_view`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+Get a view's definition
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -508,6 +731,8 @@ Operation id: `browse_view`. Auth: Session cookie. Forbidden (403): Missing cata
 ## PUT `/api/control-plane/warehouses/{id}/protection`
 
 Operation id: `set_protection`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
+
+Set a warehouse's protection
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -540,6 +765,8 @@ Operation id: `set_protection`. Auth: Session cookie and `X-Egret-CSRF` header. 
 
 Operation id: `list_roles`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+List a warehouse's roles
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -563,6 +790,8 @@ Operation id: `list_roles`. Auth: Session cookie. Forbidden (403): Missing catal
 ## POST `/api/control-plane/warehouses/{id}/roles`
 
 Operation id: `create_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:create permission.
+
+Create a warehouse role
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -598,6 +827,8 @@ Operation id: `create_role`. Auth: Session cookie and `X-Egret-CSRF` header. For
 
 Operation id: `search_tabulars`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+Search a warehouse's tables and views
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -623,6 +854,8 @@ Operation id: `search_tabulars`. Auth: Session cookie. Forbidden (403): Missing 
 
 Operation id: `set_warehouse_status`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
 
+Set a warehouse's status
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -645,6 +878,8 @@ Operation id: `set_warehouse_status`. Auth: Session cookie and `X-Egret-CSRF` he
 ## PUT `/api/control-plane/warehouses/{id}/storage-credential`
 
 Operation id: `rotate_credential`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
+
+Rotate a warehouse's storage credential
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -670,6 +905,8 @@ Operation id: `rotate_credential`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Operation id: `list_tasks`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
 
+List a warehouse's background tasks
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -694,6 +931,8 @@ Operation id: `list_tasks`. Auth: Session cookie. Forbidden (403): Missing catal
 
 Operation id: `undrop_tabular`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
 
+Restore a deleted table or view
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Warehouse id |
@@ -711,13 +950,15 @@ Operation id: `undrop_tabular`. Auth: Session cookie and `X-Egret-CSRF` header. 
 | 401 | Not authenticated |
 | 403 | Missing catalog_registry:update permission |
 | 404 | No such warehouse/browser or tabular |
-| 409 | A view on a catalog whose profile has classified columns: a restored view would bypass the classification hold, so it is refused; re-create it with CREATE VIEW |
+| 409 | A view on a catalog whose enforcement point has classified columns: a restored view would bypass the classification hold, so it is refused; re-create it with CREATE VIEW |
 | 500 | Internal error |
 | 502 | Embedded catalog unreachable |
 
 ## GET `/api/control-plane/warehouses/{warehouse_id}/resource-tags`
 
 Operation id: `list_resource_tags`. Auth: Session cookie. Forbidden (403): Missing catalog_registry:read permission.
+
+List tags on a warehouse's objects
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -744,6 +985,8 @@ Operation id: `list_resource_tags`. Auth: Session cookie. Forbidden (403): Missi
 ## PUT `/api/control-plane/warehouses/{warehouse_id}/resource-tags`
 
 Operation id: `assign_resource_tag`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
+
+Assign a tag to a warehouse object
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -779,6 +1022,8 @@ Operation id: `assign_resource_tag`. Auth: Session cookie and `X-Egret-CSRF` hea
 
 Operation id: `unassign_resource_tag`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing catalog_registry:update permission.
 
+Remove a tag from a warehouse object
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `warehouse_id` | path | string (uuid) | yes | Warehouse id |
@@ -804,6 +1049,6 @@ Operation id: `unassign_resource_tag`. Auth: Session cookie and `X-Egret-CSRF` h
 | 401 | Not authenticated |
 | 403 | Missing catalog_registry:update permission |
 | 404 | `code` is `warehouse_not_found` or `tag_not_found`, as for the assignment |
-| 409 | A rule overlap that the unassignment does not remove: a profile it recompiles already holds two mask (or two row-filter) rules that decide one request differently. Same body as the assignment's 409. Or `code: "profile_set_changed"` with... |
+| 409 | A rule overlap that the unassignment does not remove: an enforcement point it recompiles already holds two mask (or two row-filter) rules that decide one request differently. Same body as the assignment's 409. Or `code:... |
 | 500 | Internal error |
 

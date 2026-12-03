@@ -12,13 +12,15 @@ This page lists 3 endpoints (OpenAPI tag `idp`). It is generated from `openapi.j
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/.well-known/jwks.json` | `jwks` |  |
-| GET | `/.well-known/openid-configuration` | `discovery` |  |
-| POST | `/oauth/token` | `token_endpoint` |  |
+| GET | `/.well-known/jwks.json` | `jwks` | Get the public signing keys (JWKS) |
+| GET | `/.well-known/openid-configuration` | `discovery` | Get the OpenID discovery document |
+| POST | `/oauth/token` | `token_endpoint` | Get an access token |
 
 ## GET `/.well-known/jwks.json`
 
 Operation id: `jwks`. Auth: None (public).
+
+Get the public signing keys (JWKS)
 
 **Response 200 (application/json)**: `JwksDoc`
 
@@ -34,6 +36,8 @@ Operation id: `jwks`. Auth: None (public).
 ## GET `/.well-known/openid-configuration`
 
 Operation id: `discovery`. Auth: None (public).
+
+Get the OpenID discovery document
 
 **Response 200 (application/json)**: `DiscoveryDoc`
 
@@ -52,6 +56,8 @@ Operation id: `discovery`. Auth: None (public).
 ## POST `/oauth/token`
 
 Operation id: `token_endpoint`. Auth: None (client credentials in the body).
+
+Get an access token
 
 **Request body (application/x-www-form-urlencoded)**: `TokenForm`
 

@@ -6,22 +6,24 @@ description: REST endpoints in the shares group.
 
 # Sharing API
 
-Per-object grants: share a dashboard / chart / dataset / folder with a user or group at a workspace role.
+Per-object grants: share a dashboard / chart / dataset / folder / app / saved query / workflow / alert with a user or group at a workspace role.
 
 This page lists 6 endpoints (OpenAPI tag `shares`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/objects/{kind}/{id}/grants` | `grant_list` |  |
-| PUT | `/api/ws/{workspace}/objects/{kind}/{id}/grants` | `grant_put` |  |
-| DELETE | `/api/ws/{workspace}/objects/{kind}/{id}/grants/{grant_id}` | `grant_delete` |  |
-| GET | `/api/ws/{workspace}/objects/{kind}/{id}/tags` | `object_tags_list` |  |
-| PUT | `/api/ws/{workspace}/objects/{kind}/{id}/tags/{tag_id}` | `object_tag_assign` |  |
-| DELETE | `/api/ws/{workspace}/objects/{kind}/{id}/tags/{tag_id}` | `object_tag_unassign` |  |
+| GET | `/api/ws/{workspace}/objects/{kind}/{id}/grants` | `grant_list` | List grants on an object |
+| PUT | `/api/ws/{workspace}/objects/{kind}/{id}/grants` | `grant_put` | Grant access to an object |
+| DELETE | `/api/ws/{workspace}/objects/{kind}/{id}/grants/{grant_id}` | `grant_delete` | Revoke a grant on an object |
+| GET | `/api/ws/{workspace}/objects/{kind}/{id}/tags` | `object_tags_list` | List tags on an object |
+| PUT | `/api/ws/{workspace}/objects/{kind}/{id}/tags/{tag_id}` | `object_tag_assign` | Tag an object |
+| DELETE | `/api/ws/{workspace}/objects/{kind}/{id}/tags/{tag_id}` | `object_tag_unassign` | Remove a tag from an object |
 
 ## GET `/api/ws/{workspace}/objects/{kind}/{id}/grants`
 
 Operation id: `grant_list`. Auth: Session cookie. Forbidden (403): Missing &lt;kind>:manage on the object.
+
+List grants on an object
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -54,6 +56,8 @@ Operation id: `grant_list`. Auth: Session cookie. Forbidden (403): Missing &lt;k
 ## PUT `/api/ws/{workspace}/objects/{kind}/{id}/grants`
 
 Operation id: `grant_put`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing &lt;kind>:manage on the object.
+
+Grant access to an object
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -97,6 +101,8 @@ Operation id: `grant_put`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `grant_delete`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing &lt;kind>:manage on the object.
 
+Revoke a grant on an object
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -123,6 +129,8 @@ Operation id: `grant_delete`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 ## GET `/api/ws/{workspace}/objects/{kind}/{id}/tags`
 
 Operation id: `object_tags_list`. Auth: Session cookie. Forbidden (403): Missing &lt;kind>:read on the object.
+
+List tags on an object
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -156,6 +164,8 @@ Operation id: `object_tags_list`. Auth: Session cookie. Forbidden (403): Missing
 
 Operation id: `object_tag_assign`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing &lt;kind>:manage on the object.
 
+Tag an object
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -182,6 +192,8 @@ Operation id: `object_tag_assign`. Auth: Session cookie and `X-Egret-CSRF` heade
 ## DELETE `/api/ws/{workspace}/objects/{kind}/{id}/tags/{tag_id}`
 
 Operation id: `object_tag_unassign`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing &lt;kind>:manage on the object.
+
+Remove a tag from an object
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

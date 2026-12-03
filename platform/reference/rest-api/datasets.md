@@ -8,36 +8,39 @@ description: REST endpoints in the datasets group.
 
 BI datasets: sources, columns, metrics, folders, trash + bookmarks.
 
-This page lists 22 endpoints (OpenAPI tag `datasets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 23 endpoints (OpenAPI tag `datasets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/datasets` | `ds_list` |  |
-| POST | `/api/ws/{workspace}/datasets` | `ds_create` |  |
-| GET | `/api/ws/{workspace}/datasets/{id}` | `ds_get` |  |
-| PUT | `/api/ws/{workspace}/datasets/{id}` | `ds_update` |  |
-| DELETE | `/api/ws/{workspace}/datasets/{id}` | `ds_remove` |  |
-| POST | `/api/ws/{workspace}/datasets/{id}/bookmark` | `ds_bookmark_add` |  |
-| DELETE | `/api/ws/{workspace}/datasets/{id}/bookmark` | `ds_bookmark_remove` |  |
-| PUT | `/api/ws/{workspace}/datasets/{id}/certification` | `ds_set_certification` |  |
-| POST | `/api/ws/{workspace}/datasets/{id}/columns` | `ds_add_column` |  |
-| PUT | `/api/ws/{workspace}/datasets/{id}/columns/{column_name}` | `ds_update_column` |  |
-| DELETE | `/api/ws/{workspace}/datasets/{id}/columns/{column_name}` | `ds_delete_column` |  |
-| POST | `/api/ws/{workspace}/datasets/{id}/data` | `ds_data` | Object-scoped dataset data-preview: runs ONLY a bounded `SELECT * FROM &lt;the dataset's own source> LIMIT n` (n from the optional body, clamped to [100, 1000]). |
-| POST | `/api/ws/{workspace}/datasets/{id}/duplicate` | `ds_duplicate` |  |
-| PATCH | `/api/ws/{workspace}/datasets/{id}/folder` | `ds_set_folder` |  |
-| POST | `/api/ws/{workspace}/datasets/{id}/metrics` | `ds_add_metric` |  |
-| PUT | `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}` | `ds_update_metric` |  |
-| DELETE | `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}` | `ds_delete_metric` |  |
-| PUT | `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}/certification` | `ds_set_metric_certification` |  |
-| POST | `/api/ws/{workspace}/datasets/{id}/refresh` | `ds_refresh` |  |
-| POST | `/api/ws/{workspace}/datasets/{id}/restore` | `ds_restore` |  |
-| POST | `/api/ws/{workspace}/datasets/{id}/trash` | `ds_trash` |  |
-| GET | `/api/ws/{workspace}/datasets/{id}/usage` | `ds_usage` |  |
+| GET | `/api/ws/{workspace}/datasets` | `ds_list` | List datasets |
+| POST | `/api/ws/{workspace}/datasets` | `ds_create` | Create a dataset |
+| GET | `/api/ws/{workspace}/datasets/{id}` | `ds_get` | Get a dataset |
+| PUT | `/api/ws/{workspace}/datasets/{id}` | `ds_update` | Update a dataset |
+| DELETE | `/api/ws/{workspace}/datasets/{id}` | `ds_remove` | Delete a dataset |
+| POST | `/api/ws/{workspace}/datasets/{id}/bookmark` | `ds_bookmark_add` | Bookmark a dataset |
+| DELETE | `/api/ws/{workspace}/datasets/{id}/bookmark` | `ds_bookmark_remove` | Remove a dataset bookmark |
+| PUT | `/api/ws/{workspace}/datasets/{id}/certification` | `ds_set_certification` | Set a dataset certification |
+| POST | `/api/ws/{workspace}/datasets/{id}/columns` | `ds_add_column` | Add a calculated column to a dataset |
+| DELETE | `/api/ws/{workspace}/datasets/{id}/columns` | `ds_delete_column_by_query` | Delete a calculated column named in the query string |
+| PUT | `/api/ws/{workspace}/datasets/{id}/columns/{column_name}` | `ds_update_column` | Update a dataset column |
+| DELETE | `/api/ws/{workspace}/datasets/{id}/columns/{column_name}` | `ds_delete_column` | Delete a calculated column |
+| POST | `/api/ws/{workspace}/datasets/{id}/data` | `ds_data` | Preview a dataset's data |
+| POST | `/api/ws/{workspace}/datasets/{id}/duplicate` | `ds_duplicate` | Duplicate a dataset |
+| PATCH | `/api/ws/{workspace}/datasets/{id}/folder` | `ds_set_folder` | Move a dataset to a folder |
+| POST | `/api/ws/{workspace}/datasets/{id}/metrics` | `ds_add_metric` | Add a metric to a dataset |
+| PUT | `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}` | `ds_update_metric` | Update a dataset metric |
+| DELETE | `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}` | `ds_delete_metric` | Delete a dataset metric |
+| PUT | `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}/certification` | `ds_set_metric_certification` | Set a metric's certification |
+| POST | `/api/ws/{workspace}/datasets/{id}/refresh` | `ds_refresh` | Refresh a dataset's columns from its source |
+| POST | `/api/ws/{workspace}/datasets/{id}/restore` | `ds_restore` | Restore a dataset from the trash |
+| POST | `/api/ws/{workspace}/datasets/{id}/trash` | `ds_trash` | Move a dataset to the trash |
+| GET | `/api/ws/{workspace}/datasets/{id}/usage` | `ds_usage` | List the charts that use a dataset |
 
 ## GET `/api/ws/{workspace}/datasets`
 
 Operation id: `ds_list`. Auth: Session cookie. Forbidden (403): Missing dataset:read permission.
+
+List datasets
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -73,6 +76,8 @@ Operation id: `ds_list`. Auth: Session cookie. Forbidden (403): Missing dataset:
 ## POST `/api/ws/{workspace}/datasets`
 
 Operation id: `ds_create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission (or the database is not granted).
+
+Create a dataset
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -120,6 +125,8 @@ Operation id: `ds_create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `ds_get`. Auth: Session cookie. Forbidden (403): Missing dataset:read permission.
 
+Get a dataset
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -157,7 +164,9 @@ Operation id: `ds_get`. Auth: Session cookie. Forbidden (403): Missing dataset:r
 
 ## PUT `/api/ws/{workspace}/datasets/{id}`
 
-Operation id: `ds_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission, or not the dataset owner.
+Operation id: `ds_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Update a dataset
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -198,13 +207,15 @@ Operation id: `ds_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 |---|---|
 | 200 | Dataset updated |
 | 401 | Not authenticated |
-| 403 | Missing dataset:manage permission, or not the dataset owner |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/datasets/{id}`
 
-Operation id: `ds_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission, or not the dataset owner.
+Operation id: `ds_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Delete a dataset
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -223,7 +234,7 @@ Operation id: `ds_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 |---|---|
 | 200 | Dataset deleted |
 | 401 | Not authenticated |
-| 403 | Missing dataset:manage permission, or not the dataset owner |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
 | 409 | Charts are built on this dataset (live or in the trash) and `confirm` is not its name. Body: `\{error, code: "in_use", charts: [\{id, name, viz_type, trashed\}]\}` |
 | 500 | Internal error |
@@ -231,6 +242,8 @@ Operation id: `ds_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 ## POST `/api/ws/{workspace}/datasets/{id}/bookmark`
 
 Operation id: `ds_bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:read permission.
+
+Bookmark a dataset
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -256,6 +269,8 @@ Operation id: `ds_bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `ds_bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:read permission.
 
+Remove a dataset bookmark
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -279,6 +294,8 @@ Operation id: `ds_bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` head
 ## PUT `/api/ws/{workspace}/datasets/{id}/certification`
 
 Operation id: `ds_set_certification`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:certify permission.
+
+Set a dataset certification
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -324,7 +341,9 @@ Operation id: `ds_set_certification`. Auth: Session cookie and `X-Egret-CSRF` he
 
 ## POST `/api/ws/{workspace}/datasets/{id}/columns`
 
-Operation id: `ds_add_column`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission, or not the dataset owner.
+Operation id: `ds_add_column`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Add a calculated column to a dataset
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -367,13 +386,58 @@ Operation id: `ds_add_column`. Auth: Session cookie and `X-Egret-CSRF` header. F
 | 200 | Calculated column added (expression validated) |
 | 400 | Empty column name, or invalid column expression |
 | 401 | Not authenticated |
-| 403 | Missing dataset:manage permission, or not the dataset owner |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
+| 404 | No such dataset in this workspace |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/datasets/{id}/columns`
+
+Operation id: `ds_delete_column_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Delete a calculated column named in the query string
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Dataset id |
+| `name` | query | string | no | Exact name of the calculated column to delete; empty addresses a blank-named column |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DatasetDetailDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `name` | string | yes |  |
+| `description` | string | yes |  |
+| `database_id` | string | yes |  |
+| `kind` | string | yes |  |
+| `catalog` | string, nullable | no |  |
+| `schema` | string, nullable | no |  |
+| `table` | string, nullable | no |  |
+| `sql` | string, nullable | no |  |
+| `updated_at` | string (date-time) | yes |  |
+| `columns` | DatasetColumnDto[] | yes |  |
+| `metrics` | MetricDto[] | yes |  |
+| `certified` | boolean | yes | Certified as a trusted/official dataset. |
+| `certified_by` | string | yes |  |
+| `certification_details` | string | yes |  |
+| `deleted_at` | string (date-time), nullable | no | When the dataset was moved to the trash; null while it is live. Its charts keep running until it is deleted, and say so. |
+
+| Status | Meaning |
+|---|---|
+| 200 | Calculated column deleted |
+| 400 | No calculated column with that name |
+| 401 | Not authenticated |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
 | 500 | Internal error |
 
 ## PUT `/api/ws/{workspace}/datasets/{id}/columns/{column_name}`
 
-Operation id: `ds_update_column`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission, or not the dataset owner.
+Operation id: `ds_update_column`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Update a dataset column
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -421,13 +485,15 @@ Operation id: `ds_update_column`. Auth: Session cookie and `X-Egret-CSRF` header
 | 200 | Column updated |
 | 400 | Cannot set an expression on a physical column, or invalid expression |
 | 401 | Not authenticated |
-| 403 | Missing dataset:manage permission, or not the dataset owner |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset or column in this workspace |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/datasets/{id}/columns/{column_name}`
 
-Operation id: `ds_delete_column`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission, or not the dataset owner.
+Operation id: `ds_delete_column`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Delete a calculated column
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -461,7 +527,7 @@ Operation id: `ds_delete_column`. Auth: Session cookie and `X-Egret-CSRF` header
 |---|---|
 | 200 | Calculated column deleted |
 | 401 | Not authenticated |
-| 403 | Missing dataset:manage permission, or not the dataset owner |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
 | 500 | Internal error |
 
@@ -469,7 +535,7 @@ Operation id: `ds_delete_column`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Operation id: `ds_data`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No dataset:read grant on this dataset.
 
-Object-scoped dataset data-preview: runs ONLY a bounded `SELECT * FROM &lt;the dataset's own source> LIMIT n` (n from the optional body, clamped to [100, 1000]). Accepts NO client SQL, so an object guest with a `dataset:read` grant can preview only the shared dataset — no `query:run` workspace permission required.
+Preview a dataset's data
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -503,6 +569,8 @@ Object-scoped dataset data-preview: runs ONLY a bounded `SELECT * FROM &lt;the d
 ## POST `/api/ws/{workspace}/datasets/{id}/duplicate`
 
 Operation id: `ds_duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No dataset:read on the source, or no dataset:manage (or the database is not granted).
+
+Duplicate a dataset
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -551,6 +619,8 @@ Operation id: `ds_duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `ds_set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission.
 
+Move a dataset to a folder
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -579,7 +649,9 @@ Operation id: `ds_set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 ## POST `/api/ws/{workspace}/datasets/{id}/metrics`
 
-Operation id: `ds_add_metric`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission, or not the dataset owner.
+Operation id: `ds_add_metric`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Add a metric to a dataset
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -623,13 +695,15 @@ Operation id: `ds_add_metric`. Auth: Session cookie and `X-Egret-CSRF` header. F
 | 200 | Metric added (expression validated) |
 | 400 | Invalid metric expression, or not an aggregate |
 | 401 | Not authenticated |
-| 403 | Missing dataset:manage permission, or not the dataset owner |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
 | 500 | Internal error |
 
 ## PUT `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}`
 
-Operation id: `ds_update_metric`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission, or not the dataset owner.
+Operation id: `ds_update_metric`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Update a dataset metric
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -674,14 +748,16 @@ Operation id: `ds_update_metric`. Auth: Session cookie and `X-Egret-CSRF` header
 | 200 | Metric updated (expression validated). A rename rewrites the charts that use the metric in the same transaction. |
 | 400 | Invalid metric expression, or not an aggregate |
 | 401 | Not authenticated |
-| 403 | Missing dataset:manage permission, or not the dataset owner |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset, or metric not in this dataset |
 | 409 | Name taken, or a rename of a used metric whose old or new name is also a column name (the charts could not be rewritten unambiguously). Body of the latter: `\{error, code: "in_use", charts\}` |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}`
 
-Operation id: `ds_delete_metric`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission, or not the dataset owner.
+Operation id: `ds_delete_metric`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Delete a dataset metric
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -716,7 +792,7 @@ Operation id: `ds_delete_metric`. Auth: Session cookie and `X-Egret-CSRF` header
 |---|---|
 | 200 | Metric deleted |
 | 401 | Not authenticated |
-| 403 | Missing dataset:manage permission, or not the dataset owner |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset, or metric not in this dataset |
 | 409 | Charts use this metric and `confirm` is not its name. Body: `\{error, code: "in_use", charts\}` |
 | 500 | Internal error |
@@ -724,6 +800,8 @@ Operation id: `ds_delete_metric`. Auth: Session cookie and `X-Egret-CSRF` header
 ## PUT `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}/certification`
 
 Operation id: `ds_set_metric_certification`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:certify permission.
+
+Set a metric's certification
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -770,7 +848,9 @@ Operation id: `ds_set_metric_certification`. Auth: Session cookie and `X-Egret-C
 
 ## POST `/api/ws/{workspace}/datasets/{id}/refresh`
 
-Operation id: `ds_refresh`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission, or not the dataset owner.
+Operation id: `ds_refresh`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself).
+
+Refresh a dataset's columns from its source
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -805,13 +885,15 @@ Operation id: `ds_refresh`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 |---|---|
 | 200 | Physical columns reconciled from the source; names the columns added and removed. A column that kept its engine type keeps its Time switch. |
 | 401 | Not authenticated |
-| 403 | Missing dataset:manage permission, or not the dataset owner |
+| 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/datasets/{id}/restore`
 
 Operation id: `ds_restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission.
+
+Restore a dataset from the trash
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -837,6 +919,8 @@ Operation id: `ds_restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 
 Operation id: `ds_trash`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dataset:manage permission.
 
+Move a dataset to the trash
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -860,6 +944,8 @@ Operation id: `ds_trash`. Auth: Session cookie and `X-Egret-CSRF` header. Forbid
 ## GET `/api/ws/{workspace}/datasets/{id}/usage`
 
 Operation id: `ds_usage`. Auth: Session cookie. Forbidden (403): Missing dataset:read permission.
+
+List the charts that use a dataset
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

@@ -12,24 +12,26 @@ This page lists 14 endpoints (OpenAPI tag `charts`). It is generated from `opena
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/charts` | `ch_list` |  |
-| POST | `/api/ws/{workspace}/charts` | `ch_create` |  |
-| POST | `/api/ws/{workspace}/charts/data` | `ch_data` |  |
-| POST | `/api/ws/{workspace}/charts/run` | `ch_run_spec` | Run a client-supplied `QuerySpec` against a dataset and return the rows. |
-| GET | `/api/ws/{workspace}/charts/{id}` | `ch_get` |  |
-| PUT | `/api/ws/{workspace}/charts/{id}` | `ch_update` |  |
-| DELETE | `/api/ws/{workspace}/charts/{id}` | `ch_remove` |  |
-| POST | `/api/ws/{workspace}/charts/{id}/bookmark` | `ch_bookmark_add` |  |
-| DELETE | `/api/ws/{workspace}/charts/{id}/bookmark` | `ch_bookmark_remove` |  |
-| POST | `/api/ws/{workspace}/charts/{id}/data` | `ch_run` | Object-scoped: runs ONLY the chart's persisted query (no client-supplied spec — the handler takes only the path id), so an object guest with a `chart:read` g... |
-| POST | `/api/ws/{workspace}/charts/{id}/duplicate` | `ch_duplicate` |  |
-| PATCH | `/api/ws/{workspace}/charts/{id}/folder` | `ch_set_folder` |  |
-| POST | `/api/ws/{workspace}/charts/{id}/restore` | `ch_restore` |  |
-| POST | `/api/ws/{workspace}/charts/{id}/trash` | `ch_trash` |  |
+| GET | `/api/ws/{workspace}/charts` | `ch_list` | List charts |
+| POST | `/api/ws/{workspace}/charts` | `ch_create` | Create a chart |
+| POST | `/api/ws/{workspace}/charts/data` | `ch_data` | Run a chart query without saving |
+| POST | `/api/ws/{workspace}/charts/run` | `ch_run_spec` | Run a chart query spec |
+| GET | `/api/ws/{workspace}/charts/{id}` | `ch_get` | Get a chart |
+| PUT | `/api/ws/{workspace}/charts/{id}` | `ch_update` | Update a chart |
+| DELETE | `/api/ws/{workspace}/charts/{id}` | `ch_remove` | Delete a chart |
+| POST | `/api/ws/{workspace}/charts/{id}/bookmark` | `ch_bookmark_add` | Bookmark a chart |
+| DELETE | `/api/ws/{workspace}/charts/{id}/bookmark` | `ch_bookmark_remove` | Remove a chart bookmark |
+| POST | `/api/ws/{workspace}/charts/{id}/data` | `ch_run` | Run a saved chart's query |
+| POST | `/api/ws/{workspace}/charts/{id}/duplicate` | `ch_duplicate` | Duplicate a chart |
+| PATCH | `/api/ws/{workspace}/charts/{id}/folder` | `ch_set_folder` | Move a chart to a folder |
+| POST | `/api/ws/{workspace}/charts/{id}/restore` | `ch_restore` | Restore a chart from the trash |
+| POST | `/api/ws/{workspace}/charts/{id}/trash` | `ch_trash` | Move a chart to the trash |
 
 ## GET `/api/ws/{workspace}/charts`
 
 Operation id: `ch_list`. Auth: Session cookie. Forbidden (403): Missing chart:read permission.
+
+List charts
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -62,6 +64,8 @@ Operation id: `ch_list`. Auth: Session cookie. Forbidden (403): Missing chart:re
 ## POST `/api/ws/{workspace}/charts`
 
 Operation id: `ch_create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
+
+Create a chart
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -106,6 +110,8 @@ Operation id: `ch_create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `ch_data`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:read permission.
 
+Run a chart query without saving
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -137,9 +143,9 @@ Operation id: `ch_data`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidd
 
 Operation id: `ch_run_spec`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:read permission, or the charts module is disabled.
 
-Run a client-supplied `QuerySpec` against a dataset and return the rows.
+Run a chart query spec
 
-This is `ch_run` for a spec that is not (yet) a saved chart: the chart builder's preview, dashboard edit-mode cards, and filter-value dropdowns. It exists so those three do not have to go through the free-form SQL endpoint — which lets `POST /queries` be gated on the SQL Lab entitlement without breaking chart authoring, and stops raw SQL crossing the wire when a user is only building a chart.
+Runs a chart query and returns its result rows.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -172,6 +178,8 @@ This is `ch_run` for a spec that is not (yet) a saved chart: the chart builder's
 ## GET `/api/ws/{workspace}/charts/{id}`
 
 Operation id: `ch_get`. Auth: Session cookie. Forbidden (403): Missing chart:read permission.
+
+Get a chart
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -206,6 +214,8 @@ Operation id: `ch_get`. Auth: Session cookie. Forbidden (403): Missing chart:rea
 ## PUT `/api/ws/{workspace}/charts/{id}`
 
 Operation id: `ch_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
+
+Update a chart
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -252,6 +262,8 @@ Operation id: `ch_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `ch_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
 
+Delete a chart
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -275,6 +287,8 @@ Operation id: `ch_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 ## POST `/api/ws/{workspace}/charts/{id}/bookmark`
 
 Operation id: `ch_bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:read permission.
+
+Bookmark a chart
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -300,6 +314,8 @@ Operation id: `ch_bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `ch_bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:read permission.
 
+Remove a chart bookmark
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -324,7 +340,7 @@ Operation id: `ch_bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` head
 
 Operation id: `ch_run`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No chart:read grant on this chart.
 
-Object-scoped: runs ONLY the chart's persisted query (no client-supplied spec — the handler takes only the path id), so an object guest with a `chart:read` grant can view the shared chart's data without any query:run workspace permission.
+Run a saved chart's query
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -352,6 +368,8 @@ Object-scoped: runs ONLY the chart's persisted query (no client-supplied spec �
 ## POST `/api/ws/{workspace}/charts/{id}/duplicate`
 
 Operation id: `ch_duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
+
+Duplicate a chart
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -387,6 +405,8 @@ Operation id: `ch_duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `ch_set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
 
+Move a chart to a folder
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -417,6 +437,8 @@ Operation id: `ch_set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Operation id: `ch_restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
 
+Restore a chart from the trash
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -440,6 +462,8 @@ Operation id: `ch_restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 ## POST `/api/ws/{workspace}/charts/{id}/trash`
 
 Operation id: `ch_trash`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
+
+Move a chart to the trash
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

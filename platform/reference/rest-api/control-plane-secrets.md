@@ -12,14 +12,16 @@ This page lists 4 endpoints (OpenAPI tag `control-plane-secrets`). It is generat
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/control-plane/secrets` | `list` |  |
-| POST | `/api/control-plane/secrets` | `create` |  |
-| PUT | `/api/control-plane/secrets/{id}` | `update` |  |
-| DELETE | `/api/control-plane/secrets/{id}` | `remove` |  |
+| GET | `/api/control-plane/secrets` | `list` | List secrets |
+| POST | `/api/control-plane/secrets` | `create` | Create a secret |
+| PUT | `/api/control-plane/secrets/{id}` | `update` | Update a secret |
+| DELETE | `/api/control-plane/secrets/{id}` | `remove` | Delete a secret |
 
 ## GET `/api/control-plane/secrets`
 
 Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing secret:read permission.
+
+List secrets
 
 **Response 200 (application/json)**: array of `SecretDto`
 
@@ -44,6 +46,8 @@ Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing secret:read
 ## POST `/api/control-plane/secrets`
 
 Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing secret:create permission.
+
+Create a secret
 
 **Request body (application/json)**: `CreateSecretInput`
 
@@ -80,6 +84,8 @@ Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 ## PUT `/api/control-plane/secrets/{id}`
 
 Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing secret:update permission.
+
+Update a secret
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -121,6 +127,8 @@ Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 ## DELETE `/api/control-plane/secrets/{id}`
 
 Operation id: `remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing secret:delete permission.
+
+Delete a secret
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
