@@ -12,16 +12,18 @@ This page lists 6 endpoints (OpenAPI tag `ranger`). It is generated from `openap
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/ranger/service/plugins/definitions` | `list_defs` |  |
-| GET | `/ranger/service/plugins/definitions/name/{name}` | `get_def` |  |
-| GET | `/ranger/service/plugins/policies/download/{service}` | `download_policies` | `GET /plugins/policies/download/\{service\}?lastKnownVersion=N` |
-| GET | `/ranger/service/plugins/policies/{id}` | `get_policy` |  |
-| GET | `/ranger/service/plugins/services` | `list_services` |  |
-| GET | `/ranger/service/tags/download/{service}` | `download_tags` | `GET /tags/download/\{service\}?lastKnownVersion=N` |
+| GET | `/ranger/service/plugins/definitions` | `list_defs` | List Ranger service definitions |
+| GET | `/ranger/service/plugins/definitions/name/{name}` | `get_def` | Get a Ranger service definition |
+| GET | `/ranger/service/plugins/policies/download/{service}` | `download_policies` | Download a service's policies (Ranger plugin) |
+| GET | `/ranger/service/plugins/policies/{id}` | `get_policy` | Get a Ranger policy |
+| GET | `/ranger/service/plugins/services` | `list_services` | List Ranger services |
+| GET | `/ranger/service/tags/download/{service}` | `download_tags` | Download a service's tags (Ranger plugin) |
 
 ## GET `/ranger/service/plugins/definitions`
 
 Operation id: `list_defs`. Auth: Session cookie. Forbidden (403): An engine credential: these routes are for the operator bearer only.
+
+List Ranger service definitions
 
 **Response 200 (application/json)**: `RangerServiceDefs`
 
@@ -39,6 +41,8 @@ Operation id: `list_defs`. Auth: Session cookie. Forbidden (403): An engine cred
 ## GET `/ranger/service/plugins/definitions/name/{name}`
 
 Operation id: `get_def`. Auth: Session cookie. Forbidden (403): An engine credential: these routes are for the operator bearer only.
+
+Get a Ranger service definition
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -58,13 +62,13 @@ Operation id: `get_def`. Auth: Session cookie. Forbidden (403): An engine creden
 
 Operation id: `download_policies`. Auth: Session cookie. Forbidden (403): An engine credential asked for a profile its engine is not bound to.
 
-`GET /plugins/policies/download/\{service\}?lastKnownVersion=N`
+Download a service's policies (Ranger plugin)
 
 Returns 304 when the plugin's cached version matches; 200 + `ServicePolicies` otherwise.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| `service` | path | string | yes | Policy profile (Ranger service) name |
+| `service` | path | string | yes | Enforcement point (Ranger service) name |
 | `lastKnownVersion` | query | integer (int64) | no | The plugin's cached policy version; a match yields `304 Not Modified`. |
 
 **Response 200 (application/json)**: `RangerServicePolicies`
@@ -85,12 +89,14 @@ Returns 304 when the plugin's cached version matches; 200 + `ServicePolicies` ot
 | 304 | Not modified — the plugin's lastKnownVersion matches the current policy version |
 | 401 | Missing or invalid credential (engine Basic or operator bearer) while `ranger.auth_mode` is `required` |
 | 403 | An engine credential asked for a profile its engine is not bound to |
-| 404 | No such policy profile |
+| 404 | No such enforcement point |
 | 500 | Internal error |
 
 ## GET `/ranger/service/plugins/policies/{id}`
 
 Operation id: `get_policy`. Auth: Session cookie. Forbidden (403): An engine credential: these routes are for the operator bearer only.
+
+Get a Ranger policy
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -110,6 +116,8 @@ Operation id: `get_policy`. Auth: Session cookie. Forbidden (403): An engine cre
 
 Operation id: `list_services`. Auth: Session cookie. Forbidden (403): An engine credential: these routes are for the operator bearer only.
 
+List Ranger services
+
 **Response 200 (application/json)**: array of `RangerServiceRef`
 
 | Field | Type | Required | Description |
@@ -123,7 +131,7 @@ Operation id: `list_services`. Auth: Session cookie. Forbidden (403): An engine 
 
 | Status | Meaning |
 |---|---|
-| 200 | All policy profiles (Ranger services) |
+| 200 | All enforcement points (Ranger services) |
 | 401 | Missing or invalid credential while `ranger.auth_mode` is `required` |
 | 403 | An engine credential: these routes are for the operator bearer only |
 | 500 | Internal error |
@@ -132,13 +140,13 @@ Operation id: `list_services`. Auth: Session cookie. Forbidden (403): An engine 
 
 Operation id: `download_tags`. Auth: Session cookie. Forbidden (403): An engine credential asked for a profile its engine is not bound to.
 
-`GET /tags/download/\{service\}?lastKnownVersion=N`
+Download a service's tags (Ranger plugin)
 
 Serves the real resource→tag mapping (`catalog_tag_assignments`) for the service's warehouse(s) as a Ranger `ServiceTags`. Returns 304 when the plugin's cached `tagVersion` matches the current one; 200 otherwise.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| `service` | path | string | yes | Policy profile (Ranger service) name |
+| `service` | path | string | yes | Enforcement point (Ranger service) name |
 | `lastKnownVersion` | query | integer (int64) | no | The plugin's cached policy version; a match yields `304 Not Modified`. |
 
 **Response 200 (application/json)**: `RangerServiceTags`
@@ -158,6 +166,6 @@ Serves the real resource→tag mapping (`catalog_tag_assignments`) for the servi
 | 304 | Not modified — the plugin's lastKnownVersion matches the current tag version |
 | 401 | Missing or invalid credential (engine Basic or operator bearer) while `ranger.auth_mode` is `required` |
 | 403 | An engine credential asked for a profile its engine is not bound to |
-| 404 | No such policy profile |
+| 404 | No such enforcement point |
 | 500 | Internal error |
 

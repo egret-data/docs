@@ -12,60 +12,55 @@ This page lists 43 endpoints (OpenAPI tag `perm`). It is generated from `openapi
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| POST | `/api/control-plane/perm/catalog-migrate/{catalog}/plan` | `catalog_migrate_plan` | SP5b: preview folding an embedded catalog's RBAC into the unified permission model — the equivalence report (legacy vs unified over every authenticatable client and named object), writing nothing. `platform_admin` only (403 otherwise). |
-| POST | `/api/control-plane/perm/catalog-migrate/{catalog}/switch` | `catalog_migrate_switch` | SP5b: switch the catalog's enforcement to the unified model, refused unless the equivalence gate proves parity. Reversible — see `undo`. `platform_admin` only. |
-| POST | `/api/control-plane/perm/catalog-migrate/{catalog}/undo` | `catalog_migrate_undo` | SP5b: switch the catalog back and remove the folded grants and owners by recorded id, refused if the source RBAC changed since the fold. `platform_admin` only. |
-| POST | `/api/control-plane/perm/catalog-migrate/{catalog}/finalize` | `catalog_migrate_finalize` | SP5b: make the move irreversible — drop the catalog's `catalog_roles` and `catalog_grants`; refused unless the catalog is on the unified model and all its names are ASCII-exact. `platform_admin` only. |
-| GET | `/api/control-plane/perm/clearances/{tag_id}/people` | `cleared_people` |  |
-| POST | `/api/control-plane/perm/compile/{service_id}` | `compile` | The manual/repair trigger. |
-| GET | `/api/control-plane/perm/engine-capabilities` | `list_engine_capabilities` |  |
-| GET | `/api/control-plane/perm/engine-grants` | `list_all_engine_grants` |  |
-| PATCH | `/api/control-plane/perm/engine-grants/{id}` | `patch_engine_grant` |  |
-| DELETE | `/api/control-plane/perm/engine-grants/{id}` | `delete_engine_grant` |  |
-| GET | `/api/control-plane/perm/engines/{engine_id}/grants` | `list_engine_grants` |  |
-| POST | `/api/control-plane/perm/engines/{engine_id}/grants` | `create_engine_grant` |  |
-| POST | `/api/control-plane/perm/explain` | `explain` | POST because the request carries a subject, an action and a whole target scope — a body, not a query string. |
-| POST | `/api/control-plane/perm/explain/capability` | `explain_capability` | Evaluate one user and one engine capability on the artifact the engine's profile serves. |
-| POST | `/api/control-plane/perm/explain/principal` | `explain_principal` |  |
-| GET | `/api/control-plane/perm/grants` | `list_grants` |  |
-| POST | `/api/control-plane/perm/grants` | `create_grant` |  |
-| PATCH | `/api/control-plane/perm/grants/{id}` | `patch_grant` | **Edit in place, keeping the id — SP4b D1.** The body is the whole grant, exactly the create route's shape: this replaces the grant's body and keeps its iden... |
-| DELETE | `/api/control-plane/perm/grants/{id}` | `delete_grant` |  |
-| POST | `/api/control-plane/perm/iceberg-rest/{catalog}/plan` | `iceberg_rest_plan` | SP5c: preview enabling rule enforcement on the embedded catalog — the `(principal, table)` pairs that will flip read/write allow→deny because a mask, row filter or withhold applies, with a `previewComplete` flag. Writes nothing. `platform_admin` only (403 otherwise). |
-| POST | `/api/control-plane/perm/iceberg-rest/{catalog}/switch` | `iceberg_rest_switch` | SP5c: turn on rule enforcement for the catalog (deny read and write on any masked/filtered/withheld table bar exemptions). Refused unless the catalog is on the unified model and its grant decisions are unchanged. Reversible — see `undo`. `platform_admin` only. |
-| POST | `/api/control-plane/perm/iceberg-rest/{catalog}/undo` | `iceberg_rest_undo` | SP5c: turn rule enforcement back off for the catalog. `platform_admin` only. |
-| POST | `/api/control-plane/perm/migrate/clearances` | `migrate_clearances` | SP3c-2: migrate every gated clearance into a `withhold` rule exempting the holders of its required roles and groups, PROVABLY — the compiled artifact of ever... |
-| POST | `/api/control-plane/perm/migrate/clearances/undo` | `undo_clearances` | SP3c-2: undo one clearance migration, restoring `classification_policies` and removing the withhold rules it created. |
-| POST | `/api/control-plane/perm/migrate/finalize` | `finalize_migration` | SP3d Package C: close the switch to the permission model, irreversibly. |
-| POST | `/api/control-plane/perm/migrate/role-principals` | `migrate_role_principals` | SP3c-1: rewrite every `role` principal (grants, rule exemptions, engine grants) into a ref to that role's managed `role:&lt;name> holders` group, PROVABLY — the... |
-| POST | `/api/control-plane/perm/migrate/role-principals/undo` | `undo_role_principals` | SP3c-1: undo one role-principal migration, restoring the `role` refs it rewrote. |
-| POST | `/api/control-plane/perm/migrate/ws-assignments` | `migrate_ws_assignments` | SP3c-3: rewrite every implicit workspace-assignment grant into an explicit grant on the managed `ws:&lt;slug> members` group, PROVABLY — the compiled artifact o... |
-| POST | `/api/control-plane/perm/migrate/ws-assignments/undo` | `undo_ws_assignments` | SP3c-3: undo one workspace-assignment migration, restoring the implicit grants it rewrote. |
-| GET | `/api/control-plane/perm/overlaps` | `list_overlaps` | Every mask / row-filter pair already stored in a profile's download. |
-| GET | `/api/control-plane/perm/people` | `list_people` |  |
-| GET | `/api/control-plane/perm/people/groups/{name}` | `read_group` |  |
-| GET | `/api/control-plane/perm/people/roles/{name}` | `read_role` |  |
-| GET | `/api/control-plane/perm/people/users/{user_id}` | `read_user` |  |
-| POST | `/api/control-plane/perm/people/users/{user_id}/username` | `allocate_username` |  |
-| GET | `/api/control-plane/perm/policies/services/{service_id}/classify` | `classify_service_policies` | SP4d-3 Task 5: every policy of one profile, classified — its owner, whether it can be migrated into the permission model, and if not, every reason as a sente... |
-| POST | `/api/control-plane/perm/policies/services/{service_id}/migrate` | `migrate_service_policies` | SP4d-3 Task 7: migrate hand-written policies of one profile into the permission model, PROVABLY — see `crate::migrate` for the transaction, its order, and th... |
-| POST | `/api/control-plane/perm/policies/services/{service_id}/migrate/undo` | `undo_service_policy_migration` | SP4d-3 Task 7: undo migrations — delete the grants and rules provenance names, recompile, switch each original back on, delete the provenance. |
-| GET | `/api/control-plane/perm/policies/services/{service_id}/migration-gate` | `service_migration_gate` |  |
-| GET | `/api/control-plane/perm/policies/services/{service_id}/migration-status` | `service_migration_status` | SP3b: the enforcement point's migration standing — how many of its operator policies are migrated, pending or blocked, and whether it is complete (every oper... |
-| GET | `/api/control-plane/perm/policies/services/{service_id}/warnings` | `service_policy_warnings` | SP4d-4 Task 11: the policies of one profile whose stored resource levels Ranger reads differently from how the editor shows them — a policy that stops above ... |
-| POST | `/api/control-plane/perm/preview` | `preview` | **The dry run — SP4b D2. |
-| GET | `/api/control-plane/perm/rules` | `list_rules` |  |
-| POST | `/api/control-plane/perm/rules` | `create_rule` | Create a named mask or row-filter rule and recompile the enforcement points it affects, in one transaction. |
-| GET | `/api/control-plane/perm/rules/enforcement` | `rules_enforcement` | Whether each listed STORED rule is enforced — the `enforcedBy` / `notEnforced` / `catalogs` half of `GET /perm/rules/\{id\}/effect`, computed by the same funct... |
-| PATCH | `/api/control-plane/perm/rules/{id}` | `patch_rule` | Edit a rule in place, keeping the id — the rule half of SP4b D1. |
-| DELETE | `/api/control-plane/perm/rules/{id}` | `delete_rule` |  |
-| GET | `/api/control-plane/perm/rules/{id}/effect` | `rule_effect` | What a STORED rule does — the same [`crate::effect::RuleEffect`] a preview returns, from the same [`crate::effect::rule_effect`], so a surface showing a stor... |
-| GET | `/api/control-plane/perm/unresolved-principals` | `list_unresolved_principals` | Every stored grant principal and rule exemption whose ref matches nobody (J-F3 Task 2, design R5/R6). |
-| GET | `/api/control-plane/perm/username-reuse` | `username_reuse` | Evidence of past username takeovers (before migration 0209 a deleted user's username could be minted for the next person): user refs and policy bodies older ... |
+| GET | `/api/control-plane/perm/clearances/{tag_id}/people` | `cleared_people` | List people cleared for a tag |
+| POST | `/api/control-plane/perm/compile/{service_id}` | `compile` | Recompile a policy profile |
+| GET | `/api/control-plane/perm/engine-capabilities` | `list_engine_capabilities` | List engine capabilities |
+| GET | `/api/control-plane/perm/engine-grants` | `list_all_engine_grants` | List all engine grants |
+| PATCH | `/api/control-plane/perm/engine-grants/{id}` | `patch_engine_grant` | Update an engine grant |
+| DELETE | `/api/control-plane/perm/engine-grants/{id}` | `delete_engine_grant` | Delete engine grant |
+| GET | `/api/control-plane/perm/engines/{engine_id}/grants` | `list_engine_grants` | List engine grants |
+| POST | `/api/control-plane/perm/engines/{engine_id}/grants` | `create_engine_grant` | Create engine grant |
+| POST | `/api/control-plane/perm/explain` | `explain` | Explain an access decision |
+| POST | `/api/control-plane/perm/explain/capability` | `explain_capability` | Explain an engine capability decision |
+| POST | `/api/control-plane/perm/explain/principal` | `explain_principal` | Explain what a principal can access |
+| GET | `/api/control-plane/perm/grants` | `list_grants` | List grants |
+| POST | `/api/control-plane/perm/grants` | `create_grant` | Create grant |
+| PATCH | `/api/control-plane/perm/grants/{id}` | `patch_grant` | Update a grant |
+| DELETE | `/api/control-plane/perm/grants/{id}` | `delete_grant` | Delete grant |
+| POST | `/api/control-plane/perm/migrate/clearances` | `migrate_clearances` | Migrate clearances to rules |
+| POST | `/api/control-plane/perm/migrate/clearances/undo` | `undo_clearances` | Undo a clearance migration |
+| POST | `/api/control-plane/perm/migrate/finalize` | `finalize_migration` | Finalize the move to the permission model |
+| POST | `/api/control-plane/perm/migrate/role-principals` | `migrate_role_principals` | Migrate role principals to managed groups |
+| POST | `/api/control-plane/perm/migrate/role-principals/undo` | `undo_role_principals` | Undo a role-principal migration |
+| POST | `/api/control-plane/perm/migrate/ws-assignments` | `migrate_ws_assignments` | Migrate workspace assignments to explicit grants |
+| POST | `/api/control-plane/perm/migrate/ws-assignments/undo` | `undo_ws_assignments` | Undo a workspace-assignment migration |
+| GET | `/api/control-plane/perm/overlaps` | `list_overlaps` | List overlapping mask and row-filter policies |
+| GET | `/api/control-plane/perm/people` | `list_people` | List people and their access |
+| GET | `/api/control-plane/perm/people/groups/{name}` | `read_group` | Get a group's access |
+| GET | `/api/control-plane/perm/people/roles/{name}` | `read_role` | Get a role's access |
+| GET | `/api/control-plane/perm/people/users/{user_id}` | `read_user` | Get a user's access |
+| POST | `/api/control-plane/perm/people/users/{user_id}/username` | `allocate_username` | Allocate an engine username for a user |
+| GET | `/api/control-plane/perm/policies/services/{service_id}/classify` | `classify_service_policies` | Classify a profile's policies for migration |
+| POST | `/api/control-plane/perm/policies/services/{service_id}/migrate` | `migrate_service_policies` | Migrate a profile's policies to the permission model |
+| POST | `/api/control-plane/perm/policies/services/{service_id}/migrate/undo` | `undo_service_policy_migration` | Undo a profile's policy migration |
+| GET | `/api/control-plane/perm/policies/services/{service_id}/migration-gate` | `service_migration_gate` | Get a profile's migration gate |
+| GET | `/api/control-plane/perm/policies/services/{service_id}/migration-status` | `service_migration_status` | Get a profile's migration status |
+| GET | `/api/control-plane/perm/policies/services/{service_id}/warnings` | `service_policy_warnings` | List a profile's policy warnings |
+| POST | `/api/control-plane/perm/preview` | `preview` | Dry-run a grant or rule write |
+| GET | `/api/control-plane/perm/rules` | `list_rules` | List rules |
+| POST | `/api/control-plane/perm/rules` | `create_rule` | Create rule |
+| GET | `/api/control-plane/perm/rules/enforcement` | `rules_enforcement` | Show whether rules are enforced |
+| PATCH | `/api/control-plane/perm/rules/{id}` | `patch_rule` | Update a rule |
+| DELETE | `/api/control-plane/perm/rules/{id}` | `delete_rule` | Delete rule |
+| GET | `/api/control-plane/perm/rules/{id}/effect` | `rule_effect` | Show what a rule does |
+| GET | `/api/control-plane/perm/unresolved-principals` | `list_unresolved_principals` | List principals that match nobody |
+| GET | `/api/control-plane/perm/username-reuse` | `username_reuse` | List evidence of reused usernames |
 
 ## GET `/api/control-plane/perm/clearances/{tag_id}/people`
 
 Operation id: `cleared_people`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
+
+List people cleared for a tag
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -93,7 +88,7 @@ Operation id: `cleared_people`. Auth: Session cookie. Forbidden (403): Missing p
 
 Operation id: `compile`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-The manual/repair trigger. Unlike the mutating routes it has no write of its own to be atomic with, so it opens its own transaction around `recompile_service_in_tx` and the `profile:compile` governance event (DG #3); a refused compile also records its failure in `perm.compile_runs`.
+Recompile a policy profile
 
 It exists because the affected-service sets above are derived from the mutated ROW, and there are model-adjacent changes no row mutation covers — an engine newly bound to a profile, a profile that had no binding when a grant was written, a tag renamed out from under a rule. This is how an operator brings one profile current without editing the model.
 
@@ -126,6 +121,8 @@ It exists because the affected-service sets above are derived from the mutated R
 
 Operation id: `list_engine_capabilities`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
+List engine capabilities
+
 **Response 200 (application/json)**: `EngineCapabilitiesResponse`
 
 | Field | Type | Required | Description |
@@ -141,6 +138,8 @@ Operation id: `list_engine_capabilities`. Auth: Session cookie. Forbidden (403):
 ## GET `/api/control-plane/perm/engine-grants`
 
 Operation id: `list_all_engine_grants`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
+
+List all engine grants
 
 **Response 200 (application/json)**: array of `EngineGrantView`
 
@@ -165,6 +164,8 @@ Operation id: `list_all_engine_grants`. Auth: Session cookie. Forbidden (403): M
 ## PATCH `/api/control-plane/perm/engine-grants/{id}`
 
 Operation id: `patch_engine_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
+
+Update an engine grant
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -199,6 +200,8 @@ Operation id: `patch_engine_grant`. Auth: Session cookie and `X-Egret-CSRF` head
 
 Operation id: `delete_engine_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
+Delete engine grant
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Engine grant id |
@@ -221,6 +224,8 @@ Operation id: `delete_engine_grant`. Auth: Session cookie and `X-Egret-CSRF` hea
 ## GET `/api/control-plane/perm/engines/{engine_id}/grants`
 
 Operation id: `list_engine_grants`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
+
+List engine grants
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -246,6 +251,8 @@ Operation id: `list_engine_grants`. Auth: Session cookie. Forbidden (403): Missi
 ## POST `/api/control-plane/perm/engines/{engine_id}/grants`
 
 Operation id: `create_engine_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
+
+Create engine grant
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -280,16 +287,16 @@ Operation id: `create_engine_grant`. Auth: Session cookie and `X-Egret-CSRF` hea
 
 Operation id: `explain`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:read permission, or a workspace-scoped impersonation overlay asking about a catalog that workspace is not assigned.
 
-POST because the request carries a subject, an action and a whole target scope — a body, not a query string. **It is nonetheless read-only**: it opens no transaction and issues no write. It gates on `policy:read`, not `policy:update`, precisely so the method does not decide the permission.
+Explain an access decision
 
-# What this answers with, and why it changed (SP4d-2a)
+Explains why a subject is or is not allowed an action on a resource. Evaluates the same policy artifact the engine receives. For `write`, one verdict is returned per Ranger access type the action maps to on that engine.
 
 **Request body (application/json)**: `ExplainRequest`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `subject` | ExplainSubject | yes | The caller `explain` decides about. |
-| `action` | Action | yes | The two actions SP4a knows. `read` compiles to `select` on every engine; `write` compiles to `insert,delete` on Trino (no `update` access type exists there) and `insert,update,delete` on StarRocks. DDL is out of scope for SP4a — see the... |
+| `action` | Action | yes | The grant privilege vocabulary (SP5a, concepts spec D4; `OWNER` is not an action). `read` compiles to `select` on every engine; `write` compiles to `insert,delete` on Trino (no `update` access type exists there) and `insert,update,delete`... |
 | `target` | Scope | yes | A path into a catalog. `schema`/`table`/`column` narrow progressively — `perm.grants` and `perm.rules` both CHECK that a level cannot be skipped (a column implies a table implies a schema). |
 
 **Response 200 (application/json)**: `ExplainResponse`
@@ -312,6 +319,8 @@ POST because the request carries a subject, an action and a whole target scope �
 ## POST `/api/control-plane/perm/explain/capability`
 
 Operation id: `explain_capability`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:read permission.
+
+Explain an engine capability decision
 
 Evaluate one user and one engine capability on the artifact the engine's profile serves. Undecidable is returned as such: on a delegating Trino profile every impersonation question is Undecidable, because the self-impersonation baseline names `\{USER\}`, which egret's evaluator does not expand.
 
@@ -350,12 +359,14 @@ Evaluate one user and one engine capability on the artifact the engine's profile
 
 Operation id: `explain_principal`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:read permission, or a workspace-scoped impersonation overlay asking about a catalog that workspace is not assigned.
 
+Explain what a principal can access
+
 **Request body (application/json)**: `ExplainPrincipalRequest`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `principal` | ExplainPrincipalRef | yes | A group or a role, as a grant principal stores it. |
-| `action` | Action | yes | The two actions SP4a knows. `read` compiles to `select` on every engine; `write` compiles to `insert,delete` on Trino (no `update` access type exists there) and `insert,update,delete` on StarRocks. DDL is out of scope for SP4a — see the... |
+| `action` | Action | yes | The grant privilege vocabulary (SP5a, concepts spec D4; `OWNER` is not an action). `read` compiles to `select` on every engine; `write` compiles to `insert,delete` on Trino (no `update` access type exists there) and `insert,update,delete`... |
 | `target` | Scope | yes | A path into a catalog. `schema`/`table`/`column` narrow progressively — `perm.grants` and `perm.rules` both CHECK that a level cannot be skipped (a column implies a table implies a schema). |
 
 **Response 200 (application/json)**: `ExplainPrincipalResponse`
@@ -380,6 +391,8 @@ Operation id: `explain_principal`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Operation id: `list_grants`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
+List grants
+
 **Response 200 (application/json)**: array of `GrantView`
 
 | Field | Type | Required | Description |
@@ -403,6 +416,8 @@ Operation id: `list_grants`. Auth: Session cookie. Forbidden (403): Missing poli
 
 Operation id: `create_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
+Create grant
+
 **Request body (application/json)**: `NewGrant`
 
 | Field | Type | Required | Description |
@@ -425,7 +440,7 @@ Operation id: `create_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `patch_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-**Edit in place, keeping the id — SP4b D1.** The body is the whole grant, exactly the create route's shape: this replaces the grant's body and keeps its identity, which is what a UI "Edit" must mean. Before this route the only way to change a grant was delete-plus-create, i.e. a new id, two recompiles and a window with no row — and an `explain` reason carries the `grant_id` the UI deep-links from, so every such link broke on every edit.
+Update a grant
 
 Replace a grant's body, keeping its id, and recompile the UNION of the profiles it affected before and after the change — a patch that moves the grant to another catalog must reap the policy from the profile it used to reach, or that engine enforces it forever.
 
@@ -467,6 +482,8 @@ Replace a grant's body, keeping its id, and recompile the UNION of the profiles 
 
 Operation id: `delete_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
+Delete grant
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Grant id |
@@ -484,7 +501,7 @@ Operation id: `delete_grant`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `migrate_clearances`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-SP3c-2: migrate every gated clearance into a `withhold` rule exempting the holders of its required roles and groups, PROVABLY — the compiled artifact of every affected profile is fingerprinted before and after and the whole transaction rolls back on any difference. Reversible via the `undo` route.
+Migrate clearances to rules
 
 **Response 200 (application/json)**: `ClearanceMigration`
 
@@ -506,7 +523,7 @@ SP3c-2: migrate every gated clearance into a `withhold` rule exempting the holde
 
 Operation id: `undo_clearances`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-SP3c-2: undo one clearance migration, restoring `classification_policies` and removing the withhold rules it created. Refuses, changing nothing, if a created rule's exemptions changed since.
+Undo a clearance migration
 
 **Request body (application/json)**: `UndoClearancesRequest`
 
@@ -527,17 +544,16 @@ SP3c-2: undo one clearance migration, restoring `classification_policies` and re
 
 Operation id: `finalize_migration`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-SP3d Package C: close the switch to the permission model, irreversibly. Refused (409, nothing written) unless every enforcement point is migration-complete; then deletes all migration provenance and the switched-off original operator policies in one transaction. Idempotent.
+Finalize the move to the permission model
 
 **Response 200 (application/json)**: `FinalizeSummary`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `policy_migrations_deleted` | integer (int64) | yes | Rows deleted from `perm.migrated_from`. |
-| `clearance_migrations_deleted` | integer (int64) | yes | Rows deleted from `perm.clearance_migration`. |
-| `role_principal_migrations_deleted` | integer (int64) | yes | Rows deleted from `perm.role_principal_migration`. |
-| `ws_assignment_migrations_deleted` | integer (int64) | yes | Rows deleted from `perm.ws_assignment_migration`. |
-| `original_policies_deleted` | integer (int64) | yes | Switched-off original operator policies deleted. |
+| `catalogId` | string (uuid) | yes |  |
+| `clientsDetached` | integer (int64) | yes | Clients whose `catalog_role_id` was NULLed (the clients themselves survive). |
+| `grantsDropped` | integer (int64) | yes | `catalog.catalog_grants` rows dropped for the warehouse. |
+| `rolesDropped` | integer (int64) | yes | `catalog.catalog_roles` rows dropped for the warehouse. |
 
 | Status | Meaning |
 |---|---|
@@ -551,7 +567,7 @@ SP3d Package C: close the switch to the permission model, irreversibly. Refused 
 
 Operation id: `migrate_role_principals`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-SP3c-1: rewrite every `role` principal (grants, rule exemptions, engine grants) into a ref to that role's managed `role:&lt;name> holders` group, PROVABLY — the compiled artifact of every affected profile is fingerprinted before and after and the whole transaction rolls back on any difference. Reversible via the `undo` route.
+Migrate role principals to managed groups
 
 **Response 200 (application/json)**: `RolePrincipalMigration`
 
@@ -573,7 +589,7 @@ SP3c-1: rewrite every `role` principal (grants, rule exemptions, engine grants) 
 
 Operation id: `undo_role_principals`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-SP3c-1: undo one role-principal migration, restoring the `role` refs it rewrote. Refuses, changing nothing, if a rewritten row changed since.
+Undo a role-principal migration
 
 **Request body (application/json)**: `UndoRolePrincipalsRequest`
 
@@ -594,7 +610,7 @@ SP3c-1: undo one role-principal migration, restoring the `role` refs it rewrote.
 
 Operation id: `migrate_ws_assignments`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-SP3c-3: rewrite every implicit workspace-assignment grant into an explicit grant on the managed `ws:&lt;slug> members` group, PROVABLY — the compiled artifact of every affected profile is fingerprinted before and after and the whole transaction rolls back on any difference. Reversible via the `undo` route.
+Migrate workspace assignments to explicit grants
 
 **Response 200 (application/json)**: `WsAssignmentMigration`
 
@@ -616,7 +632,7 @@ SP3c-3: rewrite every implicit workspace-assignment grant into an explicit grant
 
 Operation id: `undo_ws_assignments`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-SP3c-3: undo one workspace-assignment migration, restoring the implicit grants it rewrote. Refuses, changing nothing, if a rewritten row changed since.
+Undo a workspace-assignment migration
 
 **Request body (application/json)**: `UndoWsAssignmentsRequest`
 
@@ -637,7 +653,7 @@ SP3c-3: undo one workspace-assignment migration, restoring the implicit grants i
 
 Operation id: `list_overlaps`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
-Every mask / row-filter pair already stored in a profile's download. Writes refuse only the pairs they create; this is where an operator sees the rest.
+List overlapping mask and row-filter policies
 
 **Response 200 (application/json)**: array of `StoredOverlap`
 
@@ -662,6 +678,8 @@ Every mask / row-filter pair already stored in a profile's download. Writes refu
 ## GET `/api/control-plane/perm/people`
 
 Operation id: `list_people`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
+
+List people and their access
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -690,6 +708,8 @@ Operation id: `list_people`. Auth: Session cookie. Forbidden (403): Missing poli
 ## GET `/api/control-plane/perm/people/groups/{name}`
 
 Operation id: `read_group`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
+
+Get a group's access
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -721,6 +741,8 @@ Operation id: `read_group`. Auth: Session cookie. Forbidden (403): Missing polic
 
 Operation id: `read_role`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
+Get a role's access
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `name` | path | string | yes | The role's name, across every scope defining it |
@@ -748,6 +770,8 @@ Operation id: `read_role`. Auth: Session cookie. Forbidden (403): Missing policy
 ## GET `/api/control-plane/perm/people/users/{user_id}`
 
 Operation id: `read_user`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
+
+Get a user's access
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -781,6 +805,8 @@ Operation id: `read_user`. Auth: Session cookie. Forbidden (403): Missing policy
 
 Operation id: `allocate_username`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
+Allocate an engine username for a user
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `user_id` | path | string (uuid) | yes | The user's id |
@@ -805,7 +831,7 @@ Operation id: `allocate_username`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Operation id: `classify_service_policies`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
-SP4d-3 Task 5: every policy of one profile, classified — its owner, whether it can be migrated into the permission model, and if not, every reason as a sentence naming the offending value. Read-only; `infra` and `compiler` rows are reported (as not migratable, with the reason), never omitted. The `classify` module doc says how the service kind, the catalog lookup and the tag lookup are derived from the profile.
+Classify a profile's policies for migration
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -837,7 +863,7 @@ SP4d-3 Task 5: every policy of one profile, classified — its owner, whether it
 
 Operation id: `migrate_service_policies`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-SP4d-3 Task 7: migrate hand-written policies of one profile into the permission model, PROVABLY — see `crate::migrate` for the transaction, its order, and the refusal order. The equivalence gate runs inside the transaction over every profile the new objects compile into, against the downloads as they stand after the write.
+Migrate a profile's policies to the permission model
 
 **`dry_run` runs the identical code and differs in exactly one place: the line below that decides to commit.** A proven migration answers 200; one the gate did not prove answers 422 with the same body shape (its disagreements, or why the gate refused), and nothing is written.
 
@@ -882,7 +908,7 @@ SP4d-3 Task 7: migrate hand-written policies of one profile into the permission 
 
 Operation id: `undo_service_policy_migration`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-SP4d-3 Task 7: undo migrations — delete the grants and rules provenance names, recompile, switch each original back on, delete the provenance. One transaction.
+Undo a profile's policy migration
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -916,6 +942,8 @@ SP4d-3 Task 7: undo migrations — delete the grants and rules provenance names,
 
 Operation id: `service_migration_gate`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
+Get a profile's migration gate
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `service_id` | path | integer (int64) | yes | policy.authz_services id |
@@ -939,7 +967,7 @@ Operation id: `service_migration_gate`. Auth: Session cookie. Forbidden (403): M
 
 Operation id: `service_migration_status`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
-SP3b: the enforcement point's migration standing — how many of its operator policies are migrated, pending or blocked, and whether it is complete (every operator policy migrated). Read-only; rolled up from the same classification `GET .../classify` returns.
+Get a profile's migration status
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -966,7 +994,7 @@ SP3b: the enforcement point's migration standing — how many of its operator po
 
 Operation id: `service_policy_warnings`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
-SP4d-4 Task 11: the policies of one profile whose stored resource levels Ranger reads differently from how the editor shows them — a policy that stops above `column` and allows `select` (it grants no column read), or one with a gap (it decides nothing) — with `warningCount` for the profile. Read-only: a stored row is flagged here, never rewritten. The same `warnings` ride on each policy of `GET .../classify`.
+List a profile's policy warnings
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -991,7 +1019,7 @@ SP4d-4 Task 11: the policies of one profile whose stored resource levels Ranger 
 
 Operation id: `preview`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-**The dry run — SP4b D2. It runs the REAL write and rolls it back.**
+Dry-run a grant or rule write
 
 Dry-run a grant or rule write: report the enforcement points it would recompile, and the compile error it would fail with, without storing anything. Runs the real write in a transaction that is rolled back, so the answer cannot differ from what the write would do.
 
@@ -1025,6 +1053,8 @@ Dry-run a grant or rule write: report the enforcement points it would recompile,
 
 Operation id: `list_rules`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
+List rules
+
 **Response 200 (application/json)**: array of `RuleView`
 
 | Field | Type | Required | Description |
@@ -1047,6 +1077,8 @@ Operation id: `list_rules`. Auth: Session cookie. Forbidden (403): Missing polic
 ## POST `/api/control-plane/perm/rules`
 
 Operation id: `create_rule`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
+
+Create rule
 
 Create a named mask or row-filter rule and recompile the enforcement points it affects, in one transaction. A tag-selected rule is installation-wide: it recompiles every Trino and StarRocks profile an engine binds, and a compile failure on any one of them fails this request and rolls the rule back.
 
@@ -1072,7 +1104,7 @@ Create a named mask or row-filter rule and recompile the enforcement points it a
 
 Operation id: `rules_enforcement`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
-Whether each listed STORED rule is enforced — the `enforcedBy` / `notEnforced` / `catalogs` half of `GET /perm/rules/\{id\}/effect`, computed by the same functions, for surfaces that list rules. Bounded by [`crate::effect::RULE_ENFORCEMENT_CAP`] ids per request.
+Show whether rules are enforced
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1099,7 +1131,7 @@ Whether each listed STORED rule is enforced — the `enforcedBy` / `notEnforced`
 
 Operation id: `patch_rule`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
-Edit a rule in place, keeping the id — the rule half of SP4b D1. Same old-plus-new union as [`patch_grant`], and the same reason: an `explain` reason carries the `rule_id` a UI links from.
+Update a rule
 
 Replace a rule's body, keeping its id, and recompile the UNION of the profiles it affected before and after the change. A patch that turns a path selector into a tag selector (or back) changes that set by the whole installation, not by one profile.
 
@@ -1141,6 +1173,8 @@ Replace a rule's body, keeping its id, and recompile the UNION of the profiles i
 
 Operation id: `delete_rule`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing policy:update permission.
 
+Delete rule
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Rule id |
@@ -1158,7 +1192,7 @@ Operation id: `delete_rule`. Auth: Session cookie and `X-Egret-CSRF` header. For
 
 Operation id: `rule_effect`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
-What a STORED rule does — the same [`crate::effect::RuleEffect`] a preview returns, from the same [`crate::effect::rule_effect`], so a surface showing a stored rule can say "Not enforced yet" with the preview's reason.
+Show what a rule does
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1191,7 +1225,7 @@ What a STORED rule does — the same [`crate::effect::RuleEffect`] a preview ret
 
 Operation id: `list_unresolved_principals`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
 
-Every stored grant principal and rule exemption whose ref matches nobody (J-F3 Task 2, design R5/R6). Writes refuse such a ref since J-F3 Task 1; a row stored before that, or naming a principal deleted since, is listed here, never rewritten.
+List principals that match nobody
 
 **Response 200 (application/json)**: array of `UnresolvedPrincipal`
 
@@ -1218,6 +1252,8 @@ Every stored grant principal and rule exemption whose ref matches nobody (J-F3 T
 ## GET `/api/control-plane/perm/username-reuse`
 
 Operation id: `username_reuse`. Auth: Session cookie. Forbidden (403): Not a platform admin.
+
+List evidence of reused usernames
 
 Evidence of past username takeovers (before migration 0209 a deleted user's username could be minted for the next person): user refs and policy bodies older than the person who now holds the name, `egret-admin` bodies naming someone who is not an active platform admin, and refs nobody holds. Reported only; nothing is changed.
 

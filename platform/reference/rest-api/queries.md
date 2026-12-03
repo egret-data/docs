@@ -12,17 +12,19 @@ This page lists 7 endpoints (OpenAPI tag `queries`). It is generated from `opena
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/queries` | `history` |  |
-| POST | `/api/ws/{workspace}/queries` | `submit` |  |
-| DELETE | `/api/ws/{workspace}/queries` | `history_clear` |  |
-| GET | `/api/ws/{workspace}/queries/{id}` | `status` |  |
-| POST | `/api/ws/{workspace}/queries/{id}/cancel` | `cancel` |  |
-| GET | `/api/ws/{workspace}/queries/{id}/results` | `results` |  |
-| GET | `/api/ws/{workspace}/queries/{id}/results.csv` | `results_csv` |  |
+| GET | `/api/ws/{workspace}/queries` | `history` | List your query history |
+| POST | `/api/ws/{workspace}/queries` | `submit` | Submit a SQL query |
+| DELETE | `/api/ws/{workspace}/queries` | `history_clear` | Clear your query history |
+| GET | `/api/ws/{workspace}/queries/{id}` | `status` | Get a query's status |
+| POST | `/api/ws/{workspace}/queries/{id}/cancel` | `cancel` | Cancel a query |
+| GET | `/api/ws/{workspace}/queries/{id}/results` | `results` | Get a query's results |
+| GET | `/api/ws/{workspace}/queries/{id}/results.csv` | `results_csv` | Download a query's results as CSV |
 
 ## GET `/api/ws/{workspace}/queries`
 
 Operation id: `history`. Auth: Session cookie. Forbidden (403): Missing query:run permission.
+
+List your query history
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -49,6 +51,8 @@ Operation id: `history`. Auth: Session cookie. Forbidden (403): Missing query:ru
 ## POST `/api/ws/{workspace}/queries`
 
 Operation id: `submit`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing query:run permission.
+
+Submit a SQL query
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -83,6 +87,8 @@ Operation id: `submit`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `history_clear`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing query:run permission.
 
+Clear your query history
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -103,6 +109,8 @@ Operation id: `history_clear`. Auth: Session cookie and `X-Egret-CSRF` header. F
 ## GET `/api/ws/{workspace}/queries/{id}`
 
 Operation id: `status`. Auth: Session cookie. Forbidden (403): Not the owner / missing permission.
+
+Get a query's status
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -136,6 +144,8 @@ Operation id: `status`. Auth: Session cookie. Forbidden (403): Not the owner / m
 
 Operation id: `cancel`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not the owner / missing permission.
 
+Cancel a query
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -159,6 +169,8 @@ Operation id: `cancel`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 ## GET `/api/ws/{workspace}/queries/{id}/results`
 
 Operation id: `results`. Auth: Session cookie. Forbidden (403): Not the owner / missing permission.
+
+Get a query's results
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -190,6 +202,8 @@ Operation id: `results`. Auth: Session cookie. Forbidden (403): Not the owner / 
 ## GET `/api/ws/{workspace}/queries/{id}/results.csv`
 
 Operation id: `results_csv`. Auth: Session cookie. Forbidden (403): Not the owner / missing permission.
+
+Download a query's results as CSV
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

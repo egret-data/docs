@@ -12,11 +12,13 @@ This page lists 1 endpoint (OpenAPI tag `control-plane-audit`). It is generated 
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/control-plane/audit` | `list_audit` |  |
+| GET | `/api/control-plane/audit` | `list_audit` | List audit log entries |
 
 ## GET `/api/control-plane/audit`
 
 Operation id: `list_audit`. Auth: Session cookie. Forbidden (403): Requires platform_admin.
+
+List audit log entries
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

@@ -12,11 +12,13 @@ This page lists 1 endpoint (OpenAPI tag `me`). It is generated from `openapi.jso
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/me/workspaces` | `list_my_workspaces` |  |
+| GET | `/api/me/workspaces` | `list_my_workspaces` | List my workspaces |
 
 ## GET `/api/me/workspaces`
 
 Operation id: `list_my_workspaces`. Auth: Session cookie.
+
+List my workspaces
 
 **Response 200 (application/json)**: array of `WorkspaceDto`
 

@@ -12,25 +12,27 @@ This page lists 15 endpoints (OpenAPI tag `dashboards`). It is generated from `o
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/dashboards` | `db_list` |  |
-| POST | `/api/ws/{workspace}/dashboards` | `db_create` |  |
-| GET | `/api/ws/{workspace}/dashboards/{id}` | `db_get` |  |
-| PUT | `/api/ws/{workspace}/dashboards/{id}` | `db_update` |  |
-| DELETE | `/api/ws/{workspace}/dashboards/{id}` | `db_remove` |  |
-| POST | `/api/ws/{workspace}/dashboards/{id}/bookmark` | `db_bookmark_add` |  |
-| DELETE | `/api/ws/{workspace}/dashboards/{id}/bookmark` | `db_bookmark_remove` |  |
-| POST | `/api/ws/{workspace}/dashboards/{id}/cards/{card_id}/data` | `db_card_run` | Object-scoped on the DASHBOARD: a `dashboard:read` object grant TRANSITIVELY authorizes running the data of any card on that dashboard — NO per-chart grant i... |
-| PUT | `/api/ws/{workspace}/dashboards/{id}/certification` | `db_set_certification` |  |
-| POST | `/api/ws/{workspace}/dashboards/{id}/duplicate` | `db_duplicate` |  |
-| PATCH | `/api/ws/{workspace}/dashboards/{id}/folder` | `db_set_folder` |  |
-| POST | `/api/ws/{workspace}/dashboards/{id}/restore` | `db_restore` |  |
-| GET | `/api/ws/{workspace}/dashboards/{id}/revisions` | `db_revisions` | Reading history needs only `dashboard:read` — it discloses who edited the dashboard and when, which anyone who can read the dashboard can already see in the ... |
-| POST | `/api/ws/{workspace}/dashboards/{id}/revisions/{revision_id}/revert` | `db_revision_revert` | Restore an earlier revision by replaying it through the ordinary update path. |
-| POST | `/api/ws/{workspace}/dashboards/{id}/trash` | `db_trash` |  |
+| GET | `/api/ws/{workspace}/dashboards` | `db_list` | List dashboards |
+| POST | `/api/ws/{workspace}/dashboards` | `db_create` | Create a dashboard |
+| GET | `/api/ws/{workspace}/dashboards/{id}` | `db_get` | Get a dashboard |
+| PUT | `/api/ws/{workspace}/dashboards/{id}` | `db_update` | Update a dashboard |
+| DELETE | `/api/ws/{workspace}/dashboards/{id}` | `db_remove` | Delete a dashboard |
+| POST | `/api/ws/{workspace}/dashboards/{id}/bookmark` | `db_bookmark_add` | Bookmark a dashboard |
+| DELETE | `/api/ws/{workspace}/dashboards/{id}/bookmark` | `db_bookmark_remove` | Remove a dashboard bookmark |
+| POST | `/api/ws/{workspace}/dashboards/{id}/cards/{card_id}/data` | `db_card_run` | Run a dashboard card's query |
+| PUT | `/api/ws/{workspace}/dashboards/{id}/certification` | `db_set_certification` | Set a dashboard certification |
+| POST | `/api/ws/{workspace}/dashboards/{id}/duplicate` | `db_duplicate` | Duplicate a dashboard |
+| PATCH | `/api/ws/{workspace}/dashboards/{id}/folder` | `db_set_folder` | Move a dashboard to a folder |
+| POST | `/api/ws/{workspace}/dashboards/{id}/restore` | `db_restore` | Restore a dashboard from the trash |
+| GET | `/api/ws/{workspace}/dashboards/{id}/revisions` | `db_revisions` | List a dashboard's revisions |
+| POST | `/api/ws/{workspace}/dashboards/{id}/revisions/{revision_id}/revert` | `db_revision_revert` | Revert a dashboard to an earlier revision |
+| POST | `/api/ws/{workspace}/dashboards/{id}/trash` | `db_trash` | Move a dashboard to the trash |
 
 ## GET `/api/ws/{workspace}/dashboards`
 
 Operation id: `db_list`. Auth: Session cookie. Forbidden (403): Missing dashboard:read permission.
+
+List dashboards
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -62,6 +64,8 @@ Operation id: `db_list`. Auth: Session cookie. Forbidden (403): Missing dashboar
 ## POST `/api/ws/{workspace}/dashboards`
 
 Operation id: `db_create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:manage permission.
+
+Create a dashboard
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -110,6 +114,8 @@ Operation id: `db_create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `db_get`. Auth: Session cookie. Forbidden (403): Missing dashboard:read permission.
 
+Get a dashboard
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -152,6 +158,8 @@ Operation id: `db_get`. Auth: Session cookie. Forbidden (403): Missing dashboard
 ## PUT `/api/ws/{workspace}/dashboards/{id}`
 
 Operation id: `db_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:manage permission.
+
+Update a dashboard
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -208,6 +216,8 @@ Operation id: `db_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `db_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:manage permission.
 
+Delete a dashboard
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -231,6 +241,8 @@ Operation id: `db_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 ## POST `/api/ws/{workspace}/dashboards/{id}/bookmark`
 
 Operation id: `db_bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:read permission.
+
+Bookmark a dashboard
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -256,6 +268,8 @@ Operation id: `db_bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Operation id: `db_bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:read permission.
 
+Remove a dashboard bookmark
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -280,7 +294,7 @@ Operation id: `db_bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` head
 
 Operation id: `db_card_run`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No dashboard:read grant on this dashboard.
 
-Object-scoped on the DASHBOARD: a `dashboard:read` object grant TRANSITIVELY authorizes running the data of any card on that dashboard — NO per-chart grant is needed. The card must belong to the path dashboard (else 404). Runs the card chart's persisted query, optionally merged with resolved dashboard-parameter filters from the request body, so a shared viewer can view the card's (filtered) data without any `query:run` permission.
+Run a dashboard card's query
 
 The body is OPTIONAL (a body-less call runs the saved query unfiltered). Incoming filters are appended to the persisted `spec.filters` and validated by `compile_chart_sql` → `chartquery::build`, which resolves every filter `col` against the dataset's real columns (an unknown column → 400) and renders the values/operators through the injection-safe `sql_literal`/`FilterOp` path. The client cannot inject a predicate on an arbitrary column.
 
@@ -318,6 +332,8 @@ The body is OPTIONAL (a body-less call runs the saved query unfiltered). Incomin
 ## PUT `/api/ws/{workspace}/dashboards/{id}/certification`
 
 Operation id: `db_set_certification`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:certify permission.
+
+Set a dashboard certification
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -369,6 +385,8 @@ Operation id: `db_set_certification`. Auth: Session cookie and `X-Egret-CSRF` he
 
 Operation id: `db_duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:manage permission.
 
+Duplicate a dashboard
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -412,6 +430,8 @@ Operation id: `db_duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `db_set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:manage permission.
 
+Move a dashboard to a folder
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -442,6 +462,8 @@ Operation id: `db_set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Operation id: `db_restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:manage permission.
 
+Restore a dashboard from the trash
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -466,7 +488,7 @@ Operation id: `db_restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 
 Operation id: `db_revisions`. Auth: Session cookie. Forbidden (403): Missing dashboard:read permission.
 
-Reading history needs only `dashboard:read` — it discloses who edited the dashboard and when, which anyone who can read the dashboard can already see in the info sidebar. Reverting needs `dashboard:manage`, because it writes.
+List a dashboard's revisions
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -497,9 +519,9 @@ Reading history needs only `dashboard:read` — it discloses who edited the dash
 
 Operation id: `db_revision_revert`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:manage permission.
 
-Restore an earlier revision by replaying it through the ordinary update path.
+Revert a dashboard to an earlier revision
 
-The snapshot CARRIES the card and tab ids it was taken with, so a revert keeps the id of every card that still exists instead of renumbering the whole dashboard. Nothing is remapped here: `replace_layout` decides what an id means, and it honours one only when this dashboard already owns it — a card deleted since the revision comes back with a fresh id, and an id that never belonged here cannot be adopted. (This is still NOT `DashboardRepo::duplicate`, which needs a tab_map because it copies rows into a DIFFERENT dashboard.)
+Reverts a dashboard to an earlier revision. The revert is recorded as a new revision.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -545,6 +567,8 @@ The snapshot CARRIES the card and tab ids it was taken with, so a revert keeps t
 ## POST `/api/ws/{workspace}/dashboards/{id}/trash`
 
 Operation id: `db_trash`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dashboard:manage permission.
+
+Move a dashboard to the trash
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

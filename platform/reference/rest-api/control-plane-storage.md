@@ -12,17 +12,19 @@ This page lists 7 endpoints (OpenAPI tag `control-plane-storage`). It is generat
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/control-plane/storage` | `list` |  |
-| POST | `/api/control-plane/storage` | `create` |  |
-| GET | `/api/control-plane/storage/{id}` | `detail` |  |
-| PUT | `/api/control-plane/storage/{id}` | `update` |  |
-| DELETE | `/api/control-plane/storage/{id}` | `remove` |  |
-| GET | `/api/control-plane/storage/{id}/download` | `download_object` | Stream a single object from a storage connection's bucket as an attachment. |
-| GET | `/api/control-plane/storage/{id}/objects` | `browse_objects` | Browse the objects/folders in a storage connection's bucket (folder-style). |
+| GET | `/api/control-plane/storage` | `list` | List storage connections |
+| POST | `/api/control-plane/storage` | `create` | Create a storage connection |
+| GET | `/api/control-plane/storage/{id}` | `detail` | Get a storage connection |
+| PUT | `/api/control-plane/storage/{id}` | `update` | Update a storage connection |
+| DELETE | `/api/control-plane/storage/{id}` | `remove` | Delete a storage connection |
+| GET | `/api/control-plane/storage/{id}/download` | `download_object` | Download an object from a storage connection |
+| GET | `/api/control-plane/storage/{id}/objects` | `browse_objects` | Browse objects in a storage connection |
 
 ## GET `/api/control-plane/storage`
 
 Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing storage:read permission.
+
+List storage connections
 
 **Response 200 (application/json)**: array of `StorageDto`
 
@@ -51,6 +53,8 @@ Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing storage:rea
 ## POST `/api/control-plane/storage`
 
 Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing storage:create permission.
+
+Create a storage connection
 
 **Request body (application/json)**: `StorageInput`
 
@@ -98,6 +102,8 @@ Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `detail`. Auth: Session cookie. Forbidden (403): Missing storage:read permission.
 
+Get a storage connection
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Storage connection id |
@@ -130,6 +136,8 @@ Operation id: `detail`. Auth: Session cookie. Forbidden (403): Missing storage:r
 ## PUT `/api/control-plane/storage/{id}`
 
 Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing storage:update permission.
+
+Update a storage connection
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -182,6 +190,8 @@ Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing storage:delete permission.
 
+Delete a storage connection
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Storage connection id |
@@ -204,7 +214,7 @@ Operation id: `remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `download_object`. Auth: Session cookie. Forbidden (403): Missing storage:read permission, or the caller is not a platform admin and the key is under a prefix egret writes for its users, or under the storage of a warehouse or lakehouse catalog (a table's data or metadata file, whose raw bytes would skip its column masks and row filters).
 
-Stream a single object from a storage connection's bucket as an attachment.
+Download an object from a storage connection
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -224,7 +234,7 @@ Stream a single object from a storage connection's bucket as an attachment.
 
 Operation id: `browse_objects`. Auth: Session cookie. Forbidden (403): Missing storage:read permission, or the prefix is one egret writes for its users and the caller is not a platform admin.
 
-Browse the objects/folders in a storage connection's bucket (folder-style).
+Browse objects in a storage connection
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

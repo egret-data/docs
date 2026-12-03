@@ -12,13 +12,15 @@ This page lists 3 endpoints (OpenAPI tag `admin-users`). It is generated from `o
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/admin/users` | `list_users` |  |
-| GET | `/api/admin/users/{id}` | `get_user` |  |
-| PUT | `/api/admin/users/{id}/platform-roles` | `set_platform_roles` |  |
+| GET | `/api/admin/users` | `list_users` | List users |
+| GET | `/api/admin/users/{id}` | `get_user` | Get user |
+| PUT | `/api/admin/users/{id}/platform-roles` | `set_platform_roles` | Set platform roles |
 
 ## GET `/api/admin/users`
 
 Operation id: `list_users`. Auth: Session cookie. Forbidden (403): Missing platform permission.
+
+List users
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -46,6 +48,8 @@ Operation id: `list_users`. Auth: Session cookie. Forbidden (403): Missing platf
 
 Operation id: `get_user`. Auth: Session cookie. Forbidden (403): Missing platform permission.
 
+Get user
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | User id |
@@ -71,6 +75,8 @@ Operation id: `get_user`. Auth: Session cookie. Forbidden (403): Missing platfor
 ## PUT `/api/admin/users/{id}/platform-roles`
 
 Operation id: `set_platform_roles`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not a platform admin (role assignment is not delegatable).
+
+Set platform roles
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

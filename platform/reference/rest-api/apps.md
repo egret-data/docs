@@ -12,29 +12,31 @@ This page lists 19 endpoints (OpenAPI tag `apps`). It is generated from `openapi
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/apps` | `list` |  |
-| POST | `/api/ws/{workspace}/apps` | `create` |  |
-| GET | `/api/ws/{workspace}/apps/capabilities` | `capabilities` |  |
-| GET | `/api/ws/{workspace}/apps/{id}` | `get_one` |  |
-| PATCH | `/api/ws/{workspace}/apps/{id}` | `update` |  |
-| DELETE | `/api/ws/{workspace}/apps/{id}` | `delete_app` |  |
-| POST | `/api/ws/{workspace}/apps/{id}/bookmark` | `bookmark_add` |  |
-| DELETE | `/api/ws/{workspace}/apps/{id}/bookmark` | `bookmark_remove` |  |
-| GET | `/api/ws/{workspace}/apps/{id}/draft` | `draft_get` |  |
-| PUT | `/api/ws/{workspace}/apps/{id}/draft` | `draft_put` |  |
-| POST | `/api/ws/{workspace}/apps/{id}/duplicate` | `duplicate` |  |
-| PATCH | `/api/ws/{workspace}/apps/{id}/folder` | `set_folder` |  |
-| POST | `/api/ws/{workspace}/apps/{id}/publish` | `publish` |  |
-| POST | `/api/ws/{workspace}/apps/{id}/restore` | `restore` |  |
-| POST | `/api/ws/{workspace}/apps/{id}/ticket` | `ticket` |  |
-| POST | `/api/ws/{workspace}/apps/{id}/trash` | `trash` |  |
-| GET | `/api/ws/{workspace}/apps/{id}/versions` | `versions` |  |
-| GET | `/api/ws/{workspace}/apps/{id}/versions/{version_id}` | `version_get` |  |
-| POST | `/api/ws/{workspace}/apps/{id}/versions/{version_id}/restore` | `version_restore` |  |
+| GET | `/api/ws/{workspace}/apps` | `list` | List data apps |
+| POST | `/api/ws/{workspace}/apps` | `create` | Create a data app |
+| GET | `/api/ws/{workspace}/apps/capabilities` | `capabilities` | Get data app capabilities |
+| GET | `/api/ws/{workspace}/apps/{id}` | `get_one` | Get a data app |
+| PATCH | `/api/ws/{workspace}/apps/{id}` | `update` | Update a data app |
+| DELETE | `/api/ws/{workspace}/apps/{id}` | `delete_app` | Delete a data app |
+| POST | `/api/ws/{workspace}/apps/{id}/bookmark` | `bookmark_add` | Bookmark a data app |
+| DELETE | `/api/ws/{workspace}/apps/{id}/bookmark` | `bookmark_remove` | Remove a data app bookmark |
+| GET | `/api/ws/{workspace}/apps/{id}/draft` | `draft_get` | Get a data app's draft |
+| PUT | `/api/ws/{workspace}/apps/{id}/draft` | `draft_put` | Save a data app's draft |
+| POST | `/api/ws/{workspace}/apps/{id}/duplicate` | `duplicate` | Duplicate a data app |
+| PATCH | `/api/ws/{workspace}/apps/{id}/folder` | `set_folder` | Move a data app to a folder |
+| POST | `/api/ws/{workspace}/apps/{id}/publish` | `publish` | Publish a data app |
+| POST | `/api/ws/{workspace}/apps/{id}/restore` | `restore` | Restore a data app from the trash |
+| POST | `/api/ws/{workspace}/apps/{id}/ticket` | `ticket` | Get a ticket to open a data app |
+| POST | `/api/ws/{workspace}/apps/{id}/trash` | `trash` | Move a data app to the trash |
+| GET | `/api/ws/{workspace}/apps/{id}/versions` | `versions` | List a data app's versions |
+| GET | `/api/ws/{workspace}/apps/{id}/versions/{version_id}` | `version_get` | Get a data app version |
+| POST | `/api/ws/{workspace}/apps/{id}/versions/{version_id}/restore` | `version_restore` | Restore a data app version |
 
 ## GET `/api/ws/{workspace}/apps`
 
 Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing app:read, or the apps feature is disabled.
+
+List data apps
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -69,6 +71,8 @@ Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing app:read, o
 ## POST `/api/ws/{workspace}/apps`
 
 Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write, or the apps feature is disabled.
+
+Create a data app
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -115,6 +119,8 @@ Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `capabilities`. Auth: Session cookie. Forbidden (403): Missing app:read, or the apps feature is disabled.
 
+Get data app capabilities
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -135,6 +141,8 @@ Operation id: `capabilities`. Auth: Session cookie. Forbidden (403): Missing app
 ## GET `/api/ws/{workspace}/apps/{id}`
 
 Operation id: `get_one`. Auth: Session cookie. Forbidden (403): Missing app:read on this app.
+
+Get a data app
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -172,6 +180,8 @@ Operation id: `get_one`. Auth: Session cookie. Forbidden (403): Missing app:read
 ## PATCH `/api/ws/{workspace}/apps/{id}`
 
 Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app.
+
+Update a data app
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -219,6 +229,8 @@ Operation id: `update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `delete_app`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:manage on this app.
 
+Delete a data app
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -238,6 +250,8 @@ Operation id: `delete_app`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 
 Operation id: `bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:read on this app.
 
+Bookmark a data app
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -256,6 +270,8 @@ Operation id: `bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:read on this app.
 
+Remove a data app bookmark
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -273,6 +289,8 @@ Operation id: `bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` header.
 ## GET `/api/ws/{workspace}/apps/{id}/draft`
 
 Operation id: `draft_get`. Auth: Session cookie. Forbidden (403): Missing app:write on this app.
+
+Get a data app's draft
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -299,6 +317,8 @@ Operation id: `draft_get`. Auth: Session cookie. Forbidden (403): Missing app:wr
 ## PUT `/api/ws/{workspace}/apps/{id}/draft`
 
 Operation id: `draft_put`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app.
+
+Save a data app's draft
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -335,6 +355,8 @@ Operation id: `draft_put`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 ## POST `/api/ws/{workspace}/apps/{id}/duplicate`
 
 Operation id: `duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app, or app:write in the workspace.
+
+Duplicate a data app
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -374,6 +396,8 @@ Operation id: `duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app.
 
+Move a data app to a folder
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -398,6 +422,8 @@ Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 ## POST `/api/ws/{workspace}/apps/{id}/publish`
 
 Operation id: `publish`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app.
+
+Publish a data app
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -433,6 +459,8 @@ Operation id: `publish`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidd
 
 Operation id: `restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app.
 
+Restore a data app from the trash
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -450,6 +478,8 @@ Operation id: `restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidd
 ## POST `/api/ws/{workspace}/apps/{id}/ticket`
 
 Operation id: `ticket`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:read (run) or app:write + query:run (edit).
+
+Get a ticket to open a data app
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -485,6 +515,8 @@ Operation id: `ticket`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidde
 
 Operation id: `trash`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app.
 
+Move a data app to the trash
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -502,6 +534,8 @@ Operation id: `trash`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden
 ## GET `/api/ws/{workspace}/apps/{id}/versions`
 
 Operation id: `versions`. Auth: Session cookie. Forbidden (403): Missing app:write on this app.
+
+List a data app's versions
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -532,6 +566,8 @@ Operation id: `versions`. Auth: Session cookie. Forbidden (403): Missing app:wri
 ## GET `/api/ws/{workspace}/apps/{id}/versions/{version_id}`
 
 Operation id: `version_get`. Auth: Session cookie. Forbidden (403): Missing app:write on this app.
+
+Get a data app version
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -564,6 +600,8 @@ Operation id: `version_get`. Auth: Session cookie. Forbidden (403): Missing app:
 ## POST `/api/ws/{workspace}/apps/{id}/versions/{version_id}/restore`
 
 Operation id: `version_restore`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app.
+
+Restore a data app version
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

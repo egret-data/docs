@@ -12,17 +12,17 @@ This page lists 3 endpoints (OpenAPI tag `oidc`). It is generated from `openapi.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| POST | `/api/auth/oidc/backchannel-logout` | `backchannel_logout` | `POST /api/auth/oidc/backchannel-logout` — OIDC Back-Channel Logout 1.0. |
-| GET | `/api/auth/oidc/callback` | `oidc_callback` |  |
-| GET | `/api/auth/oidc/login` | `oidc_login` |  |
+| POST | `/api/auth/oidc/backchannel-logout` | `backchannel_logout` | Receive an OIDC back-channel logout |
+| GET | `/api/auth/oidc/callback` | `oidc_callback` | Complete an OIDC sign-in |
+| GET | `/api/auth/oidc/login` | `oidc_login` | Start an OIDC sign-in |
 
 ## POST `/api/auth/oidc/backchannel-logout`
 
 Operation id: `backchannel_logout`. Auth: None (public).
 
-`POST /api/auth/oidc/backchannel-logout` — OIDC Back-Channel Logout 1.0.
+Receive an OIDC back-channel logout
 
-Keycloak (or any conformant IdP) calls this server-to-server when a user logs out or their session ends upstream. There is no cookie and no CSRF token on this request — it's secured entirely by the logout token's JWS signature (verified against the provider's JWKS, `iss`/`aud`/`exp` enforced) — see [`crate::oidc::verify_logout_token`]. On success, every egret session for the token's `sub` is revoked. An unrecognized `sub` (e.g. a user who never completed OIDC login) is a no-op 200, matching the spec's guidance that the RP should not leak whether it knows a given subject. Always sets `Cache-Control: no-store` per the Back-Channel Logout spec.
+Receives an OIDC back-channel logout token from the identity provider and ends the matching sessions.
 
 **Request body (application/x-www-form-urlencoded)**: `BackchannelLogoutForm`
 
@@ -38,6 +38,8 @@ Keycloak (or any conformant IdP) calls this server-to-server when a user logs ou
 ## GET `/api/auth/oidc/callback`
 
 Operation id: `oidc_callback`. Auth: None (public).
+
+Complete an OIDC sign-in
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -55,6 +57,8 @@ Operation id: `oidc_callback`. Auth: None (public).
 ## GET `/api/auth/oidc/login`
 
 Operation id: `oidc_login`. Auth: None (public).
+
+Start an OIDC sign-in
 
 | Status | Meaning |
 |---|---|

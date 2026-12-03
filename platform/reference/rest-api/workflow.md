@@ -8,75 +8,133 @@ description: REST endpoints in the workflow group.
 
 Flow drafts and published versions (W1).
 
-This page lists 61 endpoints (OpenAPI tag `workflow`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 117 endpoints (OpenAPI tag `workflow`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/ws/{workspace}/workflows/executions` | `list_executions` |  |
-| GET | `/api/ws/{workspace}/workflows/executions/{id}` | `get_execution` |  |
-| DELETE | `/api/ws/{workspace}/workflows/executions/{id}` | `delete_execution` | Delete an ended execution and its loop iterations and retries. |
-| GET | `/api/ws/{workspace}/workflows/executions/{id}/file` | `download_execution_file` |  |
-| GET | `/api/ws/{workspace}/workflows/executions/{id}/file/metas` | `execution_file_metas` |  |
-| GET | `/api/ws/{workspace}/workflows/executions/{id}/file/preview` | `preview_execution_file` |  |
-| GET | `/api/ws/{workspace}/workflows/executions/{id}/graph` | `get_execution_graph` |  |
-| POST | `/api/ws/{workspace}/workflows/executions/{id}/kill` | `kill_execution` | Kill an execution that has not ended. |
-| POST | `/api/ws/{workspace}/workflows/executions/{id}/labels` | `set_execution_labels` | Replace an ended execution's labels. |
-| GET | `/api/ws/{workspace}/workflows/executions/{id}/logs` | `get_execution_logs` | An execution's log lines after a cursor, in `id` order. |
-| DELETE | `/api/ws/{workspace}/workflows/executions/{id}/logs` | `delete_execution_logs` | Delete an execution's log lines by filter. |
-| GET | `/api/ws/{workspace}/workflows/executions/{id}/logs/download` | `download_execution_logs` | An execution's log as one text file. |
-| POST | `/api/ws/{workspace}/workflows/executions/{id}/pause` | `pause_execution` | Pause a running execution by hand. |
-| POST | `/api/ws/{workspace}/workflows/executions/{id}/replay` | `replay_execution` | Run a finished execution again. |
-| POST | `/api/ws/{workspace}/workflows/executions/{id}/resume` | `resume_execution` | Resume a `PAUSED` execution by hand, with `onResume` inputs when the waiting `Pause` declares them. |
-| POST | `/api/ws/{workspace}/workflows/executions/{id}/resume/validate` | `validate_resume_inputs` | Check resume inputs without resuming. |
-| GET | `/api/ws/{workspace}/workflows/flows` | `list_flows` |  |
-| POST | `/api/ws/{workspace}/workflows/flows` | `create_flow` |  |
-| POST | `/api/ws/{workspace}/workflows/flows/graph` | `graph_unsaved_flow` |  |
-| POST | `/api/ws/{workspace}/workflows/flows/validate` | `validate_unsaved_flow` |  |
-| GET | `/api/ws/{workspace}/workflows/flows/{id}` | `get_flow` |  |
-| PUT | `/api/ws/{workspace}/workflows/flows/{id}` | `update_flow` | Replace a flow's draft. |
-| DELETE | `/api/ws/{workspace}/workflows/flows/{id}` | `delete_flow` |  |
-| POST | `/api/ws/{workspace}/workflows/flows/{id}/executions` | `start_flow_execution` |  |
-| GET | `/api/ws/{workspace}/workflows/flows/{id}/graph` | `get_flow_graph` |  |
-| DELETE | `/api/ws/{workspace}/workflows/flows/{id}/permanent` | `purge_flow` |  |
-| POST | `/api/ws/{workspace}/workflows/flows/{id}/publish` | `publish_flow` |  |
-| POST | `/api/ws/{workspace}/workflows/flows/{id}/restore` | `restore_flow` |  |
-| GET | `/api/ws/{workspace}/workflows/flows/{id}/triggers` | `list_flow_triggers` |  |
-| POST | `/api/ws/{workspace}/workflows/flows/{id}/triggers/{trigger_id}/backfill` | `create_trigger_backfill` |  |
-| DELETE | `/api/ws/{workspace}/workflows/flows/{id}/triggers/{trigger_id}/backfill` | `delete_trigger_backfill` |  |
-| PUT | `/api/ws/{workspace}/workflows/flows/{id}/triggers/{trigger_id}/backfill/paused` | `set_trigger_backfill_paused` |  |
-| PUT | `/api/ws/{workspace}/workflows/flows/{id}/triggers/{trigger_id}/disabled` | `set_trigger_disabled` |  |
-| POST | `/api/ws/{workspace}/workflows/flows/{id}/validate` | `validate_flow` |  |
-| GET | `/api/ws/{workspace}/workflows/flows/{id}/versions` | `list_flow_versions` |  |
-| GET | `/api/ws/{workspace}/workflows/flows/{id}/versions/{version}` | `get_flow_version` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces` | `list_namespaces` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}` | `get_namespace` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/dependencies` | `namespace_dependencies` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files` | `download_namespace_file` |  |
-| POST | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files` | `upload_namespace_file` |  |
-| PUT | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files` | `move_namespace_file` |  |
-| DELETE | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files` | `delete_namespace_file` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/directory` | `list_namespace_directory` |  |
-| POST | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/directory` | `create_namespace_directory` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/export` | `export_namespace_files` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/revisions` | `namespace_file_revisions` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/search` | `search_namespace_files` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/stats` | `namespace_file_stats` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv` | `list_kv` |  |
-| DELETE | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv` | `delete_kv_values` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/inheritance` | `list_inherited_kv` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}` | `get_kv_value` |  |
-| PUT | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}` | `put_kv_value` |  |
-| DELETE | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}` | `delete_kv_value` |  |
-| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}/revisions` | `kv_revisions` |  |
-| GET | `/api/ws/{workspace}/workflows/schema` | `get_flow_schema` |  |
-| GET | `/api/ws/{workspace}/workflows/triggers` | `list_triggers` |  |
-| POST | `/api/ws/{workspace}/workflows/triggers/backfill/delete` | `delete_triggers_backfill` |  |
-| PUT | `/api/ws/{workspace}/workflows/triggers/backfill/paused` | `set_triggers_backfill_paused` |  |
-| PUT | `/api/ws/{workspace}/workflows/triggers/disabled` | `set_triggers_disabled` |  |
+| GET | `/api/ws/{workspace}/workflows/executions` | `list_executions` | List executions |
+| DELETE | `/api/ws/{workspace}/workflows/executions/by-ids` | `delete_executions_by_ids` | Delete executions by IDs |
+| DELETE | `/api/ws/{workspace}/workflows/executions/by-query` | `delete_executions_by_query` | Delete executions matching a filter |
+| POST | `/api/ws/{workspace}/workflows/executions/change-status/by-ids` | `change_status_executions_by_ids` | Change the status of executions by IDs |
+| POST | `/api/ws/{workspace}/workflows/executions/change-status/by-query` | `change_status_executions_by_query` | Change the status of executions matching a filter |
+| GET | `/api/ws/{workspace}/workflows/executions/export.csv` | `export_executions_csv` | Export executions as CSV |
+| POST | `/api/ws/{workspace}/workflows/executions/force-run/by-ids` | `force_run_executions_by_ids` | Force run executions by IDs |
+| POST | `/api/ws/{workspace}/workflows/executions/force-run/by-query` | `force_run_executions_by_query` | Force run executions matching a filter |
+| DELETE | `/api/ws/{workspace}/workflows/executions/kill/by-ids` | `kill_executions_by_ids` | Kill executions by IDs |
+| DELETE | `/api/ws/{workspace}/workflows/executions/kill/by-query` | `kill_executions_by_query` | Kill executions matching a filter |
+| POST | `/api/ws/{workspace}/workflows/executions/labels/by-ids` | `labels_executions_by_ids` | Set labels on executions by IDs |
+| POST | `/api/ws/{workspace}/workflows/executions/labels/by-query` | `labels_executions_by_query` | Set labels on executions matching a filter |
+| POST | `/api/ws/{workspace}/workflows/executions/latest` | `latest_executions` | Get the latest executions of flows |
+| GET | `/api/ws/{workspace}/workflows/executions/namespaces` | `list_execution_namespaces` | List execution namespaces |
+| GET | `/api/ws/{workspace}/workflows/executions/namespaces/{namespace}/flows` | `list_execution_namespace_flows` | List execution namespace flows |
+| GET | `/api/ws/{workspace}/workflows/executions/namespaces/{namespace}/flows/{flowId}/average-duration` | `execution_average_duration` | Get a flow's average execution duration |
+| POST | `/api/ws/{workspace}/workflows/executions/pause/by-ids` | `pause_executions_by_ids` | Pause executions by IDs |
+| POST | `/api/ws/{workspace}/workflows/executions/pause/by-query` | `pause_executions_by_query` | Pause executions matching a filter |
+| POST | `/api/ws/{workspace}/workflows/executions/replay/by-ids` | `replay_executions_by_ids` | Replay executions by IDs |
+| POST | `/api/ws/{workspace}/workflows/executions/replay/by-query` | `replay_executions_by_query` | Replay executions matching a filter |
+| POST | `/api/ws/{workspace}/workflows/executions/restart/by-ids` | `restart_executions_by_ids` | Restart executions by IDs |
+| POST | `/api/ws/{workspace}/workflows/executions/restart/by-query` | `restart_executions_by_query` | Restart executions matching a filter |
+| POST | `/api/ws/{workspace}/workflows/executions/resume/by-ids` | `resume_executions_by_ids` | Resume executions by IDs |
+| POST | `/api/ws/{workspace}/workflows/executions/resume/by-query` | `resume_executions_by_query` | Resume executions matching a filter |
+| POST | `/api/ws/{workspace}/workflows/executions/unqueue/by-ids` | `unqueue_executions_by_ids` | Unqueue executions by IDs |
+| POST | `/api/ws/{workspace}/workflows/executions/unqueue/by-query` | `unqueue_executions_by_query` | Unqueue executions matching a filter |
+| GET | `/api/ws/{workspace}/workflows/executions/{id}` | `get_execution` | Get execution |
+| DELETE | `/api/ws/{workspace}/workflows/executions/{id}` | `delete_execution` | Delete execution |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/eval` | `eval_execution_expression` | Evaluate an expression against an execution |
+| GET | `/api/ws/{workspace}/workflows/executions/{id}/file` | `download_execution_file` | Download execution file |
+| GET | `/api/ws/{workspace}/workflows/executions/{id}/file/metas` | `execution_file_metas` | Get an execution file's metadata |
+| GET | `/api/ws/{workspace}/workflows/executions/{id}/file/preview` | `preview_execution_file` | Preview execution file |
+| GET | `/api/ws/{workspace}/workflows/executions/{id}/follow` | `follow_execution` | Stream an execution's updates |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/force-run` | `force_run_execution` | Force run execution |
+| GET | `/api/ws/{workspace}/workflows/executions/{id}/graph` | `get_execution_graph` | Get execution graph |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/kill` | `kill_execution` | Kill execution |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/labels` | `set_execution_labels` | Set execution labels |
+| GET | `/api/ws/{workspace}/workflows/executions/{id}/logs` | `get_execution_logs` | Get execution logs |
+| DELETE | `/api/ws/{workspace}/workflows/executions/{id}/logs` | `delete_execution_logs` | Delete execution logs |
+| GET | `/api/ws/{workspace}/workflows/executions/{id}/logs/download` | `download_execution_logs` | Download execution logs |
+| GET | `/api/ws/{workspace}/workflows/executions/{id}/logs/follow` | `follow_execution_logs` | Stream an execution's logs |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/pause` | `pause_execution` | Pause execution |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/replay` | `replay_execution` | Replay execution |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/restart` | `restart_execution` | Restart execution |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/resume` | `resume_execution` | Resume execution |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/resume/validate` | `validate_resume_inputs` | Validate resume inputs |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/status` | `set_execution_status` | Change an execution's status |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/task-runs/{task_run_id}/eval` | `eval_task_run_expression` | Evaluate an expression against a task run |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/task-runs/{task_run_id}/state` | `set_task_run_state` | Set a task run's state |
+| POST | `/api/ws/{workspace}/workflows/executions/{id}/unqueue` | `unqueue_execution` | Unqueue execution |
+| GET | `/api/ws/{workspace}/workflows/flows` | `list_flows` | List flows |
+| POST | `/api/ws/{workspace}/workflows/flows` | `create_flow` | Create flow |
+| POST | `/api/ws/{workspace}/workflows/flows/delete/by-ids` | `delete_flows_by_ids` | Delete flows by IDs |
+| POST | `/api/ws/{workspace}/workflows/flows/delete/by-query` | `delete_flows_by_query` | Delete flows matching a filter |
+| POST | `/api/ws/{workspace}/workflows/flows/disable/by-ids` | `disable_flows_by_ids` | Disable flows by IDs |
+| POST | `/api/ws/{workspace}/workflows/flows/disable/by-query` | `disable_flows_by_query` | Disable flows matching a filter |
+| POST | `/api/ws/{workspace}/workflows/flows/enable/by-ids` | `enable_flows_by_ids` | Enable flows by IDs |
+| POST | `/api/ws/{workspace}/workflows/flows/enable/by-query` | `enable_flows_by_query` | Enable flows matching a filter |
+| POST | `/api/ws/{workspace}/workflows/flows/export/by-ids` | `export_flows_by_ids` | Export flows by IDs |
+| GET | `/api/ws/{workspace}/workflows/flows/export/by-query` | `export_flows_by_query` | Export flows matching a filter |
+| POST | `/api/ws/{workspace}/workflows/flows/graph` | `graph_unsaved_flow` | Get the graph of an unsaved flow |
+| POST | `/api/ws/{workspace}/workflows/flows/import` | `import_flows` | Import flows |
+| GET | `/api/ws/{workspace}/workflows/flows/source` | `search_flow_sources` | Search flow sources |
+| POST | `/api/ws/{workspace}/workflows/flows/source/replace` | `apply_flow_source_replace` | Replace text across flow sources |
+| POST | `/api/ws/{workspace}/workflows/flows/source/replace/preview` | `preview_flow_source_replace` | Preview a flow source replace |
+| POST | `/api/ws/{workspace}/workflows/flows/validate` | `validate_unsaved_flow` | Validate an unsaved flow |
+| POST | `/api/ws/{workspace}/workflows/flows/validate/task` | `validate_flow_task` | Validate a flow task |
+| POST | `/api/ws/{workspace}/workflows/flows/validate/trigger` | `validate_flow_trigger` | Validate a flow trigger |
+| GET | `/api/ws/{workspace}/workflows/flows/{id}` | `get_flow` | Get flow |
+| PUT | `/api/ws/{workspace}/workflows/flows/{id}` | `update_flow` | Update flow |
+| DELETE | `/api/ws/{workspace}/workflows/flows/{id}` | `delete_flow` | Delete flow |
+| POST | `/api/ws/{workspace}/workflows/flows/{id}/executions` | `start_flow_execution` | Start a flow execution |
+| POST | `/api/ws/{workspace}/workflows/flows/{id}/executions/validate` | `validate_execution_inputs` | Validate an execution's inputs |
+| GET | `/api/ws/{workspace}/workflows/flows/{id}/graph` | `get_flow_graph` | Get flow graph |
+| DELETE | `/api/ws/{workspace}/workflows/flows/{id}/permanent` | `purge_flow` | Permanently delete a flow |
+| POST | `/api/ws/{workspace}/workflows/flows/{id}/publish` | `publish_flow` | Publish flow |
+| POST | `/api/ws/{workspace}/workflows/flows/{id}/restore` | `restore_flow` | Restore flow |
+| DELETE | `/api/ws/{workspace}/workflows/flows/{id}/revisions` | `delete_flow_revisions` | Delete flow revisions |
+| GET | `/api/ws/{workspace}/workflows/flows/{id}/triggers` | `list_flow_triggers` | List flow triggers |
+| POST | `/api/ws/{workspace}/workflows/flows/{id}/triggers/{trigger_id}/backfill` | `create_trigger_backfill` | Start a trigger backfill |
+| DELETE | `/api/ws/{workspace}/workflows/flows/{id}/triggers/{trigger_id}/backfill` | `delete_trigger_backfill` | Delete a trigger backfill |
+| PUT | `/api/ws/{workspace}/workflows/flows/{id}/triggers/{trigger_id}/backfill/paused` | `set_trigger_backfill_paused` | Pause or resume a trigger backfill |
+| PUT | `/api/ws/{workspace}/workflows/flows/{id}/triggers/{trigger_id}/disabled` | `set_trigger_disabled` | Enable or disable a trigger |
+| POST | `/api/ws/{workspace}/workflows/flows/{id}/validate` | `validate_flow` | Validate flow |
+| GET | `/api/ws/{workspace}/workflows/flows/{id}/versions` | `list_flow_versions` | List flow versions |
+| GET | `/api/ws/{workspace}/workflows/flows/{id}/versions/{version}` | `get_flow_version` | Get flow version |
+| GET | `/api/ws/{workspace}/workflows/metrics/aggregates/{namespace}/{flow}/{metric}` | `aggregate_flow_metric` | Aggregate flow metric |
+| GET | `/api/ws/{workspace}/workflows/metrics/aggregates/{namespace}/{flow}/{task_id}/{metric}` | `aggregate_task_metric` | Aggregate task metric |
+| GET | `/api/ws/{workspace}/workflows/metrics/executions/{execution}` | `list_execution_metrics` | List execution metrics |
+| GET | `/api/ws/{workspace}/workflows/metrics/names/{namespace}/{flow}` | `list_flow_metric_names` | List flow metric names |
+| GET | `/api/ws/{workspace}/workflows/metrics/names/{namespace}/{flow}/{task_id}` | `list_task_metric_names` | List task metric names |
+| GET | `/api/ws/{workspace}/workflows/metrics/tasks/{namespace}/{flow}` | `list_tasks_with_metrics` | List tasks with metrics |
+| GET | `/api/ws/{workspace}/workflows/namespaces` | `list_namespaces` | List namespaces |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}` | `get_namespace` | Get namespace |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/dependencies` | `namespace_dependencies` | Get a namespace's flow dependencies |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files` | `download_namespace_file` | Download namespace file |
+| POST | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files` | `upload_namespace_file` | Upload namespace file |
+| PUT | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files` | `move_namespace_file` | Move namespace file |
+| DELETE | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files` | `delete_namespace_file` | Delete namespace file |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/directory` | `list_namespace_directory` | List namespace directory |
+| POST | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/directory` | `create_namespace_directory` | Create namespace directory |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/export` | `export_namespace_files` | Export namespace files |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/revisions` | `namespace_file_revisions` | List a namespace file's revisions |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/search` | `search_namespace_files` | Search namespace files |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/stats` | `namespace_file_stats` | Get a namespace file's stats |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv` | `list_kv` | List a namespace's key-value entries |
+| DELETE | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv` | `delete_kv_values` | Delete several key-value entries |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/inheritance` | `list_inherited_kv` | List key-value entries inherited from parent namespaces |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}` | `get_kv_value` | Get a key-value entry |
+| PUT | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}` | `put_kv_value` | Set a key-value entry |
+| DELETE | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}` | `delete_kv_value` | Delete a key-value entry |
+| GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}/revisions` | `kv_revisions` | List a key-value entry's revisions |
+| GET | `/api/ws/{workspace}/workflows/schema` | `get_flow_schema` | Get the flow JSON schema |
+| GET | `/api/ws/{workspace}/workflows/triggers` | `list_triggers` | List triggers |
+| POST | `/api/ws/{workspace}/workflows/triggers/backfill/delete` | `delete_triggers_backfill` | Delete backfills of several triggers |
+| PUT | `/api/ws/{workspace}/workflows/triggers/backfill/paused` | `set_triggers_backfill_paused` | Pause or resume backfills of several triggers |
+| PUT | `/api/ws/{workspace}/workflows/triggers/disabled` | `set_triggers_disabled` | Enable or disable several triggers |
 
 ## GET `/api/ws/{workspace}/workflows/executions`
 
 Operation id: `list_executions`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List executions
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -112,9 +170,818 @@ Operation id: `list_executions`. Auth: Session cookie. Forbidden (403): Missing 
 | 404 | No such workspace |
 | 500 | Internal error |
 
+## DELETE `/api/ws/{workspace}/workflows/executions/by-ids`
+
+Operation id: `delete_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Delete executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `deleteStorage` | query | boolean | no | Default true: also delete the stored files of the execution, its loop iterations and its retries. |
+| `deleteLogs` | query | boolean | no | Default true. `false` is refused (400 `delete_logs_required`): an execution's logs always go with it. |
+| `deleteMetrics` | query | boolean | no | Accepted for Kestra compatibility; egret keeps no metrics. |
+
+**Request body (application/json)**: `BulkIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution was deleted, each as the single route does (its family, logs and, with `deleteStorage`, files). |
+| 400 | Nothing was deleted: `delete_logs_required` (`deleteLogs=false`), `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, not terminated, not a root or has dependents. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/workflows/executions/by-query`
+
+Operation id: `delete_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Delete executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+| `deleteStorage` | query | boolean | no | Default true: also delete the stored files of the execution, its loop iterations and its retries. |
+| `deleteLogs` | query | boolean | no | Default true. `false` is refused (400 `delete_logs_required`): an execution's logs always go with it. |
+| `deleteMetrics` | query | boolean | no | Accepted for Kestra compatibility; egret keeps no metrics. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution was deleted. |
+| 400 | Nothing was deleted: `delete_logs_required`, `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/change-status/by-ids`
+
+Operation id: `change_status_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Change the status of executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `BulkStatusByIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+| `state` | StateChangeTarget | yes | The state every listed execution takes, as the single route's body. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution took the status. |
+| 400 | Nothing was changed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, a loop iteration, not ended (or KILLED), still running its afterExecution tasks, or already in that state. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/change-status/by-query`
+
+Operation id: `change_status_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Change the status of executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+
+**Request body (application/json)**: `StateChangeBody`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `state` | StateChangeTarget | yes | The state to set: `SUCCESS`, `WARNING`, `FAILED` or `CANCELLED`. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution took the status. |
+| 400 | Nothing was changed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/executions/export.csv`
+
+Operation id: `export_executions_csv`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Export executions as CSV
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+
+**Response 200 (text/csv)**: `string`
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matching execution, newest first, as a streamed CSV (header row first): id, namespace, flow_id (the flow key), state, created_at, started_at, ended_at |
+| 400 | The query string does not decode, or `root_only=true` and `parent` (or `namespace` and `namespace_prefix`) were both sent |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | No such workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/force-run/by-ids`
+
+Operation id: `force_run_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Force run executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `BulkIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution started now, bypassing the flow's limit. |
+| 400 | Nothing was started: `too_many` (more than 1000 ids), or an `invalids` list naming every id that is missing, not yours to manage, or not `QUEUED`. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/force-run/by-query`
+
+Operation id: `force_run_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Force run executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution started now, bypassing the flow's limit. |
+| 400 | Nothing was started: `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/workflows/executions/kill/by-ids`
+
+Operation id: `kill_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Kill executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `BulkKillByIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+| `cascade` | boolean, nullable | no | As the single route's `cascade` (default `true`). |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution was killed (as the single route: `KILLING` while a worker still has to stop a task, else `KILLED`). |
+| 400 | Nothing was killed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, or already ended. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/workflows/executions/kill/by-query`
+
+Operation id: `kill_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Kill executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+| `cascade` | query | boolean | no | Also kill the execution's child executions -- its `Loop` iterations and its `Subflow` children, recursively (default `true`). A replay of it, or an execution a Flow trigger fired on it, is not a child. With `false`, the children run on, and... |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution was killed. |
+| 400 | Nothing was killed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/labels/by-ids`
+
+Operation id: `labels_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Set labels on executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `BulkLabelsByIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+| `labels` | LabelDto[] | yes | The whole list each execution shows afterwards (as the single route). |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution's labels were replaced. |
+| 400 | Nothing was changed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, not ended, or whose labels break the rules. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/labels/by-query`
+
+Operation id: `labels_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Set labels on executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+
+**Request body (application/json)**: array of `LabelDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `value` | string | yes |  |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution's labels were replaced. |
+| 400 | Nothing was changed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/latest`
+
+Operation id: `latest_executions`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get the latest executions of flows
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: array of `FlowFilterDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `namespace` | string | yes |  |
+| `id` | string | yes | The flow's id (its flow key). |
+
+**Response 200 (application/json)**: array of `LastExecutionDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `state` | string | yes |  |
+| `created_at` | string (date-time) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | The newest execution of each requested flow that has any; flows with none are omitted |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | No such workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/executions/namespaces`
+
+Operation id: `list_execution_namespaces`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List execution namespaces
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Response 200 (application/json)**: array of `string`
+
+| Status | Meaning |
+|---|---|
+| 200 | The distinct namespaces this workspace has executions in, sorted |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | No such workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/executions/namespaces/{namespace}/flows`
+
+Operation id: `list_execution_namespace_flows`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List execution namespace flows
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `namespace` | path | string | yes | Exact namespace |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: array of `string`
+
+| Status | Meaning |
+|---|---|
+| 200 | The distinct flow ids (flow keys) with executions in this namespace, sorted; empty for an unknown namespace |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | No such workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/executions/namespaces/{namespace}/flows/{flowId}/average-duration`
+
+Operation id: `execution_average_duration`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get a flow's average execution duration
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `namespace` | path | string | yes | Exact namespace |
+| `flowId` | path | string | yes | The flow's id (its flow key, the YAML's `id`) |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `AvgDurationDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `avgDurationMs` | integer (int64), nullable | no | Mean of `ended_at - started_at` over the flow's terminated executions, in milliseconds; `null` when none has terminated. |
+| `count` | integer (int64) | yes | How many executions the mean is over. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The average duration of the flow's terminated executions; `avgDurationMs` is null with `count` 0 when there are none (or no such flow) |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | No such workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/pause/by-ids`
+
+Operation id: `pause_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Pause executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `BulkIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution is `PAUSED`. |
+| 400 | Nothing was paused: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, a loop iteration, not `RUNNING`/`RESTARTED`, or already has a `Pause`/`LoopUntil` waiting. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/pause/by-query`
+
+Operation id: `pause_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Pause executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution is `PAUSED`. |
+| 400 | Nothing was paused: `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/replay/by-ids`
+
+Operation id: `replay_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Replay executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `source` | query | string | no | `frozen` (the default), `current` or `version:N`. |
+| `revision` | query | string | no | Kestra's spelling of `version:N`: an integer N ≥ 1. Not with `source`. |
+| `latestRevision` | query | boolean | no | Kestra's `latestRevision`: `true` is `source=current`. Not with `source` or `revision`. |
+
+**Request body (application/json)**: `BulkIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution was replayed from the start into a NEW execution, with its own inputs (the default replay of the single route; no `taskRunId`). |
+| 400 | Nothing was replayed: `too_many` (more than 1000 ids), an invalid `source`/`revision`/`latestRevision`, or an `invalids` list naming every id that is missing, not yours to manage, a loop iteration, not finished, or that the chosen source... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/replay/by-query`
+
+Operation id: `replay_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Replay executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+| `source` | query | string | no | `frozen` (the default), `current` or `version:N`. |
+| `revision` | query | string | no | Kestra's spelling of `version:N`: an integer N ≥ 1. Not with `source`. |
+| `latestRevision` | query | boolean | no | Kestra's `latestRevision`: `true` is `source=current`. Not with `source` or `revision`. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution was replayed into a new execution. |
+| 400 | Nothing was replayed: `too_many` (the filter matches more than 1000), an invalid source, or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/restart/by-ids`
+
+Operation id: `restart_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Restart executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `source` | query | string | no | `frozen` (the default), `current` or `version:N`. |
+| `revision` | query | string | no | Kestra's spelling of `version:N`: an integer N ≥ 1. Not with `source`. |
+| `latestRevision` | query | boolean | no | Kestra's `latestRevision`: `true` is `source=current`. Not with `source` or `revision`. |
+
+**Request body (application/json)**: `BulkIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution was restarted, as the single route does (in place on its frozen source by default, else into a new execution of the chosen source). |
+| 400 | Nothing was restarted: `too_many` (more than 1000 ids), an invalid `source`/`revision`/`latestRevision`, or an `invalids` list naming every id that is missing, not yours to manage, a loop iteration, not `FAILED`/`PAUSED`, with nothing to... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/restart/by-query`
+
+Operation id: `restart_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Restart executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+| `source` | query | string | no | `frozen` (the default), `current` or `version:N`. |
+| `revision` | query | string | no | Kestra's spelling of `version:N`: an integer N ≥ 1. Not with `source`. |
+| `latestRevision` | query | boolean | no | Kestra's `latestRevision`: `true` is `source=current`. Not with `source` or `revision`. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution was restarted. |
+| 400 | Nothing was restarted: `too_many` (the filter matches more than 1000), an invalid source, or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/resume/by-ids`
+
+Operation id: `resume_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Resume executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `BulkResumeByIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+| `inputs` | object, nullable | no | The `onResume` inputs, a JSON object, given to EVERY resumed execution (Kestra's semantic) and checked against each one's own waiting `Pause`. Omit for none. FILE inputs cannot be sent here. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution was resumed. |
+| 400 | Nothing was resumed: `too_many` (more than 1000 ids), `inputs` that is not a JSON object, or an `invalids` list naming every id that is missing, not yours to manage, not `PAUSED`, waiting only on a `LoopUntil`, or whose waiting Pause... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/resume/by-query`
+
+Operation id: `resume_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Resume executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+
+**Request body (application/json)**: `StartExecutionRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `inputs` | object | no | The flow's `inputs:`, as a JSON **object**. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution was resumed. |
+| 400 | Nothing was resumed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/unqueue/by-ids`
+
+Operation id: `unqueue_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Unqueue executions by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `state` | query | string | no | The terminal state the queued execution(s) move to, as an execution state wire value (`CANCELLED`, `FAILED`, `KILLED`, `SUCCESS`, ...). Default `CANCELLED`. A non-terminal state is 400 `unqueue_state_not_terminal`. |
+
+**Request body (application/json)**: `BulkIds`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ids` | string (uuid)[] | yes | At most 1000 execution ids. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed execution left the queue for the target terminal state. |
+| 400 | Nothing was unqueued: `unqueue_state_not_terminal`, `too_many` (more than 1000 ids), or an `invalids` list naming every id that is missing, not yours to manage, or not `QUEUED`. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/unqueue/by-query`
+
+Operation id: `unqueue_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+
+Unqueue executions matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `flow_id` | query | string (uuid) | no |  |
+| `namespace` | query | string | no |  |
+| `namespace_prefix` | query | string | no |  |
+| `flow_key` | query | string | no |  |
+| `state` | query | string | no | Comma-separated states, as on the list. |
+| `since` | query | string (date-time) | no |  |
+| `until` | query | string (date-time) | no |  |
+| `root_only` | query | boolean | no |  |
+| `parent` | query | string (uuid) | no |  |
+| `target_state` | query | string | no | As [`UnqueueStateQuery::state`]. Default `CANCELLED`. |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every matched execution left the queue for the target terminal state. |
+| 400 | Nothing was unqueued: `unqueue_state_not_terminal`, `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission |
+| 500 | Internal error |
+
 ## GET `/api/ws/{workspace}/workflows/executions/{id}`
 
 Operation id: `get_execution`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get execution
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -133,7 +1000,6 @@ Operation id: `get_execution`. Auth: Session cookie. Forbidden (403): Missing wo
 | `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
 | `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
 | `inputs` | object | yes |  |
-| `outputs` | object | no | The flow's `outputs:` as evaluated when the execution ended; absent when none were. A `SECRET` value is `******`. Only the single-execution `GET` fills it; the executions list does not carry it. |
 | `seq` | integer (int64) | yes |  |
 | `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
 | `trigger_execution_id` | string (uuid), nullable | no |  |
@@ -153,9 +1019,12 @@ Operation id: `get_execution`. Auth: Session cookie. Forbidden (403): Missing wo
 | `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
 | `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
 | `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
 | `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
-| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning. Empty when the frozen source does not parse. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
 
 | Status | Meaning |
 |---|---|
@@ -168,9 +1037,11 @@ Operation id: `get_execution`. Auth: Session cookie. Forbidden (403): Missing wo
 
 ## DELETE `/api/ws/{workspace}/workflows/executions/{id}`
 
-Operation id: `delete_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**
+Operation id: `delete_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
 
-Delete an ended execution with its loop iterations, retries, task runs, logs and file index. Only an ended execution can be deleted, and only a root one. The checks are made under the execution's lock, so a call answered `409` changes nothing.
+Delete execution
+
+Every check is the worker's, under the execution's lock ([`worker::delete_execution`](crate::worker::delete_execution), plan S5): the route reads nothing but the permission and the query.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -179,22 +1050,53 @@ Delete an ended execution with its loop iterations, retries, task runs, logs and
 | `deleteStorage` | query | boolean | no | Default true: also delete the stored files of the execution, its loop iterations and its retries. |
 | `deleteLogs` | query | boolean | no | Default true. `false` is refused (400 `delete_logs_required`): an execution's logs always go with it. |
 | `deleteMetrics` | query | boolean | no | Accepted for Kestra compatibility; egret keeps no metrics. |
+| `workspace` | path | string | yes |  |
 
 | Status | Meaning |
 |---|---|
-| 204 | Deleted, with its loop iterations and retries, their task runs, logs and file index; with `deleteStorage` (the default) their stored files too. Executions its Flow triggers fired are kept, their link to it cleared. |
-| 400 | `delete_logs_required`: `deleteLogs=false`. No code: a flag that is not `true` or `false`, or a malformed `{id}`. |
+| 204 | Deleted, with its loop iterations and retries, their task runs, logs and file index; with `deleteStorage` (the default) their stored files too. Executions its Flow triggers fired are kept, their link to it cleared. Nothing is killed: only... |
+| 400 | `delete_logs_required`: `deleteLogs=false` (an execution's logs always go with it); or a flag that is not `true`/`false`, or a malformed `\{id\}` (no code) |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed. A flow in the trash or deleted does not matter. |
-| 409 | `not_terminated`: the execution, or a loop iteration or retry of it, has not ended or still runs `afterExecution:` tasks; or its Flow triggers have not all heard it ended (try again shortly). `has_dependents`: subflow children, replays or restarts into a new execution point at it; `details.executions` names up to 20, `details.total` counts them; delete them first. `not_a_root`: a loop iteration or retry; `details.root` is the execution to delete. Nothing is deleted. |
+| 409 | `not_terminated`: the execution, or a loop iteration or retry of it, has not ended or still runs `afterExecution:` tasks; or its Flow triggers have not all heard it ended (try again in a minute). `has_dependents`: subflow children, replays... |
 | 500 | Internal error, including the file store failing: nothing was deleted, and the call can be repeated |
 
-Writes the audit event `workflow_execution:delete`, with what the execution was and how many executions and files went, and no input or output value.
+## POST `/api/ws/{workspace}/workflows/executions/{id}/eval`
+
+Operation id: `eval_execution_expression`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Evaluate an expression against an execution
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Execution id |
+| `workspace` | path | string | yes |  |
+
+**Request body (text/plain)**: `string`
+
+**Response 200 (application/json)**: `EvalResultDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `result` | string, nullable | no | The rendered string, when the expression rendered. |
+| `error` | string, nullable | no | The render error's message, when it did not. A SECRET expression (`\{\{ secret('X') \}\}`) arrives here, never as a `result`. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The render result in the execution context: `\{result\}` on success, or `\{error\}` when the expression does not render — a broken expression is a 200, not a 400. A SECRET expression (`\{\{ secret('X') \}\}`) is sealed and arrives as `error`, and... |
+| 400 | `\{id\}` is not a UUID |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | No such execution in this workspace, indistinguishably from one that never existed |
+| 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/workflows/executions/{id}/file`
 
 Operation id: `download_execution_file`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Download execution file
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -217,6 +1119,8 @@ Operation id: `download_execution_file`. Auth: Session cookie. Forbidden (403): 
 ## GET `/api/ws/{workspace}/workflows/executions/{id}/file/metas`
 
 Operation id: `execution_file_metas`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get an execution file's metadata
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -243,6 +1147,8 @@ Operation id: `execution_file_metas`. Auth: Session cookie. Forbidden (403): Mis
 
 Operation id: `preview_execution_file`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
+Preview execution file
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -268,9 +1174,127 @@ Operation id: `preview_execution_file`. Auth: Session cookie. Forbidden (403): M
 | 500 | Internal error |
 | 503 | Internal storage is unavailable or not configured; the request can be retried. |
 
+## GET `/api/ws/{workspace}/workflows/executions/{id}/follow`
+
+Operation id: `follow_execution`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Stream an execution's updates
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Execution id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (text/event-stream)**: `ExecutionDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `flow_id` | string (uuid), nullable | no | The draft this execution came from, and `NULL` once that flow was deleted permanently from the trash (`FlowRepo::purge`, KI-119) — **trashing a flow does not clear it**, because `FlowRepo`'s delete is soft. A trashed flow's executions are... |
+| `namespace` | string | yes |  |
+| `flow_key` | string | yes | The YAML's own `id`; `flow_id` is taken by the draft's uuid above. |
+| `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
+| `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
+| `inputs` | object | yes |  |
+| `seq` | integer (int64) | yes |  |
+| `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
+| `trigger_execution_id` | string (uuid), nullable | no |  |
+| `trigger_run_ix` | integer (int32), nullable | no |  |
+| `parent_execution_id` | string (uuid), nullable | no |  |
+| `parent_run_ix` | integer (int32), nullable | no |  |
+| `loop_index` | integer (int32), nullable | no |  |
+| `loop_value` | string, nullable | no |  |
+| `attempt_number` | integer (int32) | yes |  |
+| `origin_offset_ms` | integer (int64) | yes |  |
+| `replayed_from_execution_id` | string (uuid), nullable | no | The execution this one is a manual replay of (`POST …/replay`), `NULL` for every other start. A `CREATE_NEW_EXECUTION` retry is NOT linked here; it carries `parent_execution_id` instead. |
+| `started_at` | string (date-time), nullable | no | The first time the execution entered `RUNNING`. `NULL` before it runs, for one that never ran (an SLA that cancelled it at creation), and for an execution recorded before these times existed — a UI shows that last case as estimated, never... |
+| `ended_at` | string (date-time), nullable | no | When the execution entered a terminal state; `NULL` while it has not (a paused execution has none), and for an execution recorded before these times existed. Written once: later writes to a finished execution do not move it. |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+| `labels` | LabelDto[], nullable | no | The execution's own label column; `null` for none. At start it holds the labels beyond the flow's own `labels:` (a backfill's, a replay's copy); once a `Labels` task has run it holds the full merged list, the flow's labels included. The... |
+| `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
+| `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
+| `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
+| `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
+| `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
+
+| Status | Meaning |
+|---|---|
+| 200 | A `text/event-stream`: the current execution (same shape as `GET …/executions/\{id\}`) as the first event, then a fresh event each time it changes. On a terminal state one final event is sent and the stream closes. The poll interval is 1 s. |
+| 400 | `\{id\}` is not a UUID |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | No such execution in this workspace, indistinguishably from one that never existed. **Answered before the stream opens**, so a foreign id is a 404 response and never a 200 stream. |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/{id}/force-run`
+
+Operation id: `force_run_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace..
+
+Force run execution
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Execution id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `ExecutionDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `flow_id` | string (uuid), nullable | no | The draft this execution came from, and `NULL` once that flow was deleted permanently from the trash (`FlowRepo::purge`, KI-119) — **trashing a flow does not clear it**, because `FlowRepo`'s delete is soft. A trashed flow's executions are... |
+| `namespace` | string | yes |  |
+| `flow_key` | string | yes | The YAML's own `id`; `flow_id` is taken by the draft's uuid above. |
+| `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
+| `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
+| `inputs` | object | yes |  |
+| `seq` | integer (int64) | yes |  |
+| `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
+| `trigger_execution_id` | string (uuid), nullable | no |  |
+| `trigger_run_ix` | integer (int32), nullable | no |  |
+| `parent_execution_id` | string (uuid), nullable | no |  |
+| `parent_run_ix` | integer (int32), nullable | no |  |
+| `loop_index` | integer (int32), nullable | no |  |
+| `loop_value` | string, nullable | no |  |
+| `attempt_number` | integer (int32) | yes |  |
+| `origin_offset_ms` | integer (int64) | yes |  |
+| `replayed_from_execution_id` | string (uuid), nullable | no | The execution this one is a manual replay of (`POST …/replay`), `NULL` for every other start. A `CREATE_NEW_EXECUTION` retry is NOT linked here; it carries `parent_execution_id` instead. |
+| `started_at` | string (date-time), nullable | no | The first time the execution entered `RUNNING`. `NULL` before it runs, for one that never ran (an SLA that cancelled it at creation), and for an execution recorded before these times existed — a UI shows that last case as estimated, never... |
+| `ended_at` | string (date-time), nullable | no | When the execution entered a terminal state; `NULL` while it has not (a paused execution has none), and for an execution recorded before these times existed. Written once: later writes to a finished execution do not move it. |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+| `labels` | LabelDto[], nullable | no | The execution's own label column; `null` for none. At start it holds the labels beyond the flow's own `labels:` (a backfill's, a replay's copy); once a `Labels` task has run it holds the full merged list, the flow's labels included. The... |
+| `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
+| `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
+| `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
+| `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
+| `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The queued execution started now, bypassing the flow's concurrency limit. The body is its detail afterwards. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. |
+| 404 | No such execution in this workspace, indistinguishably from one that never existed. |
+| 409 | `not_queued`: the execution is not `QUEUED` (the message names the state). Nothing is written. |
+| 500 | Internal error |
+
 ## GET `/api/ws/{workspace}/workflows/executions/{id}/graph`
 
 Operation id: `get_execution_graph`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get execution graph
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -300,9 +1324,9 @@ Operation id: `get_execution_graph`. Auth: Session cookie. Forbidden (403): Miss
 
 Operation id: `kill_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
 
-Kill an execution that has not ended.
+Kill execution
 
-Tasks retrying, paused or not yet started end `KILLED` at once; a running task is stopped by a worker -- the one running it, or the next one to claim it -- and the execution is `KILLING` until it has. With `cascade` (the default) its `Loop` iterations and `Subflow` child executions are killed the same way.
+Tasks retrying, paused or not yet started end `KILLED` at once; a running task is stopped by a worker -- the one running it, or the next one to claim it -- and the execution is `KILLING` until it has. With `cascade` (the default) its `Loop` iterations and `Subflow` child executions are killed the same way. On an ended execution whose `afterExecution:` tasks still run, only those are killed and the execution's state is not changed; the audit `outcome` is then that state, with `after_execution` saying what happened to the tasks.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -322,7 +1346,6 @@ Tasks retrying, paused or not yet started end `KILLED` at once; a running task i
 | `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
 | `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
 | `inputs` | object | yes |  |
-| `outputs` | object | no | The flow's `outputs:` as evaluated when the execution ended; absent when none were. A `SECRET` value is `******`. Only the single-execution `GET` fills it; the executions list does not carry it. |
 | `seq` | integer (int64) | yes |  |
 | `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
 | `trigger_execution_id` | string (uuid), nullable | no |  |
@@ -342,9 +1365,12 @@ Tasks retrying, paused or not yet started end `KILLED` at once; a running task i
 | `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
 | `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
 | `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
 | `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
-| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning. Empty when the frozen source does not parse. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
 
 | Status | Meaning |
 |---|---|
@@ -353,43 +1379,82 @@ Tasks retrying, paused or not yet started end `KILLED` at once; a running task i
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed |
-| 409 | The execution has already ended (code `execution_terminated`). Nothing is written. |
+| 409 | The execution has already ended, none of its `afterExecution:` tasks is running and `cascade` is `false` (code `execution_terminated`; with `cascade` -- the default -- the same kill is accepted, see 202), or its `afterExecution:` kill... |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/labels`
 
-Operation id: `set_execution_labels`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**
+Operation id: `set_execution_labels`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
 
-Replace an ended execution's labels. The body is the whole list the execution shows afterwards, the flow's labels included, so a flow label left out of it is removed from this execution only.
+Set execution labels
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Execution id |
+| `workspace` | path | string | yes |  |
 
-**Request body (application/json)**: an array of `LabelDto` (`key`, `value`). Each key is a lower-case letter then letters, digits, `.`, `_`, `-` (a key the execution already shows may be sent back as it is); values are non-empty; at most 50 labels, keys of 128 and values of 1024 characters. `system.*` labels the execution has are kept whether sent or not; one sent must be unchanged.
+**Request body (application/json)**: array of `LabelDto`
 
-**Response 200 (application/json)**: `ExecutionDto`, the execution afterwards. `effective_labels` is the new list.
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `value` | string | yes |  |
+
+**Response 200 (application/json)**: `ExecutionDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `flow_id` | string (uuid), nullable | no | The draft this execution came from, and `NULL` once that flow was deleted permanently from the trash (`FlowRepo::purge`, KI-119) — **trashing a flow does not clear it**, because `FlowRepo`'s delete is soft. A trashed flow's executions are... |
+| `namespace` | string | yes |  |
+| `flow_key` | string | yes | The YAML's own `id`; `flow_id` is taken by the draft's uuid above. |
+| `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
+| `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
+| `inputs` | object | yes |  |
+| `seq` | integer (int64) | yes |  |
+| `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
+| `trigger_execution_id` | string (uuid), nullable | no |  |
+| `trigger_run_ix` | integer (int32), nullable | no |  |
+| `parent_execution_id` | string (uuid), nullable | no |  |
+| `parent_run_ix` | integer (int32), nullable | no |  |
+| `loop_index` | integer (int32), nullable | no |  |
+| `loop_value` | string, nullable | no |  |
+| `attempt_number` | integer (int32) | yes |  |
+| `origin_offset_ms` | integer (int64) | yes |  |
+| `replayed_from_execution_id` | string (uuid), nullable | no | The execution this one is a manual replay of (`POST …/replay`), `NULL` for every other start. A `CREATE_NEW_EXECUTION` retry is NOT linked here; it carries `parent_execution_id` instead. |
+| `started_at` | string (date-time), nullable | no | The first time the execution entered `RUNNING`. `NULL` before it runs, for one that never ran (an SLA that cancelled it at creation), and for an execution recorded before these times existed — a UI shows that last case as estimated, never... |
+| `ended_at` | string (date-time), nullable | no | When the execution entered a terminal state; `NULL` while it has not (a paused execution has none), and for an execution recorded before these times existed. Written once: later writes to a finished execution do not move it. |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+| `labels` | LabelDto[], nullable | no | The execution's own label column; `null` for none. At start it holds the labels beyond the flow's own `labels:` (a backfill's, a replay's copy); once a `Labels` task has run it holds the full merged list, the flow's labels included. The... |
+| `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
+| `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
+| `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
+| `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
+| `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
 
 | Status | Meaning |
 |---|---|
-| 200 | The labels are saved. |
-| 400 | `invalid_labels`, naming the label. No code: the body is not a list of `{key, value}`. |
+| 200 | Its detail afterwards; `effective_labels` is the new list. |
+| 400 | `invalid_labels`, naming the label; or a body that is not a list of `\{key, value\}` (no code) |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed. A flow in the trash or deleted does not matter. |
 | 409 | `not_terminated`: it has not ended, or still runs `afterExecution:` tasks. Nothing is written. |
 | 500 | Internal error |
 
-Writes the audit event `workflow_execution:labels`, with the label keys before and after and no value.
-
 ## GET `/api/ws/{workspace}/workflows/executions/{id}/logs`
 
 Operation id: `get_execution_logs`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
-An execution's log lines after a cursor, in `id` order.
+Get execution logs
 
-**Lines appear about 2 seconds after they are written (the settle lag, [`crate::logs::SETTLE_LAG`]).** A page stops before the first line whose `inserted_at` is less than 2 s old, and serves nothing above it. The reason is out-of-order commits: `bigserial` ids are allocated at insert and committed later, so with two writers (two egret replicas) id 100 can commit after id 101. A client that had read 101 and moved its cursor past it would never see 100. Holding lines back until the lowest unserved one has settled lets the lower id commit first, provided a log write lasts less than half the lag (a log batch is one short `INSERT`).
+Returns the logs of a workflow execution, optionally filtered by node.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -409,7 +1474,7 @@ An execution's log lines after a cursor, in `id` order.
 | `items` | LogLineDto[] | yes | In `id` order, at most `limit` of them. |
 | `next_after` | integer (int64), nullable | no | The last returned `id` -- the next call's `after` -- or `null` when nothing was returned (keep the `after` you sent). |
 | `execution_state` | string | yes | The execution's state (Kestra's wire spelling, `RUNNING`, `SUCCESS`, ...), read on this call. For display: **do not stop polling on a terminal state alone** -- see `complete`. |
-| `complete` | boolean | yes | The execution is terminal AND became so more than the 2 s settle lag ago. **Stop polling when `complete` is true and `items` is empty**: then every stored line has been served. A terminal `execution_state` alone is not enough -- the run's... |
+| `complete` | boolean | yes | The execution is idle -- terminal AND every one of its task runs terminal, `afterExecution:` runs included -- AND the later of its last update and its last run's end is more than the 2 s settle lag ago. **Stop polling when `complete` is... |
 
 | Status | Meaning |
 |---|---|
@@ -422,9 +1487,9 @@ An execution's log lines after a cursor, in `id` order.
 
 ## DELETE `/api/ws/{workspace}/workflows/executions/{id}/logs`
 
-Operation id: `delete_execution_logs`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**
+Operation id: `delete_execution_logs`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
 
-Delete an execution's log lines. The filters are combined; with none, every line of the execution is deleted. It is allowed while the execution runs, and a line written after the call stays.
+Delete execution logs
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -432,25 +1497,24 @@ Delete an execution's log lines. The filters are combined; with none, every line
 | `id` | path | string (uuid) | yes | Execution id |
 | `task_id` | query | string | no | Only lines of this task (the YAML's task `id`). |
 | `task_run_id` | query | string (uuid) | no | Only lines of this task run. |
-| `attempt` | query | integer | no | Only lines of this attempt, counted from 0 as in `LogLineDto.attempt`. |
-| `min_level` | query | LogLevel | no | Only lines at this level or above. The five names, upper case; anything else is a 400. |
+| `attempt` | query | integer (int32) | no | Only lines of this attempt, 0-based as `LogLineDto.attempt`. |
+| `min_level` | query | LogLevel | no | Only lines at this level or above. The five names, upper case, compared case-sensitively; anything else is a 400. |
+| `workspace` | path | string | yes |  |
 
 | Status | Meaning |
 |---|---|
-| 204 | The matching lines are deleted; a line written after this call stays. |
-| 400 | A `min_level` that is not one of TRACE/DEBUG/INFO/WARN/ERROR, or a malformed `{id}`, `task_run_id` or `attempt`. |
+| 204 | The matching lines are deleted; a line written after this call stays. Allowed while the execution runs. |
+| 400 | A `min_level` that is not one of TRACE/DEBUG/INFO/WARN/ERROR, or a malformed `\{id\}`/`task_run_id`/`attempt` |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed. |
 | 500 | Internal error |
 
-Writes the audit event `workflow_execution:logs_delete`, with the filters and the number of lines deleted.
-
 ## GET `/api/ws/{workspace}/workflows/executions/{id}/logs/download`
 
 Operation id: `download_execution_logs`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
-An execution's log as one text file, with the same filters as the log list (there is no `attempt` filter). Lines are in `id` order, as `<instant RFC 3339 UTC, ms> <LEVEL> <message>` joined with `\n`. At most 100 000 lines are served, and a longer log ends with the line `… truncated at 100000 lines`. While the execution runs, the lines of the last 2 seconds can be missing (the settle lag of the log list); download again after it has ended.
+Download execution logs
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -458,32 +1522,136 @@ An execution's log as one text file, with the same filters as the log list (ther
 | `id` | path | string (uuid) | yes | Execution id |
 | `task_id` | query | string | no | Only lines of this task (the YAML's task `id`). |
 | `task_run_id` | query | string (uuid) | no | Only lines of this task run. |
-| `min_level` | query | LogLevel | no | Only lines at this level or above. The five names, upper case; anything else is a 400. |
+| `min_level` | query | LogLevel | no | Only lines at this level or above. The five names, upper case, compared case-sensitively; anything else is a 400. |
+| `workspace` | path | string | yes |  |
 
-**Response 200 (text/plain)**: the file, with `Content-Disposition: attachment; filename="<id>.log"`. `Cache-Control: no-cache` while the execution has not ended.
+**Response 200 (text/plain)**: `string`
 
 | Status | Meaning |
 |---|---|
-| 200 | The log file. |
-| 400 | A `min_level` that is not one of TRACE/DEBUG/INFO/WARN/ERROR, or a malformed `{id}` or `task_run_id`. |
+| 200 | One line per log line in id order, `&lt;instant RFC 3339 UTC, ms> &lt;LEVEL> &lt;message>`, joined with `\n`, as `&lt;id>.log`. At most 100 000 lines; then the last line is `… truncated at 100000 lines`. `Cache-Control: no-cache` while the execution... |
+| 400 | A `min_level` that is not one of TRACE/DEBUG/INFO/WARN/ERROR, or a malformed `\{id\}`/`task_run_id` |
 | 401 | Not authenticated |
 | 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed. |
-| 500 | Internal error. A database error after the first lines were sent ends the body early and is logged. |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/executions/{id}/logs/follow`
+
+Operation id: `follow_execution_logs`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Stream an execution's logs
+
+Streams new log lines of a running workflow execution as server-sent events.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Execution id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (text/event-stream)**: `LogPageDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | LogLineDto[] | yes | In `id` order, at most `limit` of them. |
+| `next_after` | integer (int64), nullable | no | The last returned `id` -- the next call's `after` -- or `null` when nothing was returned (keep the `after` you sent). |
+| `execution_state` | string | yes | The execution's state (Kestra's wire spelling, `RUNNING`, `SUCCESS`, ...), read on this call. For display: **do not stop polling on a terminal state alone** -- see `complete`. |
+| `complete` | boolean | yes | The execution is idle -- terminal AND every one of its task runs terminal, `afterExecution:` runs included -- AND the later of its last update and its last run's end is more than the 2 s settle lag ago. **Stop polling when `complete` is... |
+
+| Status | Meaning |
+|---|---|
+| 200 | A `text/event-stream`: each event is a page of new log lines (same shape as `GET …/executions/\{id\}/logs`) after the stream's watermark, in id order, carrying the execution state and `complete`. The stream closes once `complete` is true and... |
+| 400 | `\{id\}` is not a UUID |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | No such execution in this workspace, indistinguishably from one that never existed. **Answered before the stream opens.** |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/{id}/pause`
+
+Operation id: `pause_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+
+Pause execution
+
+One `SetExecutionState \{ PAUSED \}` under the execution's lock ([`worker::pause_by_hand`](crate::worker::pause_by_hand)), which re-checks the state and the runs there. A disabled flow does not block it (D9).
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Execution id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `ExecutionDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `flow_id` | string (uuid), nullable | no | The draft this execution came from, and `NULL` once that flow was deleted permanently from the trash (`FlowRepo::purge`, KI-119) — **trashing a flow does not clear it**, because `FlowRepo`'s delete is soft. A trashed flow's executions are... |
+| `namespace` | string | yes |  |
+| `flow_key` | string | yes | The YAML's own `id`; `flow_id` is taken by the draft's uuid above. |
+| `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
+| `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
+| `inputs` | object | yes |  |
+| `seq` | integer (int64) | yes |  |
+| `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
+| `trigger_execution_id` | string (uuid), nullable | no |  |
+| `trigger_run_ix` | integer (int32), nullable | no |  |
+| `parent_execution_id` | string (uuid), nullable | no |  |
+| `parent_run_ix` | integer (int32), nullable | no |  |
+| `loop_index` | integer (int32), nullable | no |  |
+| `loop_value` | string, nullable | no |  |
+| `attempt_number` | integer (int32) | yes |  |
+| `origin_offset_ms` | integer (int64) | yes |  |
+| `replayed_from_execution_id` | string (uuid), nullable | no | The execution this one is a manual replay of (`POST …/replay`), `NULL` for every other start. A `CREATE_NEW_EXECUTION` retry is NOT linked here; it carries `parent_execution_id` instead. |
+| `started_at` | string (date-time), nullable | no | The first time the execution entered `RUNNING`. `NULL` before it runs, for one that never ran (an SLA that cancelled it at creation), and for an execution recorded before these times existed — a UI shows that last case as estimated, never... |
+| `ended_at` | string (date-time), nullable | no | When the execution entered a terminal state; `NULL` while it has not (a paused execution has none), and for an execution recorded before these times existed. Written once: later writes to a finished execution do not move it. |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+| `labels` | LabelDto[], nullable | no | The execution's own label column; `null` for none. At start it holds the labels beyond the flow's own `labels:` (a backfill's, a replay's copy); once a `Labels` task has run it holds the full merged list, the flow's labels included. The... |
+| `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
+| `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
+| `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
+| `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
+| `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The execution is `PAUSED`. Runs already running finish and record their results; no run is created or started until it is resumed. The body is its detail afterwards, with `paused_by_hand: true`. |
+| 400 | The execution is a loop iteration: pause its loop root instead (the message names it). Nothing is written. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 404 | No such execution in this workspace, indistinguishably from one that never existed; or its flow is in the trash, or no longer exists at all. |
+| 409 | `not_running`: the execution is not `RUNNING` or `RESTARTED` (`KILLING`, `PAUSED` and every terminal state included; the message names the state), or a `Pause` or `LoopUntil` task is already waiting (resume that task instead). Nothing is... |
+| 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/replay`
 
 Operation id: `replay_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
 
-Run a finished execution again.
+Replay execution
 
-# It is a start, deliberately, and from the FROZEN source
+Replays a finished execution with the same input, creating a new execution.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Execution id to replay |
+| `taskRunId` | query | string | no | Replay from this task run of the execution (Kestra `taskRunId`). Without it, the whole execution is replayed. |
+| `source` | query | string | no | `frozen` (default), `current`, or `version:N` (N ≥ 1). |
+| `revision` | query | string | no | Kestra's spelling of `version:N`: an integer N ≥ 1. Not with `source`. |
+| `breakpoints` | query | string | no | **Not supported** (spec Q3): any value answers 400 `replay_breakpoints_unsupported`. |
 | `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `StartExecutionRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `inputs` | object | no | The flow's `inputs:`, as a JSON **object**. |
 
 **Response 201 (application/json)**: `ExecutionDto`
 
@@ -496,7 +1664,6 @@ Run a finished execution again.
 | `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
 | `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
 | `inputs` | object | yes |  |
-| `outputs` | object | no | The flow's `outputs:` as evaluated when the execution ended; absent when none were. A `SECRET` value is `******`. Only the single-execution `GET` fills it; the executions list does not carry it. |
 | `seq` | integer (int64) | yes |  |
 | `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
 | `trigger_execution_id` | string (uuid), nullable | no |  |
@@ -516,30 +1683,41 @@ Run a finished execution again.
 | `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
 | `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
 | `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
 | `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
-| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning. Empty when the frozen source does not parse. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
 
 | Status | Meaning |
 |---|---|
-| 201 | A NEW execution, started from the replayed one's frozen source and inputs. The body is the new execution, not the old one — read its `id`. |
-| 400 | The execution is a **loop iteration** (replay its loop root instead); or the **flow's current draft** does not parse, so whether it is disabled cannot be decided; or the replayed execution's frozen source no longer plans, or uses a task... |
+| 201 | A NEW execution of the chosen source, linked by `replayed_from_execution_id`, with the label `system.replay: true` and `attempt_number + 1`. Without `taskRunId` it runs from the start. With `taskRunId`, the runs before that task run are... |
+| 400 | `invalid_source`: `source` is not `frozen`, `current` or `version:N` (N ≥ 1), `revision` is not an integer ≥ 1, or both are given. `replay_breakpoints_unsupported`: `breakpoints` was given (not supported yet). `replay_task_not_in_source`: a... |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
-| 404 | No such execution in this workspace, indistinguishably from one that never existed — **or its flow is in the trash, or no longer exists at all**. A replay is a run of the flow and answers to the flow's current state. |
-| 409 | The execution has not finished, **or its flow is disabled** (by the `state` column or by its own YAML's `disabled: true`). A replay of something still running would put two copies of one flow in flight at once. |
+| 404 | `task_run_not_found`: `taskRunId` is not a run of this execution (another execution's, another workspace's, one a restart removed, or not a UUID). `flow_version_not_found`: the flow has no published version N. No code: no such execution in... |
+| 409 | Nothing is written. No code: the execution has not finished, **or its flow is disabled** (by the `state` column or by its own YAML's `disabled: true`), or the chosen source (`current` or `version:N`) itself says `disabled: true`, as Kestra... |
+| 413 | An uploaded file is over `workflow.storage.max_file_bytes`, a text part is over 1 MiB, or the JSON body is over 2 MiB. Nothing is created. |
+| 415 | A `Content-Type` that is neither `application/json` nor `multipart/form-data`. |
 | 500 | Internal error |
+| 503 | Internal storage failed while an uploaded file was being stored. Nothing is created; the request can be retried. |
 
-## POST `/api/ws/{workspace}/workflows/executions/{id}/pause`
+## POST `/api/ws/{workspace}/workflows/executions/{id}/restart`
 
-Operation id: `pause_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**
+Operation id: `restart_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
 
-Pause a running execution by hand. Runs that are already running finish and record their results; no run is created or started until the execution is resumed. The execution's detail then has `paused_by_hand: true`. The request has no body.
+Restart execution
+
+The scoped read keeps a foreign id from reaching the worker, which is unscoped; every other check is the worker's ([`worker::restart_execution`](crate::worker::restart_execution) in place, [`worker::replay_execution`](crate::worker::replay_execution) into a new execution), made under the execution's lock, and its answer is authoritative.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Execution id |
+| `source` | query | string | no | `frozen` (the default: restart in place, 200), `current` (the flow's draft) or `version:N` (published version N, N ≥ 1). Any source but `frozen` restarts into a NEW execution (201). |
+| `revision` | query | string | no | Kestra's spelling of `version:N`: an integer N ≥ 1. Not with `source`. |
+| `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `ExecutionDto`
 
@@ -552,7 +1730,6 @@ Pause a running execution by hand. Runs that are already running finish and reco
 | `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
 | `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
 | `inputs` | object | yes |  |
-| `outputs` | object | no | The flow's `outputs:` as evaluated when the execution ended; absent when none were. A `SECRET` value is `******`. Only the single-execution `GET` fills it; the executions list does not carry it. |
 | `seq` | integer (int64) | yes |  |
 | `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
 | `trigger_execution_id` | string (uuid), nullable | no |  |
@@ -572,36 +1749,43 @@ Pause a running execution by hand. Runs that are already running finish and reco
 | `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
 | `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
 | `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
 | `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
-| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning. Empty when the frozen source does not parse. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
 
 | Status | Meaning |
 |---|---|
-| 200 | The execution is `PAUSED`. The body is its detail afterwards, with `paused_by_hand: true`. |
-| 400 | The execution is a loop iteration: pause its loop's execution instead (the message names it). Nothing is written. |
+| 200 | `source` absent or `frozen`: the execution was restarted in place, as Kestra restarts one: it keeps its id, its `FAILED` and `PAUSED` runs are reset, runs that ended `SUCCESS` keep their outputs and are not run again, and it carries the... |
+| 201 | `source=current`, `source=version:N` or `revision=N`: the restart runs in a NEW execution of the chosen source (Kestra's restart with a revision). The old execution is untouched. Its runs are copied with their outputs, the `FAILED` and... |
+| 400 | `invalid_source`: `source` is not `frozen`, `current` or `version:N` (N ≥ 1), `revision` is not an integer ≥ 1, or both are given. `replay_task_not_in_source`: a task the new execution keeps or runs again is missing from the chosen source,... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. |
-| 404 | No such execution in this workspace, or its flow is in the trash or no longer exists. |
-| 409 | `not_running`: the execution is not `RUNNING` or `RESTARTED` (the message names the state), or a `Pause` or `LoopUntil` task is already waiting (resume that task instead). Nothing is written. |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 404 | No such execution in this workspace, indistinguishably from one that never existed; or its flow is in the trash or was deleted (as for a replay). `flow_version_not_found`: the flow has no published version N. |
+| 409 | Nothing is written. The flow is disabled, or the chosen source (`current` or `version:N`) itself says `disabled: true` (no code, as for a replay). `not_restartable`: the execution is not `FAILED` or `PAUSED` (the message names its state).... |
 | 500 | Internal error |
-
-Writes the audit event `workflow_execution:pause`.
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/resume`
 
-Operation id: `resume_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**
+Operation id: `resume_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
 
-Resume a `PAUSED` execution by hand, with `onResume` inputs when the waiting `Pause` declares them. Every paused `Pause` run ends `SUCCESS` now, whatever its `pauseDuration:` or `timeout:`, and the execution runs on. For a pause by hand, the tasks that were waiting start.
+Resume execution
 
-The first waiting `Pause` in run order gets the inputs: its outputs are `onResume` (the checked values; a `SECRET` value is `******`, a `FILE` value is the URI of the file stored under the `Pause` run) and `resumed` (`by`, `on`, `to`). Every other waiting `Pause` ends `SUCCESS` with `onResume: {}`.
+The `PAUSED` check is made twice: here off the scoped read (so a foreign id never reaches the unscoped worker, and the common refusal is cheap), and again by [`worker::resume_with`](crate::worker::resume_with) under the execution's lock, which decides the race with the waker and with another resume. The `egret.sql` gate (D7) and the trash gate (D9) come before the body is read, so a refused resume stores nothing; once files are stored under the `Pause` run (S2), every answer but a success deletes them.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Execution id |
+| `workspace` | path | string | yes |  |
 
-**Request body (optional)**: no body, `{}` or `"inputs": null` resumes with no inputs. Otherwise send `{"inputs": {"<id>": <value>}}` as `application/json` (at most 2 MiB; no `Content-Type` is read as JSON), or `multipart/form-data` with one part per input id (a file part is stored under the `Pause` run, at most `workflow.storage.max_file_bytes` plus 1 MiB). The values are checked against the first waiting `Pause`'s `onResume` as a start checks the flow's `inputs:`. A `Pause` whose `onResume` has a required input with no default needs a body.
+**Request body (application/json)**: `StartExecutionRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `inputs` | object | no | The flow's `inputs:`, as a JSON **object**. |
 
 **Response 200 (application/json)**: `ExecutionDto`
 
@@ -614,7 +1798,6 @@ The first waiting `Pause` in run order gets the inputs: its outputs are `onResum
 | `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
 | `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
 | `inputs` | object | yes |  |
-| `outputs` | object | no | The flow's `outputs:` as evaluated when the execution ended; absent when none were. A `SECRET` value is `******`. Only the single-execution `GET` fills it; the executions list does not carry it. |
 | `seq` | integer (int64) | yes |  |
 | `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
 | `trigger_execution_id` | string (uuid), nullable | no |  |
@@ -634,58 +1817,294 @@ The first waiting `Pause` in run order gets the inputs: its outputs are `onResum
 | `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
 | `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
 | `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
 | `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
-| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning. Empty when the frozen source does not parse. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
 
 | Status | Meaning |
 |---|---|
-| 200 | Resumed. The body is the execution's detail afterwards. |
-| 400 | `resume_inputs_unexpected`: inputs were sent, and the execution is paused by hand, the waiting `Pause` declares no `onResume`, or no `Pause` waits. No code: `inputs` is not a JSON object; an input is refused by the start check or names no `onResume` input (the message names it), including a required input with no default when no body was sent; the flow runs `egret.sql`, the `Pause` declares `onResume` and the caller is not the flow's creator; a `SECRET` input was given and the deployment has no `secrets.master_key`; or a multipart part names no `onResume` input, names one twice, carries a file for a non-`FILE` input, or a file whose extension is not allowed. Nothing is written and an uploaded file is deleted. |
+| 200 | Paused by hand: the execution is `RUNNING` again and runs on. A `Pause` waiting: the first one in run order ends `SUCCESS` with `outputs.onResume` (the checked values; a SECRET value is `******`, a FILE value the URI of the file stored... |
+| 400 | `resume_inputs_unexpected`: inputs (or any multipart part) were sent, and the execution is paused by hand, the waiting Pause declares no `onResume`, or no Pause waits (only a `LoopUntil`). No code: `inputs` is not a JSON object; an input is... |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
-| 404 | No such execution in this workspace, or its flow is in the trash or no longer exists. A disabled flow is not refused. |
-| 409 | `not_paused`: the execution is not `PAUSED`, or its pause ended before the resume took the execution's lock. No code: it is `PAUSED` only because a `LoopUntil` waits for its next iteration and no `Pause` is waiting; or what waits changed between the request's read and the lock (another request resumed first, the execution was paused by hand since, or a `Pause` that declares `onResume` started waiting). Reload the execution and resume again. |
+| 404 | No such execution in this workspace, indistinguishably from one that never existed; or its flow is in the trash, or no longer exists at all. A disabled flow is not refused. |
+| 409 | `not_paused`: the execution is not PAUSED, or its pause ended before the resume took the execution's lock. No code: it is PAUSED only because a `LoopUntil` waits for its next iteration and no `Pause` task is waiting; or what waits changed... |
 | 413 | An uploaded file is over `workflow.storage.max_file_bytes`, a text part is over 1 MiB, or the JSON body is over 2 MiB. Nothing is written. |
 | 415 | A `Content-Type` that is neither `application/json` nor `multipart/form-data`. |
 | 500 | Internal error |
-| 503 | Internal storage failed while an uploaded file was being stored. Nothing is written; retry. |
-
-Writes the audit event `workflow_execution:resume`. No input value is logged.
+| 503 | Internal storage failed while an uploaded file was being stored. Nothing is written; the request can be retried. |
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/resume/validate`
 
-Operation id: `validate_resume_inputs`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**
+Operation id: `validate_resume_inputs`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission (the resume's), or the workflows module is disabled for this workspace..
 
-Check the inputs a resume would be given, without resuming. The request body is the same as the resume's: none, JSON or `multipart/form-data`. A file part is read and dropped; nothing is stored. No audit event is written.
+Validate resume inputs
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Execution id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `StartExecutionRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `inputs` | object | no | The flow's `inputs:`, as a JSON **object**. |
 
 **Response 200 (application/json)**: `ValidateInputsDto`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | string | yes | The flow's `id:`. |
-| `namespace` | string | yes | The flow's namespace. |
-| `inputs` | object[] | yes | One entry for each `onResume` input of the first waiting `Pause`, in declared order: the input as declared, its `value` (a `SECRET` value is `******`, a `FILE` value is the file name), `enabled`, `isDefault` and `errors`. An empty body answers each input with its default. The list is empty when the execution is paused by hand or the `Pause` has no `onResume`. |
-| `checks` | object[] | yes | Always empty. |
+| `id` | string | yes | The flow's `id:` (its key, not the draft's UUID). |
+| `namespace` | string | yes |  |
+| `inputs` | InputValidationDto[] | yes | Every declared input, in declared order (a repeated id keeps its first declaration), disabled ones included. |
+| `checks` | object[] | yes | The flow's `checks:`; always empty until they are supported. |
 
 | Status | Meaning |
 |---|---|
-| 200 | The inputs with the start check's errors. |
-| 400 | `inputs` is not a JSON object, or a multipart part names no `onResume` input of the waiting `Pause`, names one twice, carries a file for a non-`FILE` input or with an extension that input does not allow, or is not readable. |
+| 200 | Every `onResume` input of the first waiting Pause, with the start check's errors; an empty body answers each with its default; an empty list when the execution is paused by hand or the Pause has no `onResume`. Nothing is stored: a file part... |
+| 400 | `inputs` is not a JSON object, or a multipart part names no `onResume` input of the waiting Pause, names one twice, carries a file for a non-`FILE` input or with an extension that input does not allow, or is not readable. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission (the resume's), or the workflows module is disabled for this workspace. |
+| 404 | No such execution in this workspace; or its flow is in the trash, or no longer exists at all, as the resume answers. |
+| 409 | `not_paused`: the execution is not PAUSED. |
+| 413 | A part or the body is over its cap, as the resume's. |
+| 415 | A `Content-Type` that is neither `application/json` nor `multipart/form-data`. |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/{id}/status`
+
+Operation id: `set_execution_status`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+
+Change an execution's status
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Execution id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `StateChangeBody`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `state` | StateChangeTarget | yes | The state to set: `SUCCESS`, `WARNING`, `FAILED` or `CANCELLED`. |
+
+**Response 200 (application/json)**: `ExecutionDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `flow_id` | string (uuid), nullable | no | The draft this execution came from, and `NULL` once that flow was deleted permanently from the trash (`FlowRepo::purge`, KI-119) — **trashing a flow does not clear it**, because `FlowRepo`'s delete is soft. A trashed flow's executions are... |
+| `namespace` | string | yes |  |
+| `flow_key` | string | yes | The YAML's own `id`; `flow_id` is taken by the draft's uuid above. |
+| `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
+| `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
+| `inputs` | object | yes |  |
+| `seq` | integer (int64) | yes |  |
+| `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
+| `trigger_execution_id` | string (uuid), nullable | no |  |
+| `trigger_run_ix` | integer (int32), nullable | no |  |
+| `parent_execution_id` | string (uuid), nullable | no |  |
+| `parent_run_ix` | integer (int32), nullable | no |  |
+| `loop_index` | integer (int32), nullable | no |  |
+| `loop_value` | string, nullable | no |  |
+| `attempt_number` | integer (int32) | yes |  |
+| `origin_offset_ms` | integer (int64) | yes |  |
+| `replayed_from_execution_id` | string (uuid), nullable | no | The execution this one is a manual replay of (`POST …/replay`), `NULL` for every other start. A `CREATE_NEW_EXECUTION` retry is NOT linked here; it carries `parent_execution_id` instead. |
+| `started_at` | string (date-time), nullable | no | The first time the execution entered `RUNNING`. `NULL` before it runs, for one that never ran (an SLA that cancelled it at creation), and for an execution recorded before these times existed — a UI shows that last case as estimated, never... |
+| `ended_at` | string (date-time), nullable | no | When the execution entered a terminal state; `NULL` while it has not (a paused execution has none), and for an execution recorded before these times existed. Written once: later writes to a finished execution do not move it. |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+| `labels` | LabelDto[], nullable | no | The execution's own label column; `null` for none. At start it holds the labels beyond the flow's own `labels:` (a backfill's, a replay's copy); once a `Labels` task has run it holds the full merged list, the flow's labels included. The... |
+| `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
+| `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
+| `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
+| `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
+| `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The execution took the status (Kestra's change-state): the state is appended to its history and the execution settles on from it; no task run is touched and no label is added. The body is its detail afterwards. |
+| 400 | The body is not valid JSON, is not `\{"state": ...\}` with exactly one of `SUCCESS`, `WARNING`, `FAILED`, `CANCELLED` (upper case), or has another field (always 400, never 422); or the execution is a **loop iteration** (no code; the message... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 404 | No such execution in this workspace, indistinguishably from one that never existed |
+| 409 | Nothing is written. The worker checks, in this order: loop iteration (the 400 above), `not_restartable` (the execution has not ended, or ended `KILLED`; the message names its state), `after_execution_running` (the execution has ended but... |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/{id}/task-runs/{task_run_id}/eval`
+
+Operation id: `eval_task_run_expression`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Evaluate an expression against a task run
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Execution id |
+| `task_run_id` | path | string (uuid) | yes | Task run id |
+| `workspace` | path | string | yes |  |
+
+**Request body (text/plain)**: `string`
+
+**Response 200 (application/json)**: `EvalResultDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `result` | string, nullable | no | The rendered string, when the expression rendered. |
+| `error` | string, nullable | no | The render error's message, when it did not. A SECRET expression (`\{\{ secret('X') \}\}`) arrives here, never as a `result`. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The render result in the task-run context: the execution context plus `task` and `taskrun`. `\{result\}` on success, `\{error\}` on a render error (200, not 400); a SECRET expression is sealed and arrives as `error`. |
+| 400 | `\{id\}` or `\{task_run_id\}` is not a UUID |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | No such execution in this workspace, or no task run of it with this id |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/{id}/task-runs/{task_run_id}/state`
+
+Operation id: `set_task_run_state`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+
+Set a task run's state
+
+The scoped read keeps a foreign execution, and a run that is not this execution's, from reaching the worker. The worker decides the rest under the execution's lock. The audit record's `from_state` is the RUN's state before the change.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Execution id |
+| `task_run_id` | path | string (uuid) | yes | Task run id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `StateChangeBody`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `state` | StateChangeTarget | yes | The state to set: `SUCCESS`, `WARNING`, `FAILED` or `CANCELLED`. |
+
+**Response 200 (application/json)**: `ExecutionDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `flow_id` | string (uuid), nullable | no | The draft this execution came from, and `NULL` once that flow was deleted permanently from the trash (`FlowRepo::purge`, KI-119) — **trashing a flow does not clear it**, because `FlowRepo`'s delete is soft. A trashed flow's executions are... |
+| `namespace` | string | yes |  |
+| `flow_key` | string | yes | The YAML's own `id`; `flow_id` is taken by the draft's uuid above. |
+| `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
+| `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
+| `inputs` | object | yes |  |
+| `seq` | integer (int64) | yes |  |
+| `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
+| `trigger_execution_id` | string (uuid), nullable | no |  |
+| `trigger_run_ix` | integer (int32), nullable | no |  |
+| `parent_execution_id` | string (uuid), nullable | no |  |
+| `parent_run_ix` | integer (int32), nullable | no |  |
+| `loop_index` | integer (int32), nullable | no |  |
+| `loop_value` | string, nullable | no |  |
+| `attempt_number` | integer (int32) | yes |  |
+| `origin_offset_ms` | integer (int64) | yes |  |
+| `replayed_from_execution_id` | string (uuid), nullable | no | The execution this one is a manual replay of (`POST …/replay`), `NULL` for every other start. A `CREATE_NEW_EXECUTION` retry is NOT linked here; it carries `parent_execution_id` instead. |
+| `started_at` | string (date-time), nullable | no | The first time the execution entered `RUNNING`. `NULL` before it runs, for one that never ran (an SLA that cancelled it at creation), and for an execution recorded before these times existed — a UI shows that last case as estimated, never... |
+| `ended_at` | string (date-time), nullable | no | When the execution entered a terminal state; `NULL` while it has not (a paused execution has none), and for an execution recorded before these times existed. Written once: later writes to a finished execution do not move it. |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+| `labels` | LabelDto[], nullable | no | The execution's own label column; `null` for none. At start it holds the labels beyond the flow's own `labels:` (a backfill's, a replay's copy); once a `Labels` task has run it holds the full merged list, the flow's labels included. The... |
+| `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
+| `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
+| `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
+| `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
+| `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The task run took the state (Kestra's mark-as): its outputs are kept, its ancestors are reopened and the execution runs on from `RESTARTED` (or ends `CANCELLED` for a `CANCELLED` target), with the label `system.restarted: true`. The body is... |
+| 400 | The body is not valid JSON, is not `\{"state": ...\}` with exactly one of `SUCCESS`, `WARNING`, `FAILED`, `CANCELLED` (upper case), or has another field (always 400, never 422); or the execution is a **loop iteration** (no code; the message... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 404 | No such execution in this workspace, or no task run of it with this id (one removed by a restart counts as none); or its flow is in the trash or was deleted (as for a replay) |
+| 409 | Nothing is written. The flow is disabled (no code, as for a replay). The worker then checks, in this order: loop iteration (the 400 above), `files_pruned`, `after_execution_running` (the execution has ended but its `afterExecution:` still... |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/executions/{id}/unqueue`
+
+Operation id: `unqueue_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace..
+
+Unqueue execution
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Execution id |
+| `state` | query | string | no | The terminal state the queued execution(s) move to, as an execution state wire value (`CANCELLED`, `FAILED`, `KILLED`, `SUCCESS`, ...). Default `CANCELLED`. A non-terminal state is 400 `unqueue_state_not_terminal`. |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `ExecutionDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `flow_id` | string (uuid), nullable | no | The draft this execution came from, and `NULL` once that flow was deleted permanently from the trash (`FlowRepo::purge`, KI-119) — **trashing a flow does not clear it**, because `FlowRepo`'s delete is soft. A trashed flow's executions are... |
+| `namespace` | string | yes |  |
+| `flow_key` | string | yes | The YAML's own `id`; `flow_id` is taken by the draft's uuid above. |
+| `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
+| `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
+| `inputs` | object | yes |  |
+| `seq` | integer (int64) | yes |  |
+| `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
+| `trigger_execution_id` | string (uuid), nullable | no |  |
+| `trigger_run_ix` | integer (int32), nullable | no |  |
+| `parent_execution_id` | string (uuid), nullable | no |  |
+| `parent_run_ix` | integer (int32), nullable | no |  |
+| `loop_index` | integer (int32), nullable | no |  |
+| `loop_value` | string, nullable | no |  |
+| `attempt_number` | integer (int32) | yes |  |
+| `origin_offset_ms` | integer (int64) | yes |  |
+| `replayed_from_execution_id` | string (uuid), nullable | no | The execution this one is a manual replay of (`POST …/replay`), `NULL` for every other start. A `CREATE_NEW_EXECUTION` retry is NOT linked here; it carries `parent_execution_id` instead. |
+| `started_at` | string (date-time), nullable | no | The first time the execution entered `RUNNING`. `NULL` before it runs, for one that never ran (an SLA that cancelled it at creation), and for an execution recorded before these times existed — a UI shows that last case as estimated, never... |
+| `ended_at` | string (date-time), nullable | no | When the execution entered a terminal state; `NULL` while it has not (a paused execution has none), and for an execution recorded before these times existed. Written once: later writes to a finished execution do not move it. |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+| `labels` | LabelDto[], nullable | no | The execution's own label column; `null` for none. At start it holds the labels beyond the flow's own `labels:` (a backfill's, a replay's copy); once a `Labels` task has run it holds the full merged list, the flow's labels included. The... |
+| `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
+| `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
+| `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
+| `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
+| `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The execution left the queue for the target terminal state (`CANCELLED` unless `?state=` says otherwise). It never runs. The body is its detail afterwards. |
+| 400 | `unqueue_state_not_terminal`: `?state=` is not a terminal state (or not an execution state at all). Nothing is written. |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. |
-| 404 | No such execution in this workspace, or its flow is in the trash or no longer exists. |
-| 409 | `not_paused`: the execution is not `PAUSED`. |
+| 404 | No such execution in this workspace, indistinguishably from one that never existed. |
+| 409 | `not_queued`: the execution is not `QUEUED` (the message names the state). Nothing is written. |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/workflows/flows`
 
 Operation id: `list_flows`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List flows
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -723,6 +2142,8 @@ Operation id: `list_flows`. Auth: Session cookie. Forbidden (403): Missing workf
 
 Operation id: `create_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets.
 
+Create flow
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -754,6 +2175,7 @@ Operation id: `create_flow`. Auth: Session cookie and `X-Egret-CSRF` header. For
 | `validation` | ValidationReportDto | yes | A flow's validation report, over the wire. Errors block publish; warnings do not — see [`ValidationReport`]'s own doc comment. |
 | `can_manage` | boolean | yes | Whether the caller may save, publish, run and delete this flow: they hold `workflow:manage` in this workspace. An editor opens read-only when this is false; every mutating route still checks for itself. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `concurrency` | Concurrency | no |  |
 
 | Status | Meaning |
 |---|---|
@@ -764,9 +2186,215 @@ Operation id: `create_flow`. Auth: Session cookie and `X-Egret-CSRF` header. For
 | 409 | A flow with this namespace and id already exists in the workspace |
 | 500 | Internal error |
 
+## POST `/api/ws/{workspace}/workflows/flows/delete/by-ids`
+
+Operation id: `delete_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Delete flows by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: array of `string (uuid)`
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed flow was moved to the trash, as `DELETE /flows/\{id\}` does (restorable). |
+| 400 | Nothing was deleted: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, in another workspace, already in the trash or not yours to manage. A divergence from Kestra, which reports a per-flow count. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/delete/by-query`
+
+Operation id: `delete_flows_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Delete flows matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `folder_id` | query | string (uuid) | no | Only flows in this folder |
+| `namespace` | query | string | no | Only flows in this namespace |
+| `state` | query | string | no | Only flows in this state (draft, live, disabled) |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every flow the filter matches (outside the trash) was moved to the trash. |
+| 400 | Nothing was deleted: `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/disable/by-ids`
+
+Operation id: `disable_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Disable flows by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: array of `string (uuid)`
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed flow is disabled: its draft source now says `disabled: true`. Saves the DRAFT; nothing is published, so a published version keeps running until the flow is published again. |
+| 400 | Nothing was changed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, in another workspace, in the trash or not yours to manage. A divergence from Kestra, which reports a per-flow count. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/disable/by-query`
+
+Operation id: `disable_flows_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Disable flows matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `folder_id` | query | string (uuid) | no | Only flows in this folder |
+| `namespace` | query | string | no | Only flows in this namespace |
+| `state` | query | string | no | Only flows in this state (draft, live, disabled) |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every flow the filter matches (outside the trash) is disabled, as `disable/by-ids`. |
+| 400 | Nothing was changed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/enable/by-ids`
+
+Operation id: `enable_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Enable flows by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: array of `string (uuid)`
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every listed flow is enabled: its draft source no longer says `disabled: true` (the key is removed). A flow already enabled is left untouched. Saves the DRAFT; nothing is published. |
+| 400 | Nothing was changed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, in another workspace, in the trash or not yours to manage. A divergence from Kestra, which reports a per-flow count. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/enable/by-query`
+
+Operation id: `enable_flows_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Enable flows matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `folder_id` | query | string (uuid) | no | Only flows in this folder |
+| `namespace` | query | string | no | Only flows in this namespace |
+| `state` | query | string | no | Only flows in this state (draft, live, disabled) |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every flow the filter matches (outside the trash) is enabled, as `enable/by-ids`. |
+| 400 | Nothing was changed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/export/by-ids`
+
+Operation id: `export_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:read permission (on the workspace, or on one of the flows), or the workflows module is disabled for this workspace.
+
+Export flows by IDs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: array of `string (uuid)`
+
+**Response 200 (application/zip)**: array of `integer (int32)`
+
+| Status | Meaning |
+|---|---|
+| 200 | A zip of the named flows' DRAFT sources, one entry per flow named `\{namespace\}.\{flow_id\}.yaml` (Kestra's by-ids layout). `Content-Type: application/zip`, `Content-Disposition: attachment; filename="flows.zip"` |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission (on the workspace, or on one of the flows), or the workflows module is disabled for this workspace |
+| 404 | An id names no flow in this workspace; nothing is exported |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/flows/export/by-query`
+
+Operation id: `export_flows_by_query`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Export flows matching a filter
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `folder_id` | query | string (uuid) | no | Export only flows in this folder |
+| `namespace` | query | string | no | Export only flows in this namespace |
+| `state` | query | string | no | Export only flows in this state (draft, live, disabled) |
+| `trashed` | query | boolean | no | `true` exports only the flows in the trash; absent or `false`, only the others |
+
+**Response 200 (application/zip)**: array of `integer (int32)`
+
+| Status | Meaning |
+|---|---|
+| 200 | A zip of the matching flows' DRAFT sources (what `GET /flows/\{id\}` returns as `source`), one entry per flow named `\{namespace\}-\{flow_id\}.yml` (Kestra's by-query layout). No match is a valid empty archive. `Content-Type: application/zip`,... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
 ## POST `/api/ws/{workspace}/workflows/flows/graph`
 
 Operation id: `graph_unsaved_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Get the graph of an unsaved flow
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -796,9 +2424,151 @@ Operation id: `graph_unsaved_flow`. Auth: Session cookie and `X-Egret-CSRF` head
 | 422 | The graph, counted after expansion, has more than 5,000 nodes; the message names the count |
 | 500 | Internal error |
 
+## POST `/api/ws/{workspace}/workflows/flows/import`
+
+Operation id: `import_flows`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Import flows
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `failOnError` | query | boolean | no | Default `true`: any invalid document refuses the whole upload (400, nothing written). `false`: import the valid documents and list the rest in `failed`. |
+
+**Request body (multipart/form-data)**: `ImportFlowsMultipart`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `fileUpload` | string (binary) | yes | A YAML file of one or more flows separated by `---` lines. |
+
+**Response 200 (application/json)**: `ImportFlowsResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `imported` | ImportedFlowDto[] | yes |  |
+| `failed` | ImportFailedDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Each valid document was created (new namespace + id) or its draft updated (existing). DRAFTS only: nothing is published. `failed` lists the documents refused when `failOnError=false`. |
+| 400 | Nothing was written: the upload is not a readable multipart file, has no documents, has more than 1000, or (with `failOnError=true`, the default) an `invalids` list names every document that does not parse, is a duplicate identity, calls... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/flows/source`
+
+Operation id: `search_flow_sources`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Search flow sources
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `q` | query | string | yes | The text (or pattern, with `regex`) to look for in the flows' DRAFT sources |
+| `case_sensitive` | query | boolean | no | Match case (default: no) |
+| `whole_word` | query | boolean | no | Match whole words only |
+| `regex` | query | boolean | no | Treat `q` as a regular expression |
+| `folder_id` | query | string (uuid) | no | Only flows in this folder |
+| `namespace` | query | string | no | Only flows in this namespace |
+| `state` | query | string | no | Only flows in this state (draft, live, disabled) |
+
+**Response 200 (application/json)**: `SourceSearchResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `results` | SourceSearchResult[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | The flows (outside the trash) whose draft source matches, each with its matching lines. Read-only. |
+| 400 | `q` is empty, or not a valid pattern |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/source/replace`
+
+Operation id: `apply_flow_source_replace`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Replace text across flow sources
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `SourceReplaceRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `query` | string | yes | The text (or, with `regex`, the pattern) to look for. |
+| `case_sensitive` | boolean | no |  |
+| `whole_word` | boolean | no |  |
+| `regex` | boolean | no | Treat `query` as a regular expression (and `$1`-style references in a replacement as capture groups). |
+| `replacement` | string | yes | What replaces each match (`$1`-style groups with `regex`). |
+| `ids` | string (uuid)[], nullable | no | The flows to rewrite (at most 1000). Absent: every flow the filter below selects that has a match. |
+| `folder_id` | string (uuid), nullable | no |  |
+| `namespace` | string, nullable | no |  |
+| `state` | string, nullable | no |  |
+
+**Response 200 (application/json)**: `BulkResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Every targeted flow's draft source was rewritten (`count` flows). DRAFTS only: nothing is published, so a published version keeps running until the flow is published again. |
+| 400 | Nothing was changed: `too_many` (more than 1000 ids), an invalid query, or an `invalids` list naming every id that is missing, trashed, not yours to manage, has no match, or would not be a valid flow after the replacement. A divergence from... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/source/replace/preview`
+
+Operation id: `preview_flow_source_replace`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Preview a flow source replace
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `SourceReplaceRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `query` | string | yes | The text (or, with `regex`, the pattern) to look for. |
+| `case_sensitive` | boolean | no |  |
+| `whole_word` | boolean | no |  |
+| `regex` | boolean | no | Treat `query` as a regular expression (and `$1`-style references in a replacement as capture groups). |
+| `replacement` | string | yes | What replaces each match (`$1`-style groups with `regex`). |
+| `ids` | string (uuid)[], nullable | no | The flows to rewrite (at most 1000). Absent: every flow the filter below selects that has a match. |
+| `folder_id` | string (uuid), nullable | no |  |
+| `namespace` | string, nullable | no |  |
+| `state` | string, nullable | no |  |
+
+**Response 200 (application/json)**: `SourceReplacePreviewResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `changes` | SourceReplacePreviewItem[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | What the apply would write, per flow with a match: the source before and after and whether `after` is still a valid flow. Nothing is written. |
+| 400 | `query` is empty or not a valid pattern, or more than 1000 ids |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 404 | An id names no flow in this workspace |
+| 500 | Internal error |
+
 ## POST `/api/ws/{workspace}/workflows/flows/validate`
 
 Operation id: `validate_unsaved_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Validate an unsaved flow
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -825,9 +2595,65 @@ Operation id: `validate_unsaved_flow`. Auth: Session cookie and `X-Egret-CSRF` h
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
 | 500 | Internal error |
 
+## POST `/api/ws/{workspace}/workflows/flows/validate/task`
+
+Operation id: `validate_flow_task`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Validate a flow task
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `object`
+
+**Response 200 (application/json)**: `ValidateFragmentDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `constraints` | string, nullable | no | Null when the fragment has no error; otherwise one line per error. |
+| `errors` | FindingDto[] | yes |  |
+| `warnings` | FindingDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Kestra's `validate/task` shape. **Always 200**, valid or not: `constraints` is null for a clean task, else the violations; `errors`/`warnings` are the structured findings at the task's own path (relative to it). A body that is not a task... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/validate/trigger`
+
+Operation id: `validate_flow_trigger`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Validate a flow trigger
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `object`
+
+**Response 200 (application/json)**: `ValidateFragmentDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `constraints` | string, nullable | no | Null when the fragment has no error; otherwise one line per error. |
+| `errors` | FindingDto[] | yes |  |
+| `warnings` | FindingDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Kestra's `validate/trigger` shape. **Always 200**, valid or not: `constraints` is null for a clean trigger, else the violations; `errors`/`warnings` are the structured findings at the trigger's own path (relative to it). Nothing is stored |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
 ## GET `/api/ws/{workspace}/workflows/flows/{id}`
 
 Operation id: `get_flow`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get flow
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -855,6 +2681,7 @@ Operation id: `get_flow`. Auth: Session cookie. Forbidden (403): Missing workflo
 | `validation` | ValidationReportDto | yes | A flow's validation report, over the wire. Errors block publish; warnings do not — see [`ValidationReport`]'s own doc comment. |
 | `can_manage` | boolean | yes | Whether the caller may save, publish, run and delete this flow: they hold `workflow:manage` in this workspace. An editor opens read-only when this is false; every mutating route still checks for itself. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `concurrency` | Concurrency | no |  |
 
 | Status | Meaning |
 |---|---|
@@ -868,7 +2695,7 @@ Operation id: `get_flow`. Auth: Session cookie. Forbidden (403): Missing workflo
 
 Operation id: `update_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets.
 
-Replace a flow's draft.
+Update flow
 
 With `if_updated_at`, the save happens only if the draft is still the one the editor opened; otherwise it is refused with 409 and nothing is written. Saving and publishing both move `updated_at`, so after a publish the editor reads the draft again before saving.
 
@@ -906,6 +2733,7 @@ With `if_updated_at`, the save happens only if the draft is still the one the ed
 | `validation` | ValidationReportDto | yes | A flow's validation report, over the wire. Errors block publish; warnings do not — see [`ValidationReport`]'s own doc comment. |
 | `can_manage` | boolean | yes | Whether the caller may save, publish, run and delete this flow: they hold `workflow:manage` in this workspace. An editor opens read-only when this is false; every mutating route still checks for itself. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `concurrency` | Concurrency | no |  |
 
 | Status | Meaning |
 |---|---|
@@ -920,6 +2748,8 @@ With `if_updated_at`, the save happens only if the draft is still the one the ed
 ## DELETE `/api/ws/{workspace}/workflows/flows/{id}`
 
 Operation id: `delete_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Delete flow
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -945,6 +2775,8 @@ Operation id: `delete_flow`. Auth: Session cookie and `X-Egret-CSRF` header. For
 
 Operation id: `start_flow_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough** — starting an execution is a write..
 
+Start a flow execution
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -968,7 +2800,6 @@ Operation id: `start_flow_execution`. Auth: Session cookie and `X-Egret-CSRF` he
 | `state` | string | yes | Kestra's wire spelling — `RUNNING`, `SUCCESS`, `FAILED`, … |
 | `history` | string[] | yes | The state timeline, as stored: an array of state NAMES, e.g. `["CREATED","RUNNING","SUCCESS"]`. It carries no timestamps — see [`TaskRunDto::history`], which is written by the same function. |
 | `inputs` | object | yes |  |
-| `outputs` | object | no | The flow's `outputs:` as evaluated when the execution ended; absent when none were. A `SECRET` value is `******`. Only the single-execution `GET` fills it; the executions list does not carry it. |
 | `seq` | integer (int64) | yes |  |
 | `execution_trigger` | object, nullable | no | The trigger record, `NULL` for an API start. |
 | `trigger_execution_id` | string (uuid), nullable | no |  |
@@ -988,14 +2819,17 @@ Operation id: `start_flow_execution`. Auth: Session cookie and `X-Egret-CSRF` he
 | `backfill_id` | string (uuid), nullable | no | The backfill that fired this execution (W7f), `null` otherwise. |
 | `source` | string | yes | The flow source this execution runs, frozen at start. The plan is pure over it, which is why a detail page can draw the topology from this string alone. |
 | `runs` | TaskRunDto[] | yes | Every task run, in `run_ix` order — the executor's creation order. |
+| `outputs` | object, nullable | no | The flow's `outputs:` as the execution's end evaluated them, typed by each output's `type`; `null` when none were evaluated: the flow declares none, the execution has not ended, or the evaluation failed (the execution then ended `FAILED`... |
 | `can_manage` | boolean | yes | Whether the caller may resume and replay this execution: they hold `workflow:manage` in this workspace. A detail page hides both actions when this is false; the routes still check for themselves. |
-| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning. Empty when the frozen source does not parse. |
+| `effective_labels` | LabelDto[] | yes | What the run sees as `labels`: the flow's, then `labels`, the later key winning; or, once a person replaced them (`POST …/labels`), exactly `labels`. Empty when the frozen source does not parse and nothing was replaced. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `paused_by_hand` | boolean | yes | `true` when the execution is `PAUSED` and no task run waits: it was paused by hand (`POST …/pause`). A resume sends it on; it takes no inputs. `false` for a `Pause` task or a `LoopUntil` waiting, and for every other state. |
+| `idle` | boolean | yes | `true` when the execution has ended and no task run of it is still running, `afterExecution:` runs included (`workflow.execution_is_idle`). Delete and Edit labels need it; the routes check again. |
 
 | Status | Meaning |
 |---|---|
 | 201 | The execution was created and driven as far as it goes without a worker; the body is its detail, read back after the start committed. Its uploaded files and its row were committed in one transaction. |
-| 400 | `inputs` is not a JSON object; the flow's stored source does not parse or plan, or uses a task type this deployment does not serve; a `FILE` input's value is not a readable `kestra://` URI or its extension is not allowed; a multipart part... |
+| 400 | `inputs` is not a JSON object; the flow's stored source does not parse or plan, or uses a task type this deployment does not serve; a declared input is refused by the start check (the first one in declared order, in Kestra's words: `Missing... |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough** — starting an execution is a write. |
 | 404 | No such flow in this workspace, or it is in the trash. **A flow belonging to another workspace answers exactly this**, indistinguishably from one that never existed. |
@@ -1005,9 +2839,49 @@ Operation id: `start_flow_execution`. Auth: Session cookie and `X-Egret-CSRF` he
 | 500 | Internal error |
 | 503 | Internal storage failed while an uploaded file was being stored. Nothing is created; the request can be retried. |
 
+## POST `/api/ws/{workspace}/workflows/flows/{id}/executions/validate`
+
+Operation id: `validate_execution_inputs`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission (the start's), or the workflows module is disabled for this workspace..
+
+Validate an execution's inputs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Flow id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `StartExecutionRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `inputs` | object | no | The flow's `inputs:`, as a JSON **object**. |
+
+**Response 200 (application/json)**: `ValidateInputsDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | The flow's `id:` (its key, not the draft's UUID). |
+| `namespace` | string | yes |  |
+| `inputs` | InputValidationDto[] | yes | Every declared input, in declared order (a repeated id keeps its first declaration), disabled ones included. |
+| `checks` | object[] | yes | The flow's `checks:`; always empty until they are supported. |
+
+| Status | Meaning |
+|---|---|
+| 200 | **Always 200 when the flow can be started**, valid or not: every declared input of the flow's draft, in declared order, with the start check's errors (Kestra's validate shape). The check is the start's own (`required`, the type,... |
+| 400 | The body is not a JSON object, `inputs` is not a JSON object, or the flow's stored source does not parse. |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission (the start's), or the workflows module is disabled for this workspace. |
+| 404 | No such flow in this workspace, or it is in the trash, as the start answers. |
+| 409 | The flow is disabled, as the start answers. |
+| 413 | The body is over 2 MiB. |
+| 500 | Internal error |
+
 ## GET `/api/ws/{workspace}/workflows/flows/{id}/graph`
 
 Operation id: `get_flow_graph`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get flow graph
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1039,6 +2913,8 @@ Operation id: `get_flow_graph`. Auth: Session cookie. Forbidden (403): Missing w
 
 Operation id: `purge_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Permanently delete a flow
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1063,6 +2939,8 @@ Operation id: `purge_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 ## POST `/api/ws/{workspace}/workflows/flows/{id}/publish`
 
 Operation id: `publish_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets.
+
+Publish flow
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1102,6 +2980,8 @@ Operation id: `publish_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `restore_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Restore flow
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1128,6 +3008,7 @@ Operation id: `restore_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 | `validation` | ValidationReportDto | yes | A flow's validation report, over the wire. Errors block publish; warnings do not — see [`ValidationReport`]'s own doc comment. |
 | `can_manage` | boolean | yes | Whether the caller may save, publish, run and delete this flow: they hold `workflow:manage` in this workspace. An editor opens read-only when this is false; every mutating route still checks for itself. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
+| `concurrency` | Concurrency | no |  |
 
 | Status | Meaning |
 |---|---|
@@ -1138,9 +3019,34 @@ Operation id: `restore_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 | 409 | The flow is not in the trash |
 | 500 | Internal error |
 
+## DELETE `/api/ws/{workspace}/workflows/flows/{id}/revisions`
+
+Operation id: `delete_flow_revisions`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Delete flow revisions
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Flow id |
+| `revisions` | query | integer (int32)[] | yes | Revision numbers to delete, repeated (`revisions=1&revisions=2`). A number that names no revision is ignored |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | The named revisions are deleted |
+| 400 | No revision given, or one is not a number |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 404 | No such flow in this workspace |
+| 409 | One of the revisions is the flow's live revision; nothing was deleted |
+| 500 | Internal error |
+
 ## GET `/api/ws/{workspace}/workflows/flows/{id}/triggers`
 
 Operation id: `list_flow_triggers`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List flow triggers
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1172,6 +3078,8 @@ Operation id: `list_flow_triggers`. Auth: Session cookie. Forbidden (403): Missi
 
 Operation id: `create_trigger_backfill`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Start a trigger backfill
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1194,7 +3102,7 @@ Operation id: `create_trigger_backfill`. Auth: Session cookie and `X-Egret-CSRF`
 |---|---|---|---|
 | `trigger_id` | string | yes |  |
 | `type` | string | yes | The YAML's `type`, in full. |
-| `kind` | TriggerKindDto | yes | What a trigger is, as egret runs it: one of the three kinds it fires, or `other` (a `Leaf`: any other type, which egret never fires). |
+| `kind` | TriggerKindDto | yes | What a trigger is, as egret runs it: one of the kinds it fires, or `other` (a `Leaf`: any other type, which egret never fires). |
 | `yaml_disabled` | boolean | yes | The flow's or the trigger's YAML says `disabled: true`. |
 | `runtime_disabled` | boolean | yes | Switched off at runtime (`workflow.disabled_triggers`). |
 | `disabled_by` | string (uuid), nullable | no |  |
@@ -1227,6 +3135,8 @@ Operation id: `create_trigger_backfill`. Auth: Session cookie and `X-Egret-CSRF`
 
 Operation id: `delete_trigger_backfill`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Delete a trigger backfill
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1240,7 +3150,7 @@ Operation id: `delete_trigger_backfill`. Auth: Session cookie and `X-Egret-CSRF`
 |---|---|---|---|
 | `trigger_id` | string | yes |  |
 | `type` | string | yes | The YAML's `type`, in full. |
-| `kind` | TriggerKindDto | yes | What a trigger is, as egret runs it: one of the three kinds it fires, or `other` (a `Leaf`: any other type, which egret never fires). |
+| `kind` | TriggerKindDto | yes | What a trigger is, as egret runs it: one of the kinds it fires, or `other` (a `Leaf`: any other type, which egret never fires). |
 | `yaml_disabled` | boolean | yes | The flow's or the trigger's YAML says `disabled: true`. |
 | `runtime_disabled` | boolean | yes | Switched off at runtime (`workflow.disabled_triggers`). |
 | `disabled_by` | string (uuid), nullable | no |  |
@@ -1272,6 +3182,8 @@ Operation id: `delete_trigger_backfill`. Auth: Session cookie and `X-Egret-CSRF`
 
 Operation id: `set_trigger_backfill_paused`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Pause or resume a trigger backfill
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1291,7 +3203,7 @@ Operation id: `set_trigger_backfill_paused`. Auth: Session cookie and `X-Egret-C
 |---|---|---|---|
 | `trigger_id` | string | yes |  |
 | `type` | string | yes | The YAML's `type`, in full. |
-| `kind` | TriggerKindDto | yes | What a trigger is, as egret runs it: one of the three kinds it fires, or `other` (a `Leaf`: any other type, which egret never fires). |
+| `kind` | TriggerKindDto | yes | What a trigger is, as egret runs it: one of the kinds it fires, or `other` (a `Leaf`: any other type, which egret never fires). |
 | `yaml_disabled` | boolean | yes | The flow's or the trigger's YAML says `disabled: true`. |
 | `runtime_disabled` | boolean | yes | Switched off at runtime (`workflow.disabled_triggers`). |
 | `disabled_by` | string (uuid), nullable | no |  |
@@ -1324,6 +3236,8 @@ Operation id: `set_trigger_backfill_paused`. Auth: Session cookie and `X-Egret-C
 
 Operation id: `set_trigger_disabled`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Enable or disable a trigger
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1344,7 +3258,7 @@ Operation id: `set_trigger_disabled`. Auth: Session cookie and `X-Egret-CSRF` he
 |---|---|---|---|
 | `trigger_id` | string | yes |  |
 | `type` | string | yes | The YAML's `type`, in full. |
-| `kind` | TriggerKindDto | yes | What a trigger is, as egret runs it: one of the three kinds it fires, or `other` (a `Leaf`: any other type, which egret never fires). |
+| `kind` | TriggerKindDto | yes | What a trigger is, as egret runs it: one of the kinds it fires, or `other` (a `Leaf`: any other type, which egret never fires). |
 | `yaml_disabled` | boolean | yes | The flow's or the trigger's YAML says `disabled: true`. |
 | `runtime_disabled` | boolean | yes | Switched off at runtime (`workflow.disabled_triggers`). |
 | `disabled_by` | string (uuid), nullable | no |  |
@@ -1376,6 +3290,8 @@ Operation id: `set_trigger_disabled`. Auth: Session cookie and `X-Egret-CSRF` he
 ## POST `/api/ws/{workspace}/workflows/flows/{id}/validate`
 
 Operation id: `validate_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Validate flow
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1409,6 +3325,8 @@ Operation id: `validate_flow`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Operation id: `list_flow_versions`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
+List flow versions
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1440,6 +3358,8 @@ Operation id: `list_flow_versions`. Auth: Session cookie. Forbidden (403): Missi
 
 Operation id: `get_flow_version`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
+Get flow version
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1468,9 +3388,177 @@ Operation id: `get_flow_version`. Auth: Session cookie. Forbidden (403): Missing
 | 404 | No such flow, or no such version of it, in this workspace |
 | 500 | Internal error |
 
+## GET `/api/ws/{workspace}/workflows/metrics/aggregates/{namespace}/{flow}/{metric}`
+
+Operation id: `aggregate_flow_metric`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Aggregate flow metric
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `namespace` | path | string | yes | Flow namespace |
+| `flow` | path | string | yes | Flow id |
+| `metric` | path | string | yes | Metric name |
+| `startDate` | query | string | no | RFC 3339 start of the window (inclusive); default now - 30 days. |
+| `endDate` | query | string | no | RFC 3339 end of the window (inclusive); default now. |
+| `aggregation` | query | string | no | `sum` (default) \| `avg` \| `min` \| `max`. |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `MetricAggregationsDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `group_by` | string | yes | The bucket unit: `month` \| `week` \| `day` \| `hour` \| `minute`, derived from the span of the window. |
+| `aggregations` | MetricAggregationDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | A dense date-bucketed series |
+| 400 | An unknown `aggregation`, an unparseable date, or startDate after endDate |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/metrics/aggregates/{namespace}/{flow}/{task_id}/{metric}`
+
+Operation id: `aggregate_task_metric`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Aggregate task metric
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `namespace` | path | string | yes | Flow namespace |
+| `flow` | path | string | yes | Flow id |
+| `task_id` | path | string | yes | Task id |
+| `metric` | path | string | yes | Metric name |
+| `startDate` | query | string | no | RFC 3339 start of the window (inclusive); default now - 30 days. |
+| `endDate` | query | string | no | RFC 3339 end of the window (inclusive); default now. |
+| `aggregation` | query | string | no | `sum` (default) \| `avg` \| `min` \| `max`. |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `MetricAggregationsDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `group_by` | string | yes | The bucket unit: `month` \| `week` \| `day` \| `hour` \| `minute`, derived from the span of the window. |
+| `aggregations` | MetricAggregationDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | A dense date-bucketed series for one task |
+| 400 | An unknown `aggregation`, an unparseable date, or startDate after endDate |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/metrics/executions/{execution}`
+
+Operation id: `list_execution_metrics`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission on the execution's flow, or the workflows module is disabled for this workspace.
+
+List execution metrics
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `execution` | path | string (uuid) | yes | Execution id |
+| `taskId` | query | string | no | Only metrics of this task (the YAML's task `id`). |
+| `taskRunId` | query | string (uuid) | no | Only metrics of this task run. |
+| `limit` | query | integer (int64) | no | Page size, clamped to 1..=200 (default 50). |
+| `offset` | query | integer (int64) | no |  |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `MetricPageDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `rows` | MetricRowDto[] | yes |  |
+| `total` | integer (int64) | yes |  |
+| `limit` | integer (int64) | yes |  |
+| `offset` | integer (int64) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | A page of the execution's metrics, newest first |
+| 400 | A malformed `execution`, `taskRunId`, `limit` or `offset` |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission on the execution's flow, or the workflows module is disabled for this workspace |
+| 404 | No such execution in this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/metrics/names/{namespace}/{flow}`
+
+Operation id: `list_flow_metric_names`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List flow metric names
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `namespace` | path | string | yes | Flow namespace |
+| `flow` | path | string | yes | Flow id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: array of `string`
+
+| Status | Meaning |
+|---|---|
+| 200 | The distinct metric names the flow recorded, sorted |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/metrics/names/{namespace}/{flow}/{task_id}`
+
+Operation id: `list_task_metric_names`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List task metric names
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `namespace` | path | string | yes | Flow namespace |
+| `flow` | path | string | yes | Flow id |
+| `task_id` | path | string | yes | Task id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: array of `string`
+
+| Status | Meaning |
+|---|---|
+| 200 | The distinct metric names the task recorded, sorted |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/workflows/metrics/tasks/{namespace}/{flow}`
+
+Operation id: `list_tasks_with_metrics`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List tasks with metrics
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `namespace` | path | string | yes | Flow namespace |
+| `flow` | path | string | yes | Flow id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: array of `string`
+
+| Status | Meaning |
+|---|---|
+| 200 | The distinct task ids of the flow that recorded a metric, sorted |
+| 401 | Not authenticated |
+| 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
 ## GET `/api/ws/{workspace}/workflows/namespaces`
 
 Operation id: `list_namespaces`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List namespaces
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1497,6 +3585,8 @@ Operation id: `list_namespaces`. Auth: Session cookie. Forbidden (403): Missing 
 ## GET `/api/ws/{workspace}/workflows/namespaces/{namespace}`
 
 Operation id: `get_namespace`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get namespace
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1528,6 +3618,8 @@ Operation id: `get_namespace`. Auth: Session cookie. Forbidden (403): Missing wo
 
 Operation id: `namespace_dependencies`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
+Get a namespace's flow dependencies
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1555,6 +3647,8 @@ Operation id: `namespace_dependencies`. Auth: Session cookie. Forbidden (403): M
 
 Operation id: `download_namespace_file`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
+Download namespace file
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1577,6 +3671,8 @@ Operation id: `download_namespace_file`. Auth: Session cookie. Forbidden (403): 
 ## POST `/api/ws/{workspace}/workflows/namespaces/{namespace}/files`
 
 Operation id: `upload_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+
+Upload namespace file
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1608,6 +3704,8 @@ Operation id: `upload_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` h
 
 Operation id: `move_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Move namespace file
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1631,6 +3729,8 @@ Operation id: `move_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` hea
 
 Operation id: `delete_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Delete namespace file
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1650,6 +3750,8 @@ Operation id: `delete_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` h
 ## GET `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/directory`
 
 Operation id: `list_namespace_directory`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List namespace directory
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1682,6 +3784,8 @@ Operation id: `list_namespace_directory`. Auth: Session cookie. Forbidden (403):
 
 Operation id: `create_namespace_directory`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Create namespace directory
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1701,6 +3805,8 @@ Operation id: `create_namespace_directory`. Auth: Session cookie and `X-Egret-CS
 ## GET `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/export`
 
 Operation id: `export_namespace_files`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Export namespace files
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1722,6 +3828,8 @@ Operation id: `export_namespace_files`. Auth: Session cookie. Forbidden (403): M
 ## GET `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/revisions`
 
 Operation id: `namespace_file_revisions`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List a namespace file's revisions
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1752,6 +3860,8 @@ Operation id: `namespace_file_revisions`. Auth: Session cookie. Forbidden (403):
 
 Operation id: `search_namespace_files`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
+Search namespace files
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1773,6 +3883,8 @@ Operation id: `search_namespace_files`. Auth: Session cookie. Forbidden (403): M
 ## GET `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/stats`
 
 Operation id: `namespace_file_stats`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get a namespace file's stats
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1804,6 +3916,8 @@ Operation id: `namespace_file_stats`. Auth: Session cookie. Forbidden (403): Mis
 
 Operation id: `list_kv`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
+List a namespace's key-value entries
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1834,6 +3948,8 @@ Operation id: `list_kv`. Auth: Session cookie. Forbidden (403): Missing workflow
 ## DELETE `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv`
 
 Operation id: `delete_kv_values`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Delete several key-value entries
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1867,6 +3983,8 @@ Operation id: `delete_kv_values`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Operation id: `list_inherited_kv`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
+List key-value entries inherited from parent namespaces
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1898,6 +4016,8 @@ Operation id: `list_inherited_kv`. Auth: Session cookie. Forbidden (403): Missin
 ## GET `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}`
 
 Operation id: `get_kv_value`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+Get a key-value entry
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1932,6 +4052,8 @@ Operation id: `get_kv_value`. Auth: Session cookie. Forbidden (403): Missing wor
 
 Operation id: `put_kv_value`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
 
+Set a key-value entry
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1960,6 +4082,8 @@ Operation id: `put_kv_value`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `delete_kv_value`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Delete a key-value entry
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -1981,6 +4105,8 @@ Operation id: `delete_kv_value`. Auth: Session cookie and `X-Egret-CSRF` header.
 ## GET `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}/revisions`
 
 Operation id: `kv_revisions`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List a key-value entry's revisions
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2015,6 +4141,8 @@ Operation id: `kv_revisions`. Auth: Session cookie. Forbidden (403): Missing wor
 
 Operation id: `get_flow_schema`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
 
+Get the flow JSON schema
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -2032,6 +4160,8 @@ Operation id: `get_flow_schema`. Auth: Session cookie. Forbidden (403): Missing 
 ## GET `/api/ws/{workspace}/workflows/triggers`
 
 Operation id: `list_triggers`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
+
+List triggers
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2072,6 +4202,8 @@ Operation id: `list_triggers`. Auth: Session cookie. Forbidden (403): Missing wo
 
 Operation id: `delete_triggers_backfill`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
 
+Delete backfills of several triggers
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -2101,6 +4233,8 @@ Operation id: `delete_triggers_backfill`. Auth: Session cookie and `X-Egret-CSRF
 ## PUT `/api/ws/{workspace}/workflows/triggers/backfill/paused`
 
 Operation id: `set_triggers_backfill_paused`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Pause or resume backfills of several triggers
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2132,6 +4266,8 @@ Operation id: `set_triggers_backfill_paused`. Auth: Session cookie and `X-Egret-
 ## PUT `/api/ws/{workspace}/workflows/triggers/disabled`
 
 Operation id: `set_triggers_disabled`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Enable or disable several triggers
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

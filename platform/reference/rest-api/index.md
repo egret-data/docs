@@ -118,7 +118,7 @@ described by their auth line here.
 | Explore (BI) | [Databases](rest-api/databases) | 9 |
 | Explore (BI) | [Queries](rest-api/queries) | 7 |
 | Explore (BI) | [SQL Lab](rest-api/sqllab) | 15 |
-| Explore (BI) | [Datasets](rest-api/datasets) | 22 |
+| Explore (BI) | [Datasets](rest-api/datasets) | 23 |
 | Explore (BI) | [Charts](rest-api/charts) | 14 |
 | Explore (BI) | [Dashboards](rest-api/dashboards) | 15 |
 | Explore (BI) | [Folders](rest-api/folders) | 4 |
@@ -126,17 +126,18 @@ described by their auth line here.
 | Explore (BI) | [Data Apps](rest-api/apps) | 19 |
 | Data API | [Data API management](rest-api/data-api) | 29 |
 | Data API | [Data API serving](rest-api/data-api-serving) | 3 |
-| Workflows | [Workflows](rest-api/workflow) | 55 |
-| Data governance | [Permission model](rest-api/perm) | 34 |
-| Data governance | [Policy administration](rest-api/policy-admin) | 15 |
+| Workflows | [Workflows](rest-api/workflow) | 117 |
+| Data governance | [Permission model](rest-api/perm) | 43 |
+| Data governance | [Policy administration](rest-api/policy-admin) | 16 |
 | Data governance | [Ranger-compatible policy service](rest-api/ranger) | 6 |
 | Data governance | [Governance data browser](rest-api/control-plane-governance) | 11 |
 | Data governance | [Classification tags](rest-api/control-plane-tags) | 8 |
 | Control plane | [Access control](rest-api/control-plane-access) | 41 |
 | Control plane | [Engines](rest-api/control-plane-engines) | 32 |
 | Control plane | [Catalog registry](rest-api/control-plane-catalog-registry) | 14 |
-| Control plane | [Egret warehouses](rest-api/control-plane-catalog) | 30 |
+| Control plane | [Egret warehouses](rest-api/control-plane-catalog) | 37 |
 | Control plane | [Storage connections](rest-api/control-plane-storage) | 7 |
 | Control plane | [Secrets](rest-api/control-plane-secrets) | 4 |
 | Control plane | [Audit log](rest-api/control-plane-audit) | 1 |
+| Other | [control-plane-perm](rest-api/control-plane-perm) | 11 |
 <!-- api-index:end -->

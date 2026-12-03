@@ -128,10 +128,12 @@ function schemaBlock(schema, label) {
 }
 
 function authOf(path, method, op) {
-  if (op.security?.length) return 'Bearer token (a `data-api` JWT from `POST /oauth/token`)';
+  const sec = op.security ?? [];
+  if (sec.some((alt) => 'data_api_bearer' in alt)) return 'Bearer token (a `data-api` JWT from `POST /oauth/token`)';
   if (publicPaths.has(path)) return 'None (public)';
   if (path === '/oauth/token') return 'None (client credentials in the body)';
   if (path.startsWith('/service/')) return 'Bearer token equal to `ranger.auth_token` (open when the token is empty)';
+  // Declared in openapi.json since KI-153: `session_cookie` / `session_cookie_host`, plus `csrf_header` on mutating methods.
   return method === 'get' ? 'Session cookie' : 'Session cookie and `X-Egret-CSRF` header';
 }
 

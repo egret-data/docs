@@ -12,53 +12,53 @@ This page lists 41 endpoints (OpenAPI tag `control-plane-access`). It is generat
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| GET | `/api/control-plane/access/effective` | `get_effective_access` | `GET /access/effective` — the effective-access resolver (AX-3): for a principal, enumerate the platform roles, permissions (with provenance), workspace membe... |
-| GET | `/api/control-plane/access/roles` | `list_roles` |  |
-| POST | `/api/control-plane/access/roles` | `create_role` |  |
-| GET | `/api/control-plane/access/roles/{id}` | `get_role` |  |
-| PATCH | `/api/control-plane/access/roles/{id}` | `update_role` |  |
-| DELETE | `/api/control-plane/access/roles/{id}` | `delete_role` |  |
-| GET | `/api/control-plane/access/roles/{id}/assignees` | `list_role_assignees` | `GET /access/roles/\{id\}/assignees` — the role's current assignees (users by email, groups by name), so the admin console can drill into who holds a role. |
-| PUT | `/api/control-plane/access/roles/{id}/permissions` | `set_role_permissions` |  |
-| GET | `/api/control-plane/access/who-can-access` | `who_can_access` | `GET /access/who-can-access` — the reverse of `/access/effective` (AX-3): for one object (`kind` + `id`), enumerate every principal who can reach it and why ... |
-| GET | `/api/control-plane/groups` | `list_groups` |  |
-| POST | `/api/control-plane/groups` | `create_group` |  |
-| PATCH | `/api/control-plane/groups/{id}` | `rename_group` |  |
-| DELETE | `/api/control-plane/groups/{id}` | `delete_group` |  |
-| GET | `/api/control-plane/groups/{id}/members` | `list_group_members` | `GET /groups/\{id\}/members` — the group's current members, so the admin console can prefill and diff its manage-members dialog. |
-| POST | `/api/control-plane/groups/{id}/members` | `add_group_member` |  |
-| DELETE | `/api/control-plane/groups/{id}/members/{user_id}` | `remove_group_member` |  |
-| POST | `/api/control-plane/groups/{id}/roles` | `assign_group_role` |  |
-| DELETE | `/api/control-plane/groups/{id}/roles/{role_id}` | `unassign_group_role` |  |
-| GET | `/api/control-plane/permissions` | `list_permissions` | `GET /permissions` — the code-defined catalog (`egret_core::rbac`), each permission annotated with the role names that currently grant it. |
-| GET | `/api/control-plane/service-accounts` | `list_service_accounts` |  |
-| POST | `/api/control-plane/service-accounts` | `create_service_account` |  |
-| GET | `/api/control-plane/service-accounts/{id}` | `get_service_account` |  |
-| DELETE | `/api/control-plane/service-accounts/{id}` | `delete_service_account` |  |
-| GET | `/api/control-plane/service-accounts/{id}/credentials` | `list_credentials` |  |
-| POST | `/api/control-plane/service-accounts/{id}/credentials` | `create_credential` |  |
-| POST | `/api/control-plane/service-accounts/{id}/credentials/{cid}/expiry` | `set_credential_expiry` |  |
-| POST | `/api/control-plane/service-accounts/{id}/credentials/{cid}/revoke` | `revoke_credential` |  |
-| POST | `/api/control-plane/service-accounts/{id}/credentials/{cid}/rotate` | `rotate_credential` |  |
-| POST | `/api/control-plane/service-accounts/{id}/disable` | `disable_service_account` |  |
-| POST | `/api/control-plane/service-accounts/{id}/enable` | `enable_service_account` |  |
-| POST | `/api/control-plane/service-accounts/{id}/groups` | `add_service_account_group` |  |
-| DELETE | `/api/control-plane/service-accounts/{id}/groups/{group_id}` | `remove_service_account_group` |  |
-| POST | `/api/control-plane/service-accounts/{id}/roles` | `add_service_account_role` |  |
-| DELETE | `/api/control-plane/service-accounts/{id}/roles/{role_id}` | `remove_service_account_role` |  |
-| GET | `/api/control-plane/users` | `list_users` |  |
-| POST | `/api/control-plane/users` | `create_user` |  |
-| PATCH | `/api/control-plane/users/{id}` | `update_user` |  |
-| DELETE | `/api/control-plane/users/{id}` | `delete_user` | `DELETE /users/\{id\}` — hard-delete a user (Task 4). |
-| POST | `/api/control-plane/users/{id}/password` | `reset_password` | `POST /users/\{id\}/password` — admin reset of a LOCAL user's password. |
-| POST | `/api/control-plane/users/{id}/roles` | `assign_user_role` |  |
-| DELETE | `/api/control-plane/users/{id}/roles/{role_id}` | `unassign_user_role` |  |
+| GET | `/api/control-plane/access/effective` | `get_effective_access` | Get a principal's effective access |
+| GET | `/api/control-plane/access/roles` | `list_roles` | List platform roles |
+| POST | `/api/control-plane/access/roles` | `create_role` | Create a platform role |
+| GET | `/api/control-plane/access/roles/{id}` | `get_role` | Get a platform role |
+| PATCH | `/api/control-plane/access/roles/{id}` | `update_role` | Update a platform role |
+| DELETE | `/api/control-plane/access/roles/{id}` | `delete_role` | Delete a platform role |
+| GET | `/api/control-plane/access/roles/{id}/assignees` | `list_role_assignees` | List a role's assignees |
+| PUT | `/api/control-plane/access/roles/{id}/permissions` | `set_role_permissions` | Set a role's permissions |
+| GET | `/api/control-plane/access/who-can-access` | `who_can_access` | List who can access an object |
+| GET | `/api/control-plane/groups` | `list_groups` | List groups |
+| POST | `/api/control-plane/groups` | `create_group` | Create group |
+| PATCH | `/api/control-plane/groups/{id}` | `rename_group` | Rename group |
+| DELETE | `/api/control-plane/groups/{id}` | `delete_group` | Delete group |
+| GET | `/api/control-plane/groups/{id}/members` | `list_group_members` | List group members |
+| POST | `/api/control-plane/groups/{id}/members` | `add_group_member` | Add group member |
+| DELETE | `/api/control-plane/groups/{id}/members/{user_id}` | `remove_group_member` | Remove group member |
+| POST | `/api/control-plane/groups/{id}/roles` | `assign_group_role` | Assign group role |
+| DELETE | `/api/control-plane/groups/{id}/roles/{role_id}` | `unassign_group_role` | Unassign group role |
+| GET | `/api/control-plane/permissions` | `list_permissions` | List permissions |
+| GET | `/api/control-plane/service-accounts` | `list_service_accounts` | List service accounts |
+| POST | `/api/control-plane/service-accounts` | `create_service_account` | Create service account |
+| GET | `/api/control-plane/service-accounts/{id}` | `get_service_account` | Get service account |
+| DELETE | `/api/control-plane/service-accounts/{id}` | `delete_service_account` | Delete service account |
+| GET | `/api/control-plane/service-accounts/{id}/credentials` | `list_credentials` | List credentials |
+| POST | `/api/control-plane/service-accounts/{id}/credentials` | `create_credential` | Create credential |
+| POST | `/api/control-plane/service-accounts/{id}/credentials/{cid}/expiry` | `set_credential_expiry` | Set a credential's expiry |
+| POST | `/api/control-plane/service-accounts/{id}/credentials/{cid}/revoke` | `revoke_credential` | Revoke credential |
+| POST | `/api/control-plane/service-accounts/{id}/credentials/{cid}/rotate` | `rotate_credential` | Rotate credential |
+| POST | `/api/control-plane/service-accounts/{id}/disable` | `disable_service_account` | Disable service account |
+| POST | `/api/control-plane/service-accounts/{id}/enable` | `enable_service_account` | Enable service account |
+| POST | `/api/control-plane/service-accounts/{id}/groups` | `add_service_account_group` | Add service account group |
+| DELETE | `/api/control-plane/service-accounts/{id}/groups/{group_id}` | `remove_service_account_group` | Remove service account group |
+| POST | `/api/control-plane/service-accounts/{id}/roles` | `add_service_account_role` | Add service account role |
+| DELETE | `/api/control-plane/service-accounts/{id}/roles/{role_id}` | `remove_service_account_role` | Remove service account role |
+| GET | `/api/control-plane/users` | `list_users` | List users |
+| POST | `/api/control-plane/users` | `create_user` | Create user |
+| PATCH | `/api/control-plane/users/{id}` | `update_user` | Update user |
+| DELETE | `/api/control-plane/users/{id}` | `delete_user` | Delete user |
+| POST | `/api/control-plane/users/{id}/password` | `reset_password` | Reset a local user's password |
+| POST | `/api/control-plane/users/{id}/roles` | `assign_user_role` | Assign user role |
+| DELETE | `/api/control-plane/users/{id}/roles/{role_id}` | `unassign_user_role` | Unassign user role |
 
 ## GET `/api/control-plane/access/effective`
 
 Operation id: `get_effective_access`. Auth: Session cookie. Forbidden (403): Missing role:read permission.
 
-`GET /access/effective` — the effective-access resolver (AX-3): for a principal, enumerate the platform roles, permissions (with provenance), workspace memberships, object grants, and denies that feed them. Read-only, so it gates on `role:read`. `principal_id` accepts a raw UUID or a user email / group name (resolved to a UUID; 404 if unknown).
+Get a principal's effective access
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -89,6 +89,8 @@ Operation id: `get_effective_access`. Auth: Session cookie. Forbidden (403): Mis
 
 Operation id: `list_roles`. Auth: Session cookie. Forbidden (403): Missing role:read permission.
 
+List platform roles
+
 **Response 200 (application/json)**: array of `RoleDto`
 
 | Field | Type | Required | Description |
@@ -112,6 +114,8 @@ Operation id: `list_roles`. Auth: Session cookie. Forbidden (403): Missing role:
 ## POST `/api/control-plane/access/roles`
 
 Operation id: `create_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
+
+Create a platform role
 
 **Request body (application/json)**: `CreateRoleInput`
 
@@ -148,6 +152,8 @@ Operation id: `create_role`. Auth: Session cookie and `X-Egret-CSRF` header. For
 
 Operation id: `get_role`. Auth: Session cookie. Forbidden (403): Missing role:read permission.
 
+Get a platform role
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Role id |
@@ -176,6 +182,8 @@ Operation id: `get_role`. Auth: Session cookie. Forbidden (403): Missing role:re
 ## PATCH `/api/control-plane/access/roles/{id}`
 
 Operation id: `update_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
+
+Update a platform role
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -213,6 +221,8 @@ Operation id: `update_role`. Auth: Session cookie and `X-Egret-CSRF` header. For
 
 Operation id: `delete_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
 
+Delete a platform role
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Role id |
@@ -230,7 +240,7 @@ Operation id: `delete_role`. Auth: Session cookie and `X-Egret-CSRF` header. For
 
 Operation id: `list_role_assignees`. Auth: Session cookie. Forbidden (403): Missing role:read permission.
 
-`GET /access/roles/\{id\}/assignees` — the role's current assignees (users by email, groups by name), so the admin console can drill into who holds a role. Read-only, so it gates on `role:read`.
+List a role's assignees
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -254,6 +264,8 @@ Operation id: `list_role_assignees`. Auth: Session cookie. Forbidden (403): Miss
 
 Operation id: `set_role_permissions`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
 
+Set a role's permissions
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Role id |
@@ -276,7 +288,7 @@ Operation id: `set_role_permissions`. Auth: Session cookie and `X-Egret-CSRF` he
 
 Operation id: `who_can_access`. Auth: Session cookie. Forbidden (403): Missing role:read permission.
 
-`GET /access/who-can-access` — the reverse of `/access/effective` (AX-3): for one object (`kind` + `id`), enumerate every principal who can reach it and why (direct object grants, the object's workspace-role holders, and platform admins). Read-only, so it gates on `role:read`. An unknown `kind` or a missing object surfaces `egret_core::Error::NotFound` → 404.
+List who can access an object
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -302,6 +314,8 @@ Operation id: `who_can_access`. Auth: Session cookie. Forbidden (403): Missing r
 
 Operation id: `list_groups`. Auth: Session cookie. Forbidden (403): Missing group:read permission.
 
+List groups
+
 **Response 200 (application/json)**: array of `GroupDto`
 
 | Field | Type | Required | Description |
@@ -322,6 +336,8 @@ Operation id: `list_groups`. Auth: Session cookie. Forbidden (403): Missing grou
 ## POST `/api/control-plane/groups`
 
 Operation id: `create_group`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing group:create permission.
+
+Create group
 
 **Request body (application/json)**: `CreateGroupInput`
 
@@ -352,6 +368,8 @@ Operation id: `create_group`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `rename_group`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing group:update permission.
 
+Rename group
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Group id |
@@ -374,6 +392,8 @@ Operation id: `rename_group`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `delete_group`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing group:delete permission.
 
+Delete group
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Group id |
@@ -390,7 +410,7 @@ Operation id: `delete_group`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Operation id: `list_group_members`. Auth: Session cookie. Forbidden (403): Missing group:read permission.
 
-`GET /groups/\{id\}/members` — the group's current members, so the admin console can prefill and diff its manage-members dialog. Read-only, so it gates on `group:read` rather than `group:manage_members`.
+List group members
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -415,6 +435,8 @@ Operation id: `list_group_members`. Auth: Session cookie. Forbidden (403): Missi
 
 Operation id: `add_group_member`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
 
+Add group member
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Group id |
@@ -438,6 +460,8 @@ Operation id: `add_group_member`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Operation id: `remove_group_member`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
 
+Remove group member
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Group id |
@@ -454,6 +478,8 @@ Operation id: `remove_group_member`. Auth: Session cookie and `X-Egret-CSRF` hea
 ## POST `/api/control-plane/groups/{id}/roles`
 
 Operation id: `assign_group_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
+
+Assign group role
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -477,6 +503,8 @@ Operation id: `assign_group_role`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Operation id: `unassign_group_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
 
+Unassign group role
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Group id |
@@ -495,7 +523,7 @@ Operation id: `unassign_group_role`. Auth: Session cookie and `X-Egret-CSRF` hea
 
 Operation id: `list_permissions`. Auth: Session cookie. Forbidden (403): Missing role:read permission.
 
-`GET /permissions` — the code-defined catalog (`egret_core::rbac`), each permission annotated with the role names that currently grant it.
+List permissions
 
 **Response 200 (application/json)**: array of `PermissionGroupDto`
 
@@ -514,6 +542,8 @@ Operation id: `list_permissions`. Auth: Session cookie. Forbidden (403): Missing
 ## GET `/api/control-plane/service-accounts`
 
 Operation id: `list_service_accounts`. Auth: Session cookie. Forbidden (403): Missing user:read permission.
+
+List service accounts
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -543,6 +573,8 @@ Operation id: `list_service_accounts`. Auth: Session cookie. Forbidden (403): Mi
 ## POST `/api/control-plane/service-accounts`
 
 Operation id: `create_service_account`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:create permission.
+
+Create service account
 
 **Request body (application/json)**: `CreateServiceAccountBody`
 
@@ -580,6 +612,8 @@ Operation id: `create_service_account`. Auth: Session cookie and `X-Egret-CSRF` 
 
 Operation id: `get_service_account`. Auth: Session cookie. Forbidden (403): Missing user:read permission.
 
+Get service account
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Service account user id |
@@ -611,6 +645,8 @@ Operation id: `get_service_account`. Auth: Session cookie. Forbidden (403): Miss
 
 Operation id: `delete_service_account`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:delete permission.
 
+Delete service account
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Service account user id |
@@ -627,6 +663,8 @@ Operation id: `delete_service_account`. Auth: Session cookie and `X-Egret-CSRF` 
 ## GET `/api/control-plane/service-accounts/{id}/credentials`
 
 Operation id: `list_credentials`. Auth: Session cookie. Forbidden (403): Missing user:read permission.
+
+List credentials
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -658,6 +696,8 @@ Operation id: `list_credentials`. Auth: Session cookie. Forbidden (403): Missing
 ## POST `/api/control-plane/service-accounts/{id}/credentials`
 
 Operation id: `create_credential`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing service_account:manage in the account's workspace (data-api) or catalog_registry:create (catalog).
+
+Create credential
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -701,6 +741,8 @@ Operation id: `create_credential`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Operation id: `set_credential_expiry`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:update permission.
 
+Set a credential's expiry
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Service account user id |
@@ -739,6 +781,8 @@ Operation id: `set_credential_expiry`. Auth: Session cookie and `X-Egret-CSRF` h
 
 Operation id: `revoke_credential`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:update permission.
 
+Revoke credential
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Service account user id |
@@ -770,6 +814,8 @@ Operation id: `revoke_credential`. Auth: Session cookie and `X-Egret-CSRF` heade
 ## POST `/api/control-plane/service-accounts/{id}/credentials/{cid}/rotate`
 
 Operation id: `rotate_credential`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:update, or the audience mint permission (service_account:manage in the account workspace / catalog_registry:create).
+
+Rotate credential
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -805,6 +851,8 @@ Operation id: `rotate_credential`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Operation id: `disable_service_account`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:update permission.
 
+Disable service account
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Service account user id |
@@ -837,6 +885,8 @@ Operation id: `disable_service_account`. Auth: Session cookie and `X-Egret-CSRF`
 
 Operation id: `enable_service_account`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:update permission.
 
+Enable service account
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Service account user id |
@@ -867,6 +917,8 @@ Operation id: `enable_service_account`. Auth: Session cookie and `X-Egret-CSRF` 
 ## POST `/api/control-plane/service-accounts/{id}/groups`
 
 Operation id: `add_service_account_group`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing group:manage_members permission.
+
+Add service account group
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -906,6 +958,8 @@ Operation id: `add_service_account_group`. Auth: Session cookie and `X-Egret-CSR
 
 Operation id: `remove_service_account_group`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing group:manage_members permission.
 
+Remove service account group
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Service account user id |
@@ -938,6 +992,8 @@ Operation id: `remove_service_account_group`. Auth: Session cookie and `X-Egret-
 ## POST `/api/control-plane/service-accounts/{id}/roles`
 
 Operation id: `add_service_account_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:assign_role permission.
+
+Add service account role
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -979,6 +1035,8 @@ Operation id: `add_service_account_role`. Auth: Session cookie and `X-Egret-CSRF
 
 Operation id: `remove_service_account_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:assign_role permission.
 
+Remove service account role
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | Service account user id |
@@ -1012,6 +1070,8 @@ Operation id: `remove_service_account_role`. Auth: Session cookie and `X-Egret-C
 
 Operation id: `list_users`. Auth: Session cookie. Forbidden (403): Missing user:read permission.
 
+List users
+
 **Response 200 (application/json)**: array of `ControlPlaneUserDto`
 
 | Field | Type | Required | Description |
@@ -1036,6 +1096,8 @@ Operation id: `list_users`. Auth: Session cookie. Forbidden (403): Missing user:
 ## POST `/api/control-plane/users`
 
 Operation id: `create_user`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:create permission.
+
+Create user
 
 **Request body (application/json)**: `CreateUserInput`
 
@@ -1071,6 +1133,8 @@ Operation id: `create_user`. Auth: Session cookie and `X-Egret-CSRF` header. For
 ## PATCH `/api/control-plane/users/{id}`
 
 Operation id: `update_user`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:update (or user:disable) permission.
+
+Update user
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1111,7 +1175,7 @@ Operation id: `update_user`. Auth: Session cookie and `X-Egret-CSRF` header. For
 
 Operation id: `delete_user`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:delete permission.
 
-`DELETE /users/\{id\}` — hard-delete a user (Task 4). Guards: not yourself, not the last active platform admin (the last-admin guard inside `UserRepo::hard_delete`, KI-284). Cleans up the user's sessions, group memberships, and platform role/permission grants, then removes the row itself, in one transaction (`UserRepo::hard_delete`).
+Delete user
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1131,7 +1195,7 @@ Operation id: `delete_user`. Auth: Session cookie and `X-Egret-CSRF` header. For
 
 Operation id: `reset_password`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:update permission.
 
-`POST /users/\{id\}/password` — admin reset of a LOCAL user's password. Rehashes the new plaintext, then revokes the user's live sessions (mirrors the disable branch of `update_user`) so a session issued under the old password can't linger.
+Reset a local user's password
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1156,6 +1220,8 @@ Operation id: `reset_password`. Auth: Session cookie and `X-Egret-CSRF` header. 
 
 Operation id: `assign_user_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
 
+Assign user role
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `id` | path | string (uuid) | yes | User id |
@@ -1177,6 +1243,8 @@ Operation id: `assign_user_role`. Auth: Session cookie and `X-Egret-CSRF` header
 ## DELETE `/api/control-plane/users/{id}/roles/{role_id}`
 
 Operation id: `unassign_user_role`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Requires platform_admin.
+
+Unassign user role
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

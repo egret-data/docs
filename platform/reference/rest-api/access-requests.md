@@ -12,14 +12,16 @@ This page lists 4 endpoints (OpenAPI tag `access-requests`). It is generated fro
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
-| POST | `/api/access-requests` | `create_access_request` |  |
-| GET | `/api/access-requests/joinable` | `list_joinable` |  |
-| GET | `/api/access-requests/mine` | `list_my_access_requests` |  |
-| POST | `/api/access-requests/{id}/cancel` | `cancel_access_request` |  |
+| POST | `/api/access-requests` | `create_access_request` | Create access request |
+| GET | `/api/access-requests/joinable` | `list_joinable` | List workspaces you can ask to join |
+| GET | `/api/access-requests/mine` | `list_my_access_requests` | List my access requests |
+| POST | `/api/access-requests/{id}/cancel` | `cancel_access_request` | Cancel access request |
 
 ## POST `/api/access-requests`
 
 Operation id: `create_access_request`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Create access request
 
 **Request body (application/json)**: `CreateAccessRequest`
 
@@ -50,7 +52,7 @@ Operation id: `create_access_request`. Auth: Session cookie and `X-Egret-CSRF` h
 | Status | Meaning |
 |---|---|
 | 201 | Join request filed |
-| 400 | Already a member or workspace not joinable |
+| 400 | The requested role is `data_api_invoker` (granted on one Data API endpoint, never workspace-wide) |
 | 401 | Not authenticated |
 | 409 | A pending request for this workspace already exists |
 | 500 | Internal error |
@@ -58,6 +60,8 @@ Operation id: `create_access_request`. Auth: Session cookie and `X-Egret-CSRF` h
 ## GET `/api/access-requests/joinable`
 
 Operation id: `list_joinable`. Auth: Session cookie.
+
+List workspaces you can ask to join
 
 **Response 200 (application/json)**: array of `JoinableWorkspaceDto`
 
@@ -76,6 +80,8 @@ Operation id: `list_joinable`. Auth: Session cookie.
 ## GET `/api/access-requests/mine`
 
 Operation id: `list_my_access_requests`. Auth: Session cookie.
+
+List my access requests
 
 **Response 200 (application/json)**: array of `AccessRequestDto`
 
@@ -104,6 +110,8 @@ Operation id: `list_my_access_requests`. Auth: Session cookie.
 ## POST `/api/access-requests/{id}/cancel`
 
 Operation id: `cancel_access_request`. Auth: Session cookie and `X-Egret-CSRF` header.
+
+Cancel access request
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
