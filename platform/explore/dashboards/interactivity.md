@@ -83,7 +83,7 @@ When a viewer clicks, Egret fills in the placeholders and opens the result in a 
 | `{{column_name}}` | The value of that dimension of the clicked point, for example `{{orderpriority}}` |
 | `{{slug}}` | The current value of the dashboard filter with that slug, written as for text cards |
 
-Values are inserted as they are, without URL encoding. If a value can contain spaces, `&` or `#`, the link may break. The final address must start with `http://` or `https://`; anything else is blocked and the click does nothing. A template that is empty does nothing.
+Every inserted value is URL-encoded (as by `encodeURIComponent`), so a value such as `a b&c=d#e` arrives at the other system as that exact text instead of breaking the link or adding parameters. Write the template without encoding the placeholders yourself. A filter with several values is inserted as its comma-separated text (`a, b`), encoded as a whole. The final address must start with `http://` or `https://`; anything else is blocked and the click does nothing. A template that is empty does nothing.
 
 ## Hover tools on every card
 
@@ -99,7 +99,6 @@ These do not depend on **On click**.
 
 - A cross-filter cannot add to a multi-value selection; it replaces it.
 - The records dialog ignores the dashboard filters.
-- Custom URLs are not URL-encoded.
 
 ## Further reading
 
