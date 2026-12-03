@@ -73,7 +73,7 @@ The mask word is always the one the engine applies (the served clearance mask), 
 | No NULL mask, because the table is not in the catalog | member-sso is **refused** `email` (clearance *PII*, on the whole table). No NULL mask for clearance *PII* is served here: egret found no table `sales.orders` in the catalog, so a view over it shows the values |
 | No NULL mask, because the column is newer than the compile | … No NULL mask for clearance *PII* is served here: the profile has not been recompiled since this column appeared, so a view over it shows the values |
 
-The last two lines name a gap that closes by itself: the masks are written when the table is created or when the profile is next recompiled (KI-305). The first case is also announced when the classification is attached (see [Tagging](../classifications/tagging.md#tag-a-table-or-a-column)).
+The last two lines name a gap that closes by itself: the masks are written when the table is created or when the profile is next recompiled ([KI-305](../../known-limitations.md)). The first case is also announced when the classification is attached (see [Tagging](../classifications/tagging.md#tag-a-table-or-a-column)).
 
 **A reader with no grant.** StarRocks masks an uncleared reader's column to NULL without checking access on it, but the query still needs SELECT on the other columns it reads. When the person has no read on the table, the sentence says they are refused, not that they read NULL:
 

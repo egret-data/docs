@@ -139,7 +139,7 @@ commit.
 From platform #757 a rename of a classified table or column through egret's Iceberg catalog moves its classifications to the
 new name, and is held until the engines serve them: up to 90 seconds, about two policy polls with StarRocks bound. An Iceberg
 client that renames tables must wait that long; Trino does. A bound engine whose plugins do not poll makes these renames fail
-with a 409, and SQL Lab stops waiting at its 60-second query limit (`engine.query_timeout_secs`) first (KI-310). Unclassified
+with a 409, and SQL Lab stops waiting at its 60-second query limit (`engine.query_timeout_secs`) first ([KI-310](../known-limitations.md)). Unclassified
 renames and every other request are unchanged. There is no migration.
 
 Classifications that earlier renames left on old names are not moved. After the upgrade, open the Governance overview and
@@ -182,7 +182,7 @@ migration and no API change.
 - Engines provisioned by egret hold `catalog · manage` and are not affected; Trino's creates, inserts, updates, deletes,
   renames and drops were checked.
 - Credentials vended before the upgrade, read-write-delete ones handed to readers included, stay valid until they expire,
-  about an hour after they were issued (KI-315).
+  about an hour after they were issued ([KI-315](../known-limitations.md)).
 
 See [Storage credentials follow the grant](../control-plane/catalogs/catalog-detail#storage-credentials-follow-the-grant).
 
@@ -193,11 +193,11 @@ migration and no API change.
 
 - Deny grants, path masks and path row filters are copied to the new name before the commit, and the originals stay on the
   old name on purpose. Such renames are held like classified ones, now waiting for Trino's policy version too: 54 to 57
-  seconds were measured with both engines bound, at most 90 seconds (KI-310). An Iceberg client that renames these tables
+  seconds were measured with both engines bound, at most 90 seconds ([KI-310](../known-limitations.md)). An Iceberg client that renames these tables
   must wait that long; from SQL Lab a hold over 60 seconds shows a timeout although the rename goes through (since platform
   #805 the timeout message says so).
 - Allow grants move to the new name after the commit. A holder can be refused on the new name until the engines' next policy
-  polls (KI-317).
+  polls ([KI-317](../known-limitations.md)).
 - Catalog grants on the table move to the new name after the commit, for every rename.
 - **Behaviour change:** a rename is refused with a 409 that names the rows when a deny, mask or row filter written with a
   pattern covers the old name and not the new one, or when an enabled hand-written policy names the table with a deny, mask,
@@ -248,7 +248,7 @@ hold `catalog · manage` and are not affected. A Catalog Client with narrower gr
   can be short or empty while `next-page-token` still points on; Iceberg clients follow the token;
 - a 408 when a request body has not fully arrived 30 seconds after the request;
 - a 409 creating a warehouse whose S3 storage overlaps an existing one, even when the endpoint is written differently
-  (KI-316).
+  ([KI-316](../known-limitations.md)).
 
 ### Platform admins held through groups (platform #807)
 
@@ -318,7 +318,7 @@ no migration.
 vended credential lifetime seconds=900 warehouses_changed=1
 ```
 
-- Credentials handed out before the upgrade stay valid until their own expiry, up to an hour (KI-315).
+- Credentials handed out before the upgrade stay valid until their own expiry, up to an hour ([KI-315](../known-limitations.md)).
 - An engine that loads a table again gets fresh credentials. Trino was checked reading and writing past the 15 minutes;
   StarRocks was not checked.
 

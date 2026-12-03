@@ -82,7 +82,7 @@ egret holds the rename before the catalog commits it:
 3. It lets the catalog rename the table.
 4. It removes the classifications from the old name, recompiles, and records the move in **Recent changes** on the [Governance overview](../overview.md#recent-changes).
 
-So the renamed table is protected from its first read under its new name, on both engines. The client waits meanwhile: about two StarRocks policy polls when a StarRocks engine is bound (36 to 56 seconds measured with the 30-second poll), and never more than 90 seconds. With no engine bound to the catalog there is nothing to wait for (KI-310).
+So the renamed table is protected from its first read under its new name, on both engines. The client waits meanwhile: about two StarRocks policy polls when a StarRocks engine is bound (36 to 56 seconds measured with the 30-second poll), and never more than 90 seconds. With no engine bound to the catalog there is nothing to wait for ([KI-310](../../known-limitations.md)).
 
 egret holds only renames that need it:
 
@@ -116,11 +116,11 @@ A refused rename answers the Iceberg client with a 409 (`CommitFailedException`)
 | Another rename of the same name is being held | *another change to this table or its new name is being held; retry when it has finished (at most 90 s)* |
 | egret is already holding 8 renames | *egret is holding 8 classified table changes already, its maximum; retry in a minute* |
 
-The compile and recycle-bin refusals come at once. The engine refusal comes after 90 seconds. Run from SQL Lab, the rename stops earlier, at SQL Lab's 60-second query limit, and shows a timeout instead of egret's reason; egret still refuses it and removes the copy (KI-310). A hold that succeeds after more than 60 seconds shows the same timeout in SQL Lab, but the rename went through. For a rename, SQL Lab's timeout message says so: *This is a schema change: SQL Lab stopped waiting for it, but the engine may still complete it …*; check **Recent changes** or list the tables before you run it again.
+The compile and recycle-bin refusals come at once. The engine refusal comes after 90 seconds. Run from SQL Lab, the rename stops earlier, at SQL Lab's 60-second query limit, and shows a timeout instead of egret's reason; egret still refuses it and removes the copy ([KI-310](../../known-limitations.md)). A hold that succeeds after more than 60 seconds shows the same timeout in SQL Lab, but the rename went through. For a rename, SQL Lab's timeout message says so: *This is a schema change: SQL Lab stopped waiting for it, but the engine may still complete it …*; check **Recent changes** or list the tables before you run it again.
 
 ### Drop a table or a namespace
 
-- **Drop a table:** the classifications stay on its name. Where used marks the table **Dropped**, and the Governance overview reports it as information. Undrop it from the catalog's **Recycle bin** and it is classified again. On StarRocks a view over it can show real values until the plugin's next poll (KI-305).
+- **Drop a table:** the classifications stay on its name. Where used marks the table **Dropped**, and the Governance overview reports it as information. Undrop it from the catalog's **Recycle bin** and it is classified again. On StarRocks a view over it can show real values until the plugin's next poll ([KI-305](../../known-limitations.md)).
 - **Drop a table, then create another one under its name:** if you rename the new table away, its classifications move with it and are also kept on the old name, because the dropped table may still be undropped.
 - **Drop a namespace with everything in it** (a recursive drop): egret removes every classification under the namespace, on its tables and columns, and the classifications its views carried. Views in other schemas that read its tables lose the classifications they derived from them. **Recent changes** records, for example, *Catalog client engine-docs-trino removed 12 classification assignments with namespace sales (namespace dropped)*. On a catalog with soft delete (one with a **Recycle bin**), the catalog refuses a recursive drop unless it is also forced (*Cannot recursively delete namespace with soft-deletion without force flag*), so the classifications go only with a forced drop, and stay when nothing was dropped. Only a Catalog Client with a catalog-level **write** or **manage** grant may drop a namespace recursively, as an engine's client can; see [What each operation needs](../../control-plane/catalogs/catalog-detail.md#what-each-operation-needs).
 - **Drop an empty namespace:** nothing changes. The catalog refuses to drop a namespace that still holds a table, dropped or not.
@@ -156,7 +156,7 @@ These do not follow a rename:
 
 - The tag page counts tagged BI objects only; data tags are visible on the Data page.
 - A mask by tag on a column type the mask cannot apply to returns an engine error rather than a masked value.
-- A classified rename is held for up to 90 seconds, and a silent bound engine makes it fail (KI-310). Run from SQL Lab, a hold longer than 60 seconds shows a timeout, which says that the rename may still complete.
+- A classified rename is held for up to 90 seconds, and a silent bound engine makes it fail ([KI-310](../../known-limitations.md)). Run from SQL Lab, a hold longer than 60 seconds shows a timeout, which says that the rename may still complete.
 - A classification with a clearance attached to a table that is not in the catalog yet leaves a StarRocks view over it unprotected until the table exists. The attach warns about it (since platform #818), and **Who can read?** says so on the table's columns. The warning is given at the attach only, not when a clearance is added later to a classification already on such a table.
 - A classification with a clearance attached to a view gives that view no column masks on StarRocks, now or later. The attach warns about it (since platform #820). Classify the table the view reads instead.
 

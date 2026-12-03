@@ -130,6 +130,43 @@ If you change anything and try to close or reload the tab without saving, the br
 Charts do not have a separate filter builder. Filters come from drilling into a chart: clicking a value and choosing **Filter by …** adds a filter chip above the chart, and the chip is saved with the chart. See [The chart editor](./the-chart-editor.md#drill-through).
 :::
 
+## Create a chart through the API
+
+`POST /api/ws/{workspace}/charts` ([Charts API](../../reference/rest-api/charts.md)) takes the chart's name, `dataset_id`, `viz_type` and a `params` object. The server checks the shape of `params` and answers **400** with a message naming the field when it is wrong:
+
+- `params.version` must be `2`. A body without `version` is the old shape and is refused.
+- `params.spec` is the query: `metrics`, `dimensions`, `columns`, `filters`, `orderby`, `row_limit` (at least 1), `rollup_groups` and optionally `temporal_units`.
+- `params.settings` must be an object (it can be empty). It holds how the chart is drawn, **including which column goes on which axis**.
+
+The axis mapping lives in `settings`, not in `spec.dimensions`. `spec` decides what the query returns; `settings` decides where the editor puts each returned column. A chart saved with only `spec` runs, but opens with an empty X-axis.
+
+```json
+{
+  "dataset_id": "<dataset uuid>",
+  "name": "Revenue by region",
+  "description": "",
+  "viz_type": "bar",
+  "params": {
+    "version": 2,
+    "spec": {
+      "metrics": ["total_revenue"],
+      "dimensions": ["region"],
+      "columns": [],
+      "filters": [],
+      "orderby": [],
+      "row_limit": 1000,
+      "rollup_groups": []
+    },
+    "settings": {
+      "cartesian.xAxis": "region",
+      "cartesian.yMetrics": ["total_revenue"]
+    }
+  }
+}
+```
+
+Settings keys are prefixed by the chart family. Bar, row, line, area, combo and scatter charts share the `cartesian.*` keys (`cartesian.xAxis`, `cartesian.yMetrics`, `cartesian.series`, `cartesian.stacked`, …); other types use their own, for example `table.columns` and `table.metrics`, `pie.dimension` and `pie.metric`, `funnel.dimension` and `funnel.metric`, `pivot.rows`, `pivot.cols` and `pivot.metrics`. The server does not check the keys, so an unknown key is kept as it is. The quickest way to get the exact keys for a type is to build the chart in the [chart editor](./the-chart-editor.md), save it, and read it back with `GET /api/ws/{workspace}/charts/{id}`. `viz_type` must be one of the 19 type names the editor lists (`bar`, `line`, `pie`, `table`, `pivot_table`, `scalar`, …); any other value is refused. Column and metric names in `params` are not checked when you save; an unknown name shows up when the chart runs.
+
 ## Limits and known issues
 
 - A chart returns at most **10,000** rows. Larger **Row limit** values are clamped.

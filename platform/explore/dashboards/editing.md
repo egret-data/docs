@@ -46,7 +46,7 @@ The list shows every chart in the workspace, not only charts on the current data
 
 ## Move and resize cards
 
-The grid has **24 columns**. A card's position and size are stored in grid units (`grid_col`, `grid_row`, `size_x`, `size_y`), so a card that is 12 wide takes half the canvas at any screen size. A row is a little shorter than a column is wide (the cells have a 10:9 aspect ratio) and never shorter than 40 px, and a 6 px gap separates cards.
+The grid has **24 columns**. A card's position and size are stored in grid units (`grid_col`, `grid_row`, `size_x`, `size_y`), so a card that is 12 wide takes half the canvas at any screen size. The same units apply in the [Dashboards API](../../reference/rest-api/dashboards.md): `grid_col` and `size_x` count columns out of 24, so a card with `grid_col` 12 and `size_x` 12 fills the right half. A row is a little shorter than a column is wide (the cells have a 10:9 aspect ratio) and never shorter than 40 px, and a 6 px gap separates cards.
 
 - **Move**: press the mouse on the top strip of a card (about 24 px tall, except under the floating toolbar in the middle) and drag. Other cards move out of the way and the grid compacts upward, so there are no vertical gaps.
 - **Resize**: drag the small handle in the bottom-right corner of a card.

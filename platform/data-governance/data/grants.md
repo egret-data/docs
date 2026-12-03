@@ -120,9 +120,9 @@ When a rename copies a restriction, egret holds it before the catalog commits it
 3. It lets the catalog rename the table.
 4. It moves the allow grants and the catalog grants to the new name, recompiles, and records each change in **Recent changes** on the [Governance overview](../overview.md#recent-changes).
 
-The renamed table is therefore restricted from its first read under the new name, on both engines. The client waits meanwhile: 54 to 57 seconds were measured with Trino and StarRocks bound and the default 30-second poll, and the limit is 90 seconds (KI-310). A rename that carries only allow grants is held for milliseconds and waits for no engine, and a rename that carries only catalog grants is not held.
+The renamed table is therefore restricted from its first read under the new name, on both engines. The client waits meanwhile: 54 to 57 seconds were measured with Trino and StarRocks bound and the default 30-second poll, and the limit is 90 seconds ([KI-310](../../known-limitations.md)). A rename that carries only allow grants is held for milliseconds and waits for no engine, and a rename that carries only catalog grants is not held.
 
-Allow grants move after the commit, so a person who reads the table through an allow grant can be refused on the new name until the engines' next policy poll applies the moved grant, up to about two polls (KI-317). Restrictions apply from the first read; only access is late.
+Allow grants move after the commit, so a person who reads the table through an allow grant can be refused on the new name until the engines' next policy poll applies the moved grant, up to about two polls ([KI-317](../../known-limitations.md)). Restrictions apply from the first read; only access is late.
 
 While a rename is held, a grant or rule that names either table literally cannot be created, changed or deleted. The write is refused with a 409 and the code `table_change_held`: *a change to sales.orders (a rename, or a view commit) is being held while the engines confirm it; retry when it has finished (at most 90 s)*.
 
@@ -182,8 +182,8 @@ Iceberg has no column rename for a view: a view's columns change only with a new
 
 - The grant dialog offers kinds **user** and **group** only. Role principals are migrated to managed groups ([Roles are migrated to groups](#roles-are-migrated-to-groups)); a catalog's workspace assignment is now written as an explicit grant to a managed group **`ws:<slug> members`** (whose membership egret keeps in step with the workspace), the same way a role clearance uses `role:<name> holders` — so workspace reads and role grants both resolve through the one group model. These managed groups are maintained by egret and are not offered for hand authoring.
 - A grant whose principals include nobody is refused, both by the form and by the API, so an edit can never silently revoke a grant.
-- After a rename, a person who reads the table through an allow grant can be refused on the new name for up to about two policy polls, until the engines apply the moved grant (KI-317).
-- A rename that copies a restriction is held for up to 90 seconds; run from SQL Lab, a hold longer than 60 seconds shows a timeout, which says that the rename may still complete (KI-310).
+- After a rename, a person who reads the table through an allow grant can be refused on the new name for up to about two policy polls, until the engines apply the moved grant ([KI-317](../../known-limitations.md)).
+- A rename that copies a restriction is held for up to 90 seconds; run from SQL Lab, a hold longer than 60 seconds shows a timeout, which says that the rename may still complete ([KI-310](../../known-limitations.md)).
 
 ## Further reading
 
