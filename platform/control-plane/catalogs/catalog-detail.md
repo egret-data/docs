@@ -118,7 +118,7 @@ The same rule applies with the `X-Iceberg-Access-Delegation: vended-credentials`
 
 An engine or client with only **read** grants can therefore read but not write. Its writes fail at the object store with *access denied* when it uploads the first data file, before anything reaches the catalog. PyIceberg, for example, raises `OSError: … AWS Error ACCESS_DENIED during CreateMultipartUpload operation: Access Denied` on an append. Engines provisioned by egret hold `catalog · manage` and write as before.
 
-The credentials stay valid for 15 minutes, set by the configuration key [`catalog.sts_token_validity_seconds`](../../reference/configuration-keys#catalog) (default 900, from 900 to 43200). egret writes the lifetime into every S3 warehouse when it creates it, and into the existing ones each time it starts. The catalog reuses one key for every caller with the same permission on the same table, for at most half its lifetime, so a key is handed out with at least about 7.5 minutes left. Revoking or narrowing a grant stops new credentials at once, but does not cancel the ones already handed out: they keep working for up to 15 minutes (KI-315). Trino loads fresh credentials with each table load, and was checked to keep reading and writing past the lifetime; StarRocks was not checked.
+The credentials stay valid for 15 minutes, set by the configuration key [`catalog.sts_token_validity_seconds`](../../reference/configuration-keys#catalog) (default 900, from 900 to 43200). egret writes the lifetime into every S3 warehouse when it creates it, and into the existing ones each time it starts. The catalog reuses one key for every caller with the same permission on the same table, for at most half its lifetime, so a key is handed out with at least about 7.5 minutes left. Revoking or narrowing a grant stops new credentials at once, but does not cancel the ones already handed out: they keep working for up to 15 minutes ([KI-315](../../known-limitations.md)). Trino loads fresh credentials with each table load, and was checked to keep reading and writing past the lifetime; StarRocks was not checked.
 
 ## Catalog Clients (warehouse)
 
@@ -163,8 +163,8 @@ A dropped table keeps its classifications in the **Recycle bin**, and **Undrop**
 
 - A catalog test before attaching checks only that the host answers on its port; a TPC-H catalog has no host to check.
 - Attach and detach on Trino restart the coordinator.
-- Vended credentials outlive a revoked or narrowed grant by up to 15 minutes, and callers with the same permission on a table share one key (KI-315).
-- Two warehouses that share a location can let a namespace writer in one of them obtain read-write credentials on a table of the other. egret refuses a new warehouse that overlaps an existing one, but cannot tell that two host names, or a host name and an IP address, are the same store (KI-316). Give each warehouse its own bucket or key prefix.
+- Vended credentials outlive a revoked or narrowed grant by up to 15 minutes, and callers with the same permission on a table share one key ([KI-315](../../known-limitations.md)).
+- Two warehouses that share a location can let a namespace writer in one of them obtain read-write credentials on a table of the other. egret refuses a new warehouse that overlaps an existing one, but cannot tell that two host names, or a host name and an IP address, are the same store ([KI-316](../../known-limitations.md)). Give each warehouse its own bucket or key prefix.
 - Adding or deleting a grant here records no entry in the Governance overview's **Recent changes**; only the moves and removals that renames and namespace drops make do.
 
 ## Further reading

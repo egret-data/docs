@@ -166,7 +166,7 @@ An execution that ended before the upgrade has no outputs: only executions that 
 ## Limits and known issues
 
 - Only the run form validates inputs. Server-side validation of `required`, types and `values` is not implemented.
-- The outputs and rendered values of a task that uses a `SECRET` input are not masked; only the inputs and the logs are (KI-246).
+- The outputs and rendered values of a task that uses a `SECRET` input are not masked; only the inputs and the logs are ([KI-246](../../known-limitations.md)).
 - `YAML` inputs are not parsed into an object in expressions.
 - The UI does not show flow outputs: the **Outputs** tab lists task runs only. Read them from the API or from a parent flow.
 
