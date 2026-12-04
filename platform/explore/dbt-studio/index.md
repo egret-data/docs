@@ -100,9 +100,11 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 
 ### Restarts and replicas
 
-- When Egret restarts, it **reconnects** to each `ready` session's pod: it finds the pod again, and reads the token from the session's own Secret. A session whose pod is gone, not yet ready or without its Secret is stopped and shown as `failed`; open the project to start it again. Your files are kept on the PVC.
-- A dbt command that was running during the restart is marked `error` (see above). If the pod is still running it, a new command answers `409 session_busy` until it ends.
-- Run **one Egret replica** while dbt Studio is on. Each Egret process holds the connection details of the sessions it started, and a starting process fails sessions that are still `starting` in the database, including ones another replica is starting. During a rolling update, a session that is starting may fail; start it again.
+- Each Egret process registers itself and refreshes a heartbeat every 10 seconds. A session and a running command belong to the process that started them. Another process takes them over only when the owner has been silent for **30 seconds**, so a second replica starting up (a rolling update) does not fail the sessions of one that is alive.
+- A session whose owner has gone is **reconnected**: Egret finds the pod again and reads the token from the session's own Secret. A pod that is gone, not yet ready or without its Secret is stopped and the session shown as `failed`; open the project to start it again. Your files stay on the PVC.
+- A dbt command that was running when its owner went away is **cancelled at the pod** and ends as `error` (or with the outcome the pod reports), so the session is not left `session_busy`. You can also press **Cancel** on an `error` row to stop a command that is still running.
+- After a crash or a restart that did not shut down cleanly, sessions can take **up to about a minute** to come back (the 30-second wait plus the next sweep). Until then the session routes answer `409 session_not_ready`.
+- A session is served by the Egret process that started it. If you run several replicas, send each user's requests to one replica (session affinity), or run **one** replica: a request that reaches another replica answers `409 session_not_ready`.
 
 ## Who can do what
 
@@ -224,7 +226,7 @@ An unknown flag, an out-of-range value, or a select expression that looks like a
 - **One command at a time per session.** Starting a second one while another runs answers `409` (`session_busy`). Wait or cancel the first.
 - The result of a finished command lists every node with its status (`success`, `error`, `skipped`, `warn`, `pass`, `fail`), run time, rows affected and message, and a summary with the counts.
 - A command runs with an engine token of at most `dbt.engine_token_ttl_s`. If it runs longer, it is stopped and finishes as `error`.
-- If Egret restarts while a command runs, that invocation is marked `error` when Egret comes back.
+- If the Egret process running a command goes away, the command is cancelled and ends as `error` (see [Restarts and replicas](#restarts-and-replicas)).
 
 ### Live logs and resuming
 
