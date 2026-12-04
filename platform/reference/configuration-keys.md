@@ -281,6 +281,21 @@ Read only when `container_runner` is `kubernetes`. None of it is settable by a f
 | `jdbc_drivers.<dialect>.driver_url` | `EGRET_STARROCKS__JDBC_DRIVERS__<DIALECT>__DRIVER_URL` | unset | Repoint the JDBC driver jar a StarRocks `jdbc` catalog downloads, at an internal mirror or a `file:///` path in the FE image. `<dialect>` is `postgresql`, `mysql`, `mariadb`, `oracle`, `sqlserver` or `clickhouse`. |
 | `jdbc_drivers.<dialect>.driver_class` | `EGRET_STARROCKS__JDBC_DRIVERS__<DIALECT>__DRIVER_CLASS` | unset | The driver class for that dialect. Egret compiles in a pinned driver for each dialect, and this section only repoints it. |
 
+## dbt
+
+See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what each key does. Environment variables are `EGRET_DBT__<KEY>`.
+
+| Key | Environment variable | Default | What it does |
+|---|---|---|---|
+| `launcher` | `EGRET_DBT__LAUNCHER` | `none` | `none` or `subprocess` (development only). |
+| `allow_dev_launcher` | `EGRET_DBT__ALLOW_DEV_LAUNCHER` | `false` | Required for `subprocess`. |
+| `command` | `EGRET_DBT__COMMAND` | empty | `subprocess`: the session server command. |
+| `data_dir` | `EGRET_DBT__DATA_DIR` | `data/dbt` | `subprocess`: parent of the working copies. |
+| `idle_minutes` | `EGRET_DBT__IDLE_MINUTES` | `60` | Idle time before a session is stopped. |
+| `start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | Session start timeout. |
+| `policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | Wait for the Ranger plugin to apply the personal-schema grant. |
+| `allow_dev_provisioner` | `EGRET_DBT__ALLOW_DEV_PROVISIONER` | `false` | Development only: skip the personal-schema grant. |
+
 ## apps
 
 The Data Apps query gateway and the pods that run marimo. See [Data Apps](../explore/apps).

@@ -45,6 +45,7 @@ A footer says *Storage connections and secrets are managed platform-wide in the 
 | **Charts** | Build and view charts on top of datasets. |
 | **Dashboards** | Arrange charts into dashboards with filters and tabs. |
 | **Data Apps** | Custom Python dashboards built with marimo, run with each viewer's permissions. |
+| **dbt Studio** | Edit, preview and run dbt projects from a git repository in the browser, writing to a personal schema. Off by default. See [dbt Studio](../../explore/dbt-studio/index.md). |
 | **Alerts & Reports** | Schedule SQL alerts and recurring report deliveries. |
 | **Data API** | Publish saved queries as HTTP endpoints, called by service accounts. Turning this off hides the Data API pages here; live endpoints keep serving, so unpublish each one individually to stop it. |
 | **Workflows** | Author, schedule, and run multi-step workflows across engines and containers. |
