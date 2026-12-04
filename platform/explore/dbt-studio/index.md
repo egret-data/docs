@@ -83,11 +83,9 @@ The chart creates a NetworkPolicy `egret-dbt-pod-isolation` that lets session po
 | `networkPolicy.enabled` | `true` by default. Turn it off only on a cluster without NetworkPolicy support. |
 | `networkPolicy.podCidr`, `serviceCidr` | **Required.** The cluster's pod and service ranges. They are excluded from the "outside the cluster" rule, so in-cluster traffic is allowed only by the namespace rules. The render fails without them. |
 | `networkPolicy.apiServerCidrs` | API server endpoint addresses. Looked up at install; set them for `helm template`. |
-| `networkPolicy.deniedCidrs` | Addresses the pods may never reach: cloud metadata `169.254.169.254/32`, and the private ranges `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. |
-| `networkPolicy.engineCidrs` | Addresses of engines that run on a private IP, outside the cluster, which the pods are allowed to reach. |
+| `networkPolicy.deniedCidrs` | Addresses the pods may never reach. Default: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` (private), `100.64.0.0/10` (CGNAT) and `169.254.0.0/16` (link-local, including cloud metadata). A dbt pod runs user code, so the node network and other hosts of your VPC stay unreachable. Narrow the list only on purpose: it also applies to a git server on a private address. |
+| `networkPolicy.engineCidrs` | Default empty. CIDRs of engines that run on a private address **outside** the cluster; the pods may reach exactly these on TCP **8443**, nothing else. Engines inside the cluster need nothing here. |
 | `networkPolicy.extraPorts` | More TCP ports on public addresses. |
-
-<!-- TODO(reconcile #967): `deniedCidrs` defaulting to the private ranges and `engineCidrs` are being added in PR #967 and are written here from the agreed direction. Check names and defaults against the merged values.yaml. -->
 
 The engine namespace needs an ingress rule that admits pods labelled `app: egret-dbt` on port **8443** (the Trino HTTPS port). The chart adds it for the bundled engines; for an engine you run yourself, add the equivalent rule.
 
@@ -100,11 +98,11 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 - Stopping or reaping a session deletes the pod and its Secret but **keeps the PVC**, so uncommitted files survive.
 - Egret never deletes a PVC. To reclaim space, delete the PVCs labelled `app=egret-dbt`, or use a StorageClass with `reclaimPolicy: Delete`.
 
-### Known limitation
+### Restarts and replicas
 
-<!-- TODO(reconcile #967): sessions started before an Egret restart are not adopted by the new process; confirm the fix and remove this note. -->
-
-Right after Egret restarts, an open Kubernetes session may need to be stopped and started again. See the release notes of your version.
+- When Egret restarts, it **reconnects** to each `ready` session's pod: it finds the pod again, and reads the token from the session's own Secret. A session whose pod is gone, not yet ready or without its Secret is stopped and shown as `failed`; open the project to start it again. Your files are kept on the PVC.
+- A dbt command that was running during the restart is marked `error` (see above). If the pod is still running it, a new command answers `409 session_busy` until it ends.
+- Run **one Egret replica** while dbt Studio is on. Each Egret process holds the connection details of the sessions it started, and a starting process fails sessions that are still `starting` in the database, including ones another replica is starting. During a rolling update, a session that is starting may fail; start it again.
 
 ## Who can do what
 
@@ -196,7 +194,7 @@ The **idle reaper** stops a session after `dbt.idle_minutes` without activity. F
 | Input | `sql` (editor text, may be unsaved) or `path` of a model file; optional `selection` and `limit` | `sql` or `path` |
 | Result | `columns`, `rows`, `row_count`, `truncated`, `compiled_sql`, `elapsed_ms` | `compiled_sql` |
 
-- `limit` is at most **10000** rows; larger values are refused with `400 invalid_input`. When more rows exist the response has `truncated: true`.
+- `limit` is at most **10000** rows; larger values are refused with `400` (no `code`, only an `error` message such as `limit must be between 1 and 10000`). When more rows exist the response has `truncated: true`.
 - Preview reads the upstream relations from your personal schema or the sources the model names. If an upstream model has not been built there yet, the query fails; run `dbt build` with `select: model+` (or `+model`) first. See [Limits](#limits-and-known-issues).
 - Your engine token is removed from everything returned: compiled SQL, rows, errors and logs.
 - Preview and compile are **audited** but do **not** appear in the invocation history below.
@@ -221,7 +219,7 @@ Allowed flags:
 | `store_failures` | true/false | keep failing test rows in your personal schema |
 | `threads` | whole number, 1 to 16 | parallelism |
 
-An unknown flag, an out-of-range value, or a select expression that looks like a command-line option is refused with `400 invalid_input`. **`defer` is not supported** and answers `400`: there is no production state to defer to yet.
+An unknown flag, an out-of-range value, or a select expression that looks like a command-line option is refused with `400` (no `code`; the `error` message says which input). **`defer` is not supported** and answers `400`: there is no production state to defer to yet.
 
 - **One command at a time per session.** Starting a second one while another runs answers `409` (`session_busy`). Wait or cancel the first.
 - The result of a finished command lists every node with its status (`success`, `error`, `skipped`, `warn`, `pass`, `fail`), run time, rows affected and message, and a summary with the counts.
@@ -260,7 +258,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `409 session_busy` | Another dbt command is running in this session | Wait for it or cancel it |
 | `409 session_not_ready` | The session is starting, or your schema grant is still being applied | Retry in a few seconds |
 | `409 file_changed` | You saved a file that changed on disk since you opened it | Reload the file and merge |
-| `400 invalid_input` | A flag, select expression, limit (over 10000), `threads` (outside 1 to 16) or path is not allowed; `defer` is unsupported | Fix the request |
+| `400` (no `code`) | A flag, select expression, limit (over 10000), `threads` (outside 1 to 16) or path is not allowed; `defer` is unsupported | Fix the request |
 | `400 preview_failed`, `400 compile_failed` | dbt or the engine rejected the SQL | Read the message; build upstream models first if a relation is missing |
 | `404 manifest_not_found` | No parsed project yet (lineage) | Run `dbt parse` or `dbt compile` |
 | `413 file_too_large` | The file or request body is over the size limit | Edit it outside Studio |

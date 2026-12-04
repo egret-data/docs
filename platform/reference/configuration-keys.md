@@ -306,7 +306,7 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `pod.image_pull_policy` | `EGRET_DBT__POD__IMAGE_PULL_POLICY` | `IfNotPresent` | `Always`, `IfNotPresent` or `Never`. |
 | `pod.pull_secret` | `EGRET_DBT__POD__PULL_SECRET` | unset | Existing `dockerconfigjson` Secret for the image. |
 | `pod.cpu_request`, `pod.mem_request` | `EGRET_DBT__POD__CPU_REQUEST`, `..._MEM_REQUEST` | `250m`, `512Mi` | Kubernetes quantities. |
-| `pod.cpu_limit`, `pod.mem_limit` | `EGRET_DBT__POD__CPU_LIMIT`, `..._MEM_LIMIT` | `2`, `2Gi` | Kubernetes quantities. |
+| `pod.cpu_limit`, `pod.mem_limit` | `EGRET_DBT__POD__CPU_LIMIT`, `..._MEM_LIMIT` | `2`, `2Gi` | Kubernetes quantities. A request above its limit is refused when Egret starts. |
 | `pod.storage_class` | `EGRET_DBT__POD__STORAGE_CLASS` | unset | StorageClass of the working-copy PVC (cluster default when unset). |
 | `pod.pvc_size` | `EGRET_DBT__POD__PVC_SIZE` | `5Gi` | Size of each working-copy PVC. Kept when the pod stops. |
 | `pod.known_hosts_configmap` | `EGRET_DBT__POD__KNOWN_HOSTS_CONFIGMAP` | unset | ConfigMap with a `known_hosts` key, for ssh git remotes. |
