@@ -196,6 +196,14 @@ The last column is what a fresh install grants; your roles may differ.
 | `app:write` | workspace | Author, publish and restore data apps | `ws_admin`, `ws_editor` |
 | `app:manage` | workspace | Manage data-app shares | `ws_admin` |
 
+### dbt Studio
+
+| Permission | Scope | What it allows | Built-in roles that hold it |
+|---|---|---|---|
+| `dbt:read` | workspace | List and open dbt project definitions | `ws_admin`, `ws_editor` |
+| `dbt:develop` | workspace | Use your own dbt session: edit, preview, run in your personal schema, commit and push a branch | `ws_admin`, `ws_editor` |
+| `dbt:manage` | workspace | Create, edit and delete dbt projects; attach a git credential (also needs `secret:read`) | `ws_admin` |
+
 ### Alerts & Reports
 
 | Permission | Scope | What it allows | Built-in roles that hold it |

@@ -1,0 +1,287 @@
+---
+sidebar_position: 1
+---
+
+# dbt Studio
+
+dbt Studio is a web IDE for dbt projects that live in git. You open a project in the browser, edit models, preview and compile them, run `dbt build`, and commit a branch for review. Every command runs **as you**, against real data, and writes only to **your personal schema**.
+
+:::warning Draft: work in progress
+dbt Studio is being built in phases. This page documents what is merged on `main` and marks what is not yet available. Screenshots are placeholders until the live check on the demo stack.
+:::
+
+<!-- TODO(screenshot): dbt-studio/studio.png — Studio with a project open: file explorer, editor, Results tab. Capture during the P1c live check. -->
+
+## How it works
+
+- A **project** binds a git repository (URL, branch, optional subdirectory, optional credential) to a query engine and a development catalog.
+- When you open a project, Egret starts a **session**: a private working environment for you and that project, with a clone of the repository. Your uncommitted files survive when the session is stopped; the session itself stops after it has been idle for a while.
+- Each dbt command gets a fresh engine token for **your** identity. Reads follow your own grants; there is no service account in between.
+- Writes go to your **personal schema** in the project's development catalog.
+
+## Turn on dbt Studio
+
+dbt Studio needs two things: the workspace feature and the server configuration.
+
+1. A platform admin enables the **dbt Studio** feature for the workspace in **Control Plane → Workspaces → \<workspace\> → Features**. It is off by default. While it is off, every dbt route answers `403 feature_disabled`.
+2. The operator sets the `[dbt]` keys below. With the default `launcher = "none"`, projects can be created and edited but no session can start (session routes answer `501`).
+
+| Key | Environment variable | Default | What it does |
+|---|---|---|---|
+| `dbt.launcher` | `EGRET_DBT__LAUNCHER` | `none` | How sessions start: `none` (no sessions), `kubernetes` (production: one hardened pod per session, see [Run on Kubernetes](#run-on-kubernetes)) or `subprocess` (development only, one host process per session, no isolation). |
+| `dbt.allow_dev_launcher` | `EGRET_DBT__ALLOW_DEV_LAUNCHER` | `false` | Must be `true` to use `subprocess`; Egret refuses to start otherwise and logs a warning when it is set. Never enable it in production. |
+| `dbt.command` | `EGRET_DBT__COMMAND` | empty | `subprocess` only: the command that starts the session server. Required with `subprocess`. |
+| `dbt.data_dir` | `EGRET_DBT__DATA_DIR` | `data/dbt` | `subprocess` only: parent directory of the per-user, per-project working copies. |
+| `dbt.idle_minutes` | `EGRET_DBT__IDLE_MINUTES` | `60` | A session with no activity for this long is stopped by the idle reaper. The working copy stays. Must be greater than 0. |
+| `dbt.start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | How long a starting session may take to answer. Must be greater than 0. |
+| `dbt.policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | How long session start waits for the engine's Ranger plugin to apply your personal-schema grant. The plugin polls about every 30 seconds, so keep this above that. Must be greater than 0. |
+| `dbt.engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token a dbt command runs with. dbt cannot refresh a token, so a command still running when it expires is stopped. From 1 to 14400 seconds. |
+| `dbt.allow_dev_provisioner` | `EGRET_DBT__ALLOW_DEV_PROVISIONER` | `false` | Development only. Skips the personal-schema grant: the operator must have granted it out of band. Leave off in production. |
+
+With `launcher = "kubernetes"`, the `[dbt.pod]` keys (`EGRET_DBT__POD__<KEY>`) apply too; they are listed in [Configuration keys](../../reference/configuration-keys.md#dbt).
+
+## Run on Kubernetes
+
+Set `dbt.launcher = "kubernetes"` and the session image. Egret then starts **one hardened pod per session** in a dedicated namespace (default `egret-dbt`, Pod Security `restricted`, non-root, read-only root filesystem). The working copy sits on a **PVC per workspace, project and user**.
+
+With the Helm chart, set these values (the chart renders the `EGRET_DBT__*` variables):
+
+```yaml
+dbt:
+  launcher: kubernetes
+  pod:
+    image: ""                 # empty: ghcr.io/egret-data/egret-dbt:<appVersion>
+    networkPolicy:
+      podCidr: 10.244.0.0/16        # required
+      serviceCidr: 10.96.0.0/12     # required
+      apiServerCidrs: [10.0.0.1/32] # required with `helm template`; looked up at install
+```
+
+| Helm value | Config key | Default | Meaning |
+|---|---|---|---|
+| `dbt.launcher` | `dbt.launcher` | `none` | `kubernetes` turns it on. Also enable the `dbt` workspace feature. |
+| `dbt.pod.namespace` | `dbt.pod.namespace` | `egret-dbt` | Namespace of the pods, PVCs and per-session Secrets. Chart-managed. |
+| `dbt.pod.image` | `dbt.pod.image` | chart default | Session image. Required by the config when you do not use the chart. |
+| `dbt.pod.imagePullPolicy` | `dbt.pod.image_pull_policy` | `IfNotPresent` | `Always`, `IfNotPresent` or `Never`. |
+| `dbt.pod.imagePullSecret` | `dbt.pod.pull_secret` | none | Existing `dockerconfigjson` Secret in the dbt namespace. |
+| `dbt.pod.resources.*` | `dbt.pod.cpu_request`, `mem_request`, `cpu_limit`, `mem_limit` | `250m`, `512Mi`, `2`, `2Gi` | Per session pod. |
+| `dbt.pod.storageClass` | `dbt.pod.storage_class` | cluster default | StorageClass of the working-copy PVC. |
+| `dbt.pod.pvcSize` | `dbt.pod.pvc_size` | `5Gi` | Size of each working-copy PVC. |
+| `dbt.pod.knownHostsConfigMap` | `dbt.pod.known_hosts_configmap` | none | Existing ConfigMap with a `known_hosts` key, mounted for ssh git remotes. Without it ssh remotes are refused; https remotes work. |
+| `dbt.pod.idleMinutes`, `startTimeoutSecs`, `engineTokenTtlS` | `dbt.idle_minutes`, `start_timeout_secs`, `engine_token_ttl_s` | `60`, `120`, `3600` | As in the table above. |
+
+### Network isolation
+
+The chart creates a NetworkPolicy `egret-dbt-pod-isolation` that lets session pods reach only:
+
+- DNS, and the Kubernetes API server (`apiServerCidrs`);
+- the engine (Trino) and Egret's own API inside the cluster;
+- public addresses on TCP 443 (https git, dbt hub) and 22 (ssh git), plus `extraPorts`.
+
+| Value | Meaning |
+|---|---|
+| `networkPolicy.enabled` | `true` by default. Turn it off only on a cluster without NetworkPolicy support. |
+| `networkPolicy.podCidr`, `serviceCidr` | **Required.** The cluster's pod and service ranges. They are excluded from the "outside the cluster" rule, so in-cluster traffic is allowed only by the namespace rules. The render fails without them. |
+| `networkPolicy.apiServerCidrs` | API server endpoint addresses. Looked up at install; set them for `helm template`. |
+| `networkPolicy.deniedCidrs` | Addresses the pods may never reach. Default: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` (private), `100.64.0.0/10` (CGNAT) and `169.254.0.0/16` (link-local, including cloud metadata). A dbt pod runs user code, so the node network and other hosts of your VPC stay unreachable. Narrow the list only on purpose: it also applies to a git server on a private address. |
+| `networkPolicy.engineCidrs` | Default empty. CIDRs of engines that run on a private address **outside** the cluster; the pods may reach exactly these on TCP **8443**, nothing else. Engines inside the cluster need nothing here. |
+| `networkPolicy.extraPorts` | More TCP ports on public addresses. |
+
+The engine namespace needs an ingress rule that admits pods labelled `app: egret-dbt` on port **8443** (the Trino HTTPS port). The chart adds it for the bundled engines; for an engine you run yourself, add the equivalent rule.
+
+:::warning NetworkPolicy must be enforced
+Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with its default CNI does not. Test on a CNI that does before relying on it.
+:::
+
+### Storage and clean-up
+
+- Stopping or reaping a session deletes the pod and its Secret but **keeps the PVC**, so uncommitted files survive.
+- Egret never deletes a PVC. To reclaim space, delete the PVCs labelled `app=egret-dbt`, or use a StorageClass with `reclaimPolicy: Delete`.
+
+### Restarts and replicas
+
+- Each Egret process registers itself and refreshes a heartbeat every 10 seconds. A session and a running command belong to the process that started them. Another process takes them over only when the owner has been silent for **30 seconds**, so a second replica starting up (a rolling update) does not fail the sessions of one that is alive.
+- A session whose owner has gone is **reconnected**: Egret finds the pod again and reads the token from the session's own Secret. A pod that is gone, not yet ready or without its Secret is stopped and the session shown as `failed`; open the project to start it again. Your files stay on the PVC.
+- A dbt command that was running when its owner went away is **cancelled at the pod** and ends as `error` (or with the outcome the pod reports), so the session is not left `session_busy`. You can also press **Cancel** on an `error` row to stop a command that is still running.
+- After a clean shutdown (a rolling update, a scale-down) the process hands its sessions and commands over immediately, so they are picked up at startup of a replica that starts later, or by the next sweep (every 30 seconds) of one that is already running. After a crash or a kill without a clean shutdown, takeover waits for the 30-second silence plus the next sweep: **up to about a minute**. Until then the session routes answer `409 session_not_ready`.
+- A session is served by the Egret process that started it. If you run several replicas, send each user's requests to one replica (session affinity), or run **one** replica: a request that reaches another replica answers `409 session_not_ready`.
+
+## Who can do what
+
+| Permission | What it allows | Built-in roles |
+|---|---|---|
+| `dbt:read` | List and open project definitions | `ws_admin`, `ws_editor` |
+| `dbt:develop` | Start and use your own session: edit files, preview, compile, run commands in your personal schema, commit and push a branch. Also lists git credential names for the picker | `ws_admin`, `ws_editor` |
+| `dbt:manage` | Create, edit and delete projects, test a connection, attach a git credential | `ws_admin` |
+
+- `dbt:read` alone does **not** let you open a session: every `/session/...` route needs `dbt:develop`.
+- Another user's session is invisible to you: asking for it answers `404`, not `403`.
+- Attaching a git credential also needs `secret:read` (see below).
+
+## Create a project
+
+1. Open **dbt** in the sidebar and press **+ Project**. You need `dbt:manage`.
+2. Fill in the name, **Repository URL**, **Default branch**, optional **Subdirectory** (the dbt project root inside the repo), the **Engine** and the **Development catalog**.
+3. Optionally choose a **Git credential**.
+4. Press **Test connection**. It does a dry-run clone with the credential and checks the engine.
+5. Save the project.
+
+<!-- TODO(screenshot): dbt-studio/project-form.png — The new-project form with Test connection result. -->
+
+### The git credential
+
+A credential is a workspace secret of type `kubernetes.io/basic-auth` (a personal access token) or `kubernetes.io/ssh-auth` (a deploy key). Public repositories need none.
+
+- To attach or change one you need `secret:read` as well as `dbt:manage`. This stops `dbt:manage` alone from pointing any workspace secret at a host you run. Moving a credentialed project to a different repository URL needs `secret:read` too.
+- A developer sees the credential's **name** in the picker, never its value.
+- Use a token or deploy key limited to **one repository**, with the least rights you need (read, plus push to branches if people will push).
+- For `ssh` repositories the server needs the host's keys in a `known_hosts` file that the **operator mounts**; Egret does not accept unknown hosts.
+- The repository host must not resolve to internal address space (`422 repo_host_blocked`), unless the operator has allow-listed it.
+
+### Changing a project stops running sessions
+
+Changing the **repository URL**, **branch**, **subdirectory** or **credential** stops every running session of the project, because each holds a clone of the old repository and the old credential. Sessions restart on next open. Deleting a project also stops its sessions.
+
+## Your personal schema
+
+On your first session for a project, Egret grants you a schema named:
+
+```text
+dbt_<local part of your email>_<6 hex characters>
+```
+
+The local part is lower-cased, other characters become `_`, and the name is cut to 63 characters. The suffix is derived from your user id and is always present, so nobody can be granted a shared schema such as `analytics` by having a matching email.
+
+The grant is `write`, `create` and `manage` on that schema in the project's development catalog:
+
+| Right | Why dbt needs it |
+|---|---|
+| `write` | Insert and delete rows |
+| `create` | Create tables and views |
+| `manage` | Drop and rename relations, which dbt does on every rebuild. It also lets you **grant** access to your schema to other people. |
+
+While the Ranger plugin applies the grant, the session reports `provisioning` and session routes answer `409 session_not_ready`. The wait is bounded by `dbt.policy_wait_secs`.
+
+:::note Ranger engines only
+Personal schemas are enforced only on engines managed through Ranger. For an engine on OPA, the embedded catalog or iceberg-rest, creating the project is refused with `422 personal_schema_unsupported`.
+:::
+
+The personal schema is not a boundary beyond your own grants: if you already have write rights on a shared schema, a dbt model can write there too.
+
+## The session lifecycle
+
+| State | Meaning |
+|---|---|
+| `starting` | The session server is coming up |
+| `provisioning` | Waiting for the personal-schema grant to take effect |
+| `ready` | You can edit and run |
+| `stopping` / `stopped` | Being stopped, or stopped (idle, project changed, or you stopped it). Open the project to start again |
+| `failed` | Start failed; the error is shown. Restart the session |
+
+The **idle reaper** stops a session after `dbt.idle_minutes` without activity. Files you saved stay in the working copy; unsaved editor buffers are kept in your browser's local storage.
+
+## Work in Studio
+
+- **Files and git:** browse and edit files, see M/A/D/? flags, pull, commit, push, create and switch branches, revert, discard. Commits on the project's default branch are refused (`422 protected_branch`); create a branch first.
+
+<!-- TODO(screenshot): dbt-studio/git-changes.png -->
+
+### Preview and compile
+
+**Preview** runs a model or a selection of SQL against the engine **as you** and returns rows. **Compile** returns the SQL dbt would run, without executing it.
+
+| | Preview | Compile |
+|---|---|---|
+| Route | `POST .../session/preview` | `POST .../session/compile` |
+| Input | `sql` (editor text, may be unsaved) or `path` of a model file; optional `selection` and `limit` | `sql` or `path` |
+| Result | `columns`, `rows`, `row_count`, `truncated`, `compiled_sql`, `elapsed_ms` | `compiled_sql` |
+
+- `limit` is at most **10000** rows; larger values are refused with `400` (no `code`, only an `error` message such as `limit must be between 1 and 10000`). When more rows exist the response has `truncated: true`.
+- Preview reads the upstream relations from your personal schema or the sources the model names. If an upstream model has not been built there yet, the query fails; run `dbt build` with `select: model+` (or `+model`) first. See [Limits](#limits-and-known-issues).
+- Your engine token is removed from everything returned: compiled SQL, rows, errors and logs.
+- Preview and compile are **audited** but do **not** appear in the invocation history below.
+- A SQL or Jinja error answers `400 preview_failed` or `400 compile_failed` with dbt's message.
+
+<!-- TODO(screenshot): dbt-studio/preview.png — Results tab with rows and the compiled SQL. -->
+
+### Run dbt commands
+
+Choose a command in the Commands panel, optionally a **select** expression (`+orders`, `tag:daily`) and flags. Egret builds the command line itself; free text is never passed to a shell.
+
+Allowed commands: `build`, `run`, `test`, `seed`, `snapshot`, `compile`, `parse`, `deps`, `ls`, `docs_generate`, `clean`, `debug`.
+
+Allowed flags:
+
+| Flag | Type | Notes |
+|---|---|---|
+| `exclude` | text | dbt node selection to leave out |
+| `resource_type` | text | for `ls` and selection |
+| `full_refresh` | true/false | rebuild incremental models and seeds from scratch |
+| `fail_fast` | true/false | stop at the first failure |
+| `store_failures` | true/false | keep failing test rows in your personal schema |
+| `threads` | whole number, 1 to 16 | parallelism |
+
+An unknown flag, an out-of-range value, or a select expression that looks like a command-line option is refused with `400` (no `code`; the `error` message says which input). **`defer` is not supported** and answers `400`: there is no production state to defer to yet.
+
+- **One command at a time per session.** Starting a second one while another runs answers `409` (`session_busy`). Wait or cancel the first.
+- The result of a finished command lists every node with its status (`success`, `error`, `skipped`, `warn`, `pass`, `fail`), run time, rows affected and message, and a summary with the counts.
+- A command runs with an engine token of at most `dbt.engine_token_ttl_s`. If it runs longer, it is stopped and finishes as `error`.
+- If the Egret process running a command goes away, the command is cancelled and ends as `error` (see [Restarts and replicas](#restarts-and-replicas)).
+
+### Live logs and resuming
+
+Every invocation streams its log lines as server-sent events from `GET .../session/invocations/{id}/logs`. Each line has a `seq`, a timestamp, a level and the message. The stream ends with an `end` event when the command finishes.
+
+If your browser loses the connection, reconnect with `?after=<last seq>`: the stream resumes with the next line, none lost and none repeated. Logs are stored by Egret, so you can still read them after the command has finished or the session has stopped.
+
+### Cancel
+
+**Cancel** (`POST .../session/invocations/{id}/cancel`) interrupts the whole command: dbt is asked to stop, and killed if it does not stop in a few seconds. The invocation finishes as `cancelled`. Queries already sent to the engine may take a moment to end there.
+
+### Invocation history
+
+`GET .../session/invocations` lists your recent commands: command line, git commit, status (`queued`, `running`, `success`, `error`, `cancelled`), start and finish time, and the node counts. Open one for its per-node results. History is per user: you never see another developer's invocations (`404`).
+
+<!-- TODO(screenshot): dbt-studio/commands.png — Commands panel with a running build and live logs. -->
+
+### Lineage
+
+After a successful `parse`, `compile` or `build`, the lineage view shows the project's models, sources, seeds and snapshots as a graph (`GET .../session/lineage?select=...`): each node has its type, file and materialization; each edge points from an upstream node to the node that uses it. Narrow the graph with a `select` expression such as `2+orders+2` (two levels up and down). Click a node to open its file. Run `dbt parse` first if the graph is empty (`404 manifest_not_found`).
+
+<!-- TODO(screenshot): dbt-studio/lineage.png -->
+
+## Errors
+
+| Status and code | Meaning | What to do |
+|---|---|---|
+| `403 feature_disabled` | The dbt feature is off for this workspace | Ask a platform admin to enable it |
+| `403` | Missing `dbt:read`, `dbt:develop`, `dbt:manage`, or `secret:read` when attaching a credential | Ask a workspace admin for the role |
+| `404` | The project does not exist, or the session belongs to someone else | |
+| `409 session_busy` | Another dbt command is running in this session | Wait for it or cancel it |
+| `409 session_not_ready` | The session is starting, or your schema grant is still being applied | Retry in a few seconds |
+| `409 file_changed` | You saved a file that changed on disk since you opened it | Reload the file and merge |
+| `400` (no `code`) | A flag, select expression, limit (over 10000), `threads` (outside 1 to 16) or path is not allowed; `defer` is unsupported | Fix the request |
+| `400 preview_failed`, `400 compile_failed` | dbt or the engine rejected the SQL | Read the message; build upstream models first if a relation is missing |
+| `404 manifest_not_found` | No parsed project yet (lineage) | Run `dbt parse` or `dbt compile` |
+| `413 file_too_large` | The file or request body is over the size limit | Edit it outside Studio |
+| `422 protected_branch` | You tried to commit on the default branch | Create a branch and commit there |
+| `422 personal_schema_unsupported` | The engine is not Ranger-managed | Choose a Ranger engine |
+| `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
+| `501 not_implemented` | The route or the launcher is not available yet in this build | |
+
+## Limits and known issues
+
+- Only the **Trino** engine in JWT mode is supported; StarRocks is planned.
+- Only Ranger-managed engines support personal schemas.
+- `dbt show` needs the upstream models built in your personal schema.
+- Production runs and scheduling are not part of dbt Studio yet.
+- One dbt command at a time per session.
+- A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
+- `defer` and production state are not supported.
+- `subprocess` is for development; use `kubernetes` in production.
+
+## Further reading
+
+- [Roles and permissions](../../workspace-settings/roles-and-permissions.md)
+- [Secrets](../../control-plane/secrets.md)
+- [Configuration keys](../../reference/configuration-keys.md)
