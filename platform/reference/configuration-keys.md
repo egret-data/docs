@@ -287,14 +287,29 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 
 | Key | Environment variable | Default | What it does |
 |---|---|---|---|
-| `launcher` | `EGRET_DBT__LAUNCHER` | `none` | `none` or `subprocess` (development only). |
+| `launcher` | `EGRET_DBT__LAUNCHER` | `none` | `none`, `kubernetes` or `subprocess` (development only). |
 | `allow_dev_launcher` | `EGRET_DBT__ALLOW_DEV_LAUNCHER` | `false` | Required for `subprocess`. |
 | `command` | `EGRET_DBT__COMMAND` | empty | `subprocess`: the session server command. |
 | `data_dir` | `EGRET_DBT__DATA_DIR` | `data/dbt` | `subprocess`: parent of the working copies. |
 | `idle_minutes` | `EGRET_DBT__IDLE_MINUTES` | `60` | Idle time before a session is stopped. |
 | `start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | Session start timeout. |
 | `policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | Wait for the Ranger plugin to apply the personal-schema grant. |
+| `engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token of one dbt command; a longer command is stopped. 1 to 14400. |
 | `allow_dev_provisioner` | `EGRET_DBT__ALLOW_DEV_PROVISIONER` | `false` | Development only: skip the personal-schema grant. |
+
+`launcher = "kubernetes"` also reads `dbt.pod` (`EGRET_DBT__POD__<KEY>`); see [Run on Kubernetes](../explore/dbt-studio/index.md#run-on-kubernetes) for the Helm values.
+
+| Key | Environment variable | Default | What it does |
+|---|---|---|---|
+| `pod.namespace` | `EGRET_DBT__POD__NAMESPACE` | `egret-dbt` | Namespace of the session pods, PVCs and Secrets. |
+| `pod.image` | `EGRET_DBT__POD__IMAGE` | empty | Session image. Required for `kubernetes`. |
+| `pod.image_pull_policy` | `EGRET_DBT__POD__IMAGE_PULL_POLICY` | `IfNotPresent` | `Always`, `IfNotPresent` or `Never`. |
+| `pod.pull_secret` | `EGRET_DBT__POD__PULL_SECRET` | unset | Existing `dockerconfigjson` Secret for the image. |
+| `pod.cpu_request`, `pod.mem_request` | `EGRET_DBT__POD__CPU_REQUEST`, `..._MEM_REQUEST` | `250m`, `512Mi` | Kubernetes quantities. |
+| `pod.cpu_limit`, `pod.mem_limit` | `EGRET_DBT__POD__CPU_LIMIT`, `..._MEM_LIMIT` | `2`, `2Gi` | Kubernetes quantities. |
+| `pod.storage_class` | `EGRET_DBT__POD__STORAGE_CLASS` | unset | StorageClass of the working-copy PVC (cluster default when unset). |
+| `pod.pvc_size` | `EGRET_DBT__POD__PVC_SIZE` | `5Gi` | Size of each working-copy PVC. Kept when the pod stops. |
+| `pod.known_hosts_configmap` | `EGRET_DBT__POD__KNOWN_HOSTS_CONFIGMAP` | unset | ConfigMap with a `known_hosts` key, for ssh git remotes. |
 
 ## apps
 

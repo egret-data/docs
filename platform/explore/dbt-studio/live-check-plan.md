@@ -42,12 +42,14 @@ Screenshots: 1440×900, light theme, demo accounts only, produced by `scripts/sh
 | C4 | Project change | Change branch/subdirectory/credential while a session runs | Session stops; next open uses the new values |
 | C5 | Idle reaper | Set `idle_minutes=1`, wait | Session stopped; saved files still there on restart |
 | C6 | Restart | Stop then start | Working copy kept, uncommitted changes kept |
-| D1 | Preview | Preview a model (upstream built, then not) | Rows + compiled SQL; missing upstream gives the "build upstream first" message *(P1a-4)* |
-| D2 | Compile | Compile with unsaved text | Compiled SQL reflects the buffer *(P1a-4)* |
-| D3 | Build | `build` with select `model+` | Status, node counts, results in personal schema *(P1a-4)* |
-| D4 | SSE logs | Open `logs`, drop the connection, reconnect with `?after=<seq>` | No lost or duplicated lines *(P1a-4)* |
-| D5 | Cancel | Cancel a long `build` | `cancelled`, process gone, no orphan queries in Trino *(P1a-4)* |
-| D6 | Allowlist | Start an invocation with a free-form command or shell metacharacters | Rejected; only the allowed commands run *(P1a-4)* |
+| D1 | Preview | Preview a model (upstream built, then not) | Rows + compiled SQL; missing upstream gives the "build upstream first" message |
+| D2 | Compile | Compile with unsaved text | Compiled SQL reflects the buffer |
+| D3 | Build | `build` with select `model+` | Status, node counts, results in personal schema |
+| D4 | SSE logs | Open `logs`, drop the connection, reconnect with `?after=<seq>` | No lost or duplicated lines |
+| D5 | Cancel | Cancel a long `build` | `cancelled`, process gone, no orphan queries in Trino |
+| D6 | Allowlist | Start an invocation with a free-form command or shell metacharacters | Rejected; only the allowed commands run |
+| D7 | Busy | Start a second command while one runs | `409`, no second row left `running` |
+| D8 | Token TTL | Set `engine_token_ttl_s=60`, run a long build | Command stopped with `error` at about 60 s |
 | E1 | Audit | Review audit log after the above | create/update/delete project, session start/stop (idle reaper under system actor), file and git actions recorded; no secrets in details |
 | E2 | UI | 1440 and 768, light and dark; `dbt:read`-only view | Layout holds; read-only mode has no edit actions |
 
