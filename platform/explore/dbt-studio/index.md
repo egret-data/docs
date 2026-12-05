@@ -96,7 +96,8 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 ### Storage and clean-up
 
 - Stopping or reaping a session deletes the pod and its Secret but **keeps the PVC**, so uncommitted files survive.
-- Egret never deletes a PVC. To reclaim space, delete the PVCs labelled `app=egret-dbt`, or use a StorageClass with `reclaimPolicy: Delete`.
+- Egret deletes a PVC only when its **project is deleted** (and by the orphan clean-up, see [Deleting a project](#deleting-a-project)). Claims created before this change carry no project label; Egret still recognises them from their annotated volume key and name. A claim it cannot prove it created (not labelled `app=egret-dbt,managed-by=egret`, or whose name is not the hash of its key) is never deleted. To reclaim space for a project that still exists, delete its PVCs yourself.
+- The Role `egret-dbt-pod-manager` in the dbt namespace therefore has **`list` and `delete`** on `persistentvolumeclaims` as well as `get` and `create`. Kubernetes cannot limit a verb to labelled objects, so keep the dbt namespace dedicated to dbt sessions (the chart-managed `egret-dbt` is). Several Egret installations must not share one dbt namespace: each one's orphan clean-up would treat the other's working copies as orphans.
 
 ### Restarts and replicas
 
@@ -141,7 +142,18 @@ A credential is a workspace secret of type `kubernetes.io/basic-auth` (a persona
 
 ### Changing a project stops running sessions
 
-Changing the **repository URL**, **branch**, **subdirectory** or **credential** stops every running session of the project, because each holds a clone of the old repository and the old credential. Sessions restart on next open. Deleting a project also stops its sessions.
+Changing the **repository URL**, **branch**, **subdirectory** or **credential** stops every running session of the project, because each holds a clone of the old repository and the old credential. Sessions restart on next open. Deleting a project also stops its sessions and removes its working copies; see [Deleting a project](#deleting-a-project).
+
+### Deleting a project
+
+A project with `dbt:manage` is deleted from **Project settings → Delete project**. The box asks you to type the project's name and warns that the delete cannot be undone.
+
+![Delete project confirmation](/img/platform/dbt-studio/delete-project.png)
+
+- **Every user's working copy is deleted with the project**, including uncommitted changes and commits that were not pushed. Push what you want to keep before the project is deleted.
+- The sessions are stopped first, then the working copies are removed: the PVCs with `kubernetes`, the directories under `dbt.data_dir` with `subprocess`. Egret removes only what it created for exactly this project; other projects, other workspaces and anything it did not create are left alone.
+- A clean-up that fails (storage unavailable, say) **does not block the delete**. The audit entry `dbt_project:delete` carries `volumes_removed` and `volumes_failed` (counts, no paths), and the orphan clean-up below retries.
+- **Orphan clean-up:** about every 10 minutes each Egret replica removes working copies whose project no longer exists (a failed clean-up, a delete made by an older version, a deleted workspace). It never touches the working copy of a project that exists. Each project cleaned is audited as `dbt_project:volumes_reaped` (actor `system`) with the same counts.
 
 ## Your personal schema
 
