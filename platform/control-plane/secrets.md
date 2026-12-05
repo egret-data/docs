@@ -21,7 +21,7 @@ The list also shows the secrets egret creates and manages itself: `engine-intern
 A secret egret manages carries a **System** badge next to its name, in the list and on its page. Egret rotates and deletes it together with the engine or catalog that created it, so you cannot change it by hand:
 
 - **Edit**, **Rotate value** and **Delete** are disabled, with the reason *Managed by egret: it is rotated and deleted with the engine or catalog that created it.*
-- The API refuses a rename, a rotation or a delete with 409: *«name» is managed by egret: it is rotated and deleted with the engine or catalog that created it, not here*. The secret's `system_managed` field is `true`.
+- The API refuses a rename, a rotation or a delete with 409: *«name» is managed by egret: it is rotated and deleted with the engine or catalog that created it, not here*. The 409 body carries `code: secret_system_managed`. The secret's `system_managed` field is `true`.
 - No secret picker offers it: the **Secret** fields of storage and database connections, the catalog **Password secret** pickers and the engine create and security forms leave it out.
 
 | Column | Meaning |
@@ -65,7 +65,7 @@ The header shows the name, type and *USED BY n reference(s)*, with **Rotate valu
 
 ![The Used by tab of a secret, with references grouped by kind](/img/platform/admin/cp-secret-used-by.png)
 
-The list always has as many entries as the **Used by** count. It shows names only, never a value. You need the `secret:read` permission to see it. A catalog link needs the `catalog_registry:read` permission and an engine link needs `engine:read` (platform admins have both); without the permission the name is shown as plain text, not a link.
+The list always has as many entries as the **Used by** count. It shows names only, never a value. You need the `secret:read` permission to see it. A storage connection link needs the `storage:read` permission, a catalog link needs `catalog_registry:read` and an engine link needs `engine:read` (platform admins have all three); without the permission the name is shown as plain text, not a link.
 
 ## Rotate a secret
 
@@ -83,7 +83,7 @@ Press **Delete** on the list or the secret page. A secret that is in use cannot 
 
 ![The Can't delete dialog listing what still uses the secret](/img/platform/admin/cp-secret-in-use.png)
 
-If something was attached after you opened the page, the delete is refused with 409 and the same list opens. The refusal reads *secret is in use by N reference(s)*.
+If something was attached after you opened the page, the delete is refused with 409 and the same list opens. The refusal reads *secret is in use by N reference(s)*; over the API it is a 409 with `code: secret_in_use`.
 
 :::warning
 A secret is a platform-wide object. Rotating it changes the credential for every connection that references it.

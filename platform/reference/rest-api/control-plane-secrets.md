@@ -122,7 +122,7 @@ Update a secret
 | 401 | Not authenticated |
 | 403 | Missing secret:update permission |
 | 404 | No such secret |
-| 409 | The new name clashes with an existing secret, or the secret is managed by egret |
+| 409 | The new name clashes with an existing secret, or the secret is managed by egret (`code: secret_system_managed`) |
 | 500 | Internal error |
 
 ## DELETE `/api/control-plane/secrets/{id}`
@@ -147,7 +147,7 @@ Delete a secret
 | 401 | Not authenticated |
 | 403 | Missing secret:delete permission |
 | 404 | No such secret |
-| 409 | Secret is still referenced (by connections, catalogs, engines or dbt projects), or is managed by egret |
+| 409 | Secret is still referenced (by connections, catalogs, engines or dbt projects: `code: secret_in_use`), or is managed by egret (`code: secret_system_managed`) |
 | 500 | Internal error |
 
 ## GET `/api/control-plane/secrets/{id}/used-by`
@@ -166,7 +166,7 @@ Every storage connection, query database, catalog, engine catalog attachment and
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `kind` | ConsumerKind | yes | What kind of thing references a named secret (see [`SecretConsumer`]). |
+| `kind` | ConsumerKind | yes | What kind of thing references a named secret. |
 | `id` | string (uuid) | yes |  |
 | `name` | string | yes |  |
 
