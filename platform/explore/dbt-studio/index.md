@@ -97,6 +97,7 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 
 - Stopping or reaping a session deletes the pod and its Secret but **keeps the PVC**, so uncommitted files survive.
 - Egret never deletes a PVC. To reclaim space, delete the PVCs labelled `app=egret-dbt`, or use a StorageClass with `reclaimPolicy: Delete`.
+- The Egret service account may also be able to manage PVCs in the engine namespace (`egret-engines`). That comes from the older `egret-engine-provisioner` Role, which exists for engine pods; it is not part of the dbt Role. The dbt Role covers only the `egret-dbt` namespace.
 
 ### Restarts and replicas
 
@@ -160,6 +161,10 @@ Your working copy follows the project's **branch** the next time a session opens
 - If the branch **does not exist on the remote** (a first clone or a later fetch), the session goes to `failed` with `422 default_branch_not_found`. Correct the **Default branch** in the project settings and start again; nothing in the working copy is touched.
 
   ![The default-branch-not-found screen](/img/platform/dbt-studio/session-default-branch-not-found.png)
+
+- If the project's **Subdirectory** is not in the repository on the checked-out branch, the session also goes to `failed`, with `422 subdirectory_not_found`. Users with `dbt:manage` get an **Open project settings** link; others are told to ask someone who has that permission.
+
+  ![The subdirectory-not-found screen](/img/platform/dbt-studio/session-subdirectory-not-found.png)
 
 - A working copy created before Studio recorded the branch is not switched.
 
@@ -264,6 +269,10 @@ If your browser loses the connection, reconnect with `?after=<last seq>`: the st
 `GET .../session/invocations` lists your recent commands: command line, git commit, status (`queued`, `running`, `success`, `error`, `cancelled`), start and finish time, and the node counts. Open one for its per-node results. History is per user: you never see another developer's invocations (`404`). An invocation that ended in `error` shows a one-line `error` with the reason when there is one, for example `stopped: the engine token expired`; it is cut at the first line and 300 characters.
 
 ![Commands panel with command history](/img/platform/dbt-studio/commands.png)
+
+A command that Egret stopped shows its reason in red under the status, for example when the engine token expired (`dbt.engine_token_ttl_s`). Open the command for its log.
+
+![A command stopped because the engine token expired](/img/platform/dbt-studio/commands-token-expired.png)
 
 ### Autocomplete and go to definition
 
