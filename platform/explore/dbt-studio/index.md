@@ -117,7 +117,7 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 - `dbt:read` alone does **not** let you open a session: every `/session/...` route needs `dbt:develop`.
 - Another user's session is invisible to you: asking for it answers `404`, not `403`.
 - Attaching a git credential also needs `secret:read` (see below).
-- The three `dbt:*` permissions are returned by `GET /api/me/workspaces` for your role, and the web app uses them to show the **dbt** sidebar entry and to open the project list (`dbt:read`) or Studio (`dbt:develop`). A role without them gets `403` from the dbt routes and no sidebar entry.
+- `GET /api/me/workspaces` lists `dbt:read`, `dbt:develop` and `dbt:manage` among the `permissions` you hold in each workspace, like the other page permissions. The web app reads them to show the **dbt** sidebar entry and the project list (`dbt:read`), to open Studio (`dbt:develop`) and to offer creating or binding a project (`dbt:manage`). Studio opens according to your role; a role without them gets `403` from the dbt routes and no sidebar entry.
 
 ## Create a project
 
@@ -272,11 +272,37 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 
 ## The Trino list-relations override
 
-Before each command, the session copies one small macro file, `egret_overrides.sql`, into the **first** `macro-paths` directory of your project (`macros` by default). It overrides `trino__list_relations_without_caching` so that dbt can list the relations of your personal schema under Ranger. It is a macro file in your project, not a dbt package, and Egret never edits `dbt_project.yml`.
+Before **every** dbt command (preview, compile and each command run), the session copies one small macro file, `egret_overrides.sql`, into the **first** `macro-paths` directory of your project (`macros` by default). It overrides `trino__list_relations_without_caching` so that dbt can list the relations of your personal schema under Ranger. It is a macro file in your project, not a dbt package, and Egret never edits `dbt_project.yml`.
 
-- The file is hidden: it is in `.git/info/exclude`, so it does not appear in `git status`, in a commit or in the diff, and the file tree and file API do not list it.
-- If your project already defines its own `trino__list_relations_without_caching`, your macro wins and the override is not installed.
-- If `macro-paths` points outside the project or at a symlink, Egret refuses to write the file.
+The first line of the file is a marker, and the file is rewritten from Egret's copy each time:
+
+```
+{# egret-managed: runtime override, regenerated before each dbt run; do not edit #}
+```
+
+- **Hidden and never committed.** The path is in `.git/info/exclude`, so it does not appear in `git status`, in a commit or in the diff. The Studio file tree and the file API do not list it, and reading or writing its path answers `400 invalid_path`. Only that one file is hidden: an `egret_overrides.sql` in any other place stays visible.
+- **Edits are overwritten.** If you change the managed file on disk, the next run replaces it. To customise the macro, define it in your own file (see below).
+- **Older sessions.** A copy that earlier builds placed in `dbt_packages/egret_overrides` is removed; dbt never used it.
+
+### Which `macro-paths` forms are read
+
+Egret reads `dbt_project.yml` as YAML and takes the first usable entry.
+
+| `macro-paths` in `dbt_project.yml` | Where the file goes |
+|---|---|
+| Absent | `macros/` |
+| A list, block or flow style, with quotes or comments | The first entry |
+| A single string | That path |
+| Entries with Jinja (`{{ ... }}`, `{% ... %}`), an absolute path, a `..` segment or a non-string | Those entries are skipped and a warning is logged |
+| Nothing usable left, or `dbt_project.yml` is not plain YAML (for example an unquoted `{{ env_var(...) }}`) or unreadable | `macros/`, with a warning |
+
+### When the override is not installed
+
+Egret skips the file and writes a warning to the session log (the run itself still goes ahead) when:
+
+- **Your project defines the macro.** Any `.sql` file under any of your `macro-paths` that contains `macro trino__list_relations_without_caching(` counts; your macro wins. The managed file itself is ignored in this check.
+- **`egret_overrides.sql` is yours.** A file of that name in the target directory that does not start with the marker line is treated as your own and is never overwritten. Rename it, or delete it, to get the Egret override.
+- **The target is unsafe.** The first macro directory is a symlink or resolves outside the project, or `egret_overrides.sql` is a symlink or a directory.
 
 ## Limits and known issues
 
