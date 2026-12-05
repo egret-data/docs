@@ -33,6 +33,7 @@ dbt Studio needs two things: the workspace feature and the server configuration.
 | `dbt.command` | `EGRET_DBT__COMMAND` | empty | `subprocess` only: the command that starts the session server. Required with `subprocess`. |
 | `dbt.data_dir` | `EGRET_DBT__DATA_DIR` | `data/dbt` | `subprocess` only: parent directory of the per-user, per-project working copies. |
 | `dbt.idle_minutes` | `EGRET_DBT__IDLE_MINUTES` | `60` | A session with no activity for this long is stopped by the idle reaper. The working copy stays. Must be greater than 0. |
+| `dbt.removed_user_sweep_minutes` | `EGRET_DBT__REMOVED_USER_SWEEP_MINUTES` | `10` | How often the sweeper takes back the [personal-schema grants](#your-personal-schema) of users who were deleted or deactivated. Rounded to the sweeper's 30-second tick. Must be greater than 0. |
 | `dbt.start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | How long a starting session may take to answer. Must be greater than 0. |
 | `dbt.policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | How long session start waits for the engine's Ranger plugin to apply your personal-schema grant. The plugin polls about every 30 seconds, so keep this above that. Must be greater than 0. |
 | `dbt.engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token a dbt command runs with. dbt cannot refresh a token, so a command still running when it expires is stopped. From 1 to 14400 seconds. |
@@ -69,7 +70,7 @@ dbt:
 | `dbt.pod.storageClass` | `dbt.pod.storage_class` | cluster default | StorageClass of the working-copy PVC. |
 | `dbt.pod.pvcSize` | `dbt.pod.pvc_size` | `5Gi` | Size of each working-copy PVC. |
 | `dbt.pod.knownHostsConfigMap` | `dbt.pod.known_hosts_configmap` | none | Existing ConfigMap with a `known_hosts` key, mounted for ssh git remotes. Without it ssh remotes are refused; https remotes work. |
-| `dbt.pod.idleMinutes`, `startTimeoutSecs`, `engineTokenTtlS` | `dbt.idle_minutes`, `start_timeout_secs`, `engine_token_ttl_s` | `60`, `120`, `3600` | As in the table above. |
+| `dbt.pod.idleMinutes`, `removedUserSweepMinutes`, `startTimeoutSecs`, `engineTokenTtlS` | `dbt.idle_minutes`, `removed_user_sweep_minutes`, `start_timeout_secs`, `engine_token_ttl_s` | `60`, `10`, `120`, `3600` | As in the table above. |
 
 ### Network isolation
 
@@ -208,6 +209,16 @@ The grant is `write`, `create` and `manage` on that schema in the project's deve
 An existing grant is not rebuilt: a later start finds it and does not recompile the engine's policy again. "Existing" means the exact grant Egret makes; a hand-written grant of another shape does not count, and the start creates its own.
 
 Egret audits the grant as `dbt_personal_schema:grant` (with `user_id`, `engine_id`, `catalog` and `schema`) and its removal when a project is deleted as `dbt_personal_schema:revoke` (same fields, actor `system`).
+
+### When a user is deleted or deactivated
+
+A deleted or deactivated user keeps no access through dbt Studio. Within one sweep cycle (`dbt.removed_user_sweep_minutes`, default 10 minutes) Egret takes back their personal-schema grant on every engine that serves the development catalog and recompiles the engines' policy. Each removal is audited as `dbt_personal_schema:revoke` with actor `system` and `reason: user_removed` (plus `user_id`, `catalog` and `schema`).
+
+- **Live sessions are not stopped.** If the user still has a session (`starting`, `provisioning`, `ready` or `stopping`) on that engine and catalog, the sweeper leaves the grant alone and tries again on a later cycle. The idle reaper ends the session; it is not stopped by the sweeper.
+- **Only a grant of Egret's own shape is removed**, as described under [Deleting a project](#deleting-a-project): one explicit allow of `read`, `write`, `create` and `manage` on that schema for that one user, with no exclusions. For a deleted user there is no username left to compare, so the schema and that shape identify the grant. Hand-widened grants and other users' grants stay.
+- **The schema name is not reused.** The record of the schema stays, only marked as taken back, so no other user is ever given that name.
+- **A reactivated user** gets the grant again at their next session start. Until then they have none.
+- **A revoke that fails** is retried on the next cycle and logged; nothing else is blocked.
 
 While the Ranger plugin applies the grant, the session reports `provisioning` and session routes answer `409 session_not_ready`. The wait is bounded by `dbt.policy_wait_secs`.
 
