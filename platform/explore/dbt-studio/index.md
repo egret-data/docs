@@ -288,7 +288,6 @@ Before each command, the session copies one small macro file, `egret_overrides.s
 - A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
 - `defer` and production state are not supported.
 - `subprocess` is for development; use `kubernetes` in production.
-- Known issue (fix in progress, platform PR #974): **Preview** and **Compile** in the Studio UI can answer `400` because the request sends both `sql` and `path`; the API accepts exactly one of them.
 
 ## Further reading
 
