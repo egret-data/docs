@@ -124,7 +124,7 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 
 - `dbt:read` alone does **not** let you open a session: every `/session/...` route needs `dbt:develop`.
 - Another user's session is invisible to you: asking for it answers `404`, not `403`.
-- Attaching a git credential also needs `secret:read` (see below).
+- Attaching a git credential also needs `secret:use` in the workspace, or the platform `secret:read` (see below).
 - `GET /api/me/workspaces` lists `dbt:read`, `dbt:develop` and `dbt:manage` among the `permissions` you hold in each workspace, like the other page permissions. The web app reads them to show the **dbt** sidebar entry and the project list (`dbt:read`), to open Studio (`dbt:develop`) and to offer creating or binding a project (`dbt:manage`). Studio opens according to your role; a role without them gets `403` from the dbt routes and no sidebar entry.
 
 ## Create a project
@@ -141,7 +141,10 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 
 A credential is a workspace secret of type `kubernetes.io/basic-auth` (a personal access token) or `kubernetes.io/ssh-auth` (a deploy key). Public repositories need none.
 
-- To attach or change one you need `secret:read` as well as `dbt:manage`. This stops `dbt:manage` alone from pointing any workspace secret at a host you run. Moving a credentialed project to a different repository URL needs `secret:read` too.
+- To attach or change one you need `secret:use` in this workspace as well as `dbt:manage`. `ws_admin` holds `secret:use` by default, so a workspace admin can do it without a platform role. The platform `secret:read` is still accepted instead of `secret:use`, for custom roles that already hold it. Neither lets you read the value. This stops `dbt:manage` alone from pointing any workspace secret at a host you run.
+- Only a secret that **belongs to this workspace** can be attached. A platform (global) secret or another workspace's secret is refused as "no such secret in this workspace".
+- **Changing the host re-binds.** Moving a credentialed project to a different host, port or transport (for example `https://` to `git@`) needs the same bind right again, because the credential would now be sent to a different place. Changing only the path on the same remote (another repository or `.git` suffix on the same host) needs `dbt:manage` alone. If the stored URL cannot be read, any change counts as a change of host.
+- The audit entry for creating or updating a project records the credential's id and the repository host, never the value.
 - A developer sees the credential's **name** in the picker, never its value.
 - A credential that a dbt project uses **cannot be deleted** (the secret's **Used by** count includes the project). Change the project's credential or delete the project first.
 - Use a token or deploy key limited to **one repository**, with the least rights you need (read, plus push to branches if people will push).
@@ -397,7 +400,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | Status and code | Meaning | What to do |
 |---|---|---|
 | `403 feature_disabled` | The dbt feature is off for this workspace | Ask a platform admin to enable it |
-| `403` | Missing `dbt:read`, `dbt:develop`, `dbt:manage`, or `secret:read` when attaching a credential | Ask a workspace admin for the role |
+| `403` | Missing `dbt:read`, `dbt:develop`, `dbt:manage`, or `secret:use` (or the platform `secret:read`) when attaching a credential or moving a credentialed project to another host | Ask a workspace admin for the role |
 | `404` | The project does not exist, or the session belongs to someone else | |
 | `409 session_busy` | Another dbt command is running in this session | Wait for it or cancel it |
 | `409 session_not_ready` | The session is starting, or your schema grant is still being applied | Retry in a few seconds |
