@@ -65,7 +65,7 @@ The header shows the name, type and *USED BY n reference(s)*, with **Rotate valu
 
 ![The Used by tab of a secret, with references grouped by kind](/img/platform/admin/cp-secret-used-by.png)
 
-The list always has as many entries as the **Used by** count. It shows names only, never a value. You need the `secret:read` permission to see it.
+The list always has as many entries as the **Used by** count. It shows names only, never a value. You need the `secret:read` permission to see it. A catalog link needs the `catalog_registry:read` permission and an engine link needs `engine:read` (platform admins have both); without the permission the name is shown as plain text, not a link.
 
 ## Rotate a secret
 
@@ -79,7 +79,7 @@ Rotate when a credential changes, or on a schedule. Everything that references t
 
 ## Delete a secret
 
-Press **Delete** on the list or the secret page. A secret that is in use cannot be deleted: the **Used by** count must be zero. On a secret that is in use the button still opens: instead of the confirmation it shows **Can’t delete «name»** with the list of what still references it. Remove or change each of those references first (detach the secret from the connection, catalog or engine, or change or delete the [dbt project](../explore/dbt-studio/index.md#the-git-credential) that uses it as its git credential), then delete the secret. A **System** secret cannot be deleted here at all ([System secrets](#system-secrets)).
+Press **Delete** on the list or the secret page. A secret that is in use cannot be deleted: the **Used by** count must be zero. On a secret that is in use the button still opens: instead of the confirmation it shows **Can’t delete «name»** with the list of what still references it. Remove or change each of those references first (detach the secret from the connection, catalog or engine, or change or delete the [dbt project](../explore/dbt-studio/index.md#the-git-credential) that uses it as its git credential), then delete the secret. A **System** secret cannot be deleted here at all ([System secrets](#system-secrets)). If a delete is refused for that reason (409), the error message is shown as a notification and the **Can’t delete** box does not open; that box is only for a secret that is still in use.
 
 ![The Can't delete dialog listing what still uses the secret](/img/platform/admin/cp-secret-in-use.png)
 
