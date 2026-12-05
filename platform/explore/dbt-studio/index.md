@@ -151,6 +151,10 @@ A credential is a workspace secret of type `kubernetes.io/basic-auth` (a persona
 - For `ssh` repositories the server needs the host's keys in a `known_hosts` file that the **operator mounts**; Egret does not accept unknown hosts.
 - The repository host must not resolve to internal address space (`422 repo_host_blocked`), unless the operator has allow-listed it.
 
+![The project form with the Git secret picker locked, and the message that says which permission is missing](/img/platform/dbt-studio/git-secret-locked.png)
+
+![Saving a credentialed project at a different host is refused, and the message names secret:use](/img/platform/dbt-studio/git-host-change-forbidden.png)
+
 ### Changing a project stops running sessions
 
 Changing the **repository URL**, **branch**, **subdirectory** or **credential** stops every running session of the project, because each holds a clone of the old repository and the old credential. Sessions restart on next open. Deleting a project also stops its sessions and removes its working copies; see [Deleting a project](#deleting-a-project).
