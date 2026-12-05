@@ -143,6 +143,17 @@ A credential is a workspace secret of type `kubernetes.io/basic-auth` (a persona
 
 Changing the **repository URL**, **branch**, **subdirectory** or **credential** stops every running session of the project, because each holds a clone of the old repository and the old credential. Sessions restart on next open. Deleting a project also stops its sessions.
 
+Each session stopped this way is written to the audit log as `dbt_session:stop` with `reason` (`project_changed` or `project_deleted`), `changed` (which of the fields above changed; empty on delete), `session_id`, `project_id` and the session `state`. A stop you press yourself is audited as well, without a `reason`. Nothing in the entry carries the repository URL or the credential.
+
+### Changing the default branch
+
+Your working copy follows the project's **branch** the next time a session opens:
+
+- If the branch changed, Studio fetches the new one and checks it out. A local branch of that name is reused as it is (it is never reset); otherwise it is created from the remote one. Commits you made on another branch stay on that branch.
+- If the branch did not change, nothing moves: a feature branch you created stays checked out.
+- If tracked files have **uncommitted changes** (including staged ones), the switch is refused with `409 working_copy_dirty`, the session goes to `failed` with that reason, and your files are left exactly as they were. Commit or revert, then open the project again. Untracked files do not block the switch, but one that the new branch also contains makes git refuse the checkout (`422 git_failed`); move or delete it.
+- A working copy created before Studio recorded the branch is not switched.
+
 ## Your personal schema
 
 On your first session for a project, Egret grants you a schema named:
@@ -177,7 +188,7 @@ The personal schema is not a boundary beyond your own grants: if you already hav
 | `provisioning` | Waiting for the personal-schema grant to take effect |
 | `ready` | You can edit and run |
 | `stopping` / `stopped` | Being stopped, or stopped (idle, project changed, or you stopped it). Open the project to start again |
-| `failed` | Start failed; the error is shown. Restart the session |
+| `failed` | The start failed, or the project cannot be opened as configured (`working_copy_dirty`, `subdirectory_not_found`); the error is shown. Fix the cause and restart the session |
 
 The **idle reaper** stops a session after `dbt.idle_minutes` without activity. Files you saved stay in the working copy; unsaved editor buffers are kept in your browser's local storage.
 
@@ -241,7 +252,7 @@ If your browser loses the connection, reconnect with `?after=<last seq>`: the st
 
 ### Invocation history
 
-`GET .../session/invocations` lists your recent commands: command line, git commit, status (`queued`, `running`, `success`, `error`, `cancelled`), start and finish time, and the node counts. Open one for its per-node results. History is per user: you never see another developer's invocations (`404`).
+`GET .../session/invocations` lists your recent commands: command line, git commit, status (`queued`, `running`, `success`, `error`, `cancelled`), start and finish time, and the node counts. Open one for its per-node results. History is per user: you never see another developer's invocations (`404`). An invocation that ended in `error` shows a one-line `error` with the reason when there is one, for example `stopped: the engine token expired`; it is cut at the first line and 300 characters.
 
 ![Commands panel with command history](/img/platform/dbt-studio/commands.png)
 
@@ -297,6 +308,7 @@ The **Problems** tab lists each problem with its rule (for example `CP01`), a me
 
 - A **`.sqlfluff`** file in your project overrides Egret's defaults (dialect `trino`). The same holds for a `[tool.sqlfmt]` section in `pyproject.toml`.
 - The templater is always `jinja`, not `dbt`: Lint works without an engine token and does not compile the project. `ref`, `source`, `config`, `var` and `is_incremental` are understood; a project macro is not expanded, so a rule that depends on a macro's output may not fire.
+- A `.sqlfluff` that is not valid ini (no `[section]` header, a duplicate section or key, a line without `=`, not UTF-8 text, over 1 MiB) is refused up front as `400 lint_failed` with one line such as `invalid .sqlfluff: duplicate option dialect in [sqlfluff] (line 3)`. Format is not affected: it reads `pyproject.toml`.
 - The tool versions are pinned in the session image: `sqlfluff==4.6.0` and `sqlfmt==0.32.0`.
 
 **Limits**
@@ -344,6 +356,8 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `413 file_too_large` | The file or request body is over the size limit | Edit it outside Studio |
 | `422 protected_branch` | You tried to commit on the default branch | Create a branch and commit there |
 | `422 personal_schema_unsupported` | The engine is not Ranger-managed | Choose a Ranger engine |
+| `409 working_copy_dirty` | The project's branch changed but tracked files have uncommitted changes | Commit or revert, then open the project again. See [Changing the default branch](#changing-the-default-branch) |
+| `422 subdirectory_not_found` | The project's subdirectory is not in the repository (on the checked-out branch) | Fix the subdirectory in the project; the session is `failed` |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `501 not_implemented` | The route or the launcher is not available yet in this build | |
 | `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
