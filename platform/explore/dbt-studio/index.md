@@ -117,6 +117,7 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 - `dbt:read` alone does **not** let you open a session: every `/session/...` route needs `dbt:develop`.
 - Another user's session is invisible to you: asking for it answers `404`, not `403`.
 - Attaching a git credential also needs `secret:read` (see below).
+- The three `dbt:*` permissions are returned by `GET /api/me/workspaces` for your role, and the web app uses them to show the **dbt** sidebar entry and to open the project list (`dbt:read`) or Studio (`dbt:develop`). A role without them gets `403` from the dbt routes and no sidebar entry.
 
 ## Create a project
 
@@ -269,6 +270,14 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `501 not_implemented` | The route or the launcher is not available yet in this build | |
 
+## The Trino list-relations override
+
+Before each command, the session copies one small macro file, `egret_overrides.sql`, into the **first** `macro-paths` directory of your project (`macros` by default). It overrides `trino__list_relations_without_caching` so that dbt can list the relations of your personal schema under Ranger. It is a macro file in your project, not a dbt package, and Egret never edits `dbt_project.yml`.
+
+- The file is hidden: it is in `.git/info/exclude`, so it does not appear in `git status`, in a commit or in the diff, and the file tree and file API do not list it.
+- If your project already defines its own `trino__list_relations_without_caching`, your macro wins and the override is not installed.
+- If `macro-paths` points outside the project or at a symlink, Egret refuses to write the file.
+
 ## Limits and known issues
 
 - Only the **Trino** engine in JWT mode is supported; StarRocks is planned.
@@ -279,6 +288,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 - A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
 - `defer` and production state are not supported.
 - `subprocess` is for development; use `kubernetes` in production.
+- Known issue (fix in progress, platform PR #974): **Preview** and **Compile** in the Studio UI can answer `400` because the request sends both `sql` and `path`; the API accepts exactly one of them.
 
 ## Further reading
 
