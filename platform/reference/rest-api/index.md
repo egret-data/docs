@@ -137,7 +137,7 @@ described by their auth line here.
 | Control plane | [Catalog registry](rest-api/control-plane-catalog-registry) | 14 |
 | Control plane | [Egret warehouses](rest-api/control-plane-catalog) | 37 |
 | Control plane | [Storage connections](rest-api/control-plane-storage) | 7 |
-| Control plane | [Secrets](rest-api/control-plane-secrets) | 4 |
+| Control plane | [Secrets](rest-api/control-plane-secrets) | 5 |
 | Control plane | [Audit log](rest-api/control-plane-audit) | 1 |
 | Other | [control-plane-perm](rest-api/control-plane-perm) | 11 |
 <!-- api-index:end -->

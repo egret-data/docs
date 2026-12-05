@@ -8,7 +8,7 @@ description: REST endpoints in the control-plane-secrets group.
 
 Global named secrets (platform control plane).
 
-This page lists 4 endpoints (OpenAPI tag `control-plane-secrets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 5 endpoints (OpenAPI tag `control-plane-secrets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -16,6 +16,7 @@ This page lists 4 endpoints (OpenAPI tag `control-plane-secrets`). It is generat
 | POST | `/api/control-plane/secrets` | `create` | Create a secret |
 | PUT | `/api/control-plane/secrets/{id}` | `update` | Update a secret |
 | DELETE | `/api/control-plane/secrets/{id}` | `remove` | Delete a secret |
+| GET | `/api/control-plane/secrets/{id}/used-by` | `used_by` | List what references a secret |
 
 ## GET `/api/control-plane/secrets`
 
@@ -121,7 +122,7 @@ Update a secret
 | 401 | Not authenticated |
 | 403 | Missing secret:update permission |
 | 404 | No such secret |
-| 409 | The new name clashes with an existing secret, or the secret is managed by egret |
+| 409 | The new name clashes with an existing secret, or the secret is managed by egret (`code: secret_system_managed`) |
 | 500 | Internal error |
 
 ## DELETE `/api/control-plane/secrets/{id}`
@@ -146,6 +147,34 @@ Delete a secret
 | 401 | Not authenticated |
 | 403 | Missing secret:delete permission |
 | 404 | No such secret |
-| 409 | Secret is still referenced by one or more connections, or is managed by egret |
+| 409 | Secret is still referenced (by connections, catalogs, engines or dbt projects: `code: secret_in_use`), or is managed by egret (`code: secret_system_managed`) |
+| 500 | Internal error |
+
+## GET `/api/control-plane/secrets/{id}/used-by`
+
+Operation id: `used_by`. Auth: Session cookie. Forbidden (403): Missing secret:read permission.
+
+List what references a secret
+
+Every storage connection, query database, catalog, engine catalog attachment and dbt project that references the secret: `kind`, the object's `id` and a `name` to show. The list has as many entries as the secret's `used_by` count. Names only, never a value.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string (uuid) | yes | Secret id |
+
+**Response 200 (application/json)**: array of `SecretConsumer`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `kind` | ConsumerKind | yes | What kind of thing references a named secret. |
+| `id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | The secret's consumers, ordered by kind then name (empty when unused) |
+| 401 | Not authenticated |
+| 403 | Missing secret:read permission |
+| 404 | No such secret |
 | 500 | Internal error |
 
