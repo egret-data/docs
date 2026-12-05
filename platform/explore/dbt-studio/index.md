@@ -10,7 +10,7 @@ dbt Studio is a web IDE for dbt projects that live in git. You open a project in
 dbt Studio is being built in phases. This page documents what is merged on `main` and marks what is not yet available. Screenshots are placeholders until the live check on the demo stack.
 :::
 
-<!-- TODO(screenshot): dbt-studio/studio.png — Studio with a project open: file explorer, editor, Results tab. Capture during the P1c live check. -->
+![dbt Studio with a project open: file explorer, editor and Results tab](/img/platform/dbt-studio/studio.png)
 
 ## How it works
 
@@ -117,6 +117,7 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 - `dbt:read` alone does **not** let you open a session: every `/session/...` route needs `dbt:develop`.
 - Another user's session is invisible to you: asking for it answers `404`, not `403`.
 - Attaching a git credential also needs `secret:read` (see below).
+- `GET /api/me/workspaces` lists `dbt:read`, `dbt:develop` and `dbt:manage` among the `permissions` you hold in each workspace, like the other page permissions. The web app reads them to show the **dbt** sidebar entry and the project list (`dbt:read`), to open Studio (`dbt:develop`) and to offer creating or binding a project (`dbt:manage`). Studio opens according to your role; a role without them gets `403` from the dbt routes and no sidebar entry.
 
 ## Create a project
 
@@ -126,7 +127,7 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 4. Press **Test connection**. It does a dry-run clone with the credential and checks the engine.
 5. Save the project.
 
-<!-- TODO(screenshot): dbt-studio/project-form.png — The new-project form with Test connection result. -->
+![New dbt project form with the Test connection result](/img/platform/dbt-studio/project-form.png)
 
 ### The git credential
 
@@ -184,7 +185,7 @@ The **idle reaper** stops a session after `dbt.idle_minutes` without activity. F
 
 - **Files and git:** browse and edit files, see M/A/D/? flags, pull, commit, push, create and switch branches, revert, discard. Commits on the project's default branch are refused (`422 protected_branch`); create a branch first.
 
-<!-- TODO(screenshot): dbt-studio/git-changes.png -->
+![Git changes list and side-by-side diff](/img/platform/dbt-studio/git-changes.png)
 
 ### Preview and compile
 
@@ -202,7 +203,7 @@ The **idle reaper** stops a session after `dbt.idle_minutes` without activity. F
 - Preview and compile are **audited** but do **not** appear in the invocation history below.
 - A SQL or Jinja error answers `400 preview_failed` or `400 compile_failed` with dbt's message.
 
-<!-- TODO(screenshot): dbt-studio/preview.png — Results tab with rows and the compiled SQL. -->
+![Preview results with rows](/img/platform/dbt-studio/preview.png)
 
 ### Run dbt commands
 
@@ -242,13 +243,13 @@ If your browser loses the connection, reconnect with `?after=<last seq>`: the st
 
 `GET .../session/invocations` lists your recent commands: command line, git commit, status (`queued`, `running`, `success`, `error`, `cancelled`), start and finish time, and the node counts. Open one for its per-node results. History is per user: you never see another developer's invocations (`404`).
 
-<!-- TODO(screenshot): dbt-studio/commands.png — Commands panel with a running build and live logs. -->
+![Commands panel with command history](/img/platform/dbt-studio/commands.png)
 
 ### Lineage
 
 After a successful `parse`, `compile` or `build`, the lineage view shows the project's models, sources, seeds and snapshots as a graph (`GET .../session/lineage?select=...`): each node has its type, file and materialization; each edge points from an upstream node to the node that uses it. Narrow the graph with a `select` expression such as `2+orders+2` (two levels up and down). Click a node to open its file. Run `dbt parse` first if the graph is empty (`404 manifest_not_found`).
 
-<!-- TODO(screenshot): dbt-studio/lineage.png -->
+![Lineage graph of the selected model](/img/platform/dbt-studio/lineage.png)
 
 ## Errors
 
@@ -268,6 +269,40 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 personal_schema_unsupported` | The engine is not Ranger-managed | Choose a Ranger engine |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `501 not_implemented` | The route or the launcher is not available yet in this build | |
+
+## The Trino list-relations override
+
+Before **every** dbt command (preview, compile and each command run), the session copies one small macro file, `egret_overrides.sql`, into the **first** `macro-paths` directory of your project (`macros` by default). It overrides `trino__list_relations_without_caching` so that dbt can list the relations of your personal schema under Ranger. It is a macro file in your project, not a dbt package, and Egret never edits `dbt_project.yml`.
+
+The first line of the file is a marker, and the file is rewritten from Egret's copy each time:
+
+```
+{# egret-managed: runtime override, regenerated before each dbt run; do not edit #}
+```
+
+- **Hidden and never committed.** The path is in `.git/info/exclude`, so it does not appear in `git status`, in a commit or in the diff. The Studio file tree and the file API do not list it, and reading or writing its path answers `400 invalid_path`. Only that one file is hidden: an `egret_overrides.sql` in any other place stays visible.
+- **Edits are overwritten.** If you change the managed file on disk, the next run replaces it. To customise the macro, define it in your own file (see below).
+- **Older sessions.** A copy that earlier builds placed in `dbt_packages/egret_overrides` is removed; dbt never used it.
+
+### Which `macro-paths` forms are read
+
+Egret reads `dbt_project.yml` as YAML and takes the first usable entry.
+
+| `macro-paths` in `dbt_project.yml` | Where the file goes |
+|---|---|
+| Absent | `macros/` |
+| A list, block or flow style, with quotes or comments | The first entry |
+| A single string | That path |
+| Entries with Jinja (`{{ ... }}`, `{% ... %}`), an absolute path, a `..` segment or a non-string | Those entries are skipped and a warning is logged |
+| Nothing usable left, or `dbt_project.yml` is not plain YAML (for example an unquoted `{{ env_var(...) }}`) or unreadable | `macros/`, with a warning |
+
+### When the override is not installed
+
+Egret skips the file and writes a warning to the session log (the run itself still goes ahead) when:
+
+- **Your project defines the macro.** Any `.sql` file under any of your `macro-paths` that contains `macro trino__list_relations_without_caching(` counts; your macro wins. The managed file itself is ignored in this check.
+- **`egret_overrides.sql` is yours.** A file of that name in the target directory that does not start with the marker line is treated as your own and is never overwritten. Rename it, or delete it, to get the Egret override.
+- **The target is unsafe.** The first macro directory is a symlink or resolves outside the project, or `egret_overrides.sql` is a symlink or a directory.
 
 ## Limits and known issues
 
