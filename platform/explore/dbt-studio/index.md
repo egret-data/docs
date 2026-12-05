@@ -142,6 +142,7 @@ A credential is a workspace secret of type `kubernetes.io/basic-auth` (a persona
 
 - To attach or change one you need `secret:read` as well as `dbt:manage`. This stops `dbt:manage` alone from pointing any workspace secret at a host you run. Moving a credentialed project to a different repository URL needs `secret:read` too.
 - A developer sees the credential's **name** in the picker, never its value.
+- A credential that a dbt project uses **cannot be deleted** (the secret's **Used by** count includes the project). Change the project's credential or delete the project first.
 - Use a token or deploy key limited to **one repository**, with the least rights you need (read, plus push to branches if people will push).
 - For `ssh` repositories the server needs the host's keys in a `known_hosts` file that the **operator mounts**; Egret does not accept unknown hosts.
 - The repository host must not resolve to internal address space (`422 repo_host_blocked`), unless the operator has allow-listed it.
@@ -158,6 +159,7 @@ A project with `dbt:manage` is deleted from **Project settings → Delete projec
 
 - **Every user's working copy is deleted with the project**, including uncommitted changes and commits that were not pushed. Push what you want to keep before the project is deleted.
 - The sessions are stopped first, then the working copies are removed: the PVCs with `kubernetes`, the directories under `dbt.data_dir` with `subprocess`. Egret removes only what it created for exactly this project; other projects, other workspaces and anything it did not create are left alone.
+- **Personal-schema grants are taken back.** Every developer who had a session in the project loses the [personal-schema grant](#your-personal-schema) on the development catalog, unless they still have a live session (`starting`, `provisioning`, `ready` or `stopping`) on the **same engine and development catalog**, in any project and any workspace. The grant belongs to the user, the engine and the catalog, not to a project. Egret only takes back a grant of the exact shape it creates: one explicit allow of `read`, `write`, `create` and `manage` on that schema, for that one user alone, with no exclusions. Deny rules, other users' grants, a grant shared by several people and a hand-written grant with other actions (for example one that also has `browse`) all stay. A grant written by hand with exactly that shape cannot be told apart from Egret's, so it is removed too. The next session start grants it again. A revoke that fails does not block the delete; the audit entry `dbt_project:delete` carries `grants_revoked` and `grants_failed` (counts). Deleting a catalog needs no revoke: its policy is rebuilt as part of the deletion.
 - A clean-up that fails (storage unavailable, say) **does not block the delete**. The audit entry `dbt_project:delete` carries `volumes_removed` and `volumes_failed` (counts, no paths), and the orphan clean-up below retries.
 - **Orphan clean-up:** about every 10 minutes each Egret replica removes working copies whose project no longer exists (a failed clean-up, a delete made by an older version, a deleted workspace). It never touches the working copy of a project that exists. With `kubernetes` it removes only PVCs labelled with this installation's `dbt.instance_id`, so a PVC of another installation or an older unlabelled one is left alone (see [Storage and clean-up](#storage-and-clean-up)). An explicit project delete removes the project's claims whichever label they carry. Each project cleaned is audited as `dbt_project:volumes_reaped` (actor `system`) with the same counts.
 
@@ -202,6 +204,10 @@ The grant is `write`, `create` and `manage` on that schema in the project's deve
 | `write` | Insert and delete rows |
 | `create` | Create tables and views |
 | `manage` | Drop and rename relations, which dbt does on every rebuild. It also lets you **grant** access to your schema to other people. |
+
+An existing grant is not rebuilt: a later start finds it and does not recompile the engine's policy again. "Existing" means the exact grant Egret makes; a hand-written grant of another shape does not count, and the start creates its own.
+
+Egret audits the grant as `dbt_personal_schema:grant` (with `user_id`, `engine_id`, `catalog` and `schema`) and its removal when a project is deleted as `dbt_personal_schema:revoke` (same fields, actor `system`).
 
 While the Ranger plugin applies the grant, the session reports `provisioning` and session routes answer `409 session_not_ready`. The wait is bounded by `dbt.policy_wait_secs`.
 

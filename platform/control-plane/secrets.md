@@ -29,7 +29,7 @@ A secret egret manages carries a **System** badge next to its name, in the list 
 | **Name** | The secret name, with its keys underneath (for example `password`, `username`). Select it to open the secret. |
 | **Type** | The secret type, for example `Opaque` or `kubernetes.io/basic-auth`. |
 | **Description** | Free text, or a dash. |
-| **Used by** | How many connections reference it. |
+| **Used by** | How many things reference it: storage connections, databases, catalogs, engine attachments and dbt projects that use it as their git credential. |
 | **Created** | The creation date. |
 
 ## Add a secret
@@ -75,7 +75,7 @@ Rotate when a credential changes, or on a schedule. Everything that references t
 
 ## Delete a secret
 
-Press **Delete** on the list or the secret page. A secret that is in use cannot be deleted: the **Used by** count must be zero. Detach it from every connection first. A **System** secret cannot be deleted here at all ([System secrets](#system-secrets)).
+Press **Delete** on the list or the secret page. A secret that is in use cannot be deleted: the **Used by** count must be zero. Detach it from every connection first, and change or delete every [dbt project](../explore/dbt-studio/index.md#the-git-credential) that uses it as its git credential. The refusal says *secret is in use by N connection(s)*; the count includes dbt projects, but the **Used by** tab below lists only storage connections, so look in the dbt project settings to find the project. A **System** secret cannot be deleted here at all ([System secrets](#system-secrets)).
 
 :::warning
 A secret is a platform-wide object. Rotating it changes the credential for every connection that references it.
