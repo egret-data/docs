@@ -60,7 +60,8 @@ dbt:
 | Helm value | Config key | Default | Meaning |
 |---|---|---|---|
 | `dbt.launcher` | `dbt.launcher` | `none` | `kubernetes` turns it on. Also enable the `dbt` workspace feature. |
-| `dbt.pod.namespace` | `dbt.pod.namespace` | `egret-dbt` | Namespace of the pods, PVCs and per-session Secrets. Chart-managed. |
+| `dbt.pod.namespace` | `dbt.pod.namespace` | `egret-dbt` | Namespace of the pods, PVCs and per-session Secrets. Chart-managed. Use it for this installation's dbt sessions only. |
+| `dbt.instanceId` | `dbt.instance_id` | `<release>-<namespace>` | Names this installation on the working-copy PVCs it creates (label `egret.io/dbt-instance`). The orphan clean-up removes only PVCs that carry it. Keep it stable. |
 | `dbt.pod.image` | `dbt.pod.image` | chart default | Session image. Required by the config when you do not use the chart. |
 | `dbt.pod.imagePullPolicy` | `dbt.pod.image_pull_policy` | `IfNotPresent` | `Always`, `IfNotPresent` or `Never`. |
 | `dbt.pod.imagePullSecret` | `dbt.pod.pull_secret` | none | Existing `dockerconfigjson` Secret in the dbt namespace. |
@@ -96,7 +97,12 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 ### Storage and clean-up
 
 - Stopping or reaping a session deletes the pod and its Secret but **keeps the PVC**, so uncommitted files survive.
-- Egret never deletes a PVC. To reclaim space, delete the PVCs labelled `app=egret-dbt`, or use a StorageClass with `reclaimPolicy: Delete`.
+- Egret deletes a PVC only when its **project is deleted** (and by the orphan clean-up, see [Deleting a project](#deleting-a-project)). Claims created before this change carry no project label; Egret still recognises them from their annotated volume key and name. A claim it cannot prove it created (not labelled `app=egret-dbt,managed-by=egret`, or whose name is not the hash of its key) is never deleted. To reclaim space for a project that still exists, delete its PVCs yourself.
+- The Role `egret-dbt-pod-manager` in the dbt namespace therefore has **`list` and `delete`** on `persistentvolumeclaims` as well as `get` and `create`. Kubernetes cannot limit a verb to labelled objects, so keep the dbt namespace dedicated to dbt sessions (the chart-managed `egret-dbt` is). The RBAC therefore still needs a namespace of its own for dbt: the Role covers every claim in it.
+- **Several installations in one dbt namespace:** each PVC an installation creates is labelled `egret.io/dbt-instance=<dbt.instance_id>`, and the orphan clean-up removes only claims that carry **its own** id. Give every installation a different `dbt.instanceId` (the chart default `<release>-<namespace>` already differs when the release or namespace differs; outside the chart the default is `default`, so set it yourself) and one installation, or a database restored from a backup, cannot clean up another's working copies. Egret refuses to start with `launcher = "kubernetes"` and an empty `dbt.instance_id`. A value that is not a valid Kubernetes label value is stored as a hash.
+- **Changing `dbt.instance_id`** after PVCs exist leaves the old claims unlabelled for the new id: the orphan clean-up no longer removes them. They are removed only when their project is deleted (or by you).
+- **Older claims** created before the label existed are likewise never removed by the orphan clean-up, only by a project delete or by you.
+- A claim that is already terminating (waiting on a finalizer) is neither deleted again nor counted again.
 - The Egret service account may also be able to manage PVCs in the engine namespace (`egret-engines`). That comes from the older `egret-engine-provisioner` Role, which exists for engine pods; it is not part of the dbt Role. The dbt Role covers only the `egret-dbt` namespace.
 
 ### Restarts and replicas
@@ -142,7 +148,18 @@ A credential is a workspace secret of type `kubernetes.io/basic-auth` (a persona
 
 ### Changing a project stops running sessions
 
-Changing the **repository URL**, **branch**, **subdirectory** or **credential** stops every running session of the project, because each holds a clone of the old repository and the old credential. Sessions restart on next open. Deleting a project also stops its sessions.
+Changing the **repository URL**, **branch**, **subdirectory** or **credential** stops every running session of the project, because each holds a clone of the old repository and the old credential. Sessions restart on next open. Deleting a project also stops its sessions and removes its working copies; see [Deleting a project](#deleting-a-project).
+
+### Deleting a project
+
+A project with `dbt:manage` is deleted from **Project settings → Delete project**. The box asks you to type the project's name and warns that the delete cannot be undone.
+
+![Delete project confirmation](/img/platform/dbt-studio/delete-project.png)
+
+- **Every user's working copy is deleted with the project**, including uncommitted changes and commits that were not pushed. Push what you want to keep before the project is deleted.
+- The sessions are stopped first, then the working copies are removed: the PVCs with `kubernetes`, the directories under `dbt.data_dir` with `subprocess`. Egret removes only what it created for exactly this project; other projects, other workspaces and anything it did not create are left alone.
+- A clean-up that fails (storage unavailable, say) **does not block the delete**. The audit entry `dbt_project:delete` carries `volumes_removed` and `volumes_failed` (counts, no paths), and the orphan clean-up below retries.
+- **Orphan clean-up:** about every 10 minutes each Egret replica removes working copies whose project no longer exists (a failed clean-up, a delete made by an older version, a deleted workspace). It never touches the working copy of a project that exists. With `kubernetes` it removes only PVCs labelled with this installation's `dbt.instance_id`, so a PVC of another installation or an older unlabelled one is left alone (see [Storage and clean-up](#storage-and-clean-up)). An explicit project delete removes the project's claims whichever label they carry. Each project cleaned is audited as `dbt_project:volumes_reaped` (actor `system`) with the same counts.
 
 Each session stopped this way is written to the audit log as `dbt_session:stop` with `reason` (`project_changed` or `project_deleted`), `changed` (which of the fields above changed; empty on delete), `session_id`, `project_id` and the session `state`. A stop you press yourself is audited as well, without a `reason`. Nothing in the entry carries the repository URL or the credential.
 
