@@ -103,6 +103,7 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 - **Changing `dbt.instance_id`** after PVCs exist leaves the old claims unlabelled for the new id: the orphan clean-up no longer removes them. They are removed only when their project is deleted (or by you).
 - **Older claims** created before the label existed are likewise never removed by the orphan clean-up, only by a project delete or by you.
 - A claim that is already terminating (waiting on a finalizer) is neither deleted again nor counted again.
+- The Egret service account may also be able to manage PVCs in the engine namespace (`egret-engines`). That comes from the older `egret-engine-provisioner` Role, which exists for engine pods; it is not part of the dbt Role. The dbt Role covers only the `egret-dbt` namespace.
 
 ### Restarts and replicas
 
@@ -160,6 +161,30 @@ A project with `dbt:manage` is deleted from **Project settings → Delete projec
 - A clean-up that fails (storage unavailable, say) **does not block the delete**. The audit entry `dbt_project:delete` carries `volumes_removed` and `volumes_failed` (counts, no paths), and the orphan clean-up below retries.
 - **Orphan clean-up:** about every 10 minutes each Egret replica removes working copies whose project no longer exists (a failed clean-up, a delete made by an older version, a deleted workspace). It never touches the working copy of a project that exists. With `kubernetes` it removes only PVCs labelled with this installation's `dbt.instance_id`, so a PVC of another installation or an older unlabelled one is left alone (see [Storage and clean-up](#storage-and-clean-up)). An explicit project delete removes the project's claims whichever label they carry. Each project cleaned is audited as `dbt_project:volumes_reaped` (actor `system`) with the same counts.
 
+Each session stopped this way is written to the audit log as `dbt_session:stop` with `reason` (`project_changed` or `project_deleted`), `changed` (which of the fields above changed; empty on delete), `session_id`, `project_id` and the session `state`. A stop you press yourself is audited as well, without a `reason`. Nothing in the entry carries the repository URL or the credential.
+
+### Changing the default branch
+
+Your working copy follows the project's **branch** the next time a session opens:
+
+- If the branch changed, Studio fetches the new one and checks it out. A local branch of that name is reused as it is (it is never reset); otherwise it is created from the remote one. Commits you made on another branch stay on that branch.
+- If the branch did not change, nothing moves: a feature branch you created stays checked out.
+- If the checkout would **lose your work**, Studio does not switch: tracked files with uncommitted changes (including staged ones and deletions), or untracked files that the new branch also contains, stay exactly as they are. The session still opens as `ready`, on the **old** branch, and reports a `warning` that starts with `default_branch_pending:`. It names up to five of the files (paths relative to the repository, never absolute paths or URLs) and `+N more` for the rest. Studio shows it as a banner with a **Restart session** button.
+
+  ![Session ready with the default-branch-pending banner](/img/platform/dbt-studio/session-default-branch-pending.png)
+
+  Commit or discard those files in **Git changes**, then restart the session: the next open checks the new branch out and the warning is gone. Every open before that repeats the warning. The warning is held by the Egret process serving the session; if another replica takes the session over it is worked out again on the first call, so it comes back while the files are still in the way. After you commit or discard, it stays on the banner until you restart.
+- Untracked files that the new branch does **not** contain, and files you commit on another branch, never block the switch. Files that `.gitignore` ignores are not checked: if the new branch tracks a file of the same name, the checkout replaces your ignored copy.
+- If the branch **does not exist on the remote** (a first clone or a later fetch), the session goes to `failed` with `422 default_branch_not_found`. Correct the **Default branch** in the project settings and start again; nothing in the working copy is touched.
+
+  ![The default-branch-not-found screen](/img/platform/dbt-studio/session-default-branch-not-found.png)
+
+- If the project's **Subdirectory** is not in the repository on the checked-out branch, the session also goes to `failed`, with `422 subdirectory_not_found`. Users with `dbt:manage` get an **Open project settings** link; others are told to ask someone who has that permission.
+
+  ![The subdirectory-not-found screen](/img/platform/dbt-studio/session-subdirectory-not-found.png)
+
+- A working copy created before Studio recorded the branch is not switched.
+
 ## Your personal schema
 
 On your first session for a project, Egret grants you a schema named:
@@ -194,7 +219,7 @@ The personal schema is not a boundary beyond your own grants: if you already hav
 | `provisioning` | Waiting for the personal-schema grant to take effect |
 | `ready` | You can edit and run |
 | `stopping` / `stopped` | Being stopped, or stopped (idle, project changed, or you stopped it). Open the project to start again |
-| `failed` | Start failed; the error is shown. Restart the session |
+| `failed` | The start failed, or the project cannot be opened as configured (`default_branch_not_found`, `subdirectory_not_found`); the error is shown. Fix the cause and restart the session |
 
 The **idle reaper** stops a session after `dbt.idle_minutes` without activity. Files you saved stay in the working copy; unsaved editor buffers are kept in your browser's local storage.
 
@@ -258,9 +283,13 @@ If your browser loses the connection, reconnect with `?after=<last seq>`: the st
 
 ### Invocation history
 
-`GET .../session/invocations` lists your recent commands: command line, git commit, status (`queued`, `running`, `success`, `error`, `cancelled`), start and finish time, and the node counts. Open one for its per-node results. History is per user: you never see another developer's invocations (`404`).
+`GET .../session/invocations` lists your recent commands: command line, git commit, status (`queued`, `running`, `success`, `error`, `cancelled`), start and finish time, and the node counts. Open one for its per-node results. History is per user: you never see another developer's invocations (`404`). An invocation that ended in `error` shows a one-line `error` with the reason when there is one, for example `stopped: the engine token expired`; it is cut at the first line and 300 characters.
 
 ![Commands panel with command history](/img/platform/dbt-studio/commands.png)
+
+A command that Egret stopped shows its reason in red under the status, for example when the engine token expired (`dbt.engine_token_ttl_s`). Open the command for its log.
+
+![A command stopped because the engine token expired](/img/platform/dbt-studio/commands-token-expired.png)
 
 ### Autocomplete and go to definition
 
@@ -314,6 +343,7 @@ The **Problems** tab lists each problem with its rule (for example `CP01`), a me
 
 - A **`.sqlfluff`** file in your project overrides Egret's defaults (dialect `trino`). The same holds for a `[tool.sqlfmt]` section in `pyproject.toml`.
 - The templater is always `jinja`, not `dbt`: Lint works without an engine token and does not compile the project. `ref`, `source`, `config`, `var` and `is_incremental` are understood; a project macro is not expanded, so a rule that depends on a macro's output may not fire.
+- A `.sqlfluff` that is not valid ini (no `[section]` header, a duplicate section or key, a line without `=`, not UTF-8 text, over 1 MiB) is refused up front as `400 lint_failed` with one line such as `invalid .sqlfluff: duplicate option dialect in [sqlfluff] (line 3)`. The check follows how sqlfluff reads the file: `=` is the only delimiter (`dialect: trino` is refused), keys keep their case (`Dialect` and `dialect` are two keys), `%` is plain text, and a UTF-8 byte-order mark is accepted. An unknown dialect is reported as `invalid .sqlfluff: unknown dialect`. Format is not affected: it reads `pyproject.toml`.
 - The tool versions are pinned in the session image: `sqlfluff==4.6.0` and `sqlfmt==0.32.0`.
 
 **Limits**
@@ -361,6 +391,8 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `413 file_too_large` | The file or request body is over the size limit | Edit it outside Studio |
 | `422 protected_branch` | You tried to commit on the default branch | Create a branch and commit there |
 | `422 personal_schema_unsupported` | The engine is not Ranger-managed | Choose a Ranger engine |
+| `422 default_branch_not_found` | The project's default branch is not on the remote (first clone or fetch) | Fix the Default branch in the project; the session is `failed`. See [Changing the default branch](#changing-the-default-branch) |
+| `422 subdirectory_not_found` | The project's subdirectory is not in the repository (on the checked-out branch) | Fix the subdirectory in the project; the session is `failed` |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `501 not_implemented` | The route or the launcher is not available yet in this build | |
 | `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
