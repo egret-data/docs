@@ -295,6 +295,7 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | Session start timeout. |
 | `policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | Wait for the Ranger plugin to apply the personal-schema grant. |
 | `engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token of one dbt command; a longer command is stopped. 1 to 14400. |
+| `instance_id` | `EGRET_DBT__INSTANCE_ID` | `default` | `kubernetes`: names this installation on the working-copy PVCs (label `egret.io/dbt-instance`); the orphan clean-up removes only PVCs with its own id. Required (1 to 253 characters). Keep it stable; Helm sets `<release>-<namespace>`. |
 | `allow_dev_provisioner` | `EGRET_DBT__ALLOW_DEV_PROVISIONER` | `false` | Development only: skip the personal-schema grant. |
 
 `launcher = "kubernetes"` also reads `dbt.pod` (`EGRET_DBT__POD__<KEY>`); see [Run on Kubernetes](../explore/dbt-studio/index.md#run-on-kubernetes) for the Helm values.
@@ -308,7 +309,7 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `pod.cpu_request`, `pod.mem_request` | `EGRET_DBT__POD__CPU_REQUEST`, `..._MEM_REQUEST` | `250m`, `512Mi` | Kubernetes quantities. |
 | `pod.cpu_limit`, `pod.mem_limit` | `EGRET_DBT__POD__CPU_LIMIT`, `..._MEM_LIMIT` | `2`, `2Gi` | Kubernetes quantities. A request above its limit is refused when Egret starts. |
 | `pod.storage_class` | `EGRET_DBT__POD__STORAGE_CLASS` | unset | StorageClass of the working-copy PVC (cluster default when unset). |
-| `pod.pvc_size` | `EGRET_DBT__POD__PVC_SIZE` | `5Gi` | Size of each working-copy PVC. Kept when the pod stops. |
+| `pod.pvc_size` | `EGRET_DBT__POD__PVC_SIZE` | `5Gi` | Size of each working-copy PVC. Kept when the pod stops; deleted with its project. |
 | `pod.known_hosts_configmap` | `EGRET_DBT__POD__KNOWN_HOSTS_CONFIGMAP` | unset | ConfigMap with a `known_hosts` key, for ssh git remotes. |
 
 ## apps
