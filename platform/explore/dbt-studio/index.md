@@ -245,6 +245,83 @@ If your browser loses the connection, reconnect with `?after=<last seq>`: the st
 
 ![Commands panel with command history](/img/platform/dbt-studio/commands.png)
 
+### Autocomplete and go to definition
+
+Studio reads the project's `manifest.json` (written by `dbt parse`, `compile` or `build`) and offers suggestions from it. Run a command once if the list is empty.
+
+- Inside `ref('…')`: the models, seeds and snapshots of the project.
+- Inside `source('…', '…')`: the source names, then the tables of that source.
+- Macros: the macros of the project and of the installed packages.
+- Columns: the columns of the nodes the current file uses, with their data type and description when the project documents them.
+
+![Suggestions for a model name inside ref()](/img/platform/dbt-studio/autocomplete-ref.png)
+
+![Suggestions for the tables of a source](/img/platform/dbt-studio/autocomplete-source.png)
+
+![Suggestions for macros](/img/platform/dbt-studio/autocomplete-macro.png)
+
+![Suggestions for the columns of the models a file uses](/img/platform/dbt-studio/autocomplete-columns.png)
+
+Put the cursor on a `ref`, `source` or macro and press **F12**, or **Ctrl/Cmd+click** it, to open the file that defines it. A node that has no file in the repository (for example a source with no model file) shows a notice instead.
+
+![The notice shown when a node has no file to open](/img/platform/dbt-studio/go-to-definition.png)
+
+### Preview of CSV and Markdown files
+
+- A `.csv` file (a seed) opens as a table: the header and the **first 200 rows**, up to **100 columns**. Studio says when rows or columns were left out. It reads only what the first screen needs, so a large seed opens fast.
+- A `.md` file opens as a rendered preview. Raw HTML is shown as text and never run, and a link works only if it is `http`, `https`, `mailto` or an in-page anchor; any other link is shown as plain text.
+
+![A seed shown as a table](/img/platform/dbt-studio/csv-preview.png)
+
+![A Markdown file rendered as a preview](/img/platform/dbt-studio/markdown-preview.png)
+
+### Lint, Format and Fix
+
+Three buttons in the toolbar work on the open `.sql` file, **including unsaved edits**. They run on the session pod with `sqlfluff` and `sqlfmt`, they need a ready session (`dbt:develop`), and they never write to your files: the result comes back to the editor.
+
+| Button | What it does |
+|---|---|
+| **Lint** | Checks the file against the style rules and fills the **Problems** tab; each problem is also underlined in the editor |
+| **Fix** | Applies the automatic fixes and puts the result in the editor. Run Lint again to see what is left |
+| **Format** | Formats the file with `sqlfmt`. **Shift+Alt+F** does the same |
+
+Fix and Format change the editor text like a typing action: **Ctrl/Cmd+Z** undoes them. The tick box **Lint on save** runs Lint after each save of a `.sql` file. It is off by default and is remembered per user in your browser.
+
+![The Format button and the editor](/img/platform/dbt-studio/format.png)
+
+The **Problems** tab lists each problem with its rule (for example `CP01`), a message and `line:column`. Click a row to jump to that place. When you keep typing, the underlines and the list are cleared so they never point at the wrong line.
+
+![The Problems tab with three style problems](/img/platform/dbt-studio/lint-problems.png)
+
+**Rules and configuration**
+
+- A **`.sqlfluff`** file in your project overrides Egret's defaults (dialect `trino`). The same holds for a `[tool.sqlfmt]` section in `pyproject.toml`.
+- The templater is always `jinja`, not `dbt`: Lint works without an engine token and does not compile the project. `ref`, `source`, `config`, `var` and `is_incremental` are understood; a project macro is not expanded, so a rule that depends on a macro's output may not fire.
+- The tool versions are pinned in the session image: `sqlfluff==4.6.0` and `sqlfmt==0.32.0`.
+
+**Limits**
+
+| Limit | Value |
+|---|---|
+| Size of the SQL | **1 MiB**; more answers `413 file_too_large` |
+| Time per run | **30 s**, set by `EGRET_DBT_LINT_TIMEOUT` on the session image; a run over it is stopped and answers `400 lint_failed` |
+| Runs at once | **2** per session, Lint, Fix and Format together |
+| Wait for a free slot | **5 s**, set by `EGRET_DBT_LINT_WAIT`; then `409 session_busy` |
+
+Both variables are read by the session server in the dbt image.
+
+**Errors**
+
+| Code | Meaning | What to do |
+|---|---|---|
+| `400 lint_failed` | The tool could not lint the file: broken Jinja, an unknown dialect in your `.sqlfluff`, a timeout. The message is one line from the tool, without paths | Fix the file or the config |
+| `400 format_failed` | `sqlfmt` could not format the file (for example an unterminated `{{`) | Fix the file |
+| `409 session_busy` | Two lint or format runs are already in progress | Wait a moment and try again |
+| `409 session_not_ready` | The session is starting | Wait until the status bar says **Session ready** |
+| `501 not_implemented` | The server has `dbt.launcher = none`, so there is no session to run the tools | Ask the operator to set a launcher |
+
+Routes: `POST .../session/lint` (`path`, optional `sql`, optional `fix`) and `POST .../session/format` (`path`, optional `sql`). Without `sql` the saved file is read. Only `.sql` files are accepted. Both are **audited** as `dbt.lint` and `dbt.format` with the path and the size of the SQL, never the SQL itself. They do not appear in the invocation history.
+
 ### Lineage
 
 After a successful `parse`, `compile` or `build`, the lineage view shows the project's models, sources, seeds and snapshots as a graph (`GET .../session/lineage?select=...`): each node has its type, file and materialization; each edge points from an upstream node to the node that uses it. Narrow the graph with a `select` expression such as `2+orders+2` (two levels up and down). Click a node to open its file. Run `dbt parse` first if the graph is empty (`404 manifest_not_found`).
@@ -269,6 +346,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 personal_schema_unsupported` | The engine is not Ranger-managed | Choose a Ranger engine |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `501 not_implemented` | The route or the launcher is not available yet in this build | |
+| `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
 
 ## The Trino list-relations override
 
