@@ -126,7 +126,7 @@ described by their auth line here.
 | Explore (BI) | [Data Apps](rest-api/apps) | 19 |
 | Data API | [Data API management](rest-api/data-api) | 29 |
 | Data API | [Data API serving](rest-api/data-api-serving) | 3 |
-| Workflows | [Workflows](rest-api/workflow) | 117 |
+| Workflows | [Workflows](rest-api/workflow) | 118 |
 | Data governance | [Permission model](rest-api/perm) | 43 |
 | Data governance | [Policy administration](rest-api/policy-admin) | 16 |
 | Data governance | [Ranger-compatible policy service](rest-api/ranger) | 6 |
@@ -140,5 +140,5 @@ described by their auth line here.
 | Control plane | [Secrets](rest-api/control-plane-secrets) | 5 |
 | Control plane | [Audit log](rest-api/control-plane-audit) | 1 |
 | Other | [control-plane-perm](rest-api/control-plane-perm) | 11 |
-| Other | [dbt](rest-api/dbt) | 56 |
+| Other | [dbt](rest-api/dbt) | 58 |
 <!-- api-index:end -->

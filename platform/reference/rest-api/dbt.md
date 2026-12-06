@@ -8,11 +8,13 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 56 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 58 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
 | GET | `/api/ws/{workspace}/dbt/git-secrets` | `list_git_secrets` | List git credentials a project can use |
+| POST | `/api/ws/{workspace}/dbt/git-secrets` | `create_git_secret` | Create a git credential |
+| DELETE | `/api/ws/{workspace}/dbt/git-secrets/{id}` | `delete_git_secret` | Delete a git credential |
 | GET | `/api/ws/{workspace}/dbt/projects` | `list_projects` | List dbt projects |
 | POST | `/api/ws/{workspace}/dbt/projects` | `create_project` | Create dbt project |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}` | `get_project` | Get dbt project |
@@ -75,7 +77,7 @@ Operation id: `list_git_secrets`. Auth: Session cookie. Forbidden (403): Missing
 
 List git credentials a project can use
 
-Workspace secrets of type basic-auth (token) or ssh-auth (deploy key): id, name and kind only, never a value. Needs dbt:develop (not secret:read) so the editor can show a picker; attaching one to a project still needs secret:read.
+Workspace secrets of type basic-auth (token) or ssh-auth (deploy key): id, name and kind only, never a value. Needs dbt:develop (not secret:use) so the editor can show a picker; attaching one to a project needs secret:use in this workspace (or the Platform secret:read).
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -94,6 +96,67 @@ Workspace secrets of type basic-auth (token) or ssh-auth (deploy key): id, name 
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:develop, or the dbt module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/git-secrets`
+
+Operation id: `create_git_secret`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace; `code: git_secret_bind_forbidden` when only the bind right is missing.
+
+Create a git credential
+
+Seals a token (username + personal access token) or an ssh deploy key as a workspace secret a project can then use. The value is write-only: no response, list or audit line carries it. Needs dbt:manage and the bind right (secret:use in this workspace, or the Platform secret:read).
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `DbtCreateGitSecretRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Unique among the workspace's secrets. |
+| `kind` | string | yes | `token` (username + personal access token) or `deploy_key` (ssh private key). |
+| `username` | string, nullable | no | Required for `token`; ignored for `deploy_key`. |
+| `value` | string | yes | The token, or the private key. |
+
+**Response 201 (application/json)**: `DbtGitSecretDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `kind` | string | yes | `token` (basic-auth: username + PAT) or `deploy_key` (ssh-auth). |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 400 | Invalid field (unknown kind, missing username or value, bad name) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace; `code: git_secret_bind_forbidden` when only the bind right is missing |
+| 409 | A secret with this name exists (`code: secret_name_taken`) |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/git-secrets/{id}`
+
+Operation id: `delete_git_secret`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace; `code: git_secret_bind_forbidden` when only the bind right is missing.
+
+Delete a git credential
+
+Only a git credential of this workspace; anything else is 404. Blocked while a project uses it.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Secret id |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Done |
+| 401 | Not authenticated |
+| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace; `code: git_secret_bind_forbidden` when only the bind right is missing |
+| 404 | No such git credential in this workspace |
+| 409 | Still attached to a project (`code: secret_in_use`) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects`
@@ -135,7 +198,7 @@ Projects of the workspace, newest first.
 
 ## POST `/api/ws/{workspace}/dbt/projects`
 
-Operation id: `create_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace.
+Operation id: `create_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential, `git_host_change_requires_bind` when moving a credentialed repository to another host, port or transport.
 
 Create dbt project
 
@@ -180,7 +243,7 @@ A project with this name exists.
 | 201 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace |
+| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project not found |
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
@@ -227,7 +290,7 @@ Get dbt project
 
 ## PATCH `/api/ws/{workspace}/dbt/projects/{id}`
 
-Operation id: `update_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace.
+Operation id: `update_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential, `git_host_change_requires_bind` when moving a credentialed repository to another host, port or transport.
 
 Update dbt project
 
@@ -273,7 +336,7 @@ Update dbt project
 | 200 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace |
+| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project, session or path not found |
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
