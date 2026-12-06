@@ -27,7 +27,7 @@ On the **Jobs** tab press the play button on a row (**Run now**). It needs `dbt:
 
 ![A failed run with its log and artifact, dark](/img/platform/dbt-studio/run-dark.png)
 
-The page shows the status, the trigger, when it was queued, the duration and the commit. Under **Steps** each dbt command has its own status. A failed step is open by default; otherwise the last step is. Open a step to read its log: it streams while the step runs and shows the whole log once it has finished. If the connection drops, the log resumes after the last line it received.
+The page shows the status, the trigger, when it was queued, the duration and the commit. Under **Steps** each dbt command has its own status. A failed step is open by default; otherwise the last step is. Open a step to read its log: it streams while the step runs and shows the whole log once it has finished. If the connection drops, the log resumes after the last line it received. A step keeps at most 10,000 lines and 10 MiB of log. When a step passes either limit, its log ends with an italic line starting `log truncated:` and the rest of that step's output is dropped.
 
 An error reported by the server for the run is shown above the steps.
 
