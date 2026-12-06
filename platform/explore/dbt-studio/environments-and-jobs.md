@@ -58,3 +58,13 @@ The table shows each job's environment, schedule (or **Manual or API**), last ru
 - **API trigger** and **Enabled**.
 
 Notifications are not edited in this form yet; saving a job leaves them as they are.
+
+### How a schedule runs
+
+A job with a schedule is run by the workflow engine: Egret keeps one hidden flow for it (namespace `egret.dbt`, id `job-<job id>`) with a single task, `io.egret.dbt.RunJob`, started by a schedule trigger. You do not create or edit this flow. It is hidden from the flow list, search and export, and it follows the job: saving the job, changing the schedule or the timezone, switching **Enabled** and deleting the job all update or remove it. A change to the flow through the workflow API is refused with `409` and the code `flow_system_managed`. If a flow ever drifts from its job (for example after a restore), Egret repairs it within 5 minutes.
+
+- A scheduled start is recorded as a run with the trigger **Schedule** and no user. It runs as the job's run-as principal, so it keeps working after the person who created the job leaves the workspace.
+- A schedule that was missed (Egret was down) is not run afterwards, and enabling a job does not start the runs it missed while it was off.
+- **If a run is still going** is **Skip**: a manual start is refused with `409` `job_overlap_skipped`; a scheduled start is recorded as a cancelled run marked `overlap_skipped` (error `job_overlap_skipped`) and nothing starts. The run that is going is not touched.
+- At most `dbt.max_concurrent_runs_per_workspace` runs execute at once in a workspace (default 4). More wait as **Queued** and start when a run finishes. Other workspaces are not held back.
+- **Next run** is empty for a disabled job.

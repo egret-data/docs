@@ -297,6 +297,7 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | Wait for the Ranger plugin to apply the personal-schema grant. |
 | `engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token of one dbt command; a longer command is stopped. 1 to 14400. |
 | `instance_id` | `EGRET_DBT__INSTANCE_ID` | `default` | `kubernetes`: names this installation on the working-copy PVCs (label `egret.io/dbt-instance`); the orphan clean-up removes only PVCs with its own id. Required (1 to 253 characters). Keep it stable; Helm sets `<release>-<namespace>`. |
+| `max_concurrent_runs_per_workspace` | `EGRET_DBT__MAX_CONCURRENT_RUNS_PER_WORKSPACE` | `4` | Job runs executing at once in one workspace; more wait as queued. 1 to 64. |
 | `allow_dev_provisioner` | `EGRET_DBT__ALLOW_DEV_PROVISIONER` | `false` | Development only: skip the personal-schema grant. |
 
 `launcher = "kubernetes"` also reads `dbt.pod` (`EGRET_DBT__POD__<KEY>`); see [Run on Kubernetes](../explore/dbt-studio/index.md#run-on-kubernetes) for the Helm values.
