@@ -1,0 +1,60 @@
+---
+sidebar_position: 5
+---
+
+# Environments and jobs
+
+An **environment** says where a dbt project is deployed: which git ref, which catalog and schema, which dbt version and which variables. A **job** is an ordered list of dbt commands that runs in one environment, on a schedule or on demand.
+
+:::warning Draft: depends on the server side
+These tabs need the environments and jobs API from platform PR #1016. Until it is merged and deployed, the server answers `501` and the tabs say that environments or jobs are not available yet. Running a job and the **Runs** tab are not part of this page yet.
+:::
+
+Both tabs are on the project page, next to **Overview**. A tab is shown only to people who can read what it lists:
+
+| Tab | Shown with |
+| --- | --- |
+| **Environments** | `dbt:environment:read` |
+| **Jobs** | `dbt:job:read` |
+| **Runs** | `dbt:run:read` |
+
+## Environments
+
+![The Environments tab, light](/img/platform/dbt-studio/environments-light.png)
+![The Environments tab, dark](/img/platform/dbt-studio/environments-dark.png)
+
+The table shows each environment's name, type (**staging** or **production**), git ref, target (`catalog.schema`), the number of jobs that run in it, and the last successful run.
+
+To create or edit one you need `dbt:environment:manage`. Press **+ Environment** (or the pencil on a row):
+
+- **Name**: lowercase letters, digits and `_`, starting with a letter, up to 32 characters.
+- **Type**: a project has at most one **production** environment. A second one is refused with "This project already has a production environment."
+- **Git ref**: a branch, tag or commit. Empty means the project's default branch.
+- **Target catalog / Target schema** and **dbt version**.
+- **Environment variables**: name and value rows. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD`, and names starting with `EGRET_`, are refused, because variables are stored and shown in plain text. Keep secrets in workspace secrets.
+- **Run as**: the service principal the environment's jobs run as. Changing it needs the separate `dbt:environment:set_run_as` permission; without it the field is shown read-only.
+
+![The environment form with Run as](/img/platform/dbt-studio/environment-form-light.png)
+
+### Delete an environment
+
+Press the trash icon and type the environment's name. An environment that still has jobs cannot be deleted: the dialog says how many, and asks you to delete or move them first. The server enforces the same rule (`409`, code `environment_has_jobs`).
+
+## Jobs
+
+![The Jobs tab, light](/img/platform/dbt-studio/jobs-light.png)
+![The Jobs tab, dark](/img/platform/dbt-studio/jobs-dark.png)
+
+The table shows each job's environment, schedule (or **Manual or API**), last run (or **Never run**), next run and an enable switch. **+ Job** is disabled until the project has an environment. Creating, editing, deleting and the switch need `dbt:job:manage`; with only `dbt:job:read` the tab is read-only.
+
+![The job form with a schedule](/img/platform/dbt-studio/job-form-light.png)
+
+- **Steps**: one dbt command per line, without the leading `dbt`: `build`, `run`, `test`, `seed`, `snapshot`, `source freshness` or `compile`, optionally with arguments (`run --select tag:daily`). One to 20 steps.
+- **Generate docs after the run**.
+- **Defer to**: another environment or job whose latest successful state fills in the models this job does not build (`dbt --defer`).
+- **Run on a schedule**: the same picker as alerts and reports, or a cron expression through **Write the cron expression instead**. The server checks the schedule as you type and shows the next five runs; a schedule that starts a job more often than every 5 minutes is refused and the form cannot be saved until it is fixed.
+- **Timeout** in minutes, 1 to 1440.
+- **If a run is still going**: skip the new run or queue it.
+- **API trigger** and **Enabled**.
+
+Notifications are not edited in this form yet; saving a job leaves them as they are.
