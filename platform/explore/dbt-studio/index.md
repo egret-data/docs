@@ -170,6 +170,23 @@ A credential is a workspace secret of type `kubernetes.io/basic-auth` (a persona
 
 ![Saving a credentialed project at a different host is refused, and the message names secret:use](/img/platform/dbt-studio/git-host-change-forbidden.png)
 
+#### Create or delete a credential from the project form
+
+:::warning Draft: depends on the server side
+This needs the git credential API from platform PR #1018. Until it is merged and deployed, the buttons below answer with an error.
+:::
+
+Under the **Git secret** picker, **Add git secret** creates a workspace credential without leaving the form, and **Delete \<name\>** removes the one that is selected. Both need `dbt:manage` and the bind right (`secret:use` in this workspace, or the platform `secret:read`). Without the bind right the buttons are hidden, the picker is locked and the message under it says why; the rest of the form still works.
+
+![The Add git secret dialog](/img/platform/dbt-studio/git-secret-add-light.png)
+![The Add git secret dialog, dark](/img/platform/dbt-studio/git-secret-add-dark.png)
+
+- **Name** must be unique among the workspace's secrets, otherwise: "A secret with this name already exists in this workspace."
+- **Kind**: **Token (HTTPS)** takes a **Username** and a **Personal access token**; **Deploy key (SSH)** takes a **Private key** and no username.
+- The value is **write-only**. It is sealed on the server and never shown again, in the form, the list, the audit log or an API response. The field is emptied as soon as you press **Create**, including after an error, so paste it again to retry.
+- The new credential is selected in the picker. It is attached to the project only when you save the project.
+- **Delete** asks you to type the credential's name. A credential that a project still uses cannot be deleted ("A project still uses this git secret."); change the project's credential first.
+
 ### Changing a project stops running sessions
 
 Changing the **repository URL**, **branch**, **subdirectory**, **credential**, the project's **engine database** or its **development catalog** stops every running session of the project, because each holds a clone of the old repository and the old credential. Sessions restart on next open. Deleting a project also stops its sessions and removes its working copies; see [Deleting a project](#deleting-a-project).
