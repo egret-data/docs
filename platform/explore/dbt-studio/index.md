@@ -201,13 +201,26 @@ Your working copy follows the project's **branch** the next time a session opens
 
 ## Environments and jobs
 
-A project can have **deployment environments** and **jobs** that run its dbt commands on a schedule. In this release you can define and edit them; the runner is not in this build, so starting a run, logs, artifacts, state and defer answer `501 not_implemented`, and a job shows no last run and no next run time yet.
+A project can have **deployment environments** and **jobs** that run its dbt commands. A run starts from the job's **Run** action, executes the job's steps in an ephemeral runner as the environment's service principal, and keeps its logs and artifacts. State and defer are not in this build yet and answer `501 not_implemented`.
 
 - An **environment** is `staging` or `production`. A project has at most one `production`. Each environment has a target catalog and schema and its own environment variables. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD` are refused: use a workspace secret.
 - A **job** belongs to one environment and holds an allow-listed list of steps, a schedule (a five-field cron and an IANA time zone, at least five minutes apart), a timeout, what to do when a run overlaps, and optional defer-to and notification settings. **Validate schedule** shows the next run times before you save.
 - **Run as:** each environment runs as one service principal Egret creates for it, `svc_dbt_<workspace>_<environment>`, with no groups. Choosing a different principal needs `dbt:environment:set_run_as` and is audited as its own event. Only principals Egret manages for this workspace can be chosen.
 - Deleting an environment that still has jobs is refused with `409 environment_has_jobs`.
 - Every create, change and delete is written to the audit log.
+
+
+### Runs
+
+- **Start.** `POST .../jobs/{job}/run` answers `202` with the run. A job has one active run: a second start while one is queued or running creates no run. Overriding the git ref or the steps needs `dbt:job:manage`; with only `dbt:job:run` the request is refused `403`.
+- **Run as.** Each step runs with a short-lived token of `svc_dbt_<workspace>_<environment>`, minted for that step and valid at most for the time left of the run. The principal is checked at every run: if it is disabled the run ends `error` with `principal_inactive`. The token is removed from logs.
+- **Status.** A run is `queued`, `running`, `success`, `error`, `cancelled` or `timed_out`, and records the `git_sha` it ran. A run longer than the job's timeout is killed (the whole process group) and finishes `timed_out`.
+- **Cancel.** `POST .../runs/{run}/cancel` stops a queued run before any pod exists, or kills a running one and removes its pod and secret. A finished run answers `409`.
+- **After a restart.** A run that was running when Egret stopped is settled as `error` ("egret restarted while the run was in progress") and its pod is removed.
+- **Logs.** `GET .../runs/{run}/steps/{step}/logs` returns `{seq, ts, level, message}` as JSON (`Accept: application/json`) or as a server-sent event stream; pass `after=<seq>` to resume.
+- **Artifacts.** Only `manifest.json`, `run_results.json`, `catalog.json` and `sources.json` are kept, after a successful run. A run of another workspace answers `404`.
+- **List.** `GET .../runs` filters by `job`, `environment`, `status` (repeatable), `since` and `until`, with a cursor.
+- **Retention.** The newest 30 finished runs of a job are kept.
 
 ## Your personal schema
 
@@ -433,7 +446,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 subdirectory_not_found` | The project's subdirectory is not in the repository (on the checked-out branch) | Fix the subdirectory in the project; the session is `failed` |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `409 environment_has_jobs` | The environment still has jobs | Delete or move its jobs first |
-| `501 not_implemented` | The route or the launcher is not available yet in this build, including job runs, logs, artifacts, state and defer | |
+| `501 not_implemented` | The route or the launcher is not available yet in this build, including state and defer | |
 | `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
 
 ## The Trino list-relations override
@@ -475,7 +488,7 @@ Egret skips the file and writes a warning to the session log (the run itself sti
 - Only the **Trino** engine in JWT mode is supported; StarRocks is planned.
 - Only Ranger-managed engines support personal schemas.
 - `dbt show` needs the upstream models built in your personal schema.
-- Production runs and scheduling are not part of dbt Studio yet.
+- Scheduling and the Kubernetes job runner are not part of dbt Studio yet.
 - One dbt command at a time per session.
 - A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
 - `defer` and production state are not supported.

@@ -75,7 +75,7 @@ Operation id: `list_git_secrets`. Auth: Session cookie. Forbidden (403): Missing
 
 List git credentials a project can use
 
-Workspace secrets of type basic-auth (token) or ssh-auth (deploy key): id, name and kind only, never a value. Needs dbt:develop (not secret:read) so the editor can show a picker; attaching one to a project still needs secret:read.
+Workspace secrets of type basic-auth (token) or ssh-auth (deploy key): id, name and kind only, never a value. Needs dbt:develop (not secret:use) so the editor can show a picker; attaching one to a project needs secret:use in this workspace (or the Platform secret:read).
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -135,7 +135,7 @@ Projects of the workspace, newest first.
 
 ## POST `/api/ws/{workspace}/dbt/projects`
 
-Operation id: `create_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace.
+Operation id: `create_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential, `git_host_change_requires_bind` when moving a credentialed repository to another host, port or transport.
 
 Create dbt project
 
@@ -180,7 +180,7 @@ A project with this name exists.
 | 201 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace |
+| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project not found |
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
@@ -227,7 +227,7 @@ Get dbt project
 
 ## PATCH `/api/ws/{workspace}/dbt/projects/{id}`
 
-Operation id: `update_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace.
+Operation id: `update_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential, `git_host_change_requires_bind` when moving a credentialed repository to another host, port or transport.
 
 Update dbt project
 
@@ -273,7 +273,7 @@ Update dbt project
 | 200 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace |
+| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project, session or path not found |
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
@@ -877,7 +877,6 @@ Run a dbt job now
 | 404 | Project or object not found |
 | 409 | The job already has an active run and `on_overlap` is `skip` (`job_overlap_skipped`) |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}/runs`
 
@@ -913,7 +912,6 @@ Newest first, cursor pagination.
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/runs`
 
@@ -950,7 +948,6 @@ Newest first, cursor pagination.
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}`
 
@@ -990,7 +987,6 @@ Get a dbt run
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/artifacts/{name}`
 
@@ -1017,7 +1013,6 @@ The storage key is built by the server from workspace, project and run; a run of
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/cancel`
 
@@ -1058,7 +1053,6 @@ Cancel a dbt run
 | 404 | Project or object not found |
 | 409 | The run has already finished |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/steps/{step}/logs`
 
@@ -1093,7 +1087,6 @@ Same shape as an invocation's log: `?after=&lt;seq>` resumes. A finished step is
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session`
 
