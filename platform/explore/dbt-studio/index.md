@@ -214,13 +214,27 @@ Your working copy follows the project's **branch** the next time a session opens
 
 ## Environments and jobs
 
-A project can have **deployment environments** and **jobs** that run its dbt commands on a schedule. In this release you can define and edit them; the runner is not in this build, so starting a run, logs, artifacts, state and defer answer `501 not_implemented`, and a job shows no last run and no next run time yet.
+A project can have **deployment environments** and **jobs** that run its dbt commands. A run starts from the job's **Run** action, executes the job's steps in an ephemeral runner as the environment's service principal, and keeps its logs and artifacts. State and defer are not in this build yet and answer `501 not_implemented`.
 
-- An **environment** is `staging` or `production`. A project has at most one `production`. Each environment has a target catalog and schema and its own environment variables. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD` are refused: use a workspace secret.
+- An **environment** is `staging` or `production`. A project has at most one `production`. Each environment has a target catalog and schema and its own environment variables. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD` (any case), the names `TOKEN`, `SECRET` and `PASSWORD`, and names starting with `DBT_ENV_SECRET_` are refused: use a workspace secret. A name must be upper-case letters, digits and `_`, start with a letter and be at most 64 characters, and must not be one that changes how the runner, dbt, git, Python or TLS behaves: `PATH`, `HOME`, `SHELL`, `ENV`, `BASH_ENV`, `IFS`, `TMPDIR`, `NODE_OPTIONS`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `DBT_PROFILES_DIR`, `DBT_TARGET_PATH`, `DBT_PROJECT_DIR`, `DBT_LOG_PATH`, names starting with `LD_`, `DYLD_`, `PYTHON`, `GIT_`, `SSL_` or `EGRET_`, and names ending in `_PROXY`. A refused name answers `400`. An environment holds at most 50 variables; a value is at most 1024 bytes and cannot contain a line break or a NUL character.
 - A **job** belongs to one environment and holds an allow-listed list of steps, a schedule (a five-field cron and an IANA time zone, at least five minutes apart), a timeout, what to do when a run overlaps, and optional defer-to and notification settings. **Validate schedule** shows the next run times before you save.
 - **Run as:** each environment runs as one service principal Egret creates for it, `svc_dbt_<workspace>_<environment>`, with no groups. Choosing a different principal needs `dbt:environment:set_run_as` and is audited as its own event. Only principals Egret manages for this workspace can be chosen.
 - Deleting an environment that still has jobs is refused with `409 environment_has_jobs`.
 - Every create, change and delete is written to the audit log.
+
+
+### Runs
+
+- **Start.** `POST .../jobs/{job}/run` answers `202` with the run. A job has one active run: a second start while one is queued or running creates no run. Overriding the git ref or the steps needs `dbt:job:manage`; with only `dbt:job:run` the request is refused `403`.
+- **Run as.** Each step runs with a short-lived token of `svc_dbt_<workspace>_<environment>`, minted for that step and valid at most for the time left of the run. The principal is checked at every run: if it is disabled the run ends `error` with `principal_inactive`. The token is removed from logs.
+- **Status.** A run is `queued`, `running`, `success`, `error`, `cancelled` or `timed_out`, and records the `git_sha` it ran. A run longer than the job's timeout is killed (the whole process group) and finishes `timed_out`.
+- **Cancel.** `POST .../runs/{run}/cancel` stops a queued run before any pod exists, or kills a running one and removes its pod and secret. A finished run answers `409`.
+- **Replicas and restarts.** The process that drives a run refreshes a lease on it every 20 seconds (a lease lasts 60 seconds). A run is settled as `error` ("egret restarted while the run was in progress") and its pod removed only when its lease has run out, so a replica that is alive never loses its runs to another replica. After a crash this takes up to about a minute plus the next sweep.
+- **Start and timeout.** Checking out the repository is part of the run's time limit and can be cancelled: a clone that does not finish in time ends the run `timed_out`, and a cancel during the start ends it `cancelled`; the runner is removed either way.
+- **Logs.** `GET .../runs/{run}/steps/{step}/logs` returns `{seq, ts, level, message}` as JSON (`Accept: application/json`) or as a server-sent event stream; pass `after=<seq>` to resume. A step's log keeps at most **10,000 lines and 10 MiB**, and a line is cut at 64 KiB; past the limit the log ends with one `log truncated` line and the step carries on. `complete` is `true` only when the page reaches the end of the step's log.
+- **Artifacts.** Only `manifest.json`, `run_results.json`, `catalog.json` and `sources.json` are kept, after a successful run, each up to **50 MiB** (a larger file is not kept). A link, a pipe or anything that is not a regular file in the checkout's `target/` directory is never read. The download is served with the content type of its extension and `X-Content-Type-Options: nosniff`. A run of another workspace answers `404`.
+- **List.** `GET .../runs` filters by `job`, `environment`, `status` (repeatable), `since` and `until`, with a cursor.
+- **Retention.** The newest 30 finished runs of a job are kept, and always the job's newest successful run, however many failed runs follow it.
 
 ## Your personal schema
 
@@ -448,7 +462,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 subdirectory_not_found` | The project's subdirectory is not in the repository (on the checked-out branch) | Fix the subdirectory in the project; the session is `failed` |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `409 environment_has_jobs` | The environment still has jobs | Delete or move its jobs first |
-| `501 not_implemented` | The route or the launcher is not available yet in this build, including job runs, logs, artifacts, state and defer | |
+| `501 not_implemented` | The route or the launcher is not available yet in this build, including state and defer | |
 | `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
 
 ## The Trino list-relations override
@@ -490,7 +504,7 @@ Egret skips the file and writes a warning to the session log (the run itself sti
 - Only the **Trino** engine in JWT mode is supported; StarRocks is planned.
 - Only Ranger-managed engines support personal schemas.
 - `dbt show` needs the upstream models built in your personal schema.
-- Production runs and scheduling are not part of dbt Studio yet.
+- Scheduling and the Kubernetes job runner are not part of dbt Studio yet.
 - One dbt command at a time per session.
 - A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
 - `defer` and production state are not supported.

@@ -940,7 +940,6 @@ Run a dbt job now
 | 404 | Project or object not found |
 | 409 | The job already has an active run and `on_overlap` is `skip` (`job_overlap_skipped`) |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}/runs`
 
@@ -976,7 +975,6 @@ Newest first, cursor pagination.
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/runs`
 
@@ -1013,7 +1011,6 @@ Newest first, cursor pagination.
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}`
 
@@ -1053,7 +1050,6 @@ Get a dbt run
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/artifacts/{name}`
 
@@ -1080,7 +1076,6 @@ The storage key is built by the server from workspace, project and run; a run of
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/cancel`
 
@@ -1121,7 +1116,6 @@ Cancel a dbt run
 | 404 | Project or object not found |
 | 409 | The run has already finished |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/steps/{step}/logs`
 
@@ -1156,7 +1150,6 @@ Same shape as an invocation's log: `?after=&lt;seq>` resumes. A finished step is
 | 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session`
 
