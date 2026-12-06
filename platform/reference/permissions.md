@@ -204,6 +204,13 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:read` | workspace | List and open dbt project definitions | `ws_admin`, `ws_editor` |
 | `dbt:develop` | workspace | Use your own dbt session: edit, preview, run in your personal schema, commit and push a branch | `ws_admin`, `ws_editor` |
 | `dbt:manage` | workspace | Create, edit and delete dbt projects; attach a git credential (also needs `secret:use`, or the platform `secret:read`) | `ws_admin` |
+| `dbt:environment:read` | workspace | List and open a project's deployment environments (also needs `dbt:read`) | `ws_admin` |
+| `dbt:environment:manage` | workspace | Create, edit and delete deployment environments (also needs `dbt:read`) | `ws_admin` |
+| `dbt:environment:set_run_as` | workspace | Change the service principal a deployment environment runs as; audited separately (also needs `dbt:environment:manage`) | `ws_admin` |
+| `dbt:job:read` | workspace | List and open a project's jobs (also needs `dbt:read`) | `ws_admin` |
+| `dbt:job:manage` | workspace | Create, edit and delete jobs; validate a schedule (also needs `dbt:read`) | `ws_admin` |
+| `dbt:job:run` | workspace | Start and cancel a job run (also needs `dbt:read`; the runner is not in this build, answers `501`) | `ws_admin` |
+| `dbt:run:read` | workspace | List runs, read their logs and artifacts (also needs `dbt:read`) | `ws_admin` |
 
 ### Alerts & Reports
 

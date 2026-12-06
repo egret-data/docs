@@ -140,5 +140,5 @@ described by their auth line here.
 | Control plane | [Secrets](rest-api/control-plane-secrets) | 5 |
 | Control plane | [Audit log](rest-api/control-plane-audit) | 1 |
 | Other | [control-plane-perm](rest-api/control-plane-perm) | 11 |
-| Other | [dbt](rest-api/dbt) | 36 |
+| Other | [dbt](rest-api/dbt) | 56 |
 <!-- api-index:end -->

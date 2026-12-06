@@ -121,6 +121,8 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 | `dbt:read` | List and open project definitions | `ws_admin`, `ws_editor` |
 | `dbt:develop` | Start and use your own session: edit files, preview, compile, run commands in your personal schema, commit and push a branch. Also lists git credential names for the picker | `ws_admin`, `ws_editor` |
 | `dbt:manage` | Create, edit and delete projects, test a connection, attach a git credential | `ws_admin` |
+| `dbt:environment:read`, `dbt:environment:manage`, `dbt:environment:set_run_as` | See, edit, and change the run-as principal of deployment environments (each also needs `dbt:read`) | `ws_admin` |
+| `dbt:job:read`, `dbt:job:manage`, `dbt:job:run`, `dbt:run:read` | See and edit jobs, start or cancel a run, read runs and logs (each also needs `dbt:read`) | `ws_admin` |
 
 - `dbt:read` alone does **not** let you open a session: every `/session/...` route needs `dbt:develop`.
 - Another user's session is invisible to you: asking for it answers `404`, not `403`.
@@ -196,6 +198,16 @@ Your working copy follows the project's **branch** the next time a session opens
   ![The subdirectory-not-found screen](/img/platform/dbt-studio/session-subdirectory-not-found.png)
 
 - A working copy created before Studio recorded the branch is not switched.
+
+## Environments and jobs
+
+A project can have **deployment environments** and **jobs** that run its dbt commands on a schedule. In this release you can define and edit them; the runner is not in this build, so starting a run, logs, artifacts, state and defer answer `501 not_implemented`, and a job shows no last run and no next run time yet.
+
+- An **environment** is `staging` or `production`. A project has at most one `production`. Each environment has a target catalog and schema and its own environment variables. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD` are refused: use a workspace secret.
+- A **job** belongs to one environment and holds an allow-listed list of steps, a schedule (a five-field cron and an IANA time zone, at least five minutes apart), a timeout, what to do when a run overlaps, and optional defer-to and notification settings. **Validate schedule** shows the next run times before you save.
+- **Run as:** each environment runs as one service principal Egret creates for it, `svc_dbt_<workspace>_<environment>`, with no groups. Choosing a different principal needs `dbt:environment:set_run_as` and is audited as its own event. Only principals Egret manages for this workspace can be chosen.
+- Deleting an environment that still has jobs is refused with `409 environment_has_jobs`.
+- Every create, change and delete is written to the audit log.
 
 ## Your personal schema
 
@@ -420,7 +432,8 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 default_branch_not_found` | The project's default branch is not on the remote (first clone or fetch) | Fix the Default branch in the project; the session is `failed`. See [Changing the default branch](#changing-the-default-branch) |
 | `422 subdirectory_not_found` | The project's subdirectory is not in the repository (on the checked-out branch) | Fix the subdirectory in the project; the session is `failed` |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
-| `501 not_implemented` | The route or the launcher is not available yet in this build | |
+| `409 environment_has_jobs` | The environment still has jobs | Delete or move its jobs first |
+| `501 not_implemented` | The route or the launcher is not available yet in this build, including job runs, logs, artifacts, state and defer | |
 | `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
 
 ## The Trino list-relations override
