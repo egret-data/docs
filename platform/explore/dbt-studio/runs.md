@@ -17,7 +17,7 @@ The tab needs the run routes from platform PR #1021, and it sits next to the **J
 
 The tab is shown with `dbt:run:read`. Each row has the run's id, **Status** (**Queued**, **Running**, **Success**, **Error**, **Cancelled** or **Timed out**), the job, the environment, what started it (**Manual**, **Schedule** or **API**), when it was queued, how long it took and the git commit it ran. Press the run's id to open it.
 
-Filter by **Job**, **Environment** and **Status**; the server applies the filters. The **Job** filter needs `dbt:job:read` and the **Environment** filter needs `dbt:environment:read`; without that permission the filter is not shown. The list shows the newest runs first. **Load more** fetches the next page. While a run is queued or running, the list refreshes every 2 seconds.
+Filter by **Job**, **Environment** and **Status**; the server applies the filters. The **Job** filter needs `dbt:job:read` and the **Environment** filter needs `dbt:environment:read`; without that permission the filter is not shown. **Load more** fetches the next page. While a run is queued or running, the list refreshes every 2 seconds.
 
 ## Start a run
 
