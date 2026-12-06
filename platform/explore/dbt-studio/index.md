@@ -45,6 +45,8 @@ With `launcher = "kubernetes"`, the `[dbt.pod]` keys (`EGRET_DBT__POD__<KEY>`) a
 
 Set `dbt.launcher = "kubernetes"` and the session image. Egret then starts **one hardened pod per session** in a dedicated namespace (default `egret-dbt`, Pod Security `restricted`, non-root, read-only root filesystem). The working copy sits on a **PVC per workspace, project and user**.
 
+Each pod has two containers: `dbt` (your commands and macros, uid 1000) and a **git sidecar** `gitd` (its own uid 2000, same group, same PVC). Every git command that talks to the remote (clone, fetch, push, ls-remote) runs in the sidecar, and the git credential exists only there: code running in the `dbt` container, including macros, cannot read it. Egret hands the credential straight to the sidecar; the `dbt` container gets only an opaque, short-lived handle. The sidecar pushes only to a branch of the same name on the registered URL and refuses the default branch. The pod is ready only when both containers are. No new Helm value is needed; the sidecar uses the session image and small fixed resources (50m CPU, 64Mi request).
+
 With the Helm chart, set these values (the chart renders the `EGRET_DBT__*` variables):
 
 ```yaml
@@ -79,6 +81,8 @@ The chart creates a NetworkPolicy `egret-dbt-pod-isolation` that lets session po
 - DNS, and the Kubernetes API server (`apiServerCidrs`);
 - the engine (Trino) and Egret's own API inside the cluster;
 - public addresses on TCP 443 (https git, dbt hub) and 22 (ssh git), plus `extraPorts`.
+
+Ingress to the pods is allowed only from Egret's own pods, on TCP **8080** (session server) and **8081** (git sidecar). If you wrote your own NetworkPolicy for the `egret-dbt` namespace, add port 8081 or sessions never become ready.
 
 | Value | Meaning |
 |---|---|
