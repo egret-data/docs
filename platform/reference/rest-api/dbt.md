@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 36 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 56 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -18,10 +18,30 @@ This page lists 36 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.
 | GET | `/api/ws/{workspace}/dbt/projects/{id}` | `get_project` | Get dbt project |
 | PATCH | `/api/ws/{workspace}/dbt/projects/{id}` | `update_project` | Update dbt project |
 | DELETE | `/api/ws/{workspace}/dbt/projects/{id}` | `delete_project` | Delete dbt project |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/environments` | `list_environments` | List dbt environments |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/environments` | `create_environment` | Create dbt environment |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}` | `get_environment` | Get dbt environment |
+| PATCH | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}` | `update_environment` | Update dbt environment |
+| DELETE | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}` | `delete_environment` | Delete dbt environment |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/state` | `environment_state` | Get the state environments defer to |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/jobs` | `list_jobs` | List dbt jobs |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/jobs` | `create_job` | Create dbt job |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/jobs/validate-schedule` | `validate_schedule` | Validate a job schedule |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}` | `get_job` | Get dbt job |
+| PATCH | `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}` | `update_job` | Update dbt job |
+| DELETE | `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}` | `delete_job` | Delete dbt job |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}/run` | `run_job` | Run a dbt job now |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}/runs` | `list_job_runs` | List runs of a job |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/runs` | `list_runs` | List dbt runs of a project |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}` | `get_run` | Get a dbt run |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/artifacts/{name}` | `run_artifact` | Download a run artifact |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/cancel` | `cancel_run` | Cancel a dbt run |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/steps/{step}/logs` | `run_step_logs` | Read the log of a run step |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/session` | `get_session` | Get dbt session |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/session` | `start_session` | Start or resume dbt session |
 | DELETE | `/api/ws/{workspace}/dbt/projects/{id}/session` | `stop_session` | Stop dbt session |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/session/compile` | `compile` | Compile a model or SQL |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/session/defer` | `session_defer` | Defer the session to an environment |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/session/file` | `read_file` | Read dbt project file |
 | PUT | `/api/ws/{workspace}/dbt/projects/{id}/session/file` | `save_file` | Save dbt project file |
 | DELETE | `/api/ws/{workspace}/dbt/projects/{id}/session/file` | `delete_file` | Delete dbt project file |
@@ -55,7 +75,7 @@ Operation id: `list_git_secrets`. Auth: Session cookie. Forbidden (403): Missing
 
 List git credentials a project can use
 
-Workspace secrets of type basic-auth (token) or ssh-auth (deploy key): id, name and kind only, never a value. Needs dbt:develop (not secret:use) so the editor can show a picker; attaching one to a project needs secret:use in this workspace (or the Platform secret:read).
+Workspace secrets of type basic-auth (token) or ssh-auth (deploy key): id, name and kind only, never a value. Needs dbt:develop (not secret:read) so the editor can show a picker; attaching one to a project still needs secret:read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -115,7 +135,7 @@ Projects of the workspace, newest first.
 
 ## POST `/api/ws/{workspace}/dbt/projects`
 
-Operation id: `create_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential, `git_host_change_requires_bind` when moving a credentialed repository to another host, port or transport.
+Operation id: `create_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace.
 
 Create dbt project
 
@@ -160,7 +180,7 @@ A project with this name exists.
 | 201 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
+| 403 | Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace |
 | 404 | Project not found |
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
@@ -207,7 +227,7 @@ Get dbt project
 
 ## PATCH `/api/ws/{workspace}/dbt/projects/{id}`
 
-Operation id: `update_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential, `git_host_change_requires_bind` when moving a credentialed repository to another host, port or transport.
+Operation id: `update_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace.
 
 Update dbt project
 
@@ -253,7 +273,7 @@ Update dbt project
 | 200 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
+| 403 | Missing dbt:manage, or secret:read when attaching a credential or moving a credentialed repository, or the dbt module is disabled for this workspace |
 | 404 | Project, session or path not found |
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
@@ -282,6 +302,798 @@ Sessions of the project are stopped first; working copies are removed.
 | 404 | Project, session or path not found |
 | 500 | Internal error |
 | 501 | Declared but not implemented yet (`not_implemented`) |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/environments`
+
+Operation id: `list_environments`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:environment:read, or the dbt module is disabled for this workspace.
+
+List dbt environments
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: array of `DbtEnvironmentDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `project_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `kind` | string | yes | Always `deployment` today. |
+| `deployment_type` | DbtDeploymentType | yes |  |
+| `git_ref` | string, nullable | no | Branch, tag or SHA the jobs check out; `null` means the project's default branch. |
+| `target_catalog` | string | yes |  |
+| `target_schema` | string | yes |  |
+| `dbt_version` | string | yes |  |
+| `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
+| `job_count` | integer (int64) | yes |  |
+| `state` | DbtEnvironmentState | no |  |
+| `created_by` | string (uuid), nullable | no |  |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:environment:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/environments`
+
+Operation id: `create_environment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:environment:manage, or dbt:environment:set_run_as when `run_as` is given, or the dbt module is disabled for this workspace.
+
+Create dbt environment
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtCreateEnvironmentRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Lowercase letters, digits and `_`, starting with a letter, up to 32 characters. |
+| `deployment_type` | DbtDeploymentType | yes |  |
+| `git_ref` | string, nullable | no | Defaults to the project's default branch. |
+| `target_catalog` | string | yes |  |
+| `target_schema` | string | yes |  |
+| `dbt_version` | string, nullable | no | Defaults to the project's dbt version. |
+| `env_vars` | object, nullable | no | Names matching `*_TOKEN`, `*_SECRET`, `*_PASSWORD` (any case) or starting with `EGRET_` are refused (400): secrets are not environment variables. |
+| `run_as` | DbtRunAs | no |  |
+
+**Response 201 (application/json)**: `DbtEnvironmentDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `project_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `kind` | string | yes | Always `deployment` today. |
+| `deployment_type` | DbtDeploymentType | yes |  |
+| `git_ref` | string, nullable | no | Branch, tag or SHA the jobs check out; `null` means the project's default branch. |
+| `target_catalog` | string | yes |  |
+| `target_schema` | string | yes |  |
+| `dbt_version` | string | yes |  |
+| `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
+| `job_count` | integer (int64) | yes |  |
+| `state` | DbtEnvironmentState | no |  |
+| `created_by` | string (uuid), nullable | no |  |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 400 | Invalid field |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:environment:manage, or dbt:environment:set_run_as when `run_as` is given, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | An environment with this name exists, or the project already has a production environment (`production_environment_exists`) |
+| 422 | `run_as` is not a principal egret manages for this workspace (`run_as_not_allowed`) |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}`
+
+Operation id: `get_environment`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:environment:read, or the dbt module is disabled for this workspace.
+
+Get dbt environment
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtEnvironmentDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `project_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `kind` | string | yes | Always `deployment` today. |
+| `deployment_type` | DbtDeploymentType | yes |  |
+| `git_ref` | string, nullable | no | Branch, tag or SHA the jobs check out; `null` means the project's default branch. |
+| `target_catalog` | string | yes |  |
+| `target_schema` | string | yes |  |
+| `dbt_version` | string | yes |  |
+| `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
+| `job_count` | integer (int64) | yes |  |
+| `state` | DbtEnvironmentState | no |  |
+| `created_by` | string (uuid), nullable | no |  |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:environment:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+
+## PATCH `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}`
+
+Operation id: `update_environment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:environment:manage, or dbt:environment:set_run_as when `run_as` changes, or the dbt module is disabled for this workspace.
+
+Update dbt environment
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtUpdateEnvironmentRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string, nullable | no |  |
+| `deployment_type` | DbtDeploymentType | no |  |
+| `git_ref` | string, nullable | no | Replace the ref; to go back to the default branch send `clear_git_ref: true`. |
+| `clear_git_ref` | boolean, nullable | no |  |
+| `target_catalog` | string, nullable | no |  |
+| `target_schema` | string, nullable | no |  |
+| `dbt_version` | string, nullable | no |  |
+| `env_vars` | object, nullable | no |  |
+| `run_as` | DbtRunAs | no |  |
+
+**Response 200 (application/json)**: `DbtEnvironmentDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `project_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `kind` | string | yes | Always `deployment` today. |
+| `deployment_type` | DbtDeploymentType | yes |  |
+| `git_ref` | string, nullable | no | Branch, tag or SHA the jobs check out; `null` means the project's default branch. |
+| `target_catalog` | string | yes |  |
+| `target_schema` | string | yes |  |
+| `dbt_version` | string | yes |  |
+| `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
+| `job_count` | integer (int64) | yes |  |
+| `state` | DbtEnvironmentState | no |  |
+| `created_by` | string (uuid), nullable | no |  |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid field |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:environment:manage, or dbt:environment:set_run_as when `run_as` changes, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | Name taken, or the project already has a production environment (`production_environment_exists`) |
+| 422 | `run_as` is not a principal egret manages for this workspace (`run_as_not_allowed`) |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}`
+
+Operation id: `delete_environment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:environment:manage, or the dbt module is disabled for this workspace.
+
+Delete dbt environment
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Deleted |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:environment:manage, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | Jobs still run in or defer to the environment (`environment_has_jobs`) |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/state`
+
+Operation id: `environment_state`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:environment:read, or the dbt module is disabled for this workspace.
+
+Get the state environments defer to
+
+Metadata of the manifest of the newest successful run of the environment.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtEnvironmentStateDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `environment_id` | string (uuid) | yes |  |
+| `run_id` | string (uuid) | yes |  |
+| `at` | string (date-time) | yes |  |
+| `git_sha` | string, nullable | no |  |
+| `size` | integer (int64) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:environment:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | No successful run yet (`no_deferral_state`) |
+| 500 | Internal error |
+| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/jobs`
+
+Operation id: `list_jobs`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:job:read, or the dbt module is disabled for this workspace.
+
+List dbt jobs
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `environment` | query | string (uuid) | no | Only the jobs of this environment |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: array of `DbtJobDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `project_id` | string (uuid) | yes |  |
+| `environment_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `enabled` | boolean | yes |  |
+| `steps` | string[] | yes | `dbt` commands without the leading `dbt`, run in order, e.g. `build --select tag:daily`. |
+| `generate_docs` | boolean | yes |  |
+| `defer_to` | DbtDeferTo | no |  |
+| `timeout_s` | integer (int32) | yes |  |
+| `schedule` | DbtJobSchedule | no |  |
+| `api_trigger` | boolean | yes | Whether the run-by-API trigger is on. |
+| `on_overlap` | DbtOverlap | yes |  |
+| `notifications` | DbtJobNotifications | yes |  |
+| `last_run` | DbtJobLastRun | no |  |
+| `next_run_at` | string (date-time), nullable | no | Next scheduled start in UTC; `null` for a job without a schedule, or a disabled one (and until the scheduler lands). |
+| `created_by` | string (uuid), nullable | no |  |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:job:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/jobs`
+
+Operation id: `create_job`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace.
+
+Create dbt job
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtCreateJobRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `environment_id` | string (uuid) | yes |  |
+| `enabled` | boolean, nullable | no |  |
+| `steps` | string[] | yes | 1 to 20 commands. Only `build`, `run`, `test`, `seed`, `snapshot`, `source freshness` and `compile`. |
+| `generate_docs` | boolean, nullable | no |  |
+| `defer_to` | DbtDeferTo | no |  |
+| `timeout_s` | integer (int32), nullable | no | Seconds, 60 to 86400. Default 3600. |
+| `schedule` | DbtJobSchedule | no |  |
+| `api_trigger` | boolean, nullable | no |  |
+| `on_overlap` | DbtOverlap | no |  |
+| `notifications` | DbtJobNotifications | no |  |
+
+**Response 201 (application/json)**: `DbtJobDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `project_id` | string (uuid) | yes |  |
+| `environment_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `enabled` | boolean | yes |  |
+| `steps` | string[] | yes | `dbt` commands without the leading `dbt`, run in order, e.g. `build --select tag:daily`. |
+| `generate_docs` | boolean | yes |  |
+| `defer_to` | DbtDeferTo | no |  |
+| `timeout_s` | integer (int32) | yes |  |
+| `schedule` | DbtJobSchedule | no |  |
+| `api_trigger` | boolean | yes | Whether the run-by-API trigger is on. |
+| `on_overlap` | DbtOverlap | yes |  |
+| `notifications` | DbtJobNotifications | yes |  |
+| `last_run` | DbtJobLastRun | no |  |
+| `next_run_at` | string (date-time), nullable | no | Next scheduled start in UTC; `null` for a job without a schedule, or a disabled one (and until the scheduler lands). |
+| `created_by` | string (uuid), nullable | no |  |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 400 | Invalid field |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | A job with this name exists in the project |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/jobs/validate-schedule`
+
+Operation id: `validate_schedule`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace.
+
+Validate a job schedule
+
+Checks a 5-field crontab in an IANA time zone and returns the next 5 start times. A schedule that would start a job more often than every 5 minutes is not valid.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtValidateScheduleRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `cron` | string | yes |  |
+| `timezone` | string | yes |  |
+
+**Response 200 (application/json)**: `DbtValidateScheduleResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `valid` | boolean | yes |  |
+| `error` | string, nullable | no | Why it is not valid, for the field's error text. |
+| `next_fire_times` | string (date-time)[] | yes | The next 5 start times in UTC; empty when not valid. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK (check `valid`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}`
+
+Operation id: `get_job`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:job:read, or the dbt module is disabled for this workspace.
+
+Get dbt job
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `job` | path | string (uuid) | yes | Job id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtJobDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `project_id` | string (uuid) | yes |  |
+| `environment_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `enabled` | boolean | yes |  |
+| `steps` | string[] | yes | `dbt` commands without the leading `dbt`, run in order, e.g. `build --select tag:daily`. |
+| `generate_docs` | boolean | yes |  |
+| `defer_to` | DbtDeferTo | no |  |
+| `timeout_s` | integer (int32) | yes |  |
+| `schedule` | DbtJobSchedule | no |  |
+| `api_trigger` | boolean | yes | Whether the run-by-API trigger is on. |
+| `on_overlap` | DbtOverlap | yes |  |
+| `notifications` | DbtJobNotifications | yes |  |
+| `last_run` | DbtJobLastRun | no |  |
+| `next_run_at` | string (date-time), nullable | no | Next scheduled start in UTC; `null` for a job without a schedule, or a disabled one (and until the scheduler lands). |
+| `created_by` | string (uuid), nullable | no |  |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:job:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+
+## PATCH `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}`
+
+Operation id: `update_job`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace.
+
+Update dbt job
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `job` | path | string (uuid) | yes | Job id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtUpdateJobRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string, nullable | no |  |
+| `environment_id` | string (uuid), nullable | no |  |
+| `enabled` | boolean, nullable | no |  |
+| `steps` | string[], nullable | no |  |
+| `generate_docs` | boolean, nullable | no |  |
+| `defer_to` | DbtDeferTo | no |  |
+| `clear_defer_to` | boolean, nullable | no |  |
+| `timeout_s` | integer (int32), nullable | no |  |
+| `schedule` | DbtJobSchedule | no |  |
+| `clear_schedule` | boolean, nullable | no |  |
+| `api_trigger` | boolean, nullable | no |  |
+| `on_overlap` | DbtOverlap | no |  |
+| `notifications` | DbtJobNotifications | no |  |
+
+**Response 200 (application/json)**: `DbtJobDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `project_id` | string (uuid) | yes |  |
+| `environment_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `enabled` | boolean | yes |  |
+| `steps` | string[] | yes | `dbt` commands without the leading `dbt`, run in order, e.g. `build --select tag:daily`. |
+| `generate_docs` | boolean | yes |  |
+| `defer_to` | DbtDeferTo | no |  |
+| `timeout_s` | integer (int32) | yes |  |
+| `schedule` | DbtJobSchedule | no |  |
+| `api_trigger` | boolean | yes | Whether the run-by-API trigger is on. |
+| `on_overlap` | DbtOverlap | yes |  |
+| `notifications` | DbtJobNotifications | yes |  |
+| `last_run` | DbtJobLastRun | no |  |
+| `next_run_at` | string (date-time), nullable | no | Next scheduled start in UTC; `null` for a job without a schedule, or a disabled one (and until the scheduler lands). |
+| `created_by` | string (uuid), nullable | no |  |
+| `created_at` | string (date-time) | yes |  |
+| `updated_at` | string (date-time) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid field |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | A job with this name exists in the project |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}`
+
+Operation id: `delete_job`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace.
+
+Delete dbt job
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `job` | path | string (uuid) | yes | Job id |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Deleted |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | Other jobs defer to this job (`job_is_deferred_to`) |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}/run`
+
+Operation id: `run_job`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:run (overriding `git_ref` or `steps` needs dbt:job:manage), or the dbt module is disabled for this workspace.
+
+Run a dbt job now
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `job` | path | string (uuid) | yes | Job id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtRunJobRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `git_ref` | string, nullable | no |  |
+| `steps` | string[], nullable | no |  |
+
+**Response 202 (application/json)**: `DbtRunDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `job_id` | string (uuid) | yes |  |
+| `environment_id` | string (uuid) | yes |  |
+| `status` | DbtRunStatus | yes |  |
+| `git_sha` | string, nullable | no | Commit the run checked out. |
+| `triggered_by` | DbtTriggeredBy | yes |  |
+| `queued_at` | string (date-time) | yes |  |
+| `started_at` | string (date-time), nullable | no |  |
+| `finished_at` | string (date-time), nullable | no |  |
+| `error` | string, nullable | no | Why the run ended in `error`, one line without paths or tracebacks. |
+| `overlap_skipped` | boolean | yes | The run was not started because the job already had an active one (`on_overlap: skip`). |
+| `steps` | DbtRunStepDto[] | yes |  |
+| `artifacts` | DbtRunArtifactDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 202 | Queued |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:job:run (overriding `git_ref` or `steps` needs dbt:job:manage), or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | The job already has an active run and `on_overlap` is `skip` (`job_overlap_skipped`) |
+| 500 | Internal error |
+| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}/runs`
+
+Operation id: `list_job_runs`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace.
+
+List runs of a job
+
+Newest first, cursor pagination.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `job` | path | string (uuid) | yes | Job id |
+| `status` | query | DbtRunStatus[] | no | Repeat to filter by several statuses |
+| `since` | query | string (date-time) | no | Queued at or after |
+| `until` | query | string (date-time) | no | Queued before |
+| `limit` | query | integer (int32) | no | Page size, 1 to 100 (default 25) |
+| `cursor` | query | string | no | `next_cursor` of the previous page |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtRunPage`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtRunDto[] | yes |  |
+| `next_cursor` | string, nullable | no |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/runs`
+
+Operation id: `list_runs`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace.
+
+List dbt runs of a project
+
+Newest first, cursor pagination.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `job` | query | string (uuid) | no | Only runs of this job |
+| `environment` | query | string (uuid) | no | Only runs in this environment |
+| `status` | query | DbtRunStatus[] | no | Repeat to filter by several statuses |
+| `since` | query | string (date-time) | no | Queued at or after |
+| `until` | query | string (date-time) | no | Queued before |
+| `limit` | query | integer (int32) | no | Page size, 1 to 100 (default 25) |
+| `cursor` | query | string | no | `next_cursor` of the previous page |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtRunPage`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtRunDto[] | yes |  |
+| `next_cursor` | string, nullable | no |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}`
+
+Operation id: `get_run`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace.
+
+Get a dbt run
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `run` | path | string (uuid) | yes | Run id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtRunDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `job_id` | string (uuid) | yes |  |
+| `environment_id` | string (uuid) | yes |  |
+| `status` | DbtRunStatus | yes |  |
+| `git_sha` | string, nullable | no | Commit the run checked out. |
+| `triggered_by` | DbtTriggeredBy | yes |  |
+| `queued_at` | string (date-time) | yes |  |
+| `started_at` | string (date-time), nullable | no |  |
+| `finished_at` | string (date-time), nullable | no |  |
+| `error` | string, nullable | no | Why the run ended in `error`, one line without paths or tracebacks. |
+| `overlap_skipped` | boolean | yes | The run was not started because the job already had an active one (`on_overlap: skip`). |
+| `steps` | DbtRunStepDto[] | yes |  |
+| `artifacts` | DbtRunArtifactDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/artifacts/{name}`
+
+Operation id: `run_artifact`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace.
+
+Download a run artifact
+
+The storage key is built by the server from workspace, project and run; a run of another workspace is 404.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `run` | path | string (uuid) | yes | Run id |
+| `name` | path | string | yes | `manifest.json`, `run_results.json`, `catalog.json` or `sources.json` |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `string`
+
+| Status | Meaning |
+|---|---|
+| 200 | The artifact |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/cancel`
+
+Operation id: `cancel_run`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:run, or the dbt module is disabled for this workspace.
+
+Cancel a dbt run
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `run` | path | string (uuid) | yes | Run id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtRunDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `job_id` | string (uuid) | yes |  |
+| `environment_id` | string (uuid) | yes |  |
+| `status` | DbtRunStatus | yes |  |
+| `git_sha` | string, nullable | no | Commit the run checked out. |
+| `triggered_by` | DbtTriggeredBy | yes |  |
+| `queued_at` | string (date-time) | yes |  |
+| `started_at` | string (date-time), nullable | no |  |
+| `finished_at` | string (date-time), nullable | no |  |
+| `error` | string, nullable | no | Why the run ended in `error`, one line without paths or tracebacks. |
+| `overlap_skipped` | boolean | yes | The run was not started because the job already had an active one (`on_overlap: skip`). |
+| `steps` | DbtRunStepDto[] | yes |  |
+| `artifacts` | DbtRunArtifactDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:job:run, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | The run has already finished |
+| 500 | Internal error |
+| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/runs/{run}/steps/{step}/logs`
+
+Operation id: `run_step_logs`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace.
+
+Read the log of a run step
+
+Same shape as an invocation's log: `?after=&lt;seq>` resumes. A finished step is replayed in full and the stream closes.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `run` | path | string (uuid) | yes | Run id |
+| `step` | path | integer (int32) | yes | Step index |
+| `after` | query | integer (int64) | no | Resume after this `seq` |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (text/event-stream)**: `DbtRunLogLine`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `seq` | integer (int64) | yes |  |
+| `ts` | string (date-time) | yes |  |
+| `level` | string | yes |  |
+| `message` | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | A `text/event-stream` of `DbtRunLogLine` while the step runs; with `Accept: application/json` a `DbtRunLogPage` |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 500 | Internal error |
+| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session`
 
@@ -312,6 +1124,7 @@ State, branch and git summary of the caller's session. 404 when the caller has n
 | `started_at` | string (date-time) | yes |  |
 | `last_activity_at` | string (date-time) | yes |  |
 | `git` | DbtGitSummaryDto | no |  |
+| `defer` | DbtSessionDeferDto | no |  |
 
 | Status | Meaning |
 |---|---|
@@ -351,6 +1164,7 @@ Idempotent: returns the caller's existing session when one is live. 422 `persona
 | `started_at` | string (date-time) | yes |  |
 | `last_activity_at` | string (date-time) | yes |  |
 | `git` | DbtGitSummaryDto | no |  |
+| `defer` | DbtSessionDeferDto | no |  |
 
 | Status | Meaning |
 |---|---|
@@ -391,6 +1205,7 @@ Stops the pod; the working copy volume stays. Restart is stop then start.
 | `started_at` | string (date-time) | yes |  |
 | `last_activity_at` | string (date-time) | yes |  |
 | `git` | DbtGitSummaryDto | no |  |
+| `defer` | DbtSessionDeferDto | no |  |
 
 | Status | Meaning |
 |---|---|
@@ -436,6 +1251,53 @@ Compile a model or SQL
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
 | 501 | Declared but not implemented yet (`not_implemented`) |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/session/defer`
+
+Operation id: `session_defer`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:develop, or the dbt module is disabled for this workspace.
+
+Defer the session to an environment
+
+`dbt:develop` is enough: the session only reads the manifest.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtSessionDeferRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `environment` | string (uuid), nullable | no |  |
+
+**Response 200 (application/json)**: `DbtSessionDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `project_id` | string (uuid) | yes |  |
+| `state` | DbtSessionState | yes |  |
+| `branch` | string, nullable | no | Current git branch of the working copy; `None` until the clone finished. |
+| `personal_schema` | string, nullable | no | The caller's personal schema, e.g. `dbt_alice`. |
+| `dbt_version` | string, nullable | no | dbt-core version the session reports at runtime; `None` until `ready`. |
+| `error` | string, nullable | no | Set when `state` is `failed`. A working copy that cannot be opened as configured starts with its code: `subdirectory_not_found` or `default_branch_not_found`. |
+| `warning` | string, nullable | no | A condition worth the user's attention on a `ready` session, code first. Today only `default_branch_pending: ...`: the project's default branch changed but uncommitted or untracked files stop the checkout, so the session stays on its... |
+| `started_at` | string (date-time) | yes |  |
+| `last_activity_at` | string (date-time) | yes |  |
+| `git` | DbtGitSummaryDto | no |  |
+| `defer` | DbtSessionDeferDto | no |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:develop, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
+| 409 | `no_deferral_state`: the environment has no successful run; or `session_not_ready` |
+| 500 | Internal error |
+| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/file`
 
@@ -1026,6 +1888,7 @@ Newest first.
 | `finished_at` | string (date-time), nullable | no |  |
 | `summary` | DbtInvocationSummaryDto | no |  |
 | `error` | string, nullable | no | Why the run ended in `error`, one line without paths or tracebacks (for example `stopped: the engine token expired`). `null` while running and on success or cancel. |
+| `deferred_to` | string (uuid), nullable | no | The environment this command deferred to; `null` when it did not defer. |
 
 | Status | Meaning |
 |---|---|
@@ -1072,6 +1935,7 @@ argv is built server-side from an allowlist; the run is queued and returned imme
 | `finished_at` | string (date-time), nullable | no |  |
 | `summary` | DbtInvocationSummaryDto | no |  |
 | `error` | string, nullable | no | Why the run ended in `error`, one line without paths or tracebacks (for example `stopped: the engine token expired`). `null` while running and on success or cancel. |
+| `deferred_to` | string (uuid), nullable | no | The environment this command deferred to; `null` when it did not defer. |
 
 | Status | Meaning |
 |---|---|
@@ -1112,6 +1976,7 @@ Summary and per-node results.
 | `finished_at` | string (date-time), nullable | no |  |
 | `summary` | DbtInvocationSummaryDto | no |  |
 | `error` | string, nullable | no | Why the run ended in `error`, one line without paths or tracebacks (for example `stopped: the engine token expired`). `null` while running and on success or cancel. |
+| `deferred_to` | string (uuid), nullable | no | The environment this command deferred to; `null` when it did not defer. |
 | `results` | DbtNodeResultDto[] | yes |  |
 
 | Status | Meaning |
@@ -1150,6 +2015,7 @@ Cancel a dbt invocation
 | `finished_at` | string (date-time), nullable | no |  |
 | `summary` | DbtInvocationSummaryDto | no |  |
 | `error` | string, nullable | no | Why the run ended in `error`, one line without paths or tracebacks (for example `stopped: the engine token expired`). `null` while running and on success or cancel. |
+| `deferred_to` | string (uuid), nullable | no | The environment this command deferred to; `null` when it did not defer. |
 
 | Status | Meaning |
 |---|---|
