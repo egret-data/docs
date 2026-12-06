@@ -149,6 +149,7 @@ A credential is a workspace secret of type `kubernetes.io/basic-auth` (a persona
 - The audit entry for creating or updating a project records the credential's id and the repository host, never the value.
 - A developer sees the credential's **name** in the picker, never its value.
 - A credential that a dbt project uses **cannot be deleted** (the secret's **Used by** count includes the project). Change the project's credential or delete the project first.
+- **Create and delete from the API.** `POST /api/ws/{workspace}/dbt/git-secrets` with `{name, kind, username, value}` seals a credential (`kind` is `token`, which needs `username`, or `deploy_key`); `DELETE .../git-secrets/{id}` removes one. Both need `dbt:manage` and the same bind right as attaching. The value is write-only: no response, list or audit entry shows it. Delete only touches a git credential of this workspace (anything else is `404`) and is refused with `409 secret_in_use` while a project uses it. Each is audited as `dbt_git_secret:create` or `dbt_git_secret:delete` with the name and kind.
 - Use a token or deploy key limited to **one repository**, with the least rights you need (read, plus push to branches if people will push).
 - For `ssh` repositories the server needs the host's keys in a `known_hosts` file that the **operator mounts**; Egret does not accept unknown hosts.
 - The repository host must not resolve to internal address space (`422 repo_host_blocked`), unless the operator has allow-listed it.
@@ -401,6 +402,8 @@ Both variables are read by the session server in the dbt image.
 |---|---|---|
 | `400 lint_failed` | The tool could not lint the file: broken Jinja, an unknown dialect in your `.sqlfluff`, a timeout. The message is one line from the tool, without paths | Fix the file or the config |
 | `400 format_failed` | `sqlfmt` could not format the file (for example an unterminated `{{`) | Fix the file |
+| `409 secret_in_use` | Deleting a git credential that a project still uses | Change the project's credential or delete the project first |
+| `409 secret_name_taken` | A secret with this name exists in the workspace | Pick another name |
 | `409 session_busy` | Two lint or format runs are already in progress | Wait a moment and try again |
 | `409 session_not_ready` | The session is starting | Wait until the status bar says **Session ready** |
 | `501 not_implemented` | The server has `dbt.launcher = none`, so there is no session to run the tools | Ask the operator to set a launcher |
