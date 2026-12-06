@@ -326,7 +326,7 @@ If your browser loses the connection, reconnect with `?after=<last seq>`: the st
 The menu needs the session defer route from the platform backend (still answering `501`). Until it is deployed the menu says **Defer: not available yet**. The screenshots come from the Playwright mock with sample data, not a live stack.
 :::
 
-**Defer to: none** in the toolbar makes the session's dbt commands read the production environment's latest manifest and add `--defer --state`: models you have not built yourself are read from production instead of failing. Open the menu and choose the project's production environment (shown as **<name> (production)**), or **None** to stop.
+**Defer to: none** in the toolbar makes the session's dbt commands read the production environment's latest manifest and add `--defer --state`: models you have not built yourself are read from production instead of failing. Open the menu and choose the project's production environment (shown as **`<name>` (production)**), or **None** to stop.
 
 ![The Defer to menu, light](/img/platform/dbt-studio/defer-menu-light.png)
 ![The Defer to menu, dark](/img/platform/dbt-studio/defer-menu-dark.png)
