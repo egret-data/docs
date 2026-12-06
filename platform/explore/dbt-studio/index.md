@@ -446,6 +446,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 personal_schema_unsupported` | The engine is not Ranger-managed | Choose a Ranger engine |
 | `422 default_branch_not_found` | The project's default branch is not on the remote (first clone or fetch) | Fix the Default branch in the project; the session is `failed`. See [Changing the default branch](#changing-the-default-branch) |
 | `422 subdirectory_not_found` | The project's subdirectory is not in the repository (on the checked-out branch) | Fix the subdirectory in the project; the session is `failed` |
+| `422 git_clone_failed` | The first clone failed. The message is one of: `git clone failed: authentication`, `git clone failed: repository not found or not accessible`, `git clone failed: the repository host could not be reached`, or plain `git clone failed`. The session becomes `failed` and its `error` reads `git_clone_failed: <message>`. Git's own output (host, user name) is not shown | Check the credential and the repository URL in the project, then start a new session |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `409 environment_has_jobs` | The environment still has jobs | Delete or move its jobs first |
 | `501 not_implemented` | The route or the launcher is not available yet in this build, including job runs, logs, artifacts, state and defer | |
