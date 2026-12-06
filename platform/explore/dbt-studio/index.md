@@ -383,8 +383,8 @@ If your browser loses the connection, reconnect with `?after=<last seq>`: the st
 
 ### Defer to production
 
-:::warning Draft: depends on the server side
-The menu needs the session defer route from the platform backend (still answering `501`). Until it is deployed the menu says **Defer: not available yet**. The screenshots come from the Playwright mock with sample data, not a live stack.
+:::note
+The screenshots come from the Playwright mock with sample data, not a live stack.
 :::
 
 **Defer to: none** in the toolbar makes the session's dbt commands read the production environment's latest manifest and add `--defer --state`: models you have not built yourself are read from production instead of failing. Open the menu and choose the project's production environment (shown as **`<name>` (production)**), or **None** to stop.
@@ -393,9 +393,10 @@ The menu needs the session defer route from the platform backend (still answerin
 ![The Defer to menu, dark](/img/platform/dbt-studio/defer-menu-dark.png)
 ![Deferring to prod, dark, at 768 px](/img/platform/dbt-studio/defer-on-dark-768.png)
 
-- **Permissions.** Switching needs `dbt:develop`, the same as the rest of Studio, because the session only reads the manifest. Finding the production environment needs `dbt:environment:read`: without it the menu is hidden, unless the session already defers, in which case the button shows what it defers to.
+- **Permissions.** Switching needs `dbt:develop`, the same as the rest of Studio, because the session only reads the manifest. Finding the production environment needs `dbt:environment:read`: without it the menu is hidden, unless the session already defers, in which case the button says **Defer to: on** (it cannot look up the environment's name).
 - **No state yet.** The button is disabled, with a tooltip, until the production environment has had a successful run, or when the project has no production environment. If the server refuses with `no_deferral_state`, the message says to run a production job first.
 - The button's tooltip names the run whose state is used and its time.
+- A command that deferred shows **deferred to `<environment>`** next to its status in the Commands tab. With no `dbt:environment:read` it says **deferred to another environment**.
 
 ### Invocation history
 
