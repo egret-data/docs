@@ -404,7 +404,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | Status and code | Meaning | What to do |
 |---|---|---|
 | `403 feature_disabled` | The dbt feature is off for this workspace | Ask a platform admin to enable it |
-| `403` | Missing `dbt:read`, `dbt:develop`, `dbt:manage`, or `secret:use` (or the platform `secret:read`) when attaching a credential or moving a credentialed project to another host | Ask a workspace admin for the role |
+| `403` | Missing `dbt:read`, `dbt:develop`, `dbt:manage`, or `secret:use` (or the platform `secret:read`) when attaching a credential or moving a credentialed project to another host. Without the bind right the body carries `code`: `git_secret_bind_forbidden` (attaching) or `git_host_change_requires_bind` (host, port or transport change). The message stays `forbidden` | Ask a workspace admin for the role |
 | `404` | The project does not exist, or the session belongs to someone else | |
 | `409 session_busy` | Another dbt command is running in this session | Wait for it or cancel it |
 | `409 session_not_ready` | The session is starting, or your schema grant is still being applied | Retry in a few seconds |

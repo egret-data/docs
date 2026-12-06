@@ -115,7 +115,7 @@ Projects of the workspace, newest first.
 
 ## POST `/api/ws/{workspace}/dbt/projects`
 
-Operation id: `create_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or secret:use in this workspace (or the Platform secret:read) when attaching a credential or moving a credentialed repository to another host, or the dbt module is disabled for this workspace.
+Operation id: `create_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential, `git_host_change_requires_bind` when moving a credentialed repository to another host, port or transport.
 
 Create dbt project
 
@@ -160,7 +160,7 @@ A project with this name exists.
 | 201 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:manage, or secret:use in this workspace (or the Platform secret:read) when attaching a credential or moving a credentialed repository to another host, or the dbt module is disabled for this workspace |
+| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project not found |
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
@@ -207,7 +207,7 @@ Get dbt project
 
 ## PATCH `/api/ws/{workspace}/dbt/projects/{id}`
 
-Operation id: `update_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or secret:use in this workspace (or the Platform secret:read) when attaching a credential or moving a credentialed repository to another host, or the dbt module is disabled for this workspace.
+Operation id: `update_project`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential, `git_host_change_requires_bind` when moving a credentialed repository to another host, port or transport.
 
 Update dbt project
 
@@ -253,7 +253,7 @@ Update dbt project
 | 200 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:manage, or secret:use in this workspace (or the Platform secret:read) when attaching a credential or moving a credentialed repository to another host, or the dbt module is disabled for this workspace |
+| 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project, session or path not found |
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
