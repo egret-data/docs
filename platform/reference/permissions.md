@@ -86,6 +86,7 @@ The last column is what a fresh install grants; your roles may differ.
 | `secret:create` | platform | Create secrets | none (only the `platform_admin` bypass) |
 | `secret:update` | platform | Update secrets | none (only the `platform_admin` bypass) |
 | `secret:delete` | platform | Delete secrets | none (only the `platform_admin` bypass) |
+| `secret:use` | workspace | Bind a secret of this workspace to an object (git credential) without reading it | `ws_admin` |
 
 ### Data API
 
@@ -202,7 +203,7 @@ The last column is what a fresh install grants; your roles may differ.
 |---|---|---|---|
 | `dbt:read` | workspace | List and open dbt project definitions | `ws_admin`, `ws_editor` |
 | `dbt:develop` | workspace | Use your own dbt session: edit, preview, run in your personal schema, commit and push a branch | `ws_admin`, `ws_editor` |
-| `dbt:manage` | workspace | Create, edit and delete dbt projects; attach a git credential (also needs `secret:read`) | `ws_admin` |
+| `dbt:manage` | workspace | Create, edit and delete dbt projects; attach a git credential (also needs `secret:use`, or the platform `secret:read`) | `ws_admin` |
 
 ### Alerts & Reports
 
@@ -226,6 +227,7 @@ The last column is what a fresh install grants; your roles may differ.
   data-lake credentials. Grant them as you would grant access to the lake.
 - `workflow:use_secrets` is separate from `workflow:manage` on purpose: a flow's author decides where a secret's value goes
   (into a query, into a connection URL), so saving a flow that calls `secret()` is its own permission.
+- `secret:use` is a **bind right, not a read right**: it lets you attach a secret that belongs to *this workspace* to an object (today, the git credential of a dbt project) and never returns the value. Only the workspace's own secrets can be bound, never a platform (global) secret. It is seeded for `ws_admin` only; custom roles get it only if you add it. dbt also still accepts the platform `secret:read` as a fallback, so a custom role that already holds it keeps working.
 - `data_api_endpoint:invoke` is meant to be held **object-scoped** by a service account (one grant per endpoint), not
   workspace-wide by a person.
 - A 403 from the REST API names the missing permission, for example *Missing dataset:manage permission*. The
