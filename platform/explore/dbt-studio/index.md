@@ -161,7 +161,7 @@ A credential is a workspace secret of type `kubernetes.io/basic-auth` (a persona
 This needs the git credential API from platform PR #1018. Until it is merged and deployed, the buttons below answer with an error.
 :::
 
-Under the **Git secret** picker, **Add git secret** creates a workspace credential without leaving the form, and **Delete \<name\>** removes the one that is selected. Both need `dbt:manage` and the bind right (`secret:use` in this workspace, or the platform `secret:read`). Without the bind right the message says so, and the rest of the form still works.
+Under the **Git secret** picker, **Add git secret** creates a workspace credential without leaving the form, and **Delete \<name\>** removes the one that is selected. Both need `dbt:manage` and the bind right (`secret:use` in this workspace, or the platform `secret:read`). Without the bind right the buttons are hidden, the picker is locked and the message under it says why; the rest of the form still works.
 
 ![The Add git secret dialog](/img/platform/dbt-studio/git-secret-add-light.png)
 ![The Add git secret dialog, dark](/img/platform/dbt-studio/git-secret-add-dark.png)
