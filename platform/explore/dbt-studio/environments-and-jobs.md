@@ -32,7 +32,8 @@ To create or edit one you need `dbt:environment:manage`. Press **+ Environment**
 - **Git ref**: a branch, tag or commit. Empty means the project's default branch.
 - **Target catalog / Target schema** and **dbt version**.
 - **Environment variables**: name and value rows. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD`, and names starting with `EGRET_`, are refused, because variables are stored and shown in plain text. Keep secrets in workspace secrets.
-- **Run as**: the service principal the environment's jobs run as. Changing it needs the separate `dbt:environment:set_run_as` permission; without it the field is shown read-only.
+- **Run as**: the service principal the environment's jobs run as. By default it is `svc_dbt_<workspace>_<environment>`, and creating the environment also creates it as a workspace service account (provider `service`) whose engine username is exactly that name. It starts with no rights. An administrator grants it catalog access under **Service accounts** and then a policy, the same way as for any other service account. Changing it needs the separate `dbt:environment:set_run_as` permission; without it the field is shown read-only, and only principals Egret manages can be chosen.
+- If a run is refused by the engine ("access denied"), its error names the run-as principal that needs rights. A principal name that is already used by another account is refused with `409`; deleting an environment keeps its service account. Environments created before this change are not backfilled.
 
 ![The environment form with Run as](/img/platform/dbt-studio/environment-form-light.png)
 
@@ -62,6 +63,8 @@ The table shows each job's environment, schedule (or **Manual or API**), last ru
 ![The notification fields of the job form](/img/platform/dbt-studio/job-notifications-light.png)
 
 The form saves the addresses with the job. Sending the mail is up to the server; the screenshots come from the mock, not from a live stack.
+
+Addresses on **When a run fails** are told after an `error` or a timeout, those on **When a run succeeds** after a `success`; a cancelled run notifies nobody. Webhook targets can be set through the API only: a webhook must be `https` and receives a JSON body with the run, job, status and error. An email goes through the workspace's SMTP settings (a workspace without SMTP records a failed notification). A failed notification never changes the run's result: it is logged and audited as `dbt.run.notify_failed`, with the kind of target but not the address.
 
 ### How a schedule runs
 
