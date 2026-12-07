@@ -15,7 +15,14 @@ The tab needs the run routes from platform PR #1021, and it sits next to the **J
 ![The Runs tab, light](/img/platform/dbt-studio/runs-light.png)
 ![The Runs tab, dark](/img/platform/dbt-studio/runs-dark.png)
 
-The tab is shown with `dbt:run:read`. Each row has the run's id, **Status** (**Queued**, **Running**, **Success**, **Error**, **Cancelled** or **Timed out**), the job, the environment, what started it (**Manual**, **Schedule** or **API**), when it was queued, how long it took and the git commit it ran. Press the run's id to open it.
+The tab is shown with `dbt:run:read`. Each row has the run's id, **Status** (**Queued**, **Running**, **Success**, **Error**, **Cancelled** or **Timed out**), the job, the environment, what started it (**Manual**, **Schedule** or **API**), when it was queued, how long it took and the git commit it ran. Press a row (or the run's id) to open the run. **Started by** says who started it: **Manual · you**, **Manual** with the first 8 characters of another user's id, **Schedule** or **API**.
+
+![Run history of a job, light](/img/platform/dbt-studio/run-history-light.png)
+![Run history of a job, dark](/img/platform/dbt-studio/run-history-dark.png)
+
+### Run history of a job
+
+On the **Jobs** tab, **Run history of …** on a job's row opens this tab already filtered to that job (`?tab=runs&job=<id>`); change the **Job** filter to widen it. It needs `dbt:run:read`.
 
 Filter by **Job**, **Environment** and **Status**; the server applies the filters. The **Job** filter needs `dbt:job:read` and the **Environment** filter needs `dbt:environment:read`; without that permission the filter is not shown. **Load more** fetches the next page. While a run is queued or running, the list refreshes every 2 seconds.
 
@@ -38,3 +45,21 @@ An error reported by the server for the run is shown above the steps.
 ### Artifacts
 
 Files the run produced (for example `run_results.json` or `manifest.json`) are listed under **Artifacts** with their size. **Download** saves the file.
+
+### Docs and results viewers
+
+On a run that kept the files, the **Artifacts** header has two links:
+
+- **View results** (needs `run_results.json`) opens a table with one row per node: the node, its **Status** (failures first), the time it took, the rows affected and dbt's message. The total time is shown above it.
+
+  ![run_results of a run, light](/img/platform/dbt-studio/run-results-light.png)
+  ![run_results of a run, dark](/img/platform/dbt-studio/run-results-dark.png)
+
+- **View docs** (needs `manifest.json` and `catalog.json`) opens a browser of the project: models, seeds, snapshots and sources, each with its description, tags, dependencies and columns (the column types come from `catalog.json`).
+
+  ![The docs of a run, light](/img/platform/dbt-studio/run-docs-light.png)
+  ![The docs of a run, dark](/img/platform/dbt-studio/run-docs-dark.png)
+
+**Project docs** on the Runs tab opens the same viewer for the newest successful run that has a `catalog.json`; before there is one it says **No docs yet**.
+
+The viewer is built from the two JSON files and shows every value as plain text, so a description cannot run markup or script. It is not dbt's own `index.html` site: the server does not keep that file as an artifact, so a full docs site (in a sandboxed frame) waits for a server change.

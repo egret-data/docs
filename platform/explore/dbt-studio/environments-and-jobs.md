@@ -57,7 +57,11 @@ The table shows each job's environment, schedule (or **Manual or API**), last ru
 - **If a run is still going**: skip the new run or queue it.
 - **API trigger** and **Enabled**.
 
-Notifications are not edited in this form yet; saving a job leaves them as they are.
+- **Email notifications**: addresses, separated by commas or spaces, to tell **When a run fails** and **When a run succeeds** (at most 10 per list). The form does not edit webhook targets; saving a job keeps the ones it already has.
+
+![The notification fields of the job form](/img/platform/dbt-studio/job-notifications-light.png)
+
+The form saves the addresses with the job. Sending the mail is up to the server; the screenshots come from the mock, not from a live stack.
 
 ### How a schedule runs
 

@@ -334,6 +334,24 @@ The **idle reaper** stops a session after `dbt.idle_minutes` without activity. F
 
 ![Git changes list and side-by-side diff](/img/platform/dbt-studio/git-changes.png)
 
+- **New file or folder:** the name may be a path such as `models/staging/x.sql`; the folders are created with it. `..`, a leading `/`, a backslash and an empty folder name are refused. A rename still takes one name.
+- **`target/` and `logs/`** are dbt's output. They are hidden from the file tree; the eye button in **Files** shows them, dimmed, and hides them again.
+
+![target and logs shown, dimmed](/img/platform/dbt-studio/build-dirs-shown-light.png)
+
+### Commit and sync when the push fails
+
+The commit and the push are two steps. If the push fails, the dialog says the changes **are committed** and that the project probably has no git credential, or one that cannot write to the repository. **Open project settings to attach a git credential** goes to [the git credential](#the-git-credential); **Details from git** holds git's own message. **Try push again** pushes without making a second commit. The dialog keeps the number of files it was opened with.
+
+![A failed push, light](/img/platform/dbt-studio/push-failed-light.png)
+![A failed push, dark](/img/platform/dbt-studio/push-failed-dark.png)
+
+### A session that failed to start
+
+The failed screen shows the server's own message in a block of fixed-width text, so a clone error can be read in full, then **Try again**. With no message it says **No reason was reported.**
+
+![A failed session with the server's message](/img/platform/dbt-studio/session-failed-detail-light.png)
+
 ### Preview and compile
 
 **Preview** runs a model or a selection of SQL against the engine **as you** and returns rows. **Compile** returns the SQL dbt would run, without executing it.
