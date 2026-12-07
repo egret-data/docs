@@ -255,11 +255,21 @@ A project can have **deployment environments** and **jobs** that run its dbt com
 
 ## State and defer
 
-**State.** When a job run finishes `success`, its `manifest.json` becomes the **state** of its environment (`state {run_id, at}` on the environment). A run that ends `error` or `cancelled` never replaces it, and neither does a manifest that is not a JSON object or is larger than `limits.artifact_bytes`. Retention never deletes the run that holds the state. `GET .../environments/{env}/state` returns it; an environment with no successful run yet answers `409 no_deferral_state`. An environment of another project or workspace is `404`.
+**State.** Only a run of a **`production`** environment that finishes `success` provides state: its `manifest.json` becomes the **state** of that environment. A staging environment never has state, so `GET .../state` on it answers `409 no_deferral_state` (`state {run_id, at}` on the environment). A run that ends `error` or `cancelled` never replaces it, and neither does a manifest that is not a JSON object or is larger than `limits.artifact_bytes`. Retention never deletes the run that holds the state. `GET .../environments/{env}/state` returns it; an environment with no successful run yet answers `409 no_deferral_state`. An environment of another project or workspace is `404`.
 
 **Jobs.** A job with **Defer to** runs `build`, `run`, `test`, `compile` and `snapshot` steps with `--defer --state <dir>`; `seed` and `source freshness` are left alone. If the target has no state the run fails with `no_deferral_state` before any step starts. It never runs without deferring.
 
-**Sessions.** `POST .../session/defer` with `{"environment": "<id>"}` (needs `dbt:develop`) copies that environment's state into your session pod, and every following command that supports it runs with `--defer --state`. The session shows `defer {environment, state_run_id, state_at}` and each command shows `deferred_to` (the environment id). `{"environment": null}` stops deferring. With no state the answer is `409 no_deferral_state`; the state is re-read at the start of each command, so a newer successful run is picked up. Each change is audited as `dbt.session.defer`.
+**Sessions.** `POST .../session/defer` with `{"environment": "<id>"}` copies that environment's state into your session pod, and every following command that supports it runs with `--defer --state`. The session shows `defer {environment, state_run_id, state_at}` and each command shows `deferred_to` (the environment id). `{"environment": null}` stops deferring. With no state the answer is `409 no_deferral_state`; the state is re-read at the start of each command, so a newer successful run is picked up. Each change is audited as `dbt.session.defer`.
+
+`dbt:develop` is enough to defer. The manifest holds the **compiled SQL** of the production project, so it is copied into the pod of whoever defers: grant `dbt:develop` with that in mind. A manifest above **11 MiB** is refused with `400` (invalid input; no `code`) and nothing is staged.
+
+**Which runner exists.** Job runs need a job executor, set with `dbt.job_executor`. This build has **no Kubernetes job runner yet** (tracked in egret-data/platform#1034): with the default `none`, job runs cannot be executed. `process` runs jobs as host processes for development only and has no isolation; it needs `dbt.allow_dev_launcher = true`.
+
+| Key | Environment variable | Default | What it does |
+|---|---|---|---|
+| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | `none` or `process` (development only). |
+| `dbt.job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | empty | `process` only, required: parent directory of the per-run working directories. |
+| `dbt.job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | empty | `process` only, required: the program a step runs (`dbt`). |
 
 ## Your personal schema
 
@@ -533,7 +543,7 @@ Egret skips the file and writes a warning to the session log (the run itself sti
 - Scheduling and the Kubernetes job runner are not part of dbt Studio yet.
 - One dbt command at a time per session.
 - A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
-- A deferral state is the `manifest.json` of the environment's newest successful run. Manifests above 11 MiB cannot be staged into a session.
+- A deferral state is the `manifest.json` of the newest successful run of a production environment. Manifests above 11 MiB cannot be staged into a session.
 - `subprocess` is for development; use `kubernetes` in production.
 
 ## Further reading
