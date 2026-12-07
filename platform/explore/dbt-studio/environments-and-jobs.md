@@ -71,41 +71,45 @@ A job with a schedule is run by the workflow engine: Egret keeps one hidden flow
 
 ## Run jobs on Kubernetes
 
-With `dbt.job_executor = "kubernetes"`, Egret runs **each job run in its own pod** and deletes the pod when the run ends. The pod uses the same image, pull secret, namespace and cpu/memory sizes as dbt Studio sessions (`dbt.pod.*`); `dbt.launcher` does not have to be on. Set at least:
+With `dbt.job_executor = "kubernetes"`, Egret runs **each job run in its own pod** and deletes the pod when the run ends. The pod uses the same image, pull secret and cpu/memory sizes as dbt Studio sessions (`dbt.pod.*`), but runs in **its own namespace**, `dbt.job_namespace`, never the session namespace. `dbt.launcher` does not have to be on. Set at least:
 
 ```toml
 [dbt]
 job_executor = "kubernetes"
 instance_id = "egret-prod"     # labels this install's job pods; keep it stable
+job_namespace = "egret-dbt-jobs"   # default; must differ from dbt.pod.namespace
+job_service_account = "egret-dbt-job"   # default; must have no permissions
 
 [dbt.pod]
 image = "ghcr.io/egret-data/egret-dbt:<version>"
 ```
 
-If `dbt.pod.image` or `dbt.instance_id` is missing, Egret refuses to start and names the key.
+If `dbt.pod.image` or `dbt.instance_id` is missing, or `dbt.job_namespace` equals `dbt.pod.namespace` or is not a valid namespace name, Egret refuses to start and names the key. Outside a cluster Egret also refuses to start, unless `dbt.allow_dev_launcher` is set (then a local kubeconfig is used).
 
 What a run gets:
 
-- **One pod per run**, named `dbt-j-<run id>`, hardened like a session pod (non-root, read-only root filesystem, no capabilities, no service-account token, no volume that outlives the run). The checkout and the staged deferral state live in a scratch volume beside each other, so a project cannot ship its own state.
+- **One pod per run**, named `dbt-j-<run id>`, hardened like a session pod (non-root, read-only root filesystem, no capabilities, no volume that outlives the run). It runs as `dbt.job_service_account`, an account with no permissions, and no service-account token is mounted. The checkout and the staged deferral state live in a scratch volume beside each other, so a project cannot ship its own state.
 - **A second container, `gate`, with its own user and its own volumes.** It is the only place in the pod that holds the run-as principal's engine token and the repository credential. The container that runs dbt never gets either: not in its environment, a file, a command line or its memory, and `/proc/<pid>/environ` of the gate cannot be read from it. Nothing secret is in the pod spec, a Secret, a label or an annotation; Egret hands the secrets to the gate over the exec request, after the gate reports ready.
 - **The engine token** is minted for each step. dbt connects to a proxy inside the pod on `127.0.0.1` with no credential; the proxy adds the token and forwards to the one engine of the run (it only forwards `/v1/` requests and never to another host). The token is cleared from the proxy when the step ends.
 - **Private repositories** work with the credential of the project's git secret, the same one a session uses (the project's git credential, see [dbt Studio](index.md)). The gate clones with it into a mirror that dbt can only read, and dbt clones from the mirror, so the credential is never in a place dbt can read. The host is checked like a session's (no internal addresses) and the address is pinned. Only `https` is accepted: `file:`, `ssh` and `ext::` addresses are refused.
 - **A timeout or a cancel deletes the pod**, and with it anything dbt started. The pod also carries a Kubernetes deadline slightly above the run's timeout, in case Egret stops while it runs.
-- **Cleanup**: the reaper deletes a job pod only when no queued or running run names it, the pod is at least a minute old, and it carries this install's `dbt.instance_id`. A live run's pod is never deleted.
+- **Cleanup**: the reaper deletes a job pod only when no queued or running run names it, the pod is at least a minute old, it carries this install's `dbt.instance_id`, **and Egret is not still starting it**. A run records its pod only once the pod is up, so Egret keeps its own list of runs that are being started and the reaper skips those pods. If Egret itself stops during a start, that pod is deleted by the reaper once it is a minute old.
 
 Limits:
 
-- A job run can check out a **branch or a commit that a branch reaches**. Tags are not fetched, so a tag as the git ref fails the run.
+- A job run can check out a **branch, a tag or a commit**. If a branch and a tag have the same name, the branch is used.
 - Repositories that need an SSH key are not supported for job runs; use an `https` address with an access token.
 - The step's own code (the project's models and macros) runs as dbt in the pod and can use the engine through the proxy while the step runs; it cannot read the token and cannot reach any other engine with it.
 
 ### RBAC to grant
 
-The service account Egret runs as needs this in the namespace `dbt.pod.namespace` (the same namespace as sessions):
+The service account Egret runs as needs this **in the namespace `dbt.job_namespace`** and nowhere else (the Helm chart creates it):
 
 | Resource | Verbs |
 |---|---|
 | `pods` | `create`, `get`, `list`, `delete` |
-| `pods/exec` | `create` |
+| `pods/exec` | `get`, `create` |
 
-The chart's network policy for the dbt namespace applies to job pods, which carry `app=egret-dbt`.
+`pods/exec` needs **both** `get` and `create`: Kubernetes authorizes the WebSocket that carries an exec as `get` and the request that opens it as `create`, so with `create` alone every step fails. Do not grant exec in the session namespace: sessions do not use it, and that namespace holds the working-copy volumes and session secrets. The job namespace needs no access to secrets or volumes.
+
+With the Helm chart, set `dbt.jobExecutor: kubernetes`. The chart then creates the job namespace (Pod Security `restricted`), the empty service account (`dbt.job.serviceAccount`), the Role and binding above, a network policy that allows no ingress and the same egress as the session policy, and the engine ingress rule for the job namespace. It sets `dbt.job_executor`, `dbt.job_namespace` and `dbt.job_service_account` for you, and renders `dbt.pod.startTimeoutSecs` (default `120`) as `dbt.start_timeout_secs`, so the chart value wins over the configuration default of `60`. The chart refuses a job namespace equal to the release namespace or to `dbt.pod.namespace`. Job pods carry `app=egret-dbt`, so the network policy applies to them.
