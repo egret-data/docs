@@ -44,7 +44,7 @@ An error reported by the server for the run is shown above the steps.
 
 ### Artifacts
 
-Files the run produced (for example `run_results.json` or `manifest.json`) are listed under **Artifacts** with their size. **Download** saves the file.
+Files the run produced (`manifest.json`, `run_results.json`, `catalog.json`, `sources.json` and, when the job generates docs, `index.html`) are listed under **Artifacts** with their size. **Download** saves the file.
 
 ### Docs and results viewers
 
@@ -62,4 +62,4 @@ On a run that kept the files, the **Artifacts** header has two links:
 
 **Project docs** on the Runs tab opens the same viewer for the newest successful run that has a `catalog.json`; before there is one it says **No docs yet**.
 
-The viewer is built from the two JSON files and shows every value as plain text, so a description cannot run markup or script. It is not dbt's own `index.html` site: the server does not keep that file as an artifact, so a full docs site (in a sandboxed frame) waits for a server change.
+The viewer is built from the two JSON files and shows every value as plain text, so a description cannot run markup or script. It is not dbt's own docs site. When the job has **Generate docs after the run**, the server also keeps that site as one self-contained `index.html` artifact: **Download** it to open the full site. Served by the API it carries a sandbox policy (no network, no access to Egret), so its scripts cannot reach anything. Opening it inside Egret waits for a UI change.

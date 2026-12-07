@@ -32,8 +32,23 @@ To create or edit one you need `dbt:environment:manage`. Press **+ Environment**
 - **Git ref**: a branch, tag or commit. Empty means the project's default branch.
 - **Target catalog / Target schema** and **dbt version**.
 - **Environment variables**: name and value rows. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD`, and names starting with `EGRET_`, are refused, because variables are stored and shown in plain text. Keep secrets in workspace secrets.
-- **Run as**: the service principal the environment's jobs run as. By default it is `svc_dbt_<workspace>_<environment>`, and creating the environment also creates it as a workspace service account (provider `service`) whose engine username is exactly that name. It starts with no rights. An administrator grants it catalog access under **Service accounts** and then a policy, the same way as for any other service account. Changing it needs the separate `dbt:environment:set_run_as` permission; without it the field is shown read-only, and only principals Egret manages can be chosen.
-- If a run is refused by the engine ("access denied"), its error names the run-as principal that needs rights. A principal name that is already used by another account is refused with `409`; deleting an environment keeps its service account. Environments created before this change are not backfilled.
+- **Run as**: the service principal the environment's jobs run as. By default it is `svc_dbt_<workspace>_<environment>`, and creating the environment also creates it as a workspace service account (provider `service`) whose engine username is exactly that name. It starts with no rights. Changing it needs the separate `dbt:environment:set_run_as` permission; without it the field is shown read-only, and only principals Egret manages can be chosen.
+- If a run is refused by the engine ("access denied"), its error names the run-as principal and quotes the engine's own line (for example `Cannot create schema default.analytics`), so you know which right to grant. A principal name that is already used by another account is refused with `409`; deleting an environment keeps its service account. An environment created before the account existed gets it at its first run (with no rights); until then it is not listed.
+
+#### Give the run-as account its rights
+
+A new environment can read and write nothing, so its first run fails with "access denied" until an administrator grants it rights, in the same place as for any person:
+
+1. Open **Governance → Grants** and press **New grant**.
+2. Under **Principals**, search for the account's name (`svc_dbt_…`). Service accounts are listed in this picker; they are marked as such.
+3. Pick the **catalog** the environment builds into (its **Target catalog**) and, to keep the account to one schema, the **schema** (its **Target schema**).
+4. Choose the level **dbt / Build** (all four actions: Read, Write, Create, Manage) and save.
+
+**dbt / Build** is what dbt-trino needs to create its own schema, build tables and views and drop and rebuild them. On Trino it gives these access types: `select`, `insert`, `delete` (Read and Write), `create` (Create), `drop`, `alter`, `grant` and `revoke` (Manage). Egret has no narrower level that includes `drop` and `alter`, so `grant` and `revoke` come with it: scope the grant to the target schema rather than the whole catalog. If the environment reads sources from other catalogs or schemas, give the account **Read** on them.
+
+You do not grant access to `system.metadata`: every Trino user can read that schema (it is how dbt lists relations), and the engine still returns only the rows the user may already see.
+
+Nothing is inserted by hand: the first run creates the target schema and builds into it. With **Generate docs after the run** the run ends with `dbt docs generate`, so a successful run also has `catalog.json` and `index.html`.
 
 ![The environment form with Run as](/img/platform/dbt-studio/environment-form-light.png)
 
@@ -51,7 +66,7 @@ The table shows each job's environment, schedule (or **Manual or API**), last ru
 ![The job form with a schedule](/img/platform/dbt-studio/job-form-light.png)
 
 - **Steps**: one dbt command per line, without the leading `dbt`: `build`, `run`, `test`, `seed`, `snapshot`, `source freshness` or `compile`, optionally with arguments (`run --select tag:daily`). One to 20 steps.
-- **Generate docs after the run**.
+- **Generate docs after the run**: after the steps, Egret runs `dbt docs generate` (not as one of your steps; a `docs generate` step you write yourself is refused) and keeps `catalog.json` and the self-contained docs page as `index.html` among the run's artifacts. A failed step skips it.
 - **Defer to**: another environment or job whose latest successful state fills in the models this job does not build (`dbt --defer`).
 - **Run on a schedule**: the same picker as alerts and reports, or a cron expression through **Write the cron expression instead**. The server checks the schedule as you type and shows the next five runs; a schedule that starts a job more often than every 5 minutes is refused and the form cannot be saved until it is fixed.
 - **Timeout** in minutes, 1 to 1440.
