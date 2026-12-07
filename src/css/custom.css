@@ -95,9 +95,10 @@ code {
   border: 1px solid var(--egret-border);
   border-radius: 6px;
   padding: 0.1em 0.35em;
-  /* Let a long inline-code token break inside a narrow cell instead of forcing
-     the table wider than its column. */
-  overflow-wrap: anywhere;
+  /* Never split a token mid-word; a table that is too wide scrolls inside its
+     own wrapper (.egret-table-scroll) instead. */
+  overflow-wrap: normal;
+  word-break: normal;
 }
 pre code {
   border: 0;
@@ -110,15 +111,21 @@ div[class*='codeBlockContainer'] {
 }
 
 /* Tables */
-table {
-  display: table;
+/* Tables scroll horizontally inside their own box (src/theme/MDXComponents). */
+.egret-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-bottom: var(--ifm-spacing-vertical);
+}
+.egret-table-scroll > table {
+  margin-bottom: 0;
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--egret-border);
   border-radius: 10px;
-  overflow: hidden;
   font-size: 0.93rem;
+  display: table;
 }
 table th {
   background: var(--egret-surface);
@@ -130,10 +137,33 @@ table td {
   border: 0;
   border-bottom: 1px solid var(--egret-border);
   padding: 0.7rem 0.9rem;
-  /* Wrap long unbreakable content (code spans, long numbers) so a wide table
-     (e.g. Known issues) stays within the content column instead of overflowing
-     under the right table-of-contents. */
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+  vertical-align: top;
+}
+
+td.egret-nowrap {
+  white-space: nowrap;
+}
+.egret-brk::after {
+  content: '\200B';
+}
+@media (max-width: 996px) {
+  .egret-brk-weak::after {
+    content: '\200B';
+  }
+}
+/* Desktop: the first (key) column stays on one line. Other long names (e.g. env
+   vars) may wrap after "_" so the description keeps room. Narrow screens wrap
+   the key column too. */
+@media (min-width: 997px) {
+  table td:first-child code {
+    white-space: nowrap;
+  }
+}
+/* Keep the description column readable; the wrapper scrolls if the row is wider. */
+table td:last-child:not(:first-child) {
+  min-width: 10rem;
 }
 table tr:last-child td {
   border-bottom: 0;
@@ -165,6 +195,34 @@ table tr:nth-child(2n) {
 .footer--dark {
   --ifm-footer-background-color: #0e1419;
   border-top: 1px solid var(--egret-border);
+  padding: 0.9rem 0;
+}
+/* One compact row: logo, links, copyright. */
+.footer--dark .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+.footer--dark .footer__links {
+  margin: 0;
+}
+.footer--dark .footer__logo {
+  margin: 0;
+  max-height: 24px;
+}
+.footer--dark .footer__bottom {
+  display: contents;
+}
+.footer--dark .footer__bottom > .margin-bottom--sm {
+  margin: 0;
+  order: 0;
+}
+.footer--dark .footer__copyright {
+  order: 3;
+  font-size: 0.85rem;
+  opacity: 0.8;
 }
 
 /* Pagination buttons */
