@@ -68,3 +68,41 @@ A job with a schedule is run by the workflow engine: Egret keeps one hidden flow
 - **If a run is still going** is **Skip**: a manual start is refused with `409` `job_overlap_skipped`; a scheduled start is recorded as a cancelled run marked `overlap_skipped` (error `job_overlap_skipped`) and nothing starts. The run that is going is not touched.
 - At most `dbt.max_concurrent_runs_per_workspace` runs execute at once in a workspace (default 4). More wait as **Queued** and start when a run finishes. Other workspaces are not held back.
 - **Next run** is empty for a disabled job.
+
+## Run jobs on Kubernetes
+
+With `dbt.job_executor = "kubernetes"`, Egret runs **each job run in its own pod** and deletes the pod when the run ends. The pod uses the same image, pull secret, namespace and cpu/memory sizes as dbt Studio sessions (`dbt.pod.*`); `dbt.launcher` does not have to be on. Set at least:
+
+```toml
+[dbt]
+job_executor = "kubernetes"
+instance_id = "egret-prod"     # labels this install's job pods; keep it stable
+
+[dbt.pod]
+image = "ghcr.io/egret-data/egret-dbt:<version>"
+```
+
+If `dbt.pod.image` or `dbt.instance_id` is missing, Egret refuses to start and names the key.
+
+What a run gets:
+
+- **One pod per run**, named `dbt-j-<run id>`, hardened like a session pod (non-root, read-only root filesystem, no capabilities, no service-account token, no volume that outlives the run). The checkout and the staged deferral state live in a scratch volume beside each other, so a project cannot ship its own state.
+- **The run-as principal's engine token**, minted for each step. It is sent to the pod on the exec request only: it is not in the pod spec, a Secret, a label, an annotation or a command line, and it is removed from the log. dbt itself needs it to authenticate, so it is in the environment of that one dbt process.
+- **A timeout or a cancel deletes the pod**, and with it anything dbt started. The pod also carries a Kubernetes deadline slightly above the run's timeout, in case Egret stops while it runs.
+- **Cleanup**: the reaper deletes a job pod only when no queued or running run names it, the pod is at least a minute old, and it carries this install's `dbt.instance_id`. A live run's pod is never deleted.
+
+Limits:
+
+- Repositories are cloned over `https` or `http` without a credential, so a **private repository is not supported** yet.
+- The engine token is readable by the dbt process of the step (it needs it); it is not a separate-user boundary.
+
+### RBAC to grant
+
+The service account Egret runs as needs this in the namespace `dbt.pod.namespace` (the same namespace as sessions):
+
+| Resource | Verbs |
+|---|---|
+| `pods` | `create`, `get`, `list`, `delete` |
+| `pods/exec` | `create` |
+
+The chart's network policy for the dbt namespace applies to job pods, which carry `app=egret-dbt`.

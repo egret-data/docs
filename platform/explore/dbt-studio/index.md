@@ -37,6 +37,9 @@ dbt Studio needs two things: the workspace feature and the server configuration.
 | `dbt.start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | How long a starting session may take to answer. Must be greater than 0. |
 | `dbt.policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | How long session start waits for the engine's Ranger plugin to apply your personal-schema grant. The plugin polls about every 30 seconds, so keep this above that. Must be greater than 0. |
 | `dbt.engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token a dbt command runs with. dbt cannot refresh a token, so a command still running when it expires is stopped. From 1 to 14400 seconds. |
+| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How [job runs](environments-and-jobs.md#run-jobs-on-kubernetes) execute: `none` (runs answer `501`), `kubernetes` (production: one ephemeral pod per run) or `process` (development only, a host process per run; needs `dbt.allow_dev_launcher = true`). `kubernetes` needs `dbt.pod.image` and `dbt.instance_id`, and does not need `dbt.launcher`. |
+| `dbt.job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process` only: parent directory of the per-run checkouts. |
+| `dbt.job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process` only: the program a step runs. |
 | `dbt.allow_dev_provisioner` | `EGRET_DBT__ALLOW_DEV_PROVISIONER` | `false` | Development only. Skips the personal-schema grant: the operator must have granted it out of band. Leave off in production. |
 
 With `launcher = "kubernetes"`, the `[dbt.pod]` keys (`EGRET_DBT__POD__<KEY>`) apply too; they are listed in [Configuration keys](../../reference/configuration-keys.md#dbt).
@@ -540,7 +543,7 @@ Egret skips the file and writes a warning to the session log (the run itself sti
 - Only the **Trino** engine in JWT mode is supported; StarRocks is planned.
 - Only Ranger-managed engines support personal schemas.
 - `dbt show` needs the upstream models built in your personal schema.
-- Scheduling and the Kubernetes job runner are not part of dbt Studio yet.
+- Scheduling is not part of dbt Studio yet.
 - One dbt command at a time per session.
 - A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
 - A deferral state is the `manifest.json` of the newest successful run of a production environment. Manifests above 11 MiB cannot be staged into a session.
