@@ -620,7 +620,6 @@ Metadata of the manifest of the newest successful run of the environment.
 | 404 | Project or object not found |
 | 409 | No successful run yet (`no_deferral_state`) |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/jobs`
 
@@ -1353,7 +1352,6 @@ Defer the session to an environment
 | 404 | Project or object not found |
 | 409 | `no_deferral_state`: the environment has no successful run; or `session_not_ready` |
 | 500 | Internal error |
-| 501 | Declared; answers 501 `not_implemented` until the runner and state steps land |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/file`
 

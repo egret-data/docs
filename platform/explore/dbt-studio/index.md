@@ -231,7 +231,7 @@ Your working copy follows the project's **branch** the next time a session opens
 
 ## Environments and jobs
 
-A project can have **deployment environments** and **jobs** that run its dbt commands. A run starts from the job's **Run** action, executes the job's steps in an ephemeral runner as the environment's service principal, and keeps its logs and artifacts. State and defer are not in this build yet and answer `501 not_implemented`.
+A project can have **deployment environments** and **jobs** that run its dbt commands. A run starts from the job's **Run** action, executes the job's steps in an ephemeral runner as the environment's service principal, and keeps its logs and artifacts. State and defer are described below.
 
 - An **environment** is `staging` or `production`. A project has at most one `production`. Each environment has a target catalog and schema and its own environment variables. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD` (any case), the names `TOKEN`, `SECRET` and `PASSWORD`, and names starting with `DBT_ENV_SECRET_` are refused: use a workspace secret. A name must be upper-case letters, digits and `_`, start with a letter and be at most 64 characters, and must not be one that changes how the runner, dbt, git, Python or TLS behaves: `PATH`, `HOME`, `SHELL`, `ENV`, `BASH_ENV`, `IFS`, `TMPDIR`, `NODE_OPTIONS`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `DBT_PROFILES_DIR`, `DBT_TARGET_PATH`, `DBT_PROJECT_DIR`, `DBT_LOG_PATH`, names starting with `LD_`, `DYLD_`, `PYTHON`, `GIT_`, `SSL_` or `EGRET_`, and names ending in `_PROXY`. A refused name answers `400`. An environment holds at most 50 variables; a value is at most 1024 bytes and cannot contain a line break or a NUL character.
 - A **job** belongs to one environment and holds an allow-listed list of steps, a schedule (a five-field cron and an IANA time zone, at least five minutes apart), a timeout, what to do when a run overlaps, and optional defer-to and notification settings. **Validate schedule** shows the next run times before you save.
@@ -252,6 +252,24 @@ A project can have **deployment environments** and **jobs** that run its dbt com
 - **Artifacts.** Only `manifest.json`, `run_results.json`, `catalog.json` and `sources.json` are kept, after a successful run, each up to **50 MiB** (a larger file is not kept). A link, a pipe or anything that is not a regular file in the checkout's `target/` directory is never read. The download is served with the content type of its extension and `X-Content-Type-Options: nosniff`. A run of another workspace answers `404`.
 - **List.** `GET .../runs` filters by `job`, `environment`, `status` (repeatable), `since` and `until`, with a cursor.
 - **Retention.** The newest 30 finished runs of a job are kept, and always the job's newest successful run, however many failed runs follow it.
+
+## State and defer
+
+**State.** Only a run of a **`production`** environment that finishes `success` provides state: its `manifest.json` becomes the **state** of that environment. A staging environment never has state, even if it has successful runs: `GET .../state` on it answers `409 no_deferral_state` and its `state {run_id, at}` is empty (`null`) in the environment DTO. A run that ends `error` or `cancelled` never replaces it, and neither does a manifest that is not a JSON object or is larger than `limits.artifact_bytes`. Retention never deletes the run that holds the state. `GET .../environments/{env}/state` returns it; an environment with no successful run yet answers `409 no_deferral_state`. An environment of another project or workspace is `404`.
+
+**Jobs.** A job with **Defer to** runs `build`, `run`, `test`, `compile` and `snapshot` steps with `--defer --state <dir>`; `seed` and `source freshness` are left alone. If the target has no state the run fails with `no_deferral_state` before any step starts. It never runs without deferring.
+
+**Sessions.** `POST .../session/defer` with `{"environment": "<id>"}` copies that environment's state into your session pod, and every following command that supports it runs with `--defer --state`. The session shows `defer {environment, state_run_id, state_at}` and each command shows `deferred_to` (the environment id). `{"environment": null}` stops deferring. With no state the answer is `409 no_deferral_state`; the state is re-read at the start of each command, so a newer successful run is picked up. Each change is audited as `dbt.session.defer`.
+
+`dbt:develop` is enough to defer. The manifest holds the **compiled SQL** of the production project, so it is copied into the pod of whoever defers: grant `dbt:develop` with that in mind. A manifest above **11 MiB** is refused with `400` (invalid input; no `code`) and nothing is staged.
+
+**Which runner exists.** Job runs need a job executor, set with `dbt.job_executor`. This build has **no Kubernetes job runner yet** (tracked in egret-data/platform#1034): with the default `none`, "Run now" answers `501` and a schedule creates no run. `process` runs jobs as host processes for development only and has no isolation; it needs `dbt.allow_dev_launcher = true`.
+
+| Key | Environment variable | Default | What it does |
+|---|---|---|---|
+| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | `none` or `process` (development only). |
+| `dbt.job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process` only, must not be empty: parent directory of the per-run working directories. |
+| `dbt.job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process` only, must not be empty: the program a step runs. |
 
 ## Your personal schema
 
@@ -346,7 +364,7 @@ Allowed flags:
 | `store_failures` | true/false | keep failing test rows in your personal schema |
 | `threads` | whole number, 1 to 16 | parallelism |
 
-An unknown flag, an out-of-range value, or a select expression that looks like a command-line option is refused with `400` (no `code`; the `error` message says which input). **`defer` is not supported** and answers `400`: there is no production state to defer to yet.
+An unknown flag, an out-of-range value, or a select expression that looks like a command-line option is refused with `400` (no `code`; the `error` message says which input). **`defer` is not a command option** and answers `400`: defer the whole session with `POST .../session/defer` instead (see [State and defer](#state-and-defer)).
 
 - **One command at a time per session.** Starting a second one while another runs answers `409` (`session_busy`). Wait or cancel the first.
 - The result of a finished command lists every node with its status (`success`, `error`, `skipped`, `warn`, `pass`, `fail`), run time, rows affected and message, and a summary with the counts.
@@ -469,7 +487,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `409 session_busy` | Another dbt command is running in this session | Wait for it or cancel it |
 | `409 session_not_ready` | The session is starting, or your schema grant is still being applied | Retry in a few seconds |
 | `409 file_changed` | You saved a file that changed on disk since you opened it | Reload the file and merge |
-| `400` (no `code`) | A flag, select expression, limit (over 10000), `threads` (outside 1 to 16) or path is not allowed; `defer` is unsupported | Fix the request |
+| `400` (no `code`) | A flag, select expression, limit (over 10000), `threads` (outside 1 to 16) or path is not allowed; `defer` is set per session, not per command | Fix the request |
 | `400 preview_failed`, `400 compile_failed` | dbt or the engine rejected the SQL | Read the message; build upstream models first if a relation is missing |
 | `404 manifest_not_found` | No parsed project yet (lineage) | Run `dbt parse` or `dbt compile` |
 | `413 file_too_large` | The file or request body is over the size limit | Edit it outside Studio |
@@ -480,7 +498,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 git_clone_failed` | The first clone failed. The message is one of: `git clone failed: authentication`, `git clone failed: repository not found or not accessible`, `git clone failed: the repository host could not be reached`, or plain `git clone failed`. The session becomes `failed` and its `error` reads `git_clone_failed: <message>`. Git's own output (host, user name) is not shown | Check the credential and the repository URL in the project, then start a new session |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `409 environment_has_jobs` | The environment still has jobs | Delete or move its jobs first |
-| `501 not_implemented` | The route or the launcher is not available yet in this build, including state and defer | |
+| `501 not_implemented` | The route or the launcher is not available yet in this build | |
 | `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
 
 ## The Trino list-relations override
@@ -525,7 +543,7 @@ Egret skips the file and writes a warning to the session log (the run itself sti
 - Scheduling and the Kubernetes job runner are not part of dbt Studio yet.
 - One dbt command at a time per session.
 - A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
-- `defer` and production state are not supported.
+- A deferral state is the `manifest.json` of the newest successful run of a production environment. Manifests above 11 MiB cannot be staged into a session.
 - `subprocess` is for development; use `kubernetes` in production.
 
 ## Further reading
