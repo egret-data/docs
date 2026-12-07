@@ -44,6 +44,9 @@ A new environment can read and write nothing, so its first run fails with "acces
 3. Pick the **catalog** the environment builds into (its **Target catalog**) and, to keep the account to one schema, the **schema** (its **Target schema**).
 4. Choose the actions **Read**, **Write**, **Create** and **Build** (the dbt build level) and save. Do not tick **Manage**.
 
+![The Grants dialog with the dbt Build level, light](/img/platform/dbt-studio/grant-build-light.png)
+![The Grants dialog with the dbt Build level, dark](/img/platform/dbt-studio/grant-build-dark.png)
+
 The **Build** action is what dbt-trino needs on top of Read, Write and Create to drop and rebuild its own tables and views. On Trino the four give these access types: `select` (Read), `insert` and `delete` (Write), `create` (Create), `drop` and `alter` (Build). **Build** deliberately has no `grant` or `revoke`: that is **Manage**, and a job's account that could grant rights could hand them to anyone, so keep **Manage** off service accounts. Scope the grant to the target schema rather than the whole catalog. If the environment reads sources from other catalogs or schemas, give the account **Read** on them.
 
 You do not grant access to `system.metadata`: every Trino user can read that schema (it is how dbt lists relations), and the engine still returns only the rows the user may already see.
