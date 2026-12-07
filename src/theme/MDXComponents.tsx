@@ -23,20 +23,22 @@ function Td({children, className, ...rest}: ComponentProps<'td'>) {
   );
 }
 
+// Rendered as a plain <code>: Docusaurus' own Code treats non-string children as a block.
 // A long inline-code name may wrap, but only after "." or "_" (never mid-word).
+// The break point is a zero-width space added in CSS (.egret-brk), because Chrome breaks at
+// <wbr> even under white-space: nowrap, which the key column of a table relies on.
 function Code({children, ...rest}: ComponentProps<'code'>) {
   if (typeof children === 'string' && !children.includes('\n') && children.length > 14) {
-    const parts = children.split(/(?<=[._])/);
-    return (
-      <MDXComponents.code {...rest}>
-        {parts.map((part, i) => (
-          <React.Fragment key={i}>
-            {i > 0 && <wbr />}
-            {part}
-          </React.Fragment>
-        ))}
-      </MDXComponents.code>
-    );
+    // Strong break points: after "." and "__" (always). Weak: after a single "_" (narrow screens only).
+    const nodes: React.ReactNode[] = [];
+    children.split(/(?<=__|\.)/).forEach((strong, i) => {
+      strong.split(/(?<=_)/).forEach((weak, j) => {
+        if (i > 0 && j === 0) nodes.push(<span key={`${i}.${j}`} className="egret-brk" />);
+        if (j > 0) nodes.push(<span key={`${i}.${j}`} className="egret-brk-weak" />);
+        nodes.push(weak);
+      });
+    });
+    return <code {...rest}>{nodes}</code>;
   }
   return <MDXComponents.code {...rest}>{children}</MDXComponents.code>;
 }
