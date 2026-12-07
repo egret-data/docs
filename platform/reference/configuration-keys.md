@@ -301,9 +301,14 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token of one dbt command; a longer command is stopped. 1 to 14400. |
 | `instance_id` | `EGRET_DBT__INSTANCE_ID` | `default` | `kubernetes`: names this installation on the working-copy PVCs (label `egret.io/dbt-instance`); the orphan clean-up removes only PVCs with its own id. Required (1 to 253 characters). Keep it stable; Helm sets `<release>-<namespace>`. |
 | `max_concurrent_runs_per_workspace` | `EGRET_DBT__MAX_CONCURRENT_RUNS_PER_WORKSPACE` | `4` | Job runs executing at once in one workspace; more wait as queued. 1 to 64. |
+| `job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How job runs execute: `none`, `kubernetes` (one ephemeral pod per run; needs `pod.image` and `instance_id`) or `process` (development only; needs `allow_dev_launcher`). See [Run jobs on Kubernetes](../explore/dbt-studio/environments-and-jobs.md#run-jobs-on-kubernetes). |
+| `job_namespace` | `EGRET_DBT__JOB_NAMESPACE` | `egret-dbt-jobs` | `kubernetes` job executor: namespace of the job pods; must differ from `pod.namespace`. Egret may exec into pods only here (`get` and `create` on `pods/exec`). |
+| `job_service_account` | `EGRET_DBT__JOB_SERVICE_ACCOUNT` | `egret-dbt-job` | `kubernetes` job executor: the permission-less account job pods run as (no token mounted). |
+| `job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process`: parent of the per-run checkouts. |
+| `job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process`: the program a step runs. |
 | `allow_dev_provisioner` | `EGRET_DBT__ALLOW_DEV_PROVISIONER` | `false` | Development only: skip the personal-schema grant. |
 
-`launcher = "kubernetes"` also reads `dbt.pod` (`EGRET_DBT__POD__<KEY>`); see [Run on Kubernetes](../explore/dbt-studio/index.md#run-on-kubernetes) for the Helm values.
+`launcher = "kubernetes"` or `job_executor = "kubernetes"` also read `dbt.pod` (`EGRET_DBT__POD__<KEY>`: namespace (sessions only), image, pull secret, cpu and memory; the storage keys apply to sessions only); see [Run on Kubernetes](../explore/dbt-studio/index.md#run-on-kubernetes) for the Helm values.
 
 | Key | Environment variable | Default | What it does |
 |---|---|---|---|
