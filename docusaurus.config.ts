@@ -82,6 +82,7 @@ const config: Config = {
 
   themeConfig: {
     colorMode: {respectPrefersColorScheme: true},
+    docs: {sidebar: {hideable: true, autoCollapseCategories: true}},
     navbar: {
       title: 'Egret',
       logo: {alt: 'Egret', src: 'img/logo.svg'},
@@ -94,23 +95,11 @@ const config: Config = {
     },
     footer: {
       style: 'dark',
-      logo: {alt: 'Egret', src: 'img/wordmark-dark.svg', width: 140},
+      logo: {alt: 'Egret', src: 'img/wordmark-dark.svg', width: 88},
       links: [
-        {
-          title: 'Docs',
-          items: [
-            {label: 'Platform', to: '/platform/get-started/overview'},
-            {label: 'Engine', to: '/engine/introduction'},
-          ],
-        },
-        {
-          title: 'Project',
-          items: [
-            {label: 'platform', href: 'https://github.com/egret-data/platform'},
-            {label: 'engine', href: 'https://github.com/egret-data/engine'},
-            {label: 'docs', href: 'https://github.com/egret-data/docs'},
-          ],
-        },
+        {label: 'Platform', to: '/platform/get-started/overview'},
+        {label: 'Engine', to: '/engine/introduction'},
+        {label: 'GitHub', href: 'https://github.com/egret-data'},
       ],
       copyright: `Copyright © ${new Date().getFullYear()} Egret contributors. Apache-2.0.`,
     },
