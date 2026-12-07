@@ -23,7 +23,13 @@ Both tabs are on the project page, next to **Overview**. A tab is shown only to 
 ![The Environments tab, light](/img/platform/dbt-studio/environments-light.png)
 ![The Environments tab, dark](/img/platform/dbt-studio/environments-dark.png)
 
-The table shows each environment's name, type (**staging** or **production**), git ref, target (`catalog.schema`), the number of jobs that run in it, and the last successful run.
+The table shows each environment's name, type (**staging** or **production**), git ref, target (`catalog.schema`), the service account it **Runs as**, the number of jobs that run in it, and the last successful run.
+
+### Give the run-as account access to data
+
+A job reads and writes through its run-as account (`svc_dbt_<workspace>_<environment>`), and a new account has no data access. If you have `policy:read` and `policy:update` (or the platform role `platform_admin`), the **Runs as** column shows a **Grant access** link under the account name. It opens that account's page in **Governance → People** with the **New grant** dialog already filled in with it. Without those permissions the column shows "Data access needs policy:update" instead of the link.
+
+You can also pick the account yourself: in the principal picker of a grant or a policy, the user search lists service accounts too, marked **Service account**. Only accounts that already have a username can be picked.
 
 To create or edit one you need `dbt:environment:manage`. Press **+ Environment** (or the pencil on a row):
 
@@ -50,7 +56,7 @@ The table shows each job's environment, schedule (or **Manual or API**), last ru
 ![The job form with a schedule](/img/platform/dbt-studio/job-form-light.png)
 
 - **Steps**: one dbt command per line, without the leading `dbt`: `build`, `run`, `test`, `seed`, `snapshot`, `source freshness` or `compile`, optionally with arguments (`run --select tag:daily`). One to 20 steps.
-- **Generate docs after the run**.
+- **Generate docs after the run**. Docs are made by this switch, not by a step: a `docs generate` or `docs serve` step is refused with a message that says so.
 - **Defer to**: another environment or job whose latest successful state fills in the models this job does not build (`dbt --defer`).
 - **Run on a schedule**: the same picker as alerts and reports, or a cron expression through **Write the cron expression instead**. The server checks the schedule as you type and shows the next five runs; a schedule that starts a job more often than every 5 minutes is refused and the form cannot be saved until it is fixed.
 - **Timeout** in minutes, 1 to 1440.
