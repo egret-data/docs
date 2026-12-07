@@ -255,7 +255,7 @@ A project can have **deployment environments** and **jobs** that run its dbt com
 
 ## State and defer
 
-**State.** Only a run of a **`production`** environment that finishes `success` provides state: its `manifest.json` becomes the **state** of that environment. A staging environment never has state, so `GET .../state` on it answers `409 no_deferral_state` (`state {run_id, at}` on the environment). A run that ends `error` or `cancelled` never replaces it, and neither does a manifest that is not a JSON object or is larger than `limits.artifact_bytes`. Retention never deletes the run that holds the state. `GET .../environments/{env}/state` returns it; an environment with no successful run yet answers `409 no_deferral_state`. An environment of another project or workspace is `404`.
+**State.** Only a run of a **`production`** environment that finishes `success` provides state: its `manifest.json` becomes the **state** of that environment. A staging environment never has state, even if it has successful runs: `GET .../state` on it answers `409 no_deferral_state` and its `state {run_id, at}` is empty (`null`) in the environment DTO. A run that ends `error` or `cancelled` never replaces it, and neither does a manifest that is not a JSON object or is larger than `limits.artifact_bytes`. Retention never deletes the run that holds the state. `GET .../environments/{env}/state` returns it; an environment with no successful run yet answers `409 no_deferral_state`. An environment of another project or workspace is `404`.
 
 **Jobs.** A job with **Defer to** runs `build`, `run`, `test`, `compile` and `snapshot` steps with `--defer --state <dir>`; `seed` and `source freshness` are left alone. If the target has no state the run fails with `no_deferral_state` before any step starts. It never runs without deferring.
 
@@ -263,13 +263,13 @@ A project can have **deployment environments** and **jobs** that run its dbt com
 
 `dbt:develop` is enough to defer. The manifest holds the **compiled SQL** of the production project, so it is copied into the pod of whoever defers: grant `dbt:develop` with that in mind. A manifest above **11 MiB** is refused with `400` (invalid input; no `code`) and nothing is staged.
 
-**Which runner exists.** Job runs need a job executor, set with `dbt.job_executor`. This build has **no Kubernetes job runner yet** (tracked in egret-data/platform#1034): with the default `none`, job runs cannot be executed. `process` runs jobs as host processes for development only and has no isolation; it needs `dbt.allow_dev_launcher = true`.
+**Which runner exists.** Job runs need a job executor, set with `dbt.job_executor`. This build has **no Kubernetes job runner yet** (tracked in egret-data/platform#1034): with the default `none`, "Run now" answers `501` and a schedule creates no run. `process` runs jobs as host processes for development only and has no isolation; it needs `dbt.allow_dev_launcher = true`.
 
 | Key | Environment variable | Default | What it does |
 |---|---|---|---|
 | `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | `none` or `process` (development only). |
-| `dbt.job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | empty | `process` only, required: parent directory of the per-run working directories. |
-| `dbt.job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | empty | `process` only, required: the program a step runs (`dbt`). |
+| `dbt.job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process` only, must not be empty: parent directory of the per-run working directories. |
+| `dbt.job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process` only, must not be empty: the program a step runs. |
 
 ## Your personal schema
 
