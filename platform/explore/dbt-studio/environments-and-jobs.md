@@ -87,14 +87,17 @@ If `dbt.pod.image` or `dbt.instance_id` is missing, Egret refuses to start and n
 What a run gets:
 
 - **One pod per run**, named `dbt-j-<run id>`, hardened like a session pod (non-root, read-only root filesystem, no capabilities, no service-account token, no volume that outlives the run). The checkout and the staged deferral state live in a scratch volume beside each other, so a project cannot ship its own state.
-- **The run-as principal's engine token**, minted for each step. It is sent to the pod on the exec request only: it is not in the pod spec, a Secret, a label, an annotation or a command line, and it is removed from the log. dbt itself needs it to authenticate, so it is in the environment of that one dbt process.
+- **A second container, `gate`, with its own user and its own volumes.** It is the only place in the pod that holds the run-as principal's engine token and the repository credential. The container that runs dbt never gets either: not in its environment, a file, a command line or its memory, and `/proc/<pid>/environ` of the gate cannot be read from it. Nothing secret is in the pod spec, a Secret, a label or an annotation; Egret hands the secrets to the gate over the exec request, after the gate reports ready.
+- **The engine token** is minted for each step. dbt connects to a proxy inside the pod on `127.0.0.1` with no credential; the proxy adds the token and forwards to the one engine of the run (it only forwards `/v1/` requests and never to another host). The token is cleared from the proxy when the step ends.
+- **Private repositories** work with the credential of the project's git secret, the same one a session uses (the project's git credential, see [dbt Studio](index.md)). The gate clones with it into a mirror that dbt can only read, and dbt clones from the mirror, so the credential is never in a place dbt can read. The host is checked like a session's (no internal addresses) and the address is pinned. Only `https` is accepted: `file:`, `ssh` and `ext::` addresses are refused.
 - **A timeout or a cancel deletes the pod**, and with it anything dbt started. The pod also carries a Kubernetes deadline slightly above the run's timeout, in case Egret stops while it runs.
 - **Cleanup**: the reaper deletes a job pod only when no queued or running run names it, the pod is at least a minute old, and it carries this install's `dbt.instance_id`. A live run's pod is never deleted.
 
 Limits:
 
-- Repositories are cloned over `https` or `http` without a credential, so a **private repository is not supported** yet.
-- The engine token is readable by the dbt process of the step (it needs it); it is not a separate-user boundary.
+- A job run can check out a **branch or a commit that a branch reaches**. Tags are not fetched, so a tag as the git ref fails the run.
+- Repositories that need an SSH key are not supported for job runs; use an `https` address with an access token.
+- The step's own code (the project's models and macros) runs as dbt in the pod and can use the engine through the proxy while the step runs; it cannot read the token and cannot reach any other engine with it.
 
 ### RBAC to grant
 
