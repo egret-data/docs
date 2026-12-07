@@ -27,9 +27,14 @@ The table shows each environment's name, type (**staging** or **production**), g
 
 ### Give the run-as account access to data
 
-A job reads and writes through its run-as account (`svc_dbt_<workspace>_<environment>`), and a new account has no data access. If you have `policy:read` and `policy:update` (or the platform role `platform_admin`), the **Runs as** column shows a **Grant access** link under the account name. It opens that account's page in **Governance → People** with the **New grant** dialog already filled in with it. Without those permissions the column shows "Data access needs policy:update" instead of the link.
+A job reads and writes through its run-as account (`svc_dbt_<workspace>_<environment>`), and a new account has no data access. If you have `policy:read` and `policy:update` (or the platform role `platform_admin`), the **Runs as** column shows a **Grant access** link under the account name. It opens that account's page in **Governance → People** with the **New grant** dialog already filled in with it and the **dbt / Build** level selected (Read, Write, Create and Manage). Without those permissions the column shows "Data access needs policy:update" instead of the link.
 
-You can also pick the account yourself: in the principal picker of a grant or a policy, the user search lists service accounts too, marked **Service account**. Only accounts that already have a username can be picked.
+You can also pick the account yourself: in the principal picker of a grant or a policy, the user search lists service accounts too, marked **Service account**. The pick stores the account's engine username, which for a run-as account is the account name itself.
+
+![The New grant dialog opened from Grant access, on dbt / Build](/img/platform/dbt-studio/grant-build-light.png)
+![The principal picker listing the service account](/img/platform/dbt-studio/picker-service-account-light.png)
+
+Press **dbt / Build** in the dialog at any time to select the same four actions. Choose the catalog (and narrower scope if you want one) before you save: the grant is not applied until you do.
 
 To create or edit one you need `dbt:environment:manage`. Press **+ Environment** (or the pencil on a row):
 
