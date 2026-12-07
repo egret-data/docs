@@ -93,11 +93,12 @@ What a run gets:
 - **The engine token** is minted for each step. dbt connects to a proxy inside the pod on `127.0.0.1` with no credential; the proxy adds the token and forwards to the one engine of the run (it only forwards `/v1/` requests and never to another host). The token is cleared from the proxy when the step ends.
 - **Private repositories** work with the credential of the project's git secret, the same one a session uses (the project's git credential, see [dbt Studio](index.md)). The gate clones with it into a mirror that dbt can only read, and dbt clones from the mirror, so the credential is never in a place dbt can read. The host is checked like a session's (no internal addresses) and the address is pinned. Only `https` is accepted: `file:`, `ssh` and `ext::` addresses are refused.
 - **A timeout or a cancel deletes the pod**, and with it anything dbt started. The pod also carries a Kubernetes deadline slightly above the run's timeout, in case Egret stops while it runs.
-- **Cleanup**: the reaper deletes a job pod only when no queued or running run names it, the pod is at least a minute old, it carries this install's `dbt.instance_id`, **and Egret is not still starting it**. A run records its pod only once the pod is up, so Egret keeps its own list of runs that are being started and the reaper skips those pods. If Egret itself stops during a start, that pod is deleted by the reaper once it is a minute old.
+- **Cleanup**: the reaper deletes a job pod only when no queued or running run names it, the pod is at least a minute old, and it carries this install's `dbt.instance_id`. Egret writes the pod's name on the run **before** it creates the pod, so every Egret replica sees the pod as owned from the moment it exists, however long the clone takes, and no replica's reaper deletes the pod of a run that is still starting. If Egret stops during a start, the run's heartbeat goes stale and the next reaper that notices ends the run and deletes its pod.
 
 Limits:
 
 - A job run can check out a **branch, a tag or a commit**. If a branch and a tag have the same name, the branch is used.
+- **The dbt profile name does not matter.** Egret writes the connection profile itself and runs every step with `--profile egret --target dev`, so the `profile:` named in the project's `dbt_project.yml` (for example `jaffle_shop`) is ignored and needs no change. The same is true in sessions.
 - Repositories that need an SSH key are not supported for job runs; use an `https` address with an access token.
 - The step's own code (the project's models and macros) runs as dbt in the pod and can use the engine through the proxy while the step runs; it cannot read the token and cannot reach any other engine with it.
 
