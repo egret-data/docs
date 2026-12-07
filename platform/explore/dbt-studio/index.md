@@ -381,6 +381,23 @@ If your browser loses the connection, reconnect with `?after=<last seq>`: the st
 
 **Cancel** (`POST .../session/invocations/{id}/cancel`) interrupts the whole command: dbt is asked to stop, and killed if it does not stop in a few seconds. The invocation finishes as `cancelled`. Queries already sent to the engine may take a moment to end there.
 
+### Defer to production
+
+:::note
+The screenshots come from the Playwright mock with sample data, not a live stack.
+:::
+
+**Defer to: none** in the toolbar makes the session's dbt commands read the production environment's latest manifest and add `--defer --state`: models you have not built yourself are read from production instead of failing. Open the menu and choose the project's production environment (shown as **`<name>` (production)**), or **None** to stop.
+
+![The Defer to menu, light](/img/platform/dbt-studio/defer-menu-light.png)
+![The Defer to menu, dark](/img/platform/dbt-studio/defer-menu-dark.png)
+![Deferring to prod, dark, at 768 px](/img/platform/dbt-studio/defer-on-dark-768.png)
+
+- **Permissions.** Switching needs `dbt:develop`, the same as the rest of Studio, because the session only reads the manifest. Finding the production environment needs `dbt:environment:read`: without it the menu is hidden, unless the session already defers, in which case the button says **Defer to: on** (it cannot look up the environment's name).
+- **No state yet.** The button is disabled, with a tooltip, until the production environment has had a successful run, or when the project has no production environment. If the server refuses with `no_deferral_state`, the message says to run a production job first.
+- The button's tooltip names the run whose state is used and its time.
+- A command that deferred shows **deferred to `<environment>`** next to its status in the Commands tab. With no `dbt:environment:read` it says **deferred to another environment**.
+
 ### Invocation history
 
 `GET .../session/invocations` lists your recent commands: command line, git commit, status (`queued`, `running`, `success`, `error`, `cancelled`), start and finish time, and the node counts. Open one for its per-node results. History is per user: you never see another developer's invocations (`404`). An invocation that ended in `error` shows a one-line `error` with the reason when there is one, for example `stopped: the engine token expired`; it is cut at the first line and 300 characters.
