@@ -38,7 +38,7 @@ CI writes into a schema named `ci_<first 8 characters of the project id>_<number
 
 Tables in it do not carry the masks or row filters of the published schema, so the schema `ci_<project8>_<n>` is **denied to everyone** except the CI run-as service account and the `platform_admin` role. The deny is written for exactly that schema name, never a wildcard. You see the data only through [Preview](./preview), which checks your own rights first.
 
-The overview shows its state: none, active, dropped, drop failed. The schema is dropped, and its access removed, when the request is merged or closed, or after 14 days without activity (the request stays, CI shows as stale, and a new commit builds it again). A sweeper removes leftovers only when the name matches the pattern and Egret has a record of creating it.
+The overview shows its state: none, active, dropped, drop failed. The schema is dropped, and its access removed, when the request is merged or closed, or after `dbt.ci_stale_days` (default 14) without activity (the request stays, CI shows as stale, and a new commit builds it again). A merged or closed request loses its schema within one sweeper cycle, about 30 seconds; a failed drop is retried. A sweeper removes leftovers only when the name matches the pattern and Egret has a record of creating it.
 
 ### Masks and row filters on a CI schema
 
@@ -54,7 +54,7 @@ Egret posts commit statuses `egret/parse`, `egret/lint`, `egret/slim-build`, `eg
 
 ## CI settings
 
-The CI environment (default: `dev`), the defer environment, what to do without a baseline, build variables, the number of concurrent runs per project (default 2) and the idle days (14) are the project's CI settings. Changing them needs `dbt:policy:manage`. Incremental models in an empty CI schema run as a first build, which can be slow for large tables: pass a variable that limits the data.
+The CI environment (default: `dev`), the defer environment, what to do without a baseline, build variables, the number of concurrent runs per project (default 2) and the idle days (default `dbt.ci_stale_days`, 14) are the project's CI settings. Changing them needs `dbt:policy:manage`. Incremental models in an empty CI schema run as a first build, which can be slow for large tables: pass a variable that limits the data.
 
 ## Permissions
 

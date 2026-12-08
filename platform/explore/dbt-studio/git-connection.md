@@ -41,6 +41,7 @@ Press **Rotate webhook secret**. Egret makes a new secret and shows it once. The
 ## Webhook behaviour
 
 - The call is checked with the HMAC-SHA256 signature in `X-Hub-Signature-256`, computed over the raw body. A wrong signature, an unknown project and a project without a webhook all get the same `404`.
+- Each project accepts at most 300 deliveries per minute. Beyond that the route answers `429` before any signature check, and GitHub retries the delivery later.
 - A delivery id seen before is answered `200` with outcome `duplicate` and not processed again.
 - Pull requests from forks are ignored: Egret does not run code from outside the repository on your engine.
 - Webhooks can be lost. Every 5 minutes Egret compares open pull requests with the host and fixes what differs, so a switched-off webhook only delays updates.
@@ -50,6 +51,8 @@ Press **Rotate webhook secret**. Egret makes a new secret and shows it once. The
 | Key | Environment variable | Default | What it does |
 | --- | --- | --- | --- |
 | `dbt.webhooks_enabled` | `EGRET_DBT__WEBHOOKS_ENABLED` | `true` | Kill switch. `false` makes `/api/hooks/dbt/...` answer `404` to every request; change requests then catch up at the 5-minute reconcile. |
+| `dbt.preview_enabled` | `EGRET_DBT__PREVIEW_ENABLED` | `false` | Turns [Preview](./preview) on. While `false` the preview route answers `404` and the **Preview** tab is hidden. |
+| `dbt.ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open change request loses its [CI schema](./ci-checks). Allowed range 1 to 365; a project can set its own value in its CI settings. |
 
 ## Permissions
 

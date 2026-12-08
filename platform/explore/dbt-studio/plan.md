@@ -29,7 +29,7 @@ The classification uses the manifest only: removed or retyped columns, a contrac
 
 ## Not ready yet
 
-Until the Impact check has run on the latest commit the page says there is no plan yet and tells you to wait for the parse check.
+Until CI has passed on the latest commit the page says "The plan is ready after CI passes" and tells you to wait for the checks to finish.
 
 ## Cost
 
