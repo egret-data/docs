@@ -14,6 +14,10 @@ Preview is **off by default**: the operator turns it on with `dbt.preview_enable
 
 Open the change request, choose **Preview**, select a model and press **Show first rows**. Egret reads the model from the [`ci_…` schema](./ci-checks) of the latest passed CI run. Limits:
 
+![The Preview form with the Rows field, light](/img/platform/dbt-studio/preview-rows-light.png)
+![The Preview form with the Rows field, dark](/img/platform/dbt-studio/preview-rows-dark.png)
+![The Preview form with the Rows field, narrow](/img/platform/dbt-studio/preview-rows-narrow.png)
+
 | Limit | Value |
 | --- | --- |
 | Rows | 1 to 100 (default 20); a number outside the range is refused and the form asks for a value between 1 and 100 |
