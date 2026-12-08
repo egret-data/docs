@@ -291,7 +291,7 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `allow_dev_launcher` | `EGRET_DBT__ALLOW_DEV_LAUNCHER` | `false` | Required for `subprocess`. |
 | `job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | Who runs job steps: `none` or `process` (development only, needs `allow_dev_launcher`). No Kubernetes runner yet. With `none`, "Run now" answers `501` and a schedule creates no run. |
 | `job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process`: parent of the per-run directories. Must not be empty with `process`. |
-| `job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process`: the program a step runs. Must not be empty with `process`. |
+| `job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process`: the program a step runs. Must not be empty with `process`. The executor writes a `profiles.yml` with the profile `egret` (target `dev`) for each run. The engine token is passed as an environment variable, never written in the file, and an engine reached over plain `http` is used without a token because the Trino client would otherwise switch to `https`. |
 | `command` | `EGRET_DBT__COMMAND` | empty | `subprocess`: the session server command. |
 | `data_dir` | `EGRET_DBT__DATA_DIR` | `data/dbt` | `subprocess`: parent of the working copies. |
 | `idle_minutes` | `EGRET_DBT__IDLE_MINUTES` | `60` | Idle time before a session is stopped. |
