@@ -36,9 +36,17 @@ A check is queued, running, passed, failed, skipped, errored or cancelled. **Fai
 
 CI writes into a schema named `ci_<first 8 characters of the project id>_<number>`, one per change request. The CI service account gets access to exactly that schema, never a wildcard.
 
-Tables in it do not carry the masks or row filters of the published schema, so reading it is **denied to everyone except** the CI service account and platform administrators. You see the data only through [Preview](./preview), which checks your own rights first.
+Tables in it do not carry the masks or row filters of the published schema, so the schema `ci_<project8>_<n>` is **denied to everyone** except the CI run-as service account and the `platform_admin` role. The deny is written for exactly that schema name, never a wildcard. You see the data only through [Preview](./preview), which checks your own rights first.
 
 The overview shows its state: none, active, dropped, drop failed. The schema is dropped, and its access removed, when the request is merged or closed, or after 14 days without activity (the request stays, CI shows as stale, and a new commit builds it again). A sweeper removes leftovers only when the name matches the pattern and Egret has a record of creating it.
+
+### Masks and row filters on a CI schema
+
+A mask or row filter cannot target a CI schema (`ci_*`, wildcards included): saving such a rule is refused with `422 ci_schema_rule_forbidden`, and the rule editor says: "CI schemas are temporary and blocked for everyone; put masks and row filters on the published table instead."
+
+### Audit events
+
+Fencing a CI schema is written to the audit log: `dbt_ci:deny` when the deny is put in place, `dbt_ci:grant` when the run-as account is allowed, and `dbt_ci:revoke` when both are removed because the schema was dropped. Each names the exact schema.
 
 ## Results on the Git host
 
