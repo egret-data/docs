@@ -31,7 +31,7 @@ On the **Deploy** page of dbt Studio, **Create release** asks for a commit SHA.
 
 `POST /projects/{id}/releases` with `{"sha": "<40-character commit sha>"}`.
 
-- The commit must be on the project's default branch. Otherwise the answer is `422 commit_not_on_default_branch`; a sha the repository does not have is `422 commit_not_found`.
+- The commit must be on the project's default branch. Otherwise the answer is `422 commit_not_on_default_branch`; the same error is returned when the repository does not have the sha. The message names the commit and the branch: `Commit abc1234 is not on the default branch main`.
 - A release is created once per commit. A second request for the same sha is `409 release_exists`.
 - The release records the commit, its author, the project's dbt version at that moment and a sequence number (`number`, shown as the label `r43`).
 
@@ -58,7 +58,7 @@ A deployment moves through these states:
 | Status | Meaning |
 | --- | --- |
 | `pending_approval` | Waiting for the approvals the policy requires |
-| `approved` | Approved; waiting out `wait_minutes`, if any |
+| `approved` | Approved; waiting out `wait_minutes`, if any. `activates_at` says when it activates |
 | `deploying` | Being activated |
 | `active` | The environment now runs this release |
 | `superseded` | A newer deployment became active in the same environment |
@@ -66,14 +66,15 @@ A deployment moves through these states:
 
 Rules:
 
-- **One open deployment per environment.** While one is `pending_approval`, `approved` or `deploying`, another request is `409 deploy_in_progress`.
+- **One open deployment per environment.** While one is `pending_approval`, `approved` or `deploying`, a promotion behind it is `409 deploy_in_progress`. If the open one is `approved` and waiting out `wait_minutes`, the message says when it activates and that it must be cancelled first. A rollback is refused with the same code only while one is `deploying`; see **Rollback**.
 - **Freeze windows.** A promotion requested inside a freeze window is `423 freeze_window`. A rollback ignores freeze windows.
-- **Approvals.** `POST .../deployments/{dep}/approve` counts one approval per person. The person who requested the deployment and the author of the release's commits cannot approve it: `403 self_approval`.
-- **Reject.** `POST .../reject` needs a `reason` and is for someone who could approve: `dbt:deploy`, and neither the requester nor the author of the release's commits (`403 self_approval` otherwise).
-- **Cancel.** `POST .../cancel` ends a deployment that is waiting for approval. Only the person who requested it, or someone with `dbt:policy:manage`, can cancel it (`403` otherwise). The requester needs `dbt:deploy`, as for any deployment.
+- **Approvals.** `POST .../deployments/{dep}/approve` counts one approval per person. The person who requested the deployment and the author of the release's commits cannot approve it: `403 self_approval`. For a commit author the message is `You authored a commit in this release, so you cannot approve it`.
+- **Reject.** `POST .../reject` needs a `reason`; without one the answer is `400 validation`, `A reason is required to reject` and is for someone who could approve: `dbt:deploy`, and neither the requester nor the author of the release's commits (`403 self_approval` otherwise).
+- **Cancel.** `POST .../cancel` ends a deployment that is `pending_approval` or `approved` (also while it waits out `wait_minutes`); a `deploying` one cannot be cancelled. Only the person who requested it, or someone with `dbt:policy:manage`, can cancel it (`403` otherwise). The requester needs `dbt:deploy`, as for any deployment.
 - **Wait.** If the policy has `wait_minutes`, activation happens that long after the last approval. A background pass in the server activates due deployments every few seconds, also when `dbt.job_executor = none`; a deployment is also settled when someone lists or opens deployments or opens the inbox. The audit line of such an activation names the system as the actor, never the person whose read settled it.
-- **Rollback.** Needs no approval. It accepts only a release that was already active in that environment before; any other release is `400`, and the release the environment already runs is `409`.
-- **Timeline.** Each deployment lists every step (requested, approved, activated, and so on) with who did it and when.
+- **Rollback.** Needs no approval. It accepts only a release that was already active in that environment before; any other release is `400`, and the release the environment already runs is `409`. A rollback cancels the environment's `pending_approval` and `approved` deployments with the reason `Cancelled by rollback to rN` (the person rolling back is the actor) and goes ahead. Only a `deploying` deployment blocks it: `409 deploy_in_progress`.
+- **Timeline.** Each deployment lists every step (requested, approved, activated, and so on) with who did it and when. Besides requested, approved and activated, it has `superseded` (when a newer deployment replaced it), `cancelled` and `rejected` (each with the actor and the reason).
+- **Reading a deployment.** The list and the detail carry `requested_by` (`id`, `display_name`), `activates_at` (only while `approved`, else `null`), `viewer_can` (`approve`, `reject`, `cancel`: what the caller may do now) and, for each approval, the approver's `display_name`.
 
 A deployment waiting for approval, and the same deployment once it is active:
 

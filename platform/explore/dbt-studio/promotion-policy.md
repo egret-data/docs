@@ -26,7 +26,7 @@ In dbt Studio, open the project, then **Environments**, and choose **Edit promot
 | `source_env` | an environment of the project, or `null` | The environment this one follows. `null` for the first environment. |
 | `required_approvals` | 0 to 3 | Approvals needed before the deployment is `approved`. |
 | `allow_self_approval` | `false` | Always `false`. Sending `true` is `400`. The requester and the author of the release's commits can never approve. |
-| `wait_minutes` | 0 to 10 080 (7 days) | Wait after approval before activating. |
+| `wait_minutes` | 0 to 10 080 (7 days) | Wait after approval before activating. The deployment stays `approved` with `activates_at` set, and can be cancelled meanwhile. |
 | `freeze_windows` | up to 10 | Windows in which promotions are refused (`423 freeze_window`). Rollback is allowed. |
 
 A freeze window is `{"cron": "0 18 * * 5", "duration_minutes": 3840, "tz": "Europe/Paris"}`: a 5-field crontab for the start, a length from 1 minute to 31 days, and an IANA time zone. A schedule that never fires is refused with `400`.
