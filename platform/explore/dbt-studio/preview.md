@@ -23,22 +23,24 @@ Open the change request, choose **Preview**, select a model and press **Show fir
 | Rows | 1 to 100 (default 20); a number outside the range is refused and the form asks for a value between 1 and 100 |
 | Columns | 50; more are cut and the result is marked truncated |
 | Cell | 2000 characters; a longer value is cut |
-| Time | 30 seconds |
+| Time | 30 seconds; a preview that runs longer is stopped and answers `504 preview_timeout` ("The preview took longer than 30 seconds. Try fewer rows.") |
 
 Each preview is written to the audit log without the data: `dbt_cr:preview` when rows were returned and `dbt_cr:preview_denied` when the preview was refused.
 
 ## Why a preview can be refused
 
-Tables in the CI schema carry no masks or row filters, so Egret reads them with the CI service account. To avoid exposing data you could not see otherwise, a preview is refused when you cannot read the model in the published schema, or when it has masked columns or row filters that apply to you. The message states the reason.
+Tables in the CI schema carry no masks or row filters, so Egret reads them with the CI service account. To avoid exposing data you could not see otherwise, **you must have Read on the published table of the model, even when you already have `dbt:ci:preview`**. Without it the preview is refused with `403 preview_forbidden`. Masks and row filters are not the reason; see the known issue in [CI checks](./ci-checks).
 
 | Situation | What you see |
 | --- | --- |
 | Checks have not finished | The checks have not finished yet; wait for CI to pass on the latest commit |
 | The model was not built | Choose a model listed as changed in the plan |
-| Masked columns or row filters | The model cannot be previewed because a mask or row filter could apply; the server adds the reason |
+| No Read on the published table | You don't have read access to this model's published table |
+| The engine failed (`409 preview_failed`) | The engine could not run the preview |
+| The preview ran too long (`504 preview_timeout`) | The preview took longer than 30 seconds. Try fewer rows |
 
 ## Permissions
 
 | Action | Permission |
 | --- | --- |
-| Preview | `dbt:ci:preview` (and `dbt:read`) |
+| Preview | `dbt:ci:preview`, `dbt:read` and Read on the model's published table |

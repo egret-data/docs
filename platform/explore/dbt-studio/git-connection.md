@@ -40,8 +40,9 @@ Press **Rotate webhook secret**. Egret makes a new secret and shows it once. The
 
 ## Webhook behaviour
 
-- The call is checked with the HMAC-SHA256 signature in `X-Hub-Signature-256`, computed over the raw body. A wrong signature, an unknown project and a project without a webhook all get the same `404`.
-- Each project accepts at most 300 deliveries per minute. Beyond that the route answers `429` before any signature check, and GitHub retries the delivery later.
+- The call is checked with the HMAC-SHA256 signature in `X-Hub-Signature-256`, computed over the raw body. Every authentication failure gets the same `404`: a wrong signature, an unknown project, a project without a webhook, and a missing delivery header.
+- The body is at most 1 MiB; a larger one is refused with `413`.
+- Each project accepts at most 300 deliveries per minute. Beyond that the route answers `429` before any signature check, and GitHub retries the delivery later. Requests with a wrong signature have a separate rate limit, so noise from a bad caller cannot use up the budget of real deliveries.
 - A delivery id seen before is answered `200` with outcome `duplicate` and not processed again.
 - Pull requests from forks are ignored: Egret does not run code from outside the repository on your engine.
 - Webhooks can be lost. Every 5 minutes Egret compares open pull requests with the host and fixes what differs, so a switched-off webhook only delays updates.

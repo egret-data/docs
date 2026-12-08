@@ -68,3 +68,7 @@ The CI environment (default: `dev`), the defer environment, what to do without a
 
 - [Change requests](./change-requests)
 - [Plan](./plan)
+
+## Known issue: catalog masks and row filters also apply to the CI schema
+
+A mask or row filter set at **catalog** level also applies to the tables in the CI schema, so the data a CI run reads can differ from production. The `impact` check warns when this is the case for a changed model. Treat a difference between a CI result and production as possibly caused by such a rule before you suspect the change.
