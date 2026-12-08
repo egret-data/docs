@@ -29,10 +29,12 @@ When an environment is created:
 
 | Environment | Policy |
 | --- | --- |
-| Named `prod` or `production`, or of type **production** | `manual`, 1 approval, no self-approval |
+| Named `prod` or `production`, or of type **production** | `manual`, 1 approval, no self-approval, no `source_env` |
 | Any other | `auto`, 0 approvals |
 
-An `auto` environment created this way has no `source_env` yet, so nothing flows into it until you set one. Environments that existed before the feature got the same defaults by migration.
+The default `source_env` of an `auto` environment follows the order `dev` → `staging` → `prod`: a new environment named `staging` (or `stage`) follows the project's `dev` (or `development`) environment if there is one. Any other name, or no `dev` yet, leaves `source_env` empty, and an `auto` environment with no source does nothing until you set one.
+
+Environments that existed before the feature got the same defaults by migration, including `staging` following `dev`.
 
 ## Automatic promotion
 

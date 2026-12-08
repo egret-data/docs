@@ -54,8 +54,10 @@ Rules:
 
 - **One open deployment per environment.** While one is `pending_approval`, `approved` or `deploying`, another request is `409 deploy_in_progress`.
 - **Freeze windows.** A promotion requested inside a freeze window is `423 freeze_window`. A rollback ignores freeze windows.
-- **Approvals.** `POST .../deployments/{dep}/approve` counts one approval per person. The person who requested the deployment and the author of the release's commits cannot approve it: `403 self_approval`. `POST .../reject` needs a `reason`; `POST .../cancel` ends an open deployment. All three need `dbt:deploy`.
-- **Wait.** If the policy has `wait_minutes`, activation happens that long after the last approval. Waiting deployments are settled when someone lists or opens deployments, opens the inbox, or when the job runner's maintenance pass runs. With `dbt.job_executor = none` the maintenance pass does not run.
+- **Approvals.** `POST .../deployments/{dep}/approve` counts one approval per person. The person who requested the deployment and the author of the release's commits cannot approve it: `403 self_approval`.
+- **Reject.** `POST .../reject` needs a `reason` and is for someone who could approve: `dbt:deploy`, and neither the requester nor the author of the release's commits (`403 self_approval` otherwise).
+- **Cancel.** `POST .../cancel` ends a deployment that is waiting for approval. Only the person who requested it, or someone with `dbt:policy:manage`, can cancel it (`403` otherwise). The requester needs `dbt:deploy`, as for any deployment.
+- **Wait.** If the policy has `wait_minutes`, activation happens that long after the last approval. A background pass in the server activates due deployments every few seconds, also when `dbt.job_executor = none`; a deployment is also settled when someone lists or opens deployments or opens the inbox. The audit line of such an activation names the system as the actor, never the person whose read settled it.
 - **Rollback.** Needs no approval. It accepts only a release that was already active in that environment before; any other release is `400`, and the release the environment already runs is `409`.
 - **Timeline.** Each deployment lists every step (requested, approved, activated, and so on) with who did it and when.
 
@@ -76,4 +78,3 @@ When an environment has a release, a job run in it checks out the release's comm
 ## Limits
 
 - Per-environment scoping of `dbt:deploy` does not exist: the permission applies to every environment in the workspace.
-- Any holder of `dbt:deploy` can reject or cancel a deployment.
