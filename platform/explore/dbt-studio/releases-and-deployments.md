@@ -19,6 +19,8 @@ All routes are under `/api/ws/{workspace}/dbt`. Every one needs `dbt:read` plus 
 | `dbt:deploy` | Request, approve, reject and cancel a deployment; roll back |
 | `dbt:policy:manage` | Change an environment's [promotion policy](./promotion-policy) |
 
+A request without the permission is `403`, and the message names it, for example `You need dbt:deploy to approve deployments`.
+
 New permissions are granted to `ws_admin` only. Every action below is written to the audit log.
 
 ## Create a release
