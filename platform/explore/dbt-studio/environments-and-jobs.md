@@ -35,6 +35,9 @@ To create or edit one you need `dbt:environment:manage`. Press **+ Environment**
 - **Run as**: the service principal the environment's jobs run as. By default it is `svc_dbt_<workspace>_<environment>`, and creating the environment also creates it as a workspace service account (provider `service`) whose engine username is exactly that name. It starts with no rights. Changing it needs the separate `dbt:environment:set_run_as` permission; without it the field is shown read-only, and only principals Egret manages can be chosen.
 - If a run is refused by the engine ("access denied"), its error names the run-as principal and quotes the engine's own line (for example `Cannot create schema default.analytics`), so you know which right to grant. A principal name that is already used by another account is refused with `409`; deleting an environment keeps its service account. An environment created before the account existed gets it at its first run (with no rights); until then it is not listed.
 
+![The environment form with the link to Grants, light](/img/platform/dbt-studio/environment-grant-link-light.png)
+![The environment form with the link to Grants, dark](/img/platform/dbt-studio/environment-grant-link-dark.png)
+
 #### Give the run-as account its rights
 
 A new environment can read and write nothing, so its first run fails with "access denied" until an administrator grants it rights, in the same place as for any person:
@@ -47,7 +50,12 @@ A new environment can read and write nothing, so its first run fails with "acces
 ![The Grants dialog with the dbt Build level, light](/img/platform/dbt-studio/grant-build-light.png)
 ![The Grants dialog with the dbt Build level, dark](/img/platform/dbt-studio/grant-build-dark.png)
 
-The **Build** action is what dbt-trino needs on top of Read, Write and Create to drop and rebuild its own tables and views. On Trino the four give these access types: `select` (Read), `insert` and `delete` (Write), `create` (Create), `drop` and `alter` (Build). **Build** deliberately has no `grant` or `revoke`: that is **Manage**, and a job's account that could grant rights could hand them to anyone, so keep **Manage** off service accounts. Scope the grant to the target schema rather than the whole catalog. If the environment reads sources from other catalogs or schemas, give the account **Read** on them.
+The **Build** action is what dbt-trino needs on top of Read, Write and Create to drop and rebuild its own tables and views. On Trino the four give these access types: `select` (Read), `insert` and `delete` (Write), `create` (Create), `drop` and `alter` (Build). **Build** deliberately has no `grant` or `revoke`: that is **Manage**, and a job's account that could grant rights could hand them to anyone, so keep **Manage** off service accounts. The Iceberg connector does not support `GRANT` and `REVOKE` statements at all, so a job that runs one is refused because the connector has no such statement, not because a right is missing. Scope the grant to the target schema rather than the whole catalog: a grant on one schema also lets the account read the catalog's `information_schema`, which dbt queries to list schemas, but Trino then shows it only the schemas and tables it already has rights on, so the other schemas stay hidden. If the environment reads sources from other catalogs or schemas, give the account **Read** on them.
+
+![A service account in the principal picker, light](/img/platform/dbt-studio/picker-service-account-light.png)
+![A service account in the principal picker, dark](/img/platform/dbt-studio/picker-service-account-dark.png)
+
+Grants are tied to the account's engine username (`svc_dbt_<workspace>_<environment>`), not to a row: if the account is deleted and created again, or backfilled by the first run, with the same name, it keeps the rights granted to that name. Revoke them under **Governance → Grants** if they are no longer wanted.
 
 You do not grant access to `system.metadata`: every Trino user can read that schema (it is how dbt lists relations), and the engine still returns only the rows the user may already see.
 
