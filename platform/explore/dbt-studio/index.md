@@ -225,10 +225,12 @@ Your working copy follows the project's **branch** the next time a session opens
   Commit or discard those files in **Git changes**, then restart the session: the next open checks the new branch out and the warning is gone. Every open before that repeats the warning. The warning is held by the Egret process serving the session; if another replica takes the session over it is worked out again on the first call, so it comes back while the files are still in the way. After you commit or discard, it stays on the banner until you restart.
 - Untracked files that the new branch does **not** contain, and files you commit on another branch, never block the switch. Files that `.gitignore` ignores are not checked: if the new branch tracks a file of the same name, the checkout replaces your ignored copy.
 - If the branch **does not exist on the remote** (a first clone or a later fetch), the session goes to `failed` with `422 default_branch_not_found`. Correct the **Default branch** in the project settings and start again; nothing in the working copy is touched.
+- Saving a project (create, or edit of the repository URL, **Default branch** or git credential) checks that the branch exists on the remote and answers `422 default_branch_not_found` if it does not. If the remote cannot be reached or the credential cannot be read, the save goes through and the check happens when a session starts.
 
   ![The default-branch-not-found screen](/img/platform/dbt-studio/session-default-branch-not-found.png)
 
 - If the project's **Subdirectory** is not in the repository on the checked-out branch, the session also goes to `failed`, with `422 subdirectory_not_found`. Users with `dbt:manage` get an **Open project settings** link; others are told to ask someone who has that permission.
+- If the session server dies when it starts, or never starts listening, the session goes to `failed` and its error ends with the last lines of the server's stderr (at most 2 KB and 5 lines). Tokens and git credentials are replaced by `***`.
 
   ![The subdirectory-not-found screen](/img/platform/dbt-studio/session-subdirectory-not-found.png)
 

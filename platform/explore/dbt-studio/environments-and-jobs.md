@@ -25,17 +25,6 @@ Both tabs are on the project page, next to **Overview**. A tab is shown only to 
 
 The table shows each environment's name, type (**staging** or **production**), git ref, target (`catalog.schema`), the service account it **Runs as**, the number of jobs that run in it, and the last successful run.
 
-### Give the run-as account access to data
-
-A job reads and writes through its run-as account (`svc_dbt_<workspace>_<environment>`), and a new account has no data access. If you have `policy:read` and `policy:update` (or the platform role `platform_admin`), the **Runs as** column shows a **Grant access** link under the account name. It opens that account's page in **Governance → People** with the **New grant** dialog already filled in with it and the **dbt / Build** level selected (Read, Write, Create and Build). Build covers dropping and altering tables and views, but not granting or revoking access, so the service account cannot widen its own access. Without `policy:update` the column shows "Data access needs policy:update" instead of the link.
-
-You can also pick the account yourself: in the principal picker of a grant or a policy, the user search lists service accounts too, marked **Service account**. The pick stores the account's engine username, which for a run-as account is the account name itself.
-
-![The New grant dialog opened from Grant access, on dbt / Build](/img/platform/dbt-studio/grant-build-light.png)
-![The principal picker listing the service account](/img/platform/dbt-studio/picker-service-account-light.png)
-
-Press **dbt / Build** in the dialog at any time to select the same four actions. Choose the catalog (and narrower scope if you want one) before you save: the grant is not applied until you do.
-
 To create or edit one you need `dbt:environment:manage`. Press **+ Environment** (or the pencil on a row):
 
 - **Name**: lowercase letters, digits and `_`, starting with a letter, up to 32 characters.
@@ -43,7 +32,44 @@ To create or edit one you need `dbt:environment:manage`. Press **+ Environment**
 - **Git ref**: a branch, tag or commit. Empty means the project's default branch.
 - **Target catalog / Target schema** and **dbt version**.
 - **Environment variables**: name and value rows. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD`, and names starting with `EGRET_`, are refused, because variables are stored and shown in plain text. Keep secrets in workspace secrets.
-- **Run as**: the service principal the environment's jobs run as. Changing it needs the separate `dbt:environment:set_run_as` permission; without it the field is shown read-only.
+- **Run as**: the service principal the environment's jobs run as. By default it is `svc_dbt_<workspace>_<environment>`, and creating the environment also creates it as a workspace service account (provider `service`) whose engine username is exactly that name. It starts with no rights. Changing it needs the separate `dbt:environment:set_run_as` permission; without it the field is shown read-only, and only principals Egret manages can be chosen.
+- If a run is refused by the engine ("access denied"), its error names the run-as principal and quotes the engine's own line (for example `Cannot create schema default.analytics`), so you know which right to grant. A principal name that is already used by another account is refused with `409`; deleting an environment keeps its service account. An environment created before the account existed gets it at its first run (with no rights); until then it is not listed.
+
+![The environment form with the link to Grants, light](/img/platform/dbt-studio/environment-grant-link-light.png)
+![The environment form with the link to Grants, dark](/img/platform/dbt-studio/environment-grant-link-dark.png)
+
+### Give the run-as account access to data
+
+A job reads and writes through its run-as account (`svc_dbt_<workspace>_<environment>`), and a new account has no data access. If you have `policy:read` and `policy:update` (or the platform role `platform_admin`), the **Runs as** column shows a **Grant access** link under the account name. It opens that account's page in **Governance → People** with the **New grant** dialog already filled in with it and the **dbt / Build** level selected (Read, Write, Create and Build). Build covers dropping and altering tables and views, but not granting or revoking access, so the service account cannot widen its own access. Without `policy:update` the column shows "Data access needs policy:update" instead of the link.
+
+You can also pick the account yourself: in the principal picker of a grant or a policy, the user search lists service accounts too, marked **Service account**. The pick stores the account's engine username, which for a run-as account is the account name itself.
+
+Press **dbt / Build** in the dialog at any time to select the same four actions. Choose the catalog (and narrower scope if you want one) before you save: the grant is not applied until you do.
+
+#### Grant the rights by hand
+
+A new environment can read and write nothing, so its first run fails with "access denied" until an administrator grants it rights, in the same place as for any person:
+
+1. Open **Governance → Grants** and press **New grant**.
+2. Under **Principals**, search for the account's name (`svc_dbt_…`). Service accounts are listed in this picker; they are marked as such.
+3. Pick the **catalog** the environment builds into (its **Target catalog**) and, to keep the account to one schema, the **schema** (its **Target schema**).
+4. Choose the actions **Read**, **Write**, **Create** and **Build** (the dbt build level) and save. Do not tick **Manage**.
+
+![The Grants dialog with the dbt Build level, light](/img/platform/dbt-studio/grant-build-light.png)
+![The Grants dialog with the dbt Build level, dark](/img/platform/dbt-studio/grant-build-dark.png)
+
+The **Build** action is what dbt-trino needs on top of Read, Write and Create to drop and rebuild its own tables and views. On Trino the four give these access types: `select` (Read), `insert` and `delete` (Write), `create` (Create), `drop` and `alter` (Build). **Build** deliberately has no `grant` or `revoke`: that is **Manage**, and a job's account that could grant rights could hand them to anyone, so keep **Manage** off service accounts. The Iceberg connector does not support `GRANT` and `REVOKE` statements at all, so a job that runs one is refused because the connector has no such statement, not because a right is missing. Scope the grant to the target schema rather than the whole catalog: a grant on one schema also lets the account read the catalog's `information_schema`, which dbt queries to list schemas, but Trino then shows it only the schemas and tables it already has rights on, so the other schemas stay hidden. If the environment reads sources from other catalogs or schemas, give the account **Read** on them.
+
+> **Note:** a schema-scoped grant limits only that account. When a catalog is assigned to a workspace, Egret also grants **Read** on the whole catalog to the workspace's default members group. A person who is a member of the workspace therefore still sees and reads every schema in the catalog, whatever their own schema grants say. Service accounts are not workspace members, so their grant stays scoped. To keep people to one schema as well, remove or narrow that workspace grant under **Governance → Grants**.
+
+![A service account in the principal picker, light](/img/platform/dbt-studio/picker-service-account-light.png)
+![A service account in the principal picker, dark](/img/platform/dbt-studio/picker-service-account-dark.png)
+
+Grants are tied to the account's engine username (`svc_dbt_<workspace>_<environment>`), not to a row: if the account is deleted and created again, or backfilled by the first run, with the same name, it keeps the rights granted to that name. Revoke them under **Governance → Grants** if they are no longer wanted.
+
+You do not grant access to `system.metadata`: every Trino user can read that schema (it is how dbt lists relations), and the engine still returns only the rows the user may already see.
+
+Nothing is inserted by hand: the first run creates the target schema and builds into it. With **Generate docs after the run** the run ends with `dbt docs generate`, so a successful run also has `catalog.json` and `index.html`.
 
 ![The environment form with Run as](/img/platform/dbt-studio/environment-form-light.png)
 
@@ -61,7 +87,7 @@ The table shows each job's environment, schedule (or **Manual or API**), last ru
 ![The job form with a schedule](/img/platform/dbt-studio/job-form-light.png)
 
 - **Steps**: one dbt command per line, without the leading `dbt`: `build`, `run`, `test`, `seed`, `snapshot`, `source freshness` or `compile`, optionally with arguments (`run --select tag:daily`). One to 20 steps.
-- **Generate docs after the run**. Docs are made by this switch, not by a step: a `docs generate` or `docs serve` step is refused with a message that says so.
+- **Generate docs after the run**: after the steps, Egret runs `dbt docs generate` (not as one of your steps; a `docs generate` or `docs serve` step you write yourself is refused) and keeps `catalog.json` and the self-contained docs page as `index.html` among the run's artifacts. A failed step skips it.
 - **Defer to**: another environment or job whose latest successful state fills in the models this job does not build (`dbt --defer`).
 - **Run on a schedule**: the same picker as alerts and reports, or a cron expression through **Write the cron expression instead**. The server checks the schedule as you type and shows the next five runs; a schedule that starts a job more often than every 5 minutes is refused and the form cannot be saved until it is fixed.
 - **Timeout** in minutes, 1 to 1440.
@@ -73,6 +99,8 @@ The table shows each job's environment, schedule (or **Manual or API**), last ru
 ![The notification fields of the job form](/img/platform/dbt-studio/job-notifications-light.png)
 
 The form saves the addresses with the job. Sending the mail is up to the server; the screenshots come from the mock, not from a live stack.
+
+Addresses on **When a run fails** are told after an `error` or a timeout, those on **When a run succeeds** after a `success`; a cancelled run notifies nobody. Webhook targets can be set through the API only: a webhook must be `https` and receives a JSON body with the run, job, status and error. An email goes through the workspace's SMTP settings (a workspace without SMTP records a failed notification). A failed notification never changes the run's result: it is logged and audited as `dbt.run.notify_failed`, with the kind of target but not the address.
 
 ### How a schedule runs
 

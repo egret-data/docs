@@ -44,7 +44,7 @@ An error reported by the server for the run is shown above the steps.
 
 ### Artifacts
 
-Files the run produced (for example `run_results.json` or `manifest.json`) are listed under **Artifacts** with their size. **Download** saves the file.
+Files the run produced (`manifest.json`, `run_results.json`, `catalog.json`, `sources.json` and, when the job generates docs, `index.html`) are listed under **Artifacts** with their size. **Download** saves the file.
 
 ### Docs and results viewers
 
