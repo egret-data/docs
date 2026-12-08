@@ -62,4 +62,6 @@ On a run that kept the files, the **Artifacts** header has two links:
 
 **Project docs** on the Runs tab opens the same viewer for the newest successful run that has a `catalog.json`; before there is one it says **No docs yet**.
 
-The viewer is built from the two JSON files and shows every value as plain text, so a description cannot run markup or script. It is not dbt's own `index.html` site: the server does not keep that file as an artifact, so a full docs site (in a sandboxed frame) waits for a server change.
+The viewer is built from the two JSON files and shows every value as plain text, so a description cannot run markup or script. When the run also stored dbt's own `index.html` site (a job with **Generate docs after the run**), a **dbt docs site** button switches to it. It opens in a frame that may run scripts but has no access to Egret: the frame has no same-origin rights, and the server sends the file with a Content-Security-Policy that blocks every request it would make. A run without `index.html` has no such button.
+
+![The dbt docs site of a run, in its sandboxed frame](/img/platform/dbt-studio/docs-site-frame-light.png)
