@@ -7,10 +7,18 @@ sidebar_position: 7
 The promotion policy of an environment says how a release gets into it: by itself or after a person asks, how many approvals it needs, whether it waits, and when it must not change. It belongs to the environment and is read and written by `PATCH /projects/{id}/environments/{env}/promotion-policy` (needs `dbt:policy:manage`). See [Releases & Deployments](./releases-and-deployments) for how deployments use it.
 
 :::warning Draft: depends on platform PR #1048
-Until it is merged and deployed the route answers `501`. There is no screen for it yet.
+Until it is merged and deployed the route answers `501`. The form shown below comes with platform PR #1049.
 :::
 
 ## Settings
+
+In dbt Studio, open the project, then **Environments**, and choose **Edit promotion policy** on a row. An `auto` policy adds the environment to follow.
+
+![Promotion policy of prod (manual), light](/img/platform/dbt-studio/policy-manual-light.png)
+![Promotion policy of prod (manual), dark](/img/platform/dbt-studio/policy-manual-dark.png)
+![Promotion policy of staging (automatic), light](/img/platform/dbt-studio/policy-auto-light.png)
+![Promotion policy of staging (automatic), dark](/img/platform/dbt-studio/policy-auto-dark.png)
+
 
 | Field | Values | What it does |
 | --- | --- | --- |
