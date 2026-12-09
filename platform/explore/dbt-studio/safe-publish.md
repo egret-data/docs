@@ -6,8 +6,8 @@ sidebar_position: 13
 
 Safe publish changes how a deployment reaches readers. Without it, a deployment builds straight into the environment's schema, so a query that runs mid-build can see half-built data. With it, the new release is **built into its own schema, audited, and only then do the views that readers query switch to it**. A failed audit leaves the current release in place.
 
-:::warning Draft: depends on platform PRs #1051 and the safe-publish UI PR
-Backend parts that are not wired yet are marked **TODO** below. This page describes the behaviour the UI and the API contract expect.
+:::warning Draft: depends on platform PRs #1050, #1052 and #1053
+This page describes the behaviour the UI and the API contract expect. What is not verified yet is listed under **TODO** at the end.
 :::
 
 ## Turn it on
@@ -51,6 +51,49 @@ Old release schemas are removed by reference. Egret keeps the **active release a
 
 Collection is on by default. The per-environment field `wap.gc_enabled` (default `true`, stored in `dbt.environments.wap`) turns it off for one environment. It is **not a configuration key** and cannot be set through the API.
 
+## Steps of a deployment
+
+The deployment page of a safe-publish environment shows the steps as a row, from the deployment's `phase` and `failed_phase`:
+
+| Step | What happens |
+| --- | --- |
+| Granting | The build account is given access to the release schema; the deployment waits until the engine has loaded it |
+| Writing | The models are built into `<schema>__r<n>` |
+| Auditing | The build's tests run against the release schema |
+| Publishing | The views in `<schema>` switch to the new release (about 1 second per model) |
+| Cleanup (`gc`) | Old release schemas beyond the active one and the 2 before it are removed |
+
+A finished step is filled, the running one is marked, the next ones are empty. A deployment of an environment without safe publish shows no steps.
+
+![The steps of a deployment that went through, light](/img/platform/dbt-studio/safe-publish-steps-light.png)
+![The steps of a deployment that went through, dark](/img/platform/dbt-studio/safe-publish-steps-dark.png)
+![The steps of a deployment that went through, narrow](/img/platform/dbt-studio/safe-publish-steps-narrow.png)
+
+### When a step fails
+
+The failed step is red, with a sentence and the server's one-line detail (for an audit, the failing tests):
+
+| Failed step | What you see | What it means for readers |
+| --- | --- | --- |
+| Granting | The engine did not load the access rules; nothing was built | Previous release stays |
+| Writing | A model could not be built into the release schema | Previous release stays |
+| Auditing | "Audit failed: tests did not pass, readers still see the previous release." | Previous release stays |
+| Publishing | Switching the views stopped part-way | A few views may already show the new release: deploy again, or roll back |
+| Cleanup | The new release is live; old schemas are collected on the next run | New release is live |
+
+![A deployment that failed its audit, light](/img/platform/dbt-studio/safe-publish-audit-failed-light.png)
+![A deployment that failed its audit, dark](/img/platform/dbt-studio/safe-publish-audit-failed-dark.png)
+![A deployment that failed its audit, narrow](/img/platform/dbt-studio/safe-publish-audit-failed-narrow.png)
+
+## Errors
+
+| Code | Where | What you see |
+| --- | --- | --- |
+| `wap_macro_conflict` (422) | Turning the switch on | This project overrides `generate_schema_name`; safe publish can't be enabled. Remove the macro from the repository |
+| `wap_catalog_mismatch` (422) | Turning the switch on or deploying | The environment's catalog is not attached to the engine under that name; safe publish needs the same catalog name on every engine |
+| `grant_not_effective` | A deployment that failed in Granting | The engine has not loaded the access rules for the new release yet, so the build did not start. Try again in a minute |
+| `release_data_gone` (409) | Rolling back | The data of that release was already removed (only the active release and the 2 before it are kept). Deploy it again instead |
+
 ## Permissions
 
 | Action | Permission |
@@ -61,5 +104,4 @@ Collection is on by default. The per-environment field `wap.gc_enabled` (default
 
 ## TODO
 
-- **Deployment phases** (`granting → writing → auditing → publishing → gc`) are not shown yet: the deployment object has no `phase` field. Add them to the deployment page when the API returns it.
-- Everything here was checked against a mock of the API, not a real backend.
+- Everything here was checked against a mock of the API, not a real backend. In particular the exact wording of `timeline.error` for each failed step is the server's; the page shows a bare code as the step's sentence instead.
