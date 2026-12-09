@@ -6,8 +6,8 @@ sidebar_position: 14
 
 A review is a verdict on a [change request](./change-requests): **approve**, **request changes** or **comment**. Egret keeps its own reviews and reads the ones made on the Git host, then publishes the result as the commit status `egret/review` on the head commit.
 
-:::warning Draft: depends on platform PRs #1055 and #1059
-Reviews, host identities and the `egret/review` status come with platform PR #1055 (part A). The merge gate, merge, files, diff and the policy come with part B (platform draft PR #1059, see [Merge gate](./merge-gate)). How many approvals are needed now comes from the [policy](./merge-gate#egretyml): one by default, two for a model-extending change.
+:::warning Draft: depends on platform PRs #1055 and #1060
+Reviews, host identities and the `egret/review` status come with platform PR #1055 (part A). The merge gate, merge, files, diff and the policy come with part B (platform draft PR #1060, see [Merge gate](./merge-gate)). How many approvals are needed now comes from the [policy](./merge-gate#egretyml): one by default, two for a model-extending change.
 :::
 
 ## Give a review
