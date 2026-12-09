@@ -20,7 +20,7 @@ You need the `dbt:manage` permission. Open the project, then the **Git connectio
 
 1. Under **Token**, choose the workspace secret that holds the token in **Secret that holds the token**, then press **Connect** (**Save** once connected).
 2. Egret checks the token against the repository. A token that is wrong or lacks rights is refused with a message that says so; a host it cannot reach is reported separately.
-3. Under **Webhook**, copy the URL, then create a webhook in the repository's settings on the host with content type JSON and the events **Pull requests** and **Pushes**.
+3. Under **Webhook**, copy the URL (it starts with `automation.browser_url`, see [Configuration](#configuration); the host must be able to reach that address), then create a webhook in the repository's settings on the host with content type JSON and the events **Pull requests** and **Pushes**.
 4. Press **Create webhook secret**, copy the secret that appears and paste it into the host's webhook. The secret is shown **once**; after you press **I have copied it** it cannot be read again.
 
 The token is a workspace secret of the basic-auth kind, with the token as its password. A fine-grained GitHub token needs Contents, Pull requests and Commit statuses (read and write) and Metadata (read). Egret stores only the secret's id: the token never appears in the API, the logs or the audit log.
@@ -52,6 +52,7 @@ Press **Rotate webhook secret**. Egret makes a new secret and shows it once. The
 | Key | Environment variable | Default | What it does |
 | --- | --- | --- | --- |
 | `dbt.webhooks_enabled` | `EGRET_DBT__WEBHOOKS_ENABLED` | `true` | Kill switch. `false` makes `/api/hooks/dbt/...` answer `404` to every request; change requests then catch up at the 5-minute reconcile. |
+| `automation.browser_url` | `EGRET_AUTOMATION__BROWSER_URL` | `automation.public_url` | The address people and the Git host reach Egret on. It is the start of the webhook URL and of the links in commit statuses. Set it to the public address; `automation.public_url` is the renderer's in-cluster address and is only a fallback. |
 | `dbt.preview_enabled` | `EGRET_DBT__PREVIEW_ENABLED` | `false` | Turns [Preview](./preview) on. While `false` the preview route answers `404` and the **Preview** tab is hidden. |
 | `dbt.ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open change request loses its [CI schema](./ci-checks). Allowed range 1 to 365; a project can set its own value in its CI settings. |
 
