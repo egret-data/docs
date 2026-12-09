@@ -44,6 +44,8 @@ The overview shows its state: none, active, dropped, drop failed. The schema is 
 
 A mask or row filter cannot target a CI schema (`ci_*`, wildcards included): saving such a rule is refused with `422 ci_schema_rule_forbidden`, and the rule editor says: "CI schemas are temporary and blocked for everyone; put masks and row filters on the published table instead."
 
+Rules saved **before** this refusal existed can still point at a CI schema or a write-audit-publish schema (`<schema>__r<n>`). They do nothing useful, because those schemas are denied to everyone. To find them, an admin with `policy:read` calls `GET /api/control-plane/perm/rules/reserved-schemas`. It lists each such rule with its catalog, schema, table, column and the reason (`ci_schema` or `wap_schema`). Delete each one with the normal rule delete; nothing is removed automatically. Every scan is recorded in the governance audit feed as `perm_rule:scan_reserved`.
+
 ### Audit events
 
 Fencing a CI schema is written to the audit log: `dbt_ci:deny` when the deny is put in place, `dbt_ci:grant` when the run-as account is allowed, and `dbt_ci:revoke` when both are removed because the schema was dropped. Each names the exact schema.
