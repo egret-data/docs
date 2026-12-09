@@ -39,6 +39,10 @@ Tables in the CI schema carry no masks or row filters, so Egret reads them with 
 | The engine failed (`409 preview_failed`) | The engine could not run the preview |
 | The preview ran too long (`504 preview_timeout`) | The preview took longer than 30 seconds. Try fewer rows |
 
+## Which scheme the engine is reached on
+
+Preview reads the engine with the database's own `http_scheme` option (`http` or `https`). A database that sets none is reached over **`https`** on purpose: the read carries a service-account token, so Egret does not fall back to plain `http`. To preview against an engine that only serves `http`, set `http_scheme` to `http` on the database.
+
 ## Permissions
 
 | Action | Permission |
