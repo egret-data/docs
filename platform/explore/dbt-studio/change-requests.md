@@ -38,7 +38,7 @@ Open a row. The header has the title, status, branches, **View on GitHub** (the 
 - **Checks** and **Plan** have their own pages: [CI checks](./ci-checks), [Plan](./plan).
 - **Preview** appears only when you may use it: [Preview](./preview).
 
-Titles, descriptions, draft state, close and reopen are sent to the host; state, new commits, merge and close on the host are brought back by webhook or the 5-minute reconcile. **Sync** (shown when the request is out of date) refreshes it now. Approvals and comments are not synchronised.
+Titles, descriptions, draft state, close and reopen are sent to the host; state, new commits, merge and close on the host are brought back by webhook or the 5-minute reconcile. **Sync** (shown when the request is out of date) refreshes it now. Reviews have their own page: [Reviews](./reviews).
 
 ## Home inbox
 
