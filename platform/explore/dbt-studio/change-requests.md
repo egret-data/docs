@@ -29,6 +29,7 @@ Once a branch has an open change request, the status bar shows a chip with its C
 - The tabs **Open**, **Merged** and **Closed** show their counts, taken from the server.
 - **Mine** keeps the requests you opened. **Branch** filters by head branch. Both stay in the page address, so a link keeps them.
 - The sidebar shows the number of open requests next to **Changes**.
+- On a screen narrower than 900 px the **Author** and **Updated** columns fold into a line under each title, so the list fits without sideways scrolling.
 
 ## The change request page
 

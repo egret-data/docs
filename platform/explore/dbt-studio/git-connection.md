@@ -18,7 +18,7 @@ You need the `dbt:manage` permission. Open the project, then the **Git connectio
 ![Git connection of a project, dark](/img/platform/dbt-studio/git-connection-dark.png)
 ![Git connection of a project, narrow screen](/img/platform/dbt-studio/git-connection-narrow.png)
 
-1. Under **Token**, choose the workspace secret that holds the token in **Secret that holds the token**, then press **Connect** (**Save** once connected).
+1. Under **Token**, choose the workspace secret that holds the token in **Secret that holds the token**, then press **Connect** (**Save** once connected). **Save** stays off while the secret in use is selected; a line under it says so. Pick another secret to change the token.
 2. Egret checks the token against the repository. A token that is wrong or lacks rights is refused with a message that says so; a host it cannot reach is reported separately.
 3. Under **Webhook**, copy the URL (it starts with `automation.browser_url`, see [Configuration](#configuration); the host must be able to reach that address), then create a webhook in the repository's settings on the host with content type JSON and the events **Pull requests** and **Pushes**.
 4. Press **Create webhook secret**, copy the secret that appears and paste it into the host's webhook. The secret is shown **once**; after you press **I have copied it** it cannot be read again.
