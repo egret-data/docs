@@ -44,12 +44,13 @@ Egret re-evaluates the gate, then asks the host to merge exactly that commit. An
 | --- | --- | --- |
 | `gate_not_satisfied` | 409 | The body carries the evaluated gate, so the page shows the reasons |
 | `merge_head_changed` | 409 | The head moved, either before the call or while the host merged. Reload and review again |
+| `change_request_not_open` | 409 | The pull request is already merged or closed, on Egret or on the host. Egret reads the pull request before it asks to merge, shows what the host says and does not merge, record or audit a second time |
 | `merge_conflict` | 409 | The host cannot merge it (conflicts) |
-| `merge_blocked_by_host` | 409 | Branch protection or a required status on the host. The gate then shows `host_protection` as unmet until a new commit |
+| `merge_blocked_by_host` | 409 | A rule on the host: branch protection, a required status or review, signed commits, a ruleset or base branch policy, or a 422 such as a malformed sha. The host's message is kept. The gate then shows `host_protection` as unmet until a new commit |
 | `merge_in_progress` | 409 | Another merge of this request is running |
 | `merge_method_not_allowed` | 422 | The policy or the repository does not allow that method |
 
-A merge is claimed atomically, so two clicks make one host call. If the host does not answer, Egret reads the pull request: if it was merged the merge completes, otherwise the error is returned and a retry is safe. A successful merge stores the evaluated gate in the timeline event and is audited (`dbt_cr:merge`).
+A merge is claimed atomically, so two clicks make one host call, and merging again is safe: the second call gets `change_request_not_open` and nothing is written twice. If the host does not answer, Egret reads the pull request: if it was merged the merge completes, otherwise the error is returned and a retry is safe. A successful merge stores the evaluated gate in the timeline event and is audited (`dbt_cr:merge`).
 
 ## Override
 
