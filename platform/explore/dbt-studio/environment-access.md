@@ -69,7 +69,7 @@ A deployment may carry `backfill`: `{"from": "2026-01-01", "to": "2026-01-30"}`,
 
 `backfill_partitions` alone only says "this is a backfill". Without a range the server cannot count, so it treats the deployment as a backfill over many partitions (it fails closed): production waits for an approval. The deploy gate (`GET .../deploy-gate`) takes `backfill_from` and `backfill_to` and applies the same rule; leaving the backfill out of the request is a plain deployment. The requester still cannot approve it themselves. A rollback never needs approval.
 
-When you type a number of partitions above 1 for a production environment, the dialog says up front that the backfill needs 1 approval whatever the policy says, and that the deployment waits for it.
+For a production environment the dialog has two date fields, **Backfill days**, with both days included. The deploy rules below them are re-read for that range, so you see before deploying whether the backfill waits for an approval. The dialog refuses a first day after the last day, and a range with only one day filled in.
 
 ![A multi-partition backfill in production](/img/platform/dbt-studio/deploy-backfill.png)
 
