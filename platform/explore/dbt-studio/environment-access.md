@@ -16,7 +16,7 @@ On the project's **Environments** tab, the key button at the end of an environme
 
 ![The Access dialog of an environment with no list](/img/platform/dbt-studio/environment-access-dialog.png)
 
-- **Everyone can edit it if they hold `dbt:policy:manage`.** Without that permission the dialog opens read-only: you see who is listed, with a note that you cannot change it.
+- **You can edit the list only with `dbt:policy:manage`.** Without that permission the dialog opens read-only: you see who is listed, with a note that you cannot change it.
 - With an empty list the dialog says that everyone with `dbt:deploy` can deploy. Pick a **Kind** (group, role or person), type the **Name** and press **Add**. A person is entered by their user id.
 - Each row has three switches: request, approve, roll back. **Save access** writes the whole list. **Remove the restriction** empties it.
 
