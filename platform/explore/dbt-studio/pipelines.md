@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview: API contract only
-Platform PR "P4.4 pipelines API contract" declares the endpoints and the permissions below. Every pipeline endpoint answers `501 not_implemented` after its permission check, and only the **Runs** list has a screen so far (shown on a mock, since the endpoint is still a stub). This page grows as the screens and the engine land. Nothing here is verified against a running pipeline.
+Platform PR "P4.4 pipelines API contract" declares the endpoints and the permissions below. Every pipeline endpoint answers `501 not_implemented` after its permission check, and only the **Runs** list and the run page have a screen so far (shown on a mock, since the endpoint is still a stub). This page grows as the screens and the engine land. Nothing here is verified against a running pipeline.
 :::
 
 ## Permissions
@@ -34,13 +34,33 @@ Pausing a pipeline turns its triggers off in one environment. **Run now** and ba
 
 - **Status.** A run that is queued and waiting for a pool or an asset shows **Waiting**, with the reason and its place in the queue under the name. A failed run shows the model that failed and a short error.
 - **Backfills.** A backfill row says how many partitions are done and how many failed. Open the arrow to see its partitions.
-- **Filters.** Model, pipeline, project, status, who started it and period. They are kept in the address, so you can share the link. **Clear filters** resets them.
+- **Filters.** Model, pipeline, project, environment (when one project is in view), status, who started it and period. They are kept in the address, so you can share the link. **Clear filters** resets them.
 - **CI runs** are hidden by default. Switch on **Include CI** to see them; the switch shows how many are hidden. It appears only if you have `dbt:cr:read`. A CI row opens its change request.
 - **If one source fails,** the rows of the others stay, and a message says which source could not be loaded, with a **Retry** button.
 
 On a narrow screen the environment, release and trigger move under the run name.
 
 ![Runs list on a narrow screen, with a backfill and CI runs open](/img/platform/dbt-studio/runs-list-narrow.png)
+
+## A pipeline run
+
+Click a pipeline run in **Runs** to open it. A job run opens the same page without the pipeline parts.
+
+![A failed pipeline run, light](/img/platform/dbt-studio/run-detail-failed-light.png)
+![A failed pipeline run, dark](/img/platform/dbt-studio/run-detail-failed-dark.png)
+
+- **A failed run opens on the error.** The banner names the model or test that failed, the first line of the dbt error, the step, the file and line, and when. If the pipeline has failed since an earlier release, it says since which one.
+- **Rerun from failed model** continues the run and keeps the models that already finished. It needs `pipeline:manage` and `dbt:job:run`. If the environment has moved to another release, or the results were deleted, the server cannot continue; the page says why and offers **Rerun from start** instead. A rerun opens as a new run that links back to this one.
+- **A queued run is not an error.** It says what it waits for, a pool (with its place in the queue) or an asset, and starts by itself.
+- **Steps** show each step of the pipeline and its log. The failed step opens first; a queued run opens none.
+- **Models** lists the models, seeds and tests of the run, failures first, with their time and row count. Before the run starts it says "Models appear when the run starts."
+- **Inputs** show the partition, whether it was a full refresh, the variables and the account the run ran as.
+
+![Model results, inputs and artifacts of a run](/img/platform/dbt-studio/run-detail-models-light.png)
+
+On a narrow screen the facts wrap under the title.
+
+![A run waiting for a pool, on a narrow screen](/img/platform/dbt-studio/run-detail-waiting-narrow.png)
 
 ## Limits and known issues
 
