@@ -79,6 +79,7 @@ Body (all optional): `partition` (`YYYY-MM-DD`), `full_refresh`, `vars`, `confir
 - **Variables.** Each dbt step except `source freshness` gets one `--vars` argument: the declared defaults of `inputs`, then the `vars` of the request, then the partition key as `egret_partition` (read it with `var('egret_partition')`). Values are strings, integers or booleans, as the input declares; nothing nested. They are given to dbt as data in one argument, never through a shell, and white space inside a value is escaped so it cannot split the argument.
 - **Quote what you use.** A variable is data, but a model that puts `var()` into SQL text is responsible for quoting it (for example replace `'` with `''` inside a string literal, or use `adapter.quote(var('table'))` for a name). Egret does not rewrite your SQL.
 - **Audit.** Each run is recorded as `dbt.pipeline.run` with the pipeline, environment, partition and the *names* of the vars, never their values.
+- **Who sees the values.** The run's detail (`inputs.vars`) and the `--vars` argument shown in a step's command carry the values only for someone who may run pipelines (`pipeline:manage` and `dbt:job:run`, the Admin role). Everyone else who can read runs sees the same names with `null` values, in the run detail, in the run lists and after a cancel. Values can be secrets, so do not rely on this for anything you would not give to an Admin: dbt itself may print a variable in its own log.
 
 ## Partitions, pause and resume
 
