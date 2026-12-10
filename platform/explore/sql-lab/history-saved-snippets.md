@@ -65,8 +65,13 @@ A tab [opened from **Saved**](#open-a-saved-query) remembers that query, and its
 
 ![The toolbar of a tab opened from a saved query: Save and Save as new](/img/platform/sql-datasets/sqllab-save-and-save-as-new.png)
 
-- **Save** replaces the saved query's SQL and database with the editor's. Its name and description stay as they are (change them with **Edit** in the **Saved** tab). A toast says *Saved "Monthly revenue"*. The command palette has the same action, *Save "Monthly revenue"*.
+- **Save** asks first (*Overwrite "Monthly revenue"?*; the previous SQL is not kept), then replaces the saved query's SQL and database with the editor's. Its name and description stay as they are (change them with **Edit** in the **Saved** tab). A toast says *Saved "Monthly revenue"*. The command palette has the same action, *Save "Monthly revenue"*, with the same question.
+
+  ![The confirmation before a saved query is overwritten](/img/platform/sql-datasets/sqllab-overwrite-confirm.png)
+
 - **Save as new** opens the **Save query** dialog and creates another saved query, leaving the first alone. The tab then belongs to the new query and takes its name.
+
+Only the query's owner can overwrite it. For anyone else **Save** is disabled (its tooltip says so) and **Save as new** keeps a copy.
 
 If the saved query was deleted after the tab was opened, the tab falls back to the single **Save**, which creates a new one.
 
