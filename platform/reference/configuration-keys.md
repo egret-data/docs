@@ -296,6 +296,7 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `data_dir` | `EGRET_DBT__DATA_DIR` | `data/dbt` | `subprocess`: parent of the working copies. |
 | `idle_minutes` | `EGRET_DBT__IDLE_MINUTES` | `60` | Idle time before a session is stopped. |
 | `removed_user_sweep_minutes` | `EGRET_DBT__REMOVED_USER_SWEEP_MINUTES` | `10` | How often grants of deleted or deactivated users are taken back. Must be greater than 0. Helm: `dbt.pod.removedUserSweepMinutes`. |
+| `history_retention_days` | `EGRET_DBT__HISTORY_RETENTION_DAYS` | `180` | Days of per-node run history (Health and Catalog) kept. 7 to 3650. Older rows are pruned. Helm value: none yet. |
 | `start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | Session start timeout. |
 | `policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | Wait for the Ranger plugin to apply the personal-schema grant. |
 | `engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token of one dbt command; a longer command is stopped. 1 to 14400. |
