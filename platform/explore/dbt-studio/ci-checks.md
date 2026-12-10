@@ -41,7 +41,7 @@ checks:
       timeout_s: 300
 ```
 
-- `name` is lowercase letters, digits, `_` and `-` (up to 40 characters, starting with a letter or digit) and cannot be one of the five built-in names. `run` is a shell command, up to 1000 characters. `timeout_s` is required, from 1 to 900. At most 10 custom checks.
+- `name` is lowercase letters, digits, `_` and `-` (up to 40 characters, starting with a letter or digit) and cannot be one of the built-in names (`parse`, `lint`, `impact`, `slim-build`, `tests`, `data-diff`). `run` is a shell command, up to 1000 characters. `timeout_s` is required, from 1 to 900. At most 10 custom checks.
 - `checks.required` may list a custom check. It then blocks the merge like a built-in one until it passes. A custom check that was skipped is **not** a pass.
 - The command runs in the CI job, in the checkout of the request's head commit, **after** the built-in checks and only when they all passed or were skipped for a benign reason (for example no baseline). Otherwise the custom checks show **Skipped**. It starts from an **empty environment**: nothing of the Egret server's environment (secret keys, database URLs) is passed on. The command sees a fixed `PATH` (`/usr/local/bin:/usr/bin:/bin`), `HOME` and `TMPDIR` inside the run's own directory, `LANG=C.UTF-8`, `EGRET_CI=1`, `EGRET_PROJECT_DIR` (the checkout), the variables of the CI environment (they cannot replace `PATH`, `HOME` or `TMPDIR`) and `DBT_ENV_SECRET_EGRET_ENGINE_TOKEN`, the CI run-as service account's token. The command must exist in the dbt image. Requests from forks still do not run.
 - **Executor support.** Custom checks run on the process executor only (development and tests). On the Kubernetes executor they are **not supported**: the check fails at once with `custom_checks_unsupported_on_executor` and nothing runs in the job pod, so it blocks a merge that requires it and never passes unrun. Reason: the job pod runs dbt behind a gate that keeps the engine token away from dbt's user id; a shell chosen by the project would need its own sandbox (separate user id, no token, no network egress) first. That is a later change.
@@ -51,11 +51,50 @@ checks:
 
 ## Data diff (preview)
 
-Data diff compares the rows a change request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. It never blocks the merge.
+Data diff compares the rows a change request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. It never blocks the merge unless the project lists `data-diff` in `checks.required`. Its status is **Passed**, **Skipped** or **Errored**, never **Failed**: a difference is information, not a failure.
 
-:::warning Preview: runs on sample data
-The data diff endpoint answers `501 not_implemented` on the server for now. The screenshots come from the built-in mock. Nothing here is verified against a real warehouse.
-:::
+```yaml
+checks:
+  data_diff:
+    enabled: true        # default false
+    max_models: 20       # models compared per run, 1 to 200
+    max_rows: 50000000   # rows per table; above it a model with no filter is skipped
+    timeout_s: 600       # seconds for the whole check, 1 to 3600
+  required: [parse, tests, data-diff]   # optional: block the merge until the diff ran
+```
+
+A model can tune its own diff in `meta.egret.diff` (in the model's YAML or `config`):
+
+```yaml
+models:
+  - name: orders
+    config:
+      meta:
+        egret:
+          diff:
+            primary_key: [order_id]        # default: the model's unique_key
+            filter: "order_date >= current_date - interval '3' day"
+            exclude_columns: [updated_at]
+```
+
+- The check runs after **Tests**, only when the build changed at least one model and there is a baseline. Otherwise it shows **Skipped** and says why (data diff is off, no baseline, the build changed no model, an earlier check did not pass). **Errored** means it could not run (for example no engine).
+- Views, new models and models with no table in production are skipped. A model with no key still gets its row counts and its added and removed columns, but no key counts.
+- `filter` is one SQL expression applied to both sides. It cannot contain `;` or comments.
+- The counts are stored once, per run. **Who sees what is decided when you read them**, by your own rights on the model's published table: a column that a mask hides from you answers `null` (**Hidden: column is masked**), and if the model's key is masked the key counts are hidden too. A model with a row filter for you shows its row counts and schema changes only, with a **Filtered** warning. With no read on the table you get no counts at all.
+
+## Data diff API
+
+`GET /api/dbt/projects/{project_id}/change-requests/{n}/data-diff?run=<ci_run_id>` returns the stored diff of the latest CI run on the head commit, or of `run`, which must belong to this change request. It needs `dbt:cr:read`. A project or change request of another workspace answers `404`.
+
+| Answer | Meaning |
+| --- | --- |
+| `200` | The counts, cut down as above. With no stored counts (the check was skipped or errored) `models` is empty and `status` says why. |
+| `404 data_diff_not_found` | No run on this head has the check. |
+| `409 data_diff_running` | The check is still queued or running. |
+
+The [plan](./plan) carries `data_diff_summary` (`ci_run_id`, `status`, `compared`, `changed`, `skipped`) once the check has passed or errored.
+
+### Reading the result
 
 Open the **Data diff** check to see, above the list, one line such as **6 models compared · 2 changed · 1 skipped**, then one block per model:
 
