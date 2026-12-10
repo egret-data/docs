@@ -95,4 +95,12 @@ A `schedule` trigger starts the pipeline by itself. For each environment that pi
 - **Pause really stops it.** Pausing a pipeline in an environment switches that environment's triggers off. A run that was already about to start when you paused is refused too (the task ends as a skip, "paused"). Resume switches them back on and never catches up on what was missed. Other environments are not touched.
 - **What runs.** The same steps and release as Run now. A partitioned pipeline runs today's partition in the pipeline's own time zone. If that partition is already running, or `on_overlap: skip` and the pipeline is already running, the fire is skipped and nothing is recorded.
 - **Who it is.** A scheduled run has no user. It shows as triggered by `schedule` and, like the job schedules, is not written to the audit log; pause and resume are.
-- **Not yet.** `asset` triggers and the `wait_asset` and `notify` steps are still refused (`kind_not_supported`); they come in the next change.
+- **Same name as a job.** If the environment pins a pipeline with the same name as a scheduled job, the pipeline replaces the job's schedule: the job's flow is switched off and a fire already on its way is skipped. The job is not changed and can still be run by hand.
+- **Not yet.** The `notify` step is still refused (`kind_not_supported`): there is no list of notification channels to send to yet.
+
+## Assets
+
+A step can publish assets with `publish_assets`. When a run succeeds, each asset its steps published is recorded for that environment and partition (an unpartitioned pipeline publishes the asset without a partition). A failed, timed-out or cancelled run publishes nothing.
+
+- **`asset` trigger.** A pipeline with `triggers: [{kind: asset, asset: <name>}]` starts when another run publishes that asset, for the same partition. It needs a partitioned pipeline. The run shows as triggered by `asset` with the asset name, is not written to the audit log, and is skipped if the pipeline is paused, the partition is already running, or the pipeline is the one that published it. Staging never starts production.
+- **`wait_asset` step.** `params: {asset, timeout_s, partition}` holds the run until that partition of the asset has been published in the same environment. `partition` is `same` (default) or `previous` (the day before). While it waits, the partition shows `waiting_asset` with the asset name. If the asset is not there when `timeout_s` ends (or the run's own time limit comes first) the step and the run end as `timed_out`; cancelling the run stops the wait.
