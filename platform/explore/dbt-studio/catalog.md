@@ -30,7 +30,7 @@ Pick the **Project** (when there is more than one) and the **Environment**; the 
 
 ## A node
 
-The page header shows the node's status, its type, materialization, contract and owner, and the table it publishes (for example `lake.prod.orders_enriched`). **Open in Studio** opens the project's Studio. The environment picker changes which environment's state you see. The tab is kept in the URL (`?tab=`).
+The page header shows the node's status, its type, materialization, contract and owner, and the table it publishes (for example `lake.prod.orders_enriched`). **Alert me** opens [New dbt alert](../alerts-and-reports/dbt-alerts) for this node. **Open in Studio** opens the project's Studio. The environment picker changes which environment's state you see. The tab is kept in the URL (`?tab=`).
 
 ### Overview
 

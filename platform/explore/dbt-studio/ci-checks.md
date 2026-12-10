@@ -49,6 +49,28 @@ checks:
 - Custom checks appear in the checks list after the five built-in ones, with their own log, and in the gate as the requirement `checks:<name>`.
 - A broken `egret.yml` is never half-applied: the last valid policy stays in force and the project's policy owners see it in their inbox as `policy_invalid`.
 
+## Data diff (preview)
+
+Data diff compares the rows a change request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. It never blocks the merge.
+
+:::warning Preview: runs on sample data
+The data diff endpoint answers `501 not_implemented` on the server for now. The screenshots come from the built-in mock. Nothing here is verified against a real warehouse.
+:::
+
+Open the **Data diff** check to see, above the list, one line such as **6 models compared · 2 changed · 1 skipped**, then one block per model:
+
+- **Rows**: before → after, with the difference, for example `1,204,331 → 1,204,390 (+59)`.
+- **Keys**: how many keys were added, removed, changed and unchanged, and how many appear twice after the change. The key is the model's `unique_key`, or `meta.egret.diff.primary_key`.
+- **Columns added**, **Columns removed**, **Type changes**, and for each changed column how many rows changed and what share that is.
+- A column that a mask hides from you shows **Hidden: column is masked**, without a number.
+- Warning badges: **Rows removed**, **Column dropped**, **Type changed**, **Duplicate keys**.
+- **Preview rows** opens the [Preview](./preview) tab on that model. It appears only for who may preview.
+
+A model that was not compared says why: it is new, it is a view, it has no table in production yet, the table is too large, the comparison took too long, or it failed.
+
+![The Data diff check expanded, light](/img/platform/dbt-studio/cr-data-diff-light.png)
+![The Data diff check expanded, narrow screen, dark](/img/platform/dbt-studio/cr-data-diff-narrow-dark.png)
+
 ## Re-run and Cancel
 
 **Re-run checks** starts CI again on the current head; **Cancel** stops a run that is queued or running. A new commit cancels the previous run. Both need `dbt:ci:run`. Re-running while a run is active on the same commit is refused.

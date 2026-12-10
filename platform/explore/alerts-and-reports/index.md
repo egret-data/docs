@@ -9,6 +9,7 @@ sidebar_position: 1
 | Kind | What it does | Where you create it |
 |---|---|---|
 | **Alert** | Runs a SQL query on a schedule and notifies you when the first value it returns meets a condition. | **+ Alert** on the **Alerts** tab |
+| **dbt alert** | Watches a dbt project: a failing model or test, late data, a failing pipeline or a slow build. | **Alert me** in the dbt [Catalog](../dbt-studio/catalog) and [Health](../dbt-studio/health) |
 | **Data API alert** | Watches the traffic of a [Data API](../data-api/overview) endpoint (error rate, call count, latency) and notifies you when a measurement crosses a threshold. | **+ Data API alert** |
 | **Report** | Delivers a dashboard or a chart to a list of recipients on a schedule, as an image, PDF, CSV or text. | **+ Report** on the **Reports** tab |
 
@@ -59,6 +60,7 @@ An alert **runs as its owner**. The query is executed with the owner's permissio
 | [Notifications](./alerts-and-reports/notifications) | Email, Slack and webhook destinations; message text; attachments. |
 | [Run history](./alerts-and-reports/run-history) | Run states, the run log, and why a notification did not arrive. |
 | [Data API alerts](./alerts-and-reports/data-api-alerts) | Watching endpoint traffic. |
+| [dbt alerts](./alerts-and-reports/dbt-alerts) | Watching a dbt project. |
 
 :::note
 Egret needs somewhere to send the message. Email needs workspace SMTP and Slack needs a workspace Slack app, both set under [Workspace settings → Notifications](../workspace-settings/notifications). Without them the alert still runs, but it tells nobody and the run is an **Error**; the run log shows `email: smtp is not configured for this workspace` or `slack #channel: no slack bot token is configured for this destination`. On the Docker demo stack SMTP points at Mailpit, so every email lands in the inbox at `http://localhost:8025`.

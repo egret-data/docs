@@ -30,7 +30,7 @@ Failed models and tests of the day, with **Failing since** and a **Rerun** butto
 
 ## Is data fresh
 
-Sources and models with a freshness policy, worst first: error, warn, unknown, fresh. Columns: **Checked**, **Last data**, **Late by** and the policy (for example "warn 6h · error 12h"). **Check now** runs a freshness check for one row and needs `dbt:job:run`. It can answer that freshness is not configured, or that a check is already running.
+Sources and models with a freshness policy, worst first: error, warn, unknown, fresh. Columns: **Checked**, **Last data**, **Late by** and the policy (for example "warn 6h · error 12h"). **Alert me** on a failure or freshness row opens [New dbt alert](../alerts-and-reports/dbt-alerts) for that node (needs `alert:manage`). **Check now** runs a freshness check for one row and needs `dbt:job:run`. It can answer that freshness is not configured, or that a check is already running.
 
 ## Partitions and runs
 

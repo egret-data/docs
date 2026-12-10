@@ -110,6 +110,9 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
   - `override_used`, `policy_invalid`: only for holders of `dbt:policy:manage`: a request merged in the last 7 days past an unmet gate, and a project whose `egret.yml` has errors.
 
   Each item links to the request page (`policy_invalid` to the project).
+- `freshness_late`: a source or model whose freshness is late. `status` is `warn` or `error`; the screen shows **Late (warn)** or **Late (error)**. The item links to the node's **Freshness** tab in the [Catalog](./catalog).
+
+![A late source in the Home inbox](/img/platform/dbt-studio/inbox-freshness-late.png)
 
 Deployments and failed runs need `dbt:release:read`; change requests need only `dbt:read`.
 
