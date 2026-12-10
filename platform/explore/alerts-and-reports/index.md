@@ -9,7 +9,7 @@ sidebar_position: 1
 | Kind | What it does | Where you create it |
 |---|---|---|
 | **Alert** | Runs a SQL query on a schedule and notifies you when the first value it returns meets a condition. | **+ Alert** on the **Alerts** tab |
-| **dbt alert** | Watches a dbt project: a failing model or test, late data, a failing pipeline or a slow build. | **Alert me** in the dbt [Catalog](../dbt-studio/catalog) and [Health](../dbt-studio/health) |
+| **dbt alert** | Watches a dbt project: a failing model or test, late data, a failing pipeline or a slow build. | **Alert me** in the dbt [Catalog](../dbt-studio/catalog.md) and [Health](../dbt-studio/health.md) |
 | **Data API alert** | Watches the traffic of a [Data API](../data-api/overview) endpoint (error rate, call count, latency) and notifies you when a measurement crosses a threshold. | **+ Data API alert** |
 | **Report** | Delivers a dashboard or a chart to a list of recipients on a schedule, as an image, PDF, CSV or text. | **+ Report** on the **Reports** tab |
 
