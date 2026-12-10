@@ -27,7 +27,7 @@ Pausing a pipeline turns its triggers off in one environment. **Run now** and ba
 
 ## Runs
 
-**Runs** in the DBT section of the sidebar lists the runs of every project in the workspace: pipelines, jobs and backfills, newest first. It shows the last 24 hours until you pick another period.
+**Runs** in the DBT section of the sidebar lists the runs of every project in the workspace: pipelines, jobs and backfills, newest queued first. It shows the last 24 hours until you pick another period.
 
 ![Runs list, light](/img/platform/dbt-studio/runs-list-light.png)
 ![Runs list, dark](/img/platform/dbt-studio/runs-list-dark.png)
