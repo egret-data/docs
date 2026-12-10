@@ -47,7 +47,7 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
-| KI-048 | Charts / Box plot | Gap | S2 | Quartiles are computed in the browser from the raw rows the query returns, capped by **Row limit** (max 10,000). On a bigger dataset the box plot summarises only the first rows the database returns, with no warning. *Steps:* "Line price spread by ship mode": Order lines has about 60,000 rows, the chart uses 5,000. |
+| KI-048 | Charts / Box plot | Gap | S2 | Quartiles are computed in the browser from the raw rows the query returns, capped by **Row limit** (max 10,000). On a bigger dataset the box plot summarises only the first rows the database returns. *Steps:* "Line price spread by ship mode": Order lines has about 60,000 rows, the chart uses 5,000. *Status:* mitigated in platform #1080 (December 2026): when the result is as long as **Row limit**, the box plot shows a notice that it is worked out from the first N rows only and to raise **Row limit** or filter. Still open: the quartiles are computed in the browser from the returned rows, so on a dataset bigger than 10,000 rows the box plot cannot cover every row; that needs quartiles computed by the query. |
 | KI-052 | Charts / Editor | Gap | S3 | There is no filter builder. Filters exist only as chips created by drilling into a value, so a chart cannot be restricted to a fixed condition without a custom dataset. *Steps:* **Charts** page and editor; `FilterChips` is fed only by the drill menu. |
 
 ### Dashboards
