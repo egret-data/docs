@@ -47,7 +47,9 @@ A refused action answers `403` with `code: deploy_not_allowed_in_env` and the me
 
 ## Backfills in production
 
-A deployment may carry `backfill_partitions`. In a **production** environment, more than one partition always needs at least one approval, even if the promotion policy asks for none. The requester still cannot approve it themselves. A rollback never needs approval.
+A deployment may carry `backfill`: `{"from": "2026-01-01", "to": "2026-01-30"}`, a range of daily partitions, both ends included. **The server counts the partitions from the range**; a number sent by the client is never trusted. In a **production** environment, more than one partition always needs at least one approval, even if the promotion policy asks for none. A range that ends before it starts is `400`.
+
+`backfill_partitions` alone only says "this is a backfill". Without a range the server cannot count, so it treats the deployment as a backfill over many partitions (it fails closed): production waits for an approval. The deploy gate (`GET .../deploy-gate`) takes `backfill_from` and `backfill_to` and applies the same rule; leaving the backfill out of the request is a plain deployment. The requester still cannot approve it themselves. A rollback never needs approval.
 
 :::note
 There is no backfill runner yet. The rule is in place so that deployments that declare a backfill wait for approval.
