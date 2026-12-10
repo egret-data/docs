@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview: API contract only
-Platform PR "P4.4 pipelines API contract" declares the endpoints and the permissions below. Every pipeline endpoint answers `501 not_implemented` after its permission check, and only the **Runs** list and the run page have a screen so far (shown on a mock, since the endpoint is still a stub). This page grows as the screens and the engine land. Nothing here is verified against a running pipeline.
+Platform PR "P4.4 pipelines API contract" declares the endpoints and the permissions below. Every pipeline endpoint answers `501 not_implemented` after its permission check, and only the **Runs** list, the run page, the editor, the pipeline page, Run now and backfills have a screen so far (shown on a mock, since the endpoint is still a stub). This page grows as the screens and the engine land. Nothing here is verified against a running pipeline.
 :::
 
 ## Permissions
@@ -90,6 +90,40 @@ Your edits are only on this page. Closing or reloading the tab asks you first; l
 :::note
 The pipeline routes (open, check, convert, selector count) are not on the server yet: they answer 501. Until they are, the editor says "Pipelines are not available on this server yet." Everything above is shown on a mock of the API and has not been tried against the real server.
 :::
+
+## Open a pipeline, run it now, backfill it
+
+Open **Explore → dbt Studio → Pipelines** and pick a pipeline. The page shows the environment you are looking at (the **Environment** menu), the release it runs, the last 30 days as a grid, its triggers, the concurrency pool it uses and the latest runs.
+
+![Pipeline page, light](/img/platform/dbt-studio/pipeline-detail-light.png)
+![Pipeline page on a narrow screen](/img/platform/dbt-studio/pipeline-detail-narrow.png)
+
+Each day is one cell: ready, missing, failed, running, or waiting for an asset. Pick a cell to see its run or to start a backfill from that day. **Pause schedule** and **Resume schedule** stop and restart the schedule only; runs already started carry on.
+
+### Run now
+
+**Run now** starts one run. For a partitioned pipeline, choose the day (it starts on the latest missing or failed one). **Full refresh** rebuilds from scratch; in a production environment you must type the pipeline name to confirm. When the run starts you land on its run page. If the pipeline is already running, the message links to that run.
+
+![Run now](/img/platform/dbt-studio/run-now-light.png)
+
+### Backfill
+
+**Backfill** opens a three-step dialog; nothing starts until the last step.
+
+1. **Range**: first and last day (at most 366 days), which days to build (all, only missing, only failed), an optional selector override, how many run at once, and **Full refresh**.
+2. **Dry run**: how many partitions would build, skip or be blocked, with an estimate. The plan has no side effects and is valid for a short time; if the data changed or the plan expired, go back to the preview.
+3. **Confirm**: a summary and any warnings. In production, type the pipeline name. A production backfill of two or more partitions asks for approval first (**Request backfill**).
+
+![Backfill range](/img/platform/dbt-studio/backfill-range-light.png)
+![Backfill dry run](/img/platform/dbt-studio/backfill-dry-run-light.png)
+![Backfill confirm](/img/platform/dbt-studio/backfill-confirm-light.png)
+
+The backfill page shows progress and one cell per day, and refreshes every 3 seconds while it is active. You can **Pause**, **Resume**, **Cancel remaining** (running days finish), **Rerun all failed** or rerun one day.
+
+![Backfill page, light](/img/platform/dbt-studio/backfill-detail-light.png)
+![Backfill page, dark](/img/platform/dbt-studio/backfill-detail-dark.png)
+
+Buttons you may not use stay visible but disabled; hover for the permission needed (`pipeline:manage`, `pipeline:backfill`, `dbt:job:run`).
 
 ## Limits and known issues
 
