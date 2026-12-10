@@ -144,6 +144,12 @@ The S3-compatible object store used for the catalog warehouse, query results, wo
 | `secret_key` | `EGRET_STORAGE__SECRET_KEY` | empty (**required**) | Secret key. |
 | `path_style` | `EGRET_STORAGE__PATH_STYLE` | `true` | Use path-style addressing (`endpoint/bucket/key`). Needed for RustFS and most self-hosted S3 servers. |
 
+## metrics
+
+| Key | Environment variable | Default | Meaning |
+|---|---|---|---|
+| `token` | `EGRET_METRICS__TOKEN` | empty | Bearer token a Prometheus scraper sends to `GET /metrics` (`Authorization: Bearer <token>`). Empty turns the endpoint off: it answers `404`. A wrong or missing bearer gets `401`. `/healthz` and `/readyz` are always public. Helm: `metrics.token`. |
+
 ## ranger
 
 | Key | Environment variable | Default | Meaning |
