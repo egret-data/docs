@@ -145,7 +145,7 @@ The plan does not yet list models or estimate time and cost.
 
 Each day that is built becomes one pipeline run, started by the job runner, at most `max_parallel` at a time. A day that is `skipped` or `blocked` gets no run; the backfill keeps its `reason` and, for `blocked`, the asset and partition it waits for (`blocked_by`). The backfill's status is derived from its runs: `queued`, `running`, `succeeded`, `partially_failed` or `failed`; the stored decisions are `awaiting_approval`, `cancelled` and `rejected`. `GET /projects/{id}/backfills/{backfill}` lists the days with their run, times and a short error; poll it every 3 seconds while it is active. `GET /projects/{id}/backfills` lists newest first, with `pipeline`, `env`, `status` and `include=partitions` filters and a cursor.
 
-`POST …/backfills/{backfill}/cancel` cancels the days not started, and also withdraws a backfill that waits for approval. Days already running finish, unless the request has `include_running: true`. Cancelling a finished backfill answers 409 `backfill_not_active`.
+`POST …/backfills/{backfill}/cancel` cancels the days not started, and also withdraws a backfill that waits for approval. Days already running finish, unless the request has `include_running: true`. Cancelling a finished backfill answers 409 `backfill_not_active`. Cancelling needs the same permission as starting a backfill: `pipeline:backfill` and a place (**can request**) in the environment's access list, so in production someone outside the list gets 403.
 
 If the environment is moved to another release while a backfill runs, the days not started are cancelled, so one backfill never mixes releases.
 
