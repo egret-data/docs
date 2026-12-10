@@ -86,7 +86,9 @@ On [Health](./health), a failing model, the model behind a failing test and a la
 
 | Permission | What it allows |
 |---|---|
-| `dbt:read` | See the Catalog and a node |
+| `dbt:read` | See the Catalog and a node (the Overview, Freshness and Lineage tabs) |
+| `dbt:run:read` | The **Runs**, **Tests** and **Cost** tabs of a node. Without it these tabs are shown locked, and the tooltip names the permission |
+| `dbt:develop` | **Add** or **Change freshness policy**. Without it the button is disabled, and the tooltip names the permission |
 
 ## Limits and known issues
 
