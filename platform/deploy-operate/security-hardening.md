@@ -51,7 +51,11 @@ Egret speaks plain HTTP; terminate TLS in front of it.
   With `Secure` cookies Egret issues and reads only `__Host-egret_session` / `__Host-egret_csrf`, which a page on a sibling
   domain (such as the Data Apps origin) cannot overwrite. Over plain http (the demo stack) that prefix does not exist, so
   Egret instead refuses any request that carries two `egret_session` or two `egret_csrf` cookies (401 / 403): that is how
-  a cookie set with `Domain=` from a sibling host shows up. Clear the extra cookie, or use another browser profile.
+  a cookie set with `Domain=` from a sibling host shows up. Names are compared after percent-decoding, the way the cookie
+  jar reads them, so `egret%5Fsession` counts as `egret_session`. The refusal also carries `Set-Cookie` headers that
+  expire both cookies for the request host, its parent domains and the request path, and an `x-egret-cookie-conflict: 1`
+  header, so reloading the page and signing in again recovers. If a cookie set for another path survives, delete this
+  site's cookies in the browser or use a private window.
 - [ ] **Make the proxy overwrite `X-Forwarded-For`, not append to it.** The login and token rate limiters key on the first
   hop of that header. A proxy that appends hands the caller the limiter's key: a spoofed header gets a fresh budget on
   demand. The chart's nginx and ingress-nginx overwrite it. The price is that clients behind a second proxy share one bucket,
