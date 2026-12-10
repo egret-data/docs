@@ -7,15 +7,15 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview: API contract only
-Platform PR "P4.4 pipelines API contract" declares the endpoints and the permissions below. Every pipeline endpoint answers `501 not_implemented` after its permission check, and there is no screen yet. This page grows as the screens and the engine land. Nothing here is verified against a running pipeline.
+Platform PR "P4.4 pipelines API contract" declares the endpoints and the permissions below. Every pipeline endpoint answers `501 not_implemented` after its permission check, and only the **Runs** list has a screen so far (shown on a mock, since the endpoint is still a stub). This page grows as the screens and the engine land. Nothing here is verified against a running pipeline.
 :::
 
 ## Permissions
 
 | Permission | What it allows | Default roles |
 |---|---|---|
-| `dbt:read` | Read pipelines, partitions, backfills, pools and the workspace **Runs** list. The list of CI runs inside it also needs `dbt:cr:read` | `ws_admin`, `ws_editor` |
-| `dbt:run:read` | Read run results of a pipeline | `ws_admin`, `ws_editor` |
+| `dbt:read` | Read pipelines, partitions, backfills and pools | `ws_admin`, `ws_editor` |
+| `dbt:run:read` | Read the workspace **Runs** list and run results. CI runs inside the list also need `dbt:cr:read`; without it they are left out, not refused | `ws_admin`, `ws_editor` |
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: that is decided by the environment's access list (**can approve**), as for a deployment | `ws_admin` |
@@ -24,6 +24,23 @@ Platform PR "P4.4 pipelines API contract" declares the endpoints and the permiss
 `pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
 
 Pausing a pipeline turns its triggers off in one environment. **Run now** and backfills still work while it is paused. Every permission change and every run, pause, backfill decision and pool change is written to the audit log.
+
+## Runs
+
+**Runs** in the DBT section of the sidebar lists the runs of every project in the workspace: pipelines, jobs and backfills, newest first. It shows the last 24 hours until you pick another period.
+
+![Runs list, light](/img/platform/dbt-studio/runs-list-light.png)
+![Runs list, dark](/img/platform/dbt-studio/runs-list-dark.png)
+
+- **Status.** A run that is queued and waiting for a pool or an asset shows **Waiting**, with the reason and its place in the queue under the name. A failed run shows the model that failed and a short error.
+- **Backfills.** A backfill row says how many partitions are done and how many failed. Open the arrow to see its partitions.
+- **Filters.** Model, pipeline, project, status, who started it and period. They are kept in the address, so you can share the link. **Clear filters** resets them.
+- **CI runs** are hidden by default. Switch on **Include CI** to see them; the switch shows how many are hidden. It appears only if you have `dbt:cr:read`. A CI row opens its change request.
+- **If one source fails,** the rows of the others stay, and a message says which source could not be loaded, with a **Retry** button.
+
+On a narrow screen the environment, release and trigger move under the run name.
+
+![Runs list on a narrow screen, with a backfill and CI runs open](/img/platform/dbt-studio/runs-list-narrow.png)
 
 ## Limits and known issues
 
