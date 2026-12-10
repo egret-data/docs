@@ -57,3 +57,27 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 - **Notify recipients.** A `notify` step by email whose `to` is not a member of the workspace gets the error `recipient_not_member` (on `params.to`). Only callers with `workspace:manage_members` get this finding; for anyone else the recipient is not checked.
 - **Counts that are zero for now.** `summary` and `last_run` in the list stay empty until runs land.
 - **Other workspaces.** A project of another workspace is `404`.
+
+## Running a pipeline now
+
+`POST /projects/{id}/environments/{env}/pipelines/{name}/runs` starts one run of the copy of the pipeline in the release that `env` pins, never the branch. It needs `pipeline:manage` and `dbt:job:run` (the Admin role). It answers `202` with the run (`kind: pipeline`, `status: queued`); the run then shows in the run list like a job run, with no job.
+
+Body (all optional): `partition` (`YYYY-MM-DD`), `full_refresh`, `vars`, `confirm`.
+
+| Status | Code | When |
+|---|---|---|
+| 404 | `pipeline_not_found` | No release of the project has this pipeline, or `env` is not the project's |
+| 409 | `pipeline_not_deployed` | The environment pins no release, or the pinned release does not have it |
+| 409 | `pipeline_invalid` | The stored copy has findings |
+| 409 | `pipeline_overlap_skipped` | `on_overlap: skip` (the default) and the pipeline already has a queued or running run in this environment |
+| 409 | `partition_running` | That partition already has a queued or running run |
+| 422 | `partition_required` / `partition_not_supported` | The pipeline has a partition and none was sent, or it has none and one was |
+| 422 | `partition_invalid` | Not a `YYYY-MM-DD` date, before `start`, or after today in the pipeline's time zone |
+| 422 | `confirmation_required` | `full_refresh` on production without `confirm` equal to the pipeline name |
+| 422 | `invalid_vars` | Not an object, a key the pipeline does not declare in `inputs`, or over 16 KB |
+| 400 | `kind_not_supported` | The pipeline has a `wait_asset` or `notify` step; those do not run yet |
+
+- **How it runs.** The steps run one at a time in dependency order, each as the dbt command of its type (`dbt.build` with `select: tag:daily` runs `dbt build --select tag:daily`). `full_refresh` adds `--full-refresh` to build, run, seed and snapshot steps.
+- **Overlap.** A run with a partition is held to its own key: two different partitions can run together. A run without a partition follows `on_overlap`.
+- **Not passed to dbt yet.** `vars` and `partition` are checked and kept with the run, but are not given to dbt.
+- **Audit.** Each run is recorded as `dbt.pipeline.run` with the pipeline, environment, partition and the *names* of the vars, never their values.
