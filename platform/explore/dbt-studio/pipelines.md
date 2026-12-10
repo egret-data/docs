@@ -7,15 +7,15 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
-Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills); on a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on; pools and the workspace Runs list still answer `501 not_implemented`. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Nothing here is verified against a running pipeline.
+Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Only **pools** (list, create, change, delete) and the workspace **Runs** list still answer `501 not_implemented`. The Runs list screen below is shown on a mock for that reason; the screenshots are not from a live stack. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Nothing here is verified against a running pipeline.
 :::
 
 ## Permissions
 
 | Permission | What it allows | Default roles |
 |---|---|---|
-| `dbt:read` | Read pipelines, partitions, backfills, pools and the workspace **Runs** list. The list of CI runs inside it also needs `dbt:cr:read` | `ws_admin`, `ws_editor` |
-| `dbt:run:read` | Read run results of a pipeline | `ws_admin`, `ws_editor` |
+| `dbt:read` | Read pipelines, partitions, backfills and pools | `ws_admin`, `ws_editor` |
+| `dbt:run:read` | Read the workspace **Runs** list and run results. CI runs inside the list also need `dbt:cr:read`; without it they are left out, not refused | `ws_admin`, `ws_editor` |
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
@@ -24,6 +24,27 @@ Platform PR #1078 (depends on #1065) makes the read side real: list, open, valid
 `pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
 
 Pausing a pipeline turns its triggers off in one environment. **Run now** and backfills still work while it is paused. Every permission change and every run, pause, backfill decision and pool change is written to the audit log.
+
+## Runs
+
+**Runs** in the DBT section of the sidebar lists the runs of every project in the workspace: pipelines, jobs and backfills, newest queued first. It shows the last 24 hours until you pick another period. This is a different screen from the **Runs** tab of one project, described in [Runs](./runs), which lists the runs of a single job.
+
+:::warning Preview
+The route behind this list still answers `501 not_implemented` after its `dbt:run:read` check, so on a real server the screen shows an error, not rows. The screenshots below come from the Playwright mock with sample data.
+:::
+
+![Runs list, light](/img/platform/dbt-studio/runs-list-light.png)
+![Runs list, dark](/img/platform/dbt-studio/runs-list-dark.png)
+
+- **Status.** A run that is queued and waiting for a pool or an asset shows **Waiting**, with the reason and its place in the queue under the name. A failed run shows the model that failed and a short error.
+- **Backfills.** A backfill row says how many partitions are done and how many failed. Open the arrow to see its partitions.
+- **Filters.** Model, pipeline, project, status, who started it and period. They are kept in the address, so you can share the link. **Clear filters** resets them.
+- **CI runs** are hidden by default. Switch on **Include CI** to see them; the switch shows how many are hidden. It appears only if you have `dbt:cr:read`. A CI row opens its change request.
+- **If one source fails,** the rows of the others stay, and a message says which source could not be loaded, with a **Retry** button.
+
+On a narrow screen the environment, release and trigger move under the run name.
+
+![Runs list on a narrow screen, with a backfill and CI runs open](/img/platform/dbt-studio/runs-list-narrow.png)
 
 ## Limits and known issues
 
