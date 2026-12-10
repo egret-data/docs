@@ -90,4 +90,12 @@ Body (all optional): `partition` (`YYYY-MM-DD`), `full_refresh`, `vars`, `confir
 
 **Pause and resume.** `POST …/environments/{env}/pipelines/{name}/pause` (body `{}` or `{"reason": "…"}`, cut at 200 characters) and `…/resume` need `pipeline:manage` (the Admin role). Both answer `200` with `{paused, paused_by, paused_at}` and are idempotent: pausing a paused pipeline keeps who paused it and when, and is not audited again. `409 pipeline_not_deployed` when the environment's release does not have the file; `404` for a pipeline or environment the project does not have. A change is written to the audit log as `dbt.pipeline.pause` or `dbt.pipeline.resume`. Pausing one environment does not touch another, and Run now keeps working.
 
-> **Preview limit.** Pause records the decision and shows it. The schedules and asset triggers that it must stop start with the deploy-time flows, which are a later change (Platform PR "P4.4 b2b"); until then nothing starts a pipeline by itself.
+## Schedules
+
+A `schedule` trigger starts the pipeline by itself. For each environment that pins a release with the file, Egret keeps one hidden flow (namespace `egret.dbt.pipeline`, `managed_by = release`) with a Schedule trigger per `schedule` entry and one task that starts the run and waits for it. You never write or see that flow: it is out of flow lists, search and export, and the workflow API answers `409 flow_system_managed` if you try to change it.
+
+- **When it appears.** The flow follows the release the environment pins, so a deploy that adds, changes or removes a schedule changes the flow. Egret checks them against the pins every five minutes, so a deploy takes effect within that time. A file without a `schedule` trigger has no flow.
+- **Pause really stops it.** Pausing a pipeline in an environment switches that environment's triggers off. A run that was already about to start when you paused is refused too (the task ends as a skip, "paused"). Resume switches them back on and never catches up on what was missed. Other environments are not touched.
+- **What runs.** The same steps and release as Run now. A partitioned pipeline runs today's partition in the pipeline's own time zone. If that partition is already running, or `on_overlap: skip` and the pipeline is already running, the fire is skipped and nothing is recorded.
+- **Who it is.** A scheduled run has no user. It shows as triggered by `schedule` and, like the job schedules, is not written to the audit log; pause and resume are.
+- **Not yet.** `asset` triggers and the `wait_asset` and `notify` steps are still refused (`kind_not_supported`); they come in the next change.
