@@ -6,8 +6,8 @@ sidebar_position: 16
 
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
-:::warning Preview: API contract only
-Platform PR "P4.4 pipelines API contract" declares the endpoints and the permissions below. Every pipeline endpoint answers `501 not_implemented` after its permission check, and there is no screen yet. This page grows as the screens and the engine land. Nothing here is verified against a running pipeline.
+:::warning Preview: read side only
+Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, partitions, runs, backfills and pools still answer `501 not_implemented` after their permission check. Nothing here is verified against a running pipeline.
 :::
 
 ## Permissions
@@ -36,3 +36,21 @@ Pausing a pipeline turns its triggers off in one environment. **Run now** and ba
 - [Runs](./runs)
 - [Releases and deployments](./releases-and-deployments)
 - [Permissions reference](../../reference/permissions)
+
+## Reading pipelines from a release
+
+Creating a release also reads `pipelines/*.yml` at that commit and stores each file with the release (one level down; the file name without `.yml` is the pipeline name; at most 200 files). A file that is over 64 KB, is not YAML, or does not have the shape of a pipeline is still kept, with status `invalid` and its findings, so the editor can show it.
+
+| Route | Needs | Answers |
+|---|---|---|
+| `GET /projects/{id}/pipelines` | `dbt:read` | One page. Query: `env`, `ref`, `q` (name contains), `status` (repeatable: `ok`, `invalid`, `not_deployed`), `trigger` (`schedule` or `asset`), `limit` (1 to 100, default 25), `cursor` |
+| `GET /projects/{id}/pipelines/{name}` | `dbt:read` | The spec, the YAML as stored, `has_comments`, the findings of the release copy, and the state in each environment |
+| `POST /projects/{id}/pipelines/validate` | `dbt:develop` | `valid`, `errors`, `warnings` and the step graph, for a `spec` or a `yaml` (exactly one, else `400`) |
+| `POST /projects/{id}/pipelines/convert` | `dbt:develop` | YAML to spec (`has_comments` says a form edit would drop comments) or spec to YAML. YAML that does not parse is `422 yaml_syntax` with line and column |
+| `GET /projects/{id}/pipelines/step-types` | `dbt:develop` | The step types and their parameter schemas |
+
+- **Which copy is read.** Only `ref=release:<n>` is supported. With `env`, the release that environment pins; without either, the newest release. A pipeline in a release the environment does not pin is `not_deployed`. A `branch:` ref is `400` for now.
+- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps or 5 triggers). Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Selector counts need a manifest and are not read yet, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`.
+- **Not checked yet.** That a named pool or asset exists.
+- **Counts that are zero for now.** `summary` and `last_run` in the list stay empty until runs land.
+- **Other workspaces.** A project of another workspace is `404`.
