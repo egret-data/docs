@@ -212,7 +212,7 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:job:run` | workspace | Start and cancel a job run (also needs `dbt:read`; with `dbt.job_executor = none` a run answers `501`) | `ws_admin` |
 | `dbt:run:read` | workspace | List runs, read their logs and artifacts (also needs `dbt:read`) | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | workspace | Run now, rerun, pause and resume a dbt pipeline (also needs `dbt:read`; running also needs `dbt:job:run`). Preview: the routes answer `501` | `ws_admin` |
-| `pipeline:backfill` | workspace | Plan and run pipeline backfills, and pause, resume, cancel, approve or reject them (also needs `dbt:read`; approving also needs `dbt:deploy`). Preview: the routes answer `501` | `ws_admin` |
+| `pipeline:backfill` | workspace | Plan and run pipeline backfills, and pause, resume, cancel them (also needs `dbt:read`). Approving or rejecting one needs **can approve** on the environment's access list, not this permission. Preview: the routes answer `501` | `ws_admin` |
 
 ### Alerts & Reports
 
