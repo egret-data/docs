@@ -49,3 +49,5 @@ Environments that existed before the feature got the same defaults by migration,
 When a deployment becomes `active` in an environment, every `auto` environment that has it as `source_env` gets a deployment of the same release. This repeats down the chain. If one environment cannot take it (a freeze window, an open deployment), it is skipped and the others continue. Setting an environment to `auto` with a `source_env` also catches it up with the source's current release.
 
 Changing a policy is written to the audit log.
+
+To limit who may request, approve or roll back in one environment, see [Environment access](./environment-access).
