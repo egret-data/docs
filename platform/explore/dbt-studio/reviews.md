@@ -19,6 +19,8 @@ On the change request page, choose a verdict and send it. Request changes needs 
 - If the head moved while you were reviewing, the review is refused (`review_head_changed`): reload and review the new commit.
 - Reviews can be sent only while the request is open.
 
+![A reviewer's view with an approval counted](/img/platform/dbt-studio/reviews-approved.png)
+
 ## What counts
 
 Each review is shown as counted or not, with the reason. It does not count when it is:

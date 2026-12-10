@@ -7,7 +7,7 @@ sidebar_position: 15
 The merge gate is the list of conditions a [change request](./change-requests) must meet before Egret merges it on the Git host. It is evaluated by the server from stored facts (the request, its [reviews](./reviews), the [CI checks](./ci-checks) of the head commit, the policy), so the page, the API and the merge itself all give the same answer.
 
 :::warning Draft: depends on platform PR #1060
-Describes the behaviour of platform part B. What is not verified against a real Git host is listed under **Not verified yet** at the end.
+Describes the behaviour of platform part B. What is not verified against a real Git host is listed under **Not verified yet** at the end. The screenshots were taken from the UI running on the real backend with a local stand-in for the Git host.
 :::
 
 ## Requirements
@@ -27,6 +27,10 @@ The gate shows each requirement as `met`, `unmet`, `pending`, `blocked` or `skip
 | `design_record` | A design record changed, when the design gate is on |
 | `host_protection` | The host did not refuse the last merge attempt of this head |
 | `policy_valid` | `egret.yml` is valid; `blocked` when the last file was not accepted |
+
+The **Merge gate** bar sits on the Overview tab of the change request. Unmet requirements come first with a button that takes you to the place that fixes them; the met ones are folded.
+
+![The merge gate with unmet requirements](/img/platform/dbt-studio/merge-gate-unmet.png)
 
 ## Classification
 
@@ -52,6 +56,10 @@ Egret re-evaluates the gate, then asks the host to merge exactly that commit. An
 
 A merge is claimed atomically, so two clicks make one host call, and merging again is safe: the second call gets `change_request_not_open` and nothing is written twice. If the host does not answer, Egret reads the pull request: if it was merged the merge completes, otherwise the error is returned and a retry is safe. A successful merge stores the evaluated gate in the timeline event and is audited (`dbt_cr:merge`).
 
+If the gate changed since the page loaded, **Merge** is refused with `gate_not_satisfied` and the page shows the reasons it received:
+
+![Merge refused with 409 gate_not_satisfied](/img/platform/dbt-studio/merge-gate-409.png)
+
 ## Override
 
 When the gate is not satisfied, a caller who holds **`dbt:gate:override`** (a platform permission, `platform_admin`) may merge anyway, only if all of these hold:
@@ -61,6 +69,16 @@ When the gate is not satisfied, a caller who holds **`dbt:gate:override`** (a pl
 - The caller is not the author (`self_override`, 403).
 
 The reason and the unmet gate are kept in the timeline event, and the merge is audited as `dbt_cr:merge_override`. Without `dbt:gate:override` the call is also `override_disabled` (403), so the page can tell that apart from a missing `dbt:merge`.
+
+Only a person holding `dbt:gate:override` sees the override field, and not on their own request:
+
+![The author of the request has no override](/img/platform/dbt-studio/merge-gate-no-override.png)
+
+![Override with a reason of at least 10 characters](/img/platform/dbt-studio/merge-gate-override.png)
+
+Once merged, the rules are kept behind a fold titled "Rules when the change was merged: N of M met", without fix buttons:
+
+![A merged change request](/img/platform/dbt-studio/merge-gate-merged.png)
 
 ## `egret.yml`
 
@@ -95,6 +113,10 @@ design_gate:
 - With no `egret.yml`, the defaults above apply.
 - **Reload** (`POST .../policy/reload`, `dbt:policy:manage`) reads the file from the default branch and answers `policy_invalid` (422) when it is wrong. The policy is also read when a request is merged or its files are listed.
 
+The **Policy** tab of the project shows the policy in force, where it was read from (the base commit) and any errors:
+
+![The Policy tab](/img/platform/dbt-studio/merge-gate-policy.png)
+
 ## Workspace floor
 
 A platform admin sets a floor under every project of the workspace (`PUT /dbt/policy-floor`, `dbt:gate:floor`): minimum approvals, forbid self-approval, required checks, whether override is allowed, and whether the design gate is required. A project may be stricter, never looser: a project value below the floor is raised, and `overridden_by_floor` lists which keys. A floor below the hard minimum (fewer than 1 approval, or self-approval allowed) is refused with `policy_below_floor` (422). Changes are audited (`dbt_policy:floor_set`).
@@ -106,9 +128,13 @@ A platform admin sets a floor under every project of the workspace (`PUT /dbt/po
 - Files that usually hold secrets (`profiles.yml`, `.env*`, `*.pem`, `*.key`, `secrets/**`) are **never** returned as a diff, even to a reader of the request: `patch` is empty and `language` is `redacted`.
 - `GET .../manifest-diff` compares the head manifest with the baseline release. It answers `plan_not_ready` (404) until the CI run has produced the plan.
 
+![Changed files with owners](/img/platform/dbt-studio/merge-gate-files.png)
+
+![The diff of one file](/img/platform/dbt-studio/merge-gate-diff.png)
+
 ## Preview and masks
 
-A [preview](./preview) of a column that a mask rule on its path applies to returns that column as `null` and marks it `masked: true`, instead of refusing the whole model. A column deny, a row filter, or a mask by tag still refuses the preview (`preview_forbidden`), because Egret cannot tell which rows or columns they hit.
+A [preview](./preview) of a column that a mask rule on its path applies to returns that column as `null` and marks it `masked: true`, instead of refusing the whole model. The Preview table shows the column header with a **masked** label; hover or focus it for the explanation, and a note above the table lists the masked columns. A column deny, a row filter, or a mask by tag still refuses the preview (`preview_forbidden`), because Egret cannot tell which rows or columns they hit.
 
 ## Limits
 

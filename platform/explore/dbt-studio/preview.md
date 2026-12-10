@@ -27,6 +27,10 @@ Open the change request, choose **Preview**, select a model and press **Show fir
 
 Each preview is written to the audit log without the data: `dbt_cr:preview` when rows were returned and `dbt_cr:preview_denied` when the preview was refused.
 
+## Masked columns
+
+When a mask rule applies to a column, the column is not refused: its values show as empty (`null`) and the header carries a **masked** label with a tooltip saying that a data policy hides it. A note above the table lists the masked columns. See [Merge gate](./merge-gate#preview-and-masks) for which rules still refuse the whole preview.
+
 ## Why a preview can be refused
 
 Tables in the CI schema carry no masks or row filters, so Egret reads them with the CI service account. To avoid exposing data you could not see otherwise, **you must have Read on the published table of the model, even when you already have `dbt:ci:preview`**. Without it the preview is refused with `403 preview_forbidden`. Masks and row filters are not the reason; see the known issue in [CI checks](./ci-checks).
