@@ -45,6 +45,13 @@ Each release is built into `<schema>__r<release number>`, for example `marts__r1
 
 Because of that, a **mask or row filter on a release schema is refused** with `422 wap_schema_rule_forbidden` when you save a rule (`POST` or `PATCH /api/control-plane/perm/rules`). The rule dialog says: put masks and row filters on the published table instead.
 
+The same refusal applies to the temporary CI schemas (`422 ci_schema_rule_forbidden`). Both show up when you press **Preview** in the rule dialog, so you see them before saving; **Save changes** stays off until the scope is changed. The dialog gives the reason in plain words and does not repeat the server's technical text.
+
+![A rule on a release schema is refused in Preview, light](/img/platform/dbt-studio/safe-publish-rule-refused-wap-light.png)
+![A rule on a release schema is refused in Preview, narrow](/img/platform/dbt-studio/safe-publish-rule-refused-wap-narrow.png)
+![A rule on a CI schema is refused in Preview, light](/img/platform/dbt-studio/safe-publish-rule-refused-ci-light.png)
+![A rule on a CI schema is refused in Preview, narrow](/img/platform/dbt-studio/safe-publish-rule-refused-ci-narrow.png)
+
 ## Cleanup (GC)
 
 Old release schemas are removed by reference. Egret keeps the **active release and the 2 previous ones** per environment. The schemas of a failed run are removed after 24 hours.
