@@ -35,4 +35,4 @@ Pausing a pipeline turns its triggers off in one environment. **Run now** and ba
 
 - [Runs](./runs)
 - [Releases and deployments](./releases-and-deployments)
-- [Permissions reference](../reference/permissions)
+- [Permissions reference](../../reference/permissions)
