@@ -6,8 +6,8 @@ sidebar_position: 14
 
 A review is a verdict on a [change request](./change-requests): **approve**, **request changes** or **comment**. Egret keeps its own reviews and reads the ones made on the Git host, then publishes the result as the commit status `egret/review` on the head commit.
 
-:::warning Draft: depends on platform PR #1055
-Reviews, host identities and the `egret/review` status come with platform PR #1055 (part A). The merge gate, merge, files, diff and the review policy (part B) still answer `501`. Until the policy exists, **one counted approval** is required.
+:::warning Draft: depends on platform PRs #1055 and #1060
+Reviews, host identities and the `egret/review` status come with platform PR #1055 (part A). The merge gate, merge, files, diff and the policy come with part B (platform draft PR #1060, see [Merge gate](./merge-gate)). How many approvals are needed now comes from the [policy](./merge-gate#egretyml): one by default, two for a model-extending change.
 :::
 
 ## Give a review
@@ -37,7 +37,7 @@ Each review is shown as counted or not, with the reason. It does not count when 
 Egret posts `egret/review` on the head commit whenever it changes (not when the same state is already posted):
 
 - `failure`: at least one counted request for changes.
-- `success`: enough counted approvals.
+- `success`: enough counted approvals, as the [policy](./merge-gate#egretyml) counts them (a model-extending change needs two by default).
 - `pending`: otherwise.
 
 It is posted only when the project has a [Git connection](./git-connection). To require it, add `egret/review` next to `egret/ci` as a required status check in the branch protection of the default branch on the host.
@@ -62,6 +62,9 @@ A reviewer can dismiss their own review; dismissing someone else's needs `dbt:po
 | --- | --- |
 | See reviews and host identities | `dbt:cr:read` |
 | Give or dismiss your own review | `dbt:review` and `dbt:cr:read` |
-| Dismiss another person's review; manage host identities | `dbt:policy:manage` |
+| Dismiss another person's review; manage host identities; reload the policy; raise a class | `dbt:policy:manage` |
+| Merge | `dbt:merge` and `dbt:cr:read` |
+| Override an unmet gate | `dbt:gate:override` (platform) |
+| Set the workspace floor | `dbt:gate:floor` (platform) |
 
 `ws_admin` and `ws_editor` have `dbt:review`; `ws_viewer` has no `dbt:*` permission. Each key needs `dbt:read` too.
