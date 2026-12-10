@@ -103,7 +103,15 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
 
 - `deployment_approval`: deployments waiting for an approval the caller is allowed to give.
 - `failed_run`: failed job runs from the last 7 days.
-- `change_request`: always empty for now.
+- `change_request`: one item per change request that needs the caller, with `status`:
+  - `changes_requested`, `approved`: the author's open request has an active review of that kind (changes requested wins).
+  - `merge_blocked_by_host`: the Git host refused the merge, for example because of branch protection. It wins over the two above.
+  - `needs_review`: an owner rule in `egret.yml` names the caller (`user:<id>`) for a file the request changes, and the caller has not reviewed the current head. Role and group owners are not listed yet.
+  - `override_used`, `policy_invalid`: only for holders of `dbt:policy:manage`: a request merged in the last 7 days past an unmet gate, and a project whose `egret.yml` has errors.
+
+  Each item links to the request page (`policy_invalid` to the project).
+
+Deployments and failed runs need `dbt:release:read`; change requests need only `dbt:read`.
 
 ## Limits
 

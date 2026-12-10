@@ -43,7 +43,7 @@ Titles, descriptions, draft state, close and reopen are sent to the host; state,
 
 ## Home inbox
 
-The dbt Home inbox lists, for your own requests: **CI failed**, **CI could not run**, **Merged by someone else** and **Closed by someone else**.
+The dbt Home inbox lists, for your own requests: **CI failed**, **CI could not run**, **Merged by someone else** and **Closed by someone else**. It also says when a review asked for changes or approved, when the host blocks the merge, and when an owner rule asks you to review; see [Inbox](./releases-and-deployments#inbox).
 
 ## Errors
 

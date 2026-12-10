@@ -28,6 +28,27 @@ The baseline is the release active in the CI settings' defer environment (by def
 
 A check is queued, running, passed, failed, skipped, errored or cancelled. **Failed** means dbt or a test is red; **errored** means CI could not run (pod, git, grant). Open a check to read its log.
 
+## Custom checks
+
+A project can add its own checks in `egret.yml` on the base branch:
+
+```yaml
+checks:
+  required: [parse, lint, tests, pii-lint]
+  custom:
+    - name: pii-lint
+      run: python scripts/check_pii.py
+      timeout_s: 300
+```
+
+- `name` is lowercase letters, digits, `_` and `-` (up to 40 characters, starting with a letter or digit) and cannot be one of the five built-in names. `run` is a shell command, up to 1000 characters. `timeout_s` is required, from 1 to 900. At most 10 custom checks.
+- `checks.required` may list a custom check. It then blocks the merge like a built-in one until it passes. A custom check that was skipped is **not** a pass.
+- The command runs in the CI job, in the checkout of the request's head commit, **after** the built-in checks and only when they all passed or were skipped for a benign reason (for example no baseline). Otherwise the custom checks show **Skipped**. It starts from an **empty environment**: nothing of the Egret server's environment (secret keys, database URLs) is passed on. The command sees a fixed `PATH` (`/usr/local/bin:/usr/bin:/bin`), `HOME` and `TMPDIR` inside the run's own directory, `LANG=C.UTF-8`, `EGRET_CI=1`, `EGRET_PROJECT_DIR` (the checkout), the variables of the CI environment (they cannot replace `PATH`, `HOME` or `TMPDIR`) and `DBT_ENV_SECRET_EGRET_ENGINE_TOKEN`, the CI run-as service account's token. The command must exist in the dbt image. Requests from forks still do not run.
+- **Executor support.** Custom checks run on the process executor only (development and tests). On the Kubernetes executor they are **not supported**: the check fails at once with `custom_checks_unsupported_on_executor` and nothing runs in the job pod, so it blocks a merge that requires it and never passes unrun. Reason: the job pod runs dbt behind a gate that keeps the engine token away from dbt's user id; a shell chosen by the project would need its own sandbox (separate user id, no token, no network egress) first. That is a later change.
+- The policy is read from the base branch, so a request cannot add or change a custom check for itself. A run keeps the checks (and commands) it was queued with, even if `egret.yml` changes while it runs.
+- Custom checks appear in the checks list after the five built-in ones, with their own log, and in the gate as the requirement `checks:<name>`.
+- A broken `egret.yml` is never half-applied: the last valid policy stays in force and the project's policy owners see it in their inbox as `policy_invalid`.
+
 ## Re-run and Cancel
 
 **Re-run checks** starts CI again on the current head; **Cancel** stops a run that is queued or running. A new commit cancels the previous run. Both need `dbt:ci:run`. Re-running while a run is active on the same commit is refused.
@@ -52,7 +73,7 @@ Fencing a CI schema is written to the audit log: `dbt_ci:deny` when the deny is 
 
 ## Results on the Git host
 
-Egret posts commit statuses `egret/parse`, `egret/lint`, `egret/slim-build`, `egret/tests` and `egret/ci`, linking back to the request.
+Egret posts a commit status per check, `egret/ci/<check>` (for example `egret/ci/parse` and `egret/ci/tests`), linking back to the request page in Egret. A custom check posts `egret/ci/<name>` too.
 
 ## CI settings
 
