@@ -162,6 +162,30 @@ While a backfill waits for approval none of these is possible (409 `backfill_awa
 
 If the environment's access list leaves you out, planning or creating a backfill there answers 403 whether or not the pipeline is deployed to it.
 
+## The backfill screen: approve, reject and cancel
+
+Open a backfill from **Runs** or from the pipeline's **Backfill** wizard. The screen shows the range, the environment, the progress (`done/total partitions`) and one cell per day. It asks the server again every 3 seconds while the backfill is live.
+
+A backfill that waits for approval shows **Approve** and **Reject** next to **Cancel remaining**:
+
+![A backfill waiting for approval, light](/img/platform/dbt-studio/backfill-approval-light.png)
+![A backfill waiting for approval, dark](/img/platform/dbt-studio/backfill-approval-dark.png)
+
+- **Approve** needs `dbt:deploy`. It is locked, with the reason in its tooltip, for the person who requested the backfill: someone else has to approve it. If the server refuses anyway (`self_approval`), the screen says so in words. Once the approvals needed are in, the backfill starts. A backfill that is no longer waiting answers `backfill_not_awaiting_approval`.
+- **Reject** asks for a reason of 1 to 1000 characters and stays disabled until there is one. A rejected backfill shows who rejected it and runs nothing.
+
+![Rejecting a backfill, light](/img/platform/dbt-studio/backfill-reject-light.png)
+![Rejecting a backfill, dark](/img/platform/dbt-studio/backfill-reject-dark.png)
+
+**Cancel remaining** asks first. Days that are running finish unless you tick **Also stop the running days** (`include_running`), which is offered only while a day is running.
+
+![Cancelling a backfill and stopping running days, light](/img/platform/dbt-studio/backfill-cancel-light.png)
+![Cancelling a backfill and stopping running days, dark](/img/platform/dbt-studio/backfill-cancel-dark.png)
+
+When the wizard's request finds nothing to build, it says "Every day in this range is already built or blocked, so no backfill was made" (`nothing_to_build`).
+
+The screenshots come from the in-memory mock of the API used while the real routes were not yet served to the UI; they show layout, not a real server.
+
 ## Notifications
 
 A `notify` step tells someone by email how the run ended: `params: {channel: email, to, message, when}`.
