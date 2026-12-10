@@ -69,15 +69,16 @@ Body (all optional): `partition` (`YYYY-MM-DD`), `full_refresh`, `vars`, `confir
 | 404 | `pipeline_not_found` | No release of the project has this pipeline, or `env` is not the project's |
 | 409 | `pipeline_not_deployed` | The environment pins no release, or the pinned release does not have it |
 | 409 | `pipeline_invalid` | The stored copy has findings |
-| 409 | `pipeline_overlap_skipped` | `on_overlap: skip` (the default) and the pipeline already has a queued or running run in this environment |
+| 409 | `pipeline_overlap_skipped` | `on_overlap: skip` (the default), the run has no partition, and the pipeline already has a queued or running run in this environment |
 | 409 | `partition_running` | That partition already has a queued or running run |
 | 422 | `partition_required` / `partition_not_supported` | The pipeline has a partition and none was sent, or it has none and one was |
 | 422 | `partition_invalid` | Not a `YYYY-MM-DD` date, before `start`, or after today in the pipeline's time zone |
 | 422 | `confirmation_required` | `full_refresh` on production without `confirm` equal to the pipeline name |
-| 422 | `invalid_vars` | Not an object, a key the pipeline does not declare in `inputs`, or over 16 KB |
+| 422 | `invalid_vars` | Not an object, a key the pipeline does not declare in `inputs`, a value that is not of the declared type (`string`, `int`, `bool`), the reserved name `egret_partition`, or over 16 KB |
 | 400 | `kind_not_supported` | The pipeline has a `wait_asset` or `notify` step; those do not run yet |
 
 - **How it runs.** The steps run one at a time in dependency order, each as the dbt command of its type (`dbt.build` with `select: tag:daily` runs `dbt build --select tag:daily`). `full_refresh` adds `--full-refresh` to build, run, seed and snapshot steps.
-- **Overlap.** A run with a partition is held to its own key: two different partitions can run together. A run without a partition follows `on_overlap`.
-- **Not passed to dbt yet.** `vars` and `partition` are checked and kept with the run, but are not given to dbt.
+- **Overlap.** A run with a partition is stopped only by another queued or running run of the *same* partition (`partition_running`); different partitions can run together and `on_overlap` does not apply to them. `on_overlap: skip` applies to runs without a partition.
+- **Variables.** Each dbt step except `source freshness` gets one `--vars` argument: the declared defaults of `inputs`, then the `vars` of the request, then the partition key as `egret_partition` (read it with `var('egret_partition')`). Values are strings, integers or booleans, as the input declares; nothing nested. They are given to dbt as data in one argument, never through a shell, and white space inside a value is escaped so it cannot split the argument.
+- **Quote what you use.** A variable is data, but a model that puts `var()` into SQL text is responsible for quoting it (for example replace `'` with `''` inside a string literal, or use `adapter.quote(var('table'))` for a name). Egret does not rewrite your SQL.
 - **Audit.** Each run is recorded as `dbt.pipeline.run` with the pipeline, environment, partition and the *names* of the vars, never their values.
