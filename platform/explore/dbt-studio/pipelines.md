@@ -125,11 +125,35 @@ The backfill page shows progress and one cell per day, and refreshes every 3 sec
 
 Buttons you may not use stay visible but disabled; hover for the permission needed (`pipeline:manage`, `pipeline:backfill`, `dbt:job:run`).
 
+## The Pipelines list
+
+**Pipelines** in the DBT section of the sidebar lists every pipeline of every project you can see, for one environment at a time (**Production** or **Staging**; with more than one project, also a **Project** filter). Each row shows its status (OK, Failing, Running, Paused, Not deployed, Invalid file), its triggers, the last run, the last 14 days as small cells, and its pool. A project that cannot list shows its own error line and the others still list.
+
+![Pipelines list](/img/platform/dbt-studio/pipelines-list-light.png)
+![Pipelines list, dark](/img/platform/dbt-studio/pipelines-list-dark.png)
+
+Each row has three actions:
+
+- **Run** opens the pipeline's page with the Run now form ready. The page holds the inputs and the day to pick.
+- **Backfill** opens the pipeline's page with the backfill dialog open. A pipeline without a partition cannot backfill; the button says so.
+- **Pause schedule** (or **Resume schedule**) acts in place and only shows for a pipeline with a schedule.
+
+Locked buttons stay visible; hover for the permission (`pipeline:manage`, `dbt:job:run`, `pipeline:backfill`). A pipeline not yet deployed to the environment is locked too.
+
+## DBT Home health cards
+
+DBT **Home** starts with three cards: **Pipelines failing** (the last run in production failed), **Partitions missing** and **Backfills running**. Each opens the matching list. If the pipelines endpoint is not available, a card says *Not available* and the rest of Home still loads.
+
+![Home health cards](/img/platform/dbt-studio/home-cards-light.png)
+
+Pools that limit how many runs go at once are managed in [Concurrency pools](../../workspace-settings/concurrency-pools).
+
 ## Limits and known issues
 
 - The preview supports daily partitions only.
 - The editor does not save or open a change request yet; copy the YAML into Studio.
 - Steps that do not depend on each other run one at a time for now.
+- The Pipelines list, Home cards and pools are shown on a mock while the pipelines endpoints are stubs.
 - Backfill of a production environment from two partitions up waits for approval, as a deployment does.
 
 ## Further reading
