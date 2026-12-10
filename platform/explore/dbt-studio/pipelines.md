@@ -151,9 +151,16 @@ If the environment is moved to another release while a backfill runs, the days n
 
 `select_override` is shown in a backfill only to someone who can manage pipelines and run jobs; others see `null`. Creating, cancelling, approving and rejecting are written to the audit log.
 
-:::note
-Pause, resume and rerun of a backfill are not available yet and still answer `501 not_implemented`.
-:::
+## Pausing, resuming and rerunning a backfill
+
+- **Pause** (`POST …/backfills/{backfill}/pause`): the days under way finish, no further day starts. A paused backfill still counts as open for its range, so a second backfill over the same days is refused with `backfill_overlap`. It can be resumed or cancelled. Pausing a paused backfill changes nothing.
+- **Resume** (`…/resume`): the next days start, up to `max_parallel`. Resuming a backfill that is not paused changes nothing.
+- **Rerun one day** (`…/partitions/{key}/rerun`): queues the day again as a new run; the old run stays in the history. It works for a failed or finished day, and for one cancelled before it started. A day whose run is still going answers 409 `partition_running`. A `skipped` or `blocked` day has no run to repeat (400 `validation`).
+- **Rerun failed** (`…/rerun-failed`): queues every failed day again and answers how many (`queued`, 0 when none failed). A finished backfill goes back to `running`.
+
+While a backfill waits for approval none of these is possible (409 `backfill_awaiting_approval`), and once it is cancelled or rejected they answer 409 `backfill_not_active`. All four need `pipeline:backfill` and the right to request in the environment's access list; the two reruns also need `dbt:job:run`. Each is written to the audit log.
+
+If the environment's access list leaves you out, planning or creating a backfill there answers 403 whether or not the pipeline is deployed to it.
 
 ## Notifications
 
