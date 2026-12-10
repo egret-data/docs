@@ -153,7 +153,7 @@ Removes the filter and, with it, its connections. The side panel goes back to **
 A filter does nothing until you connect it to a column on each card it should affect.
 
 1. Select the filter's chip. Every card shows an overlay.
-2. On each card that should react, open **Column to filter on** and choose a column. For a `temporal_unit` filter the select is headed **Connect to** and lists the card's time-grouped date columns. Leave **Select a column…** to leave the card unaffected. To disconnect a card, choose **No column**, which the list offers once a column is chosen.
+2. On each card that should react, open **Column to filter on** and choose a column. The list holds every column of the card's dataset, the chart's own columns first, so a single-number card, a gauge or any chart with no dimensions can be connected too. For a `temporal_unit` filter the select is headed **Connect to** and lists the card's time-grouped date columns. Leave **Select a column…** to leave the card unaffected. To disconnect a card, choose **No column**, which the list offers once a column is chosen.
 3. After you connect the first card, a toast offers "Auto-connect this filter to all questions containing “*column*”?" (with "in the current tab" when the dashboard has several tabs). Press **Auto-connect** to connect every other card on the tab that has a column with the same name and no connection yet. A second toast confirms and offers **Undo**.
 4. Press **Save**.
 
@@ -163,14 +163,16 @@ The overlay explains cards that cannot be connected:
 
 | Message | Meaning |
 |---|---|
-| "This card doesn't have any fields that can be mapped to this filter." | The chart has no dimension or plain column (for example a single number). |
+| "This card doesn't have any fields that can be mapped to this filter." | No column of the card's dataset fits this filter, for example a **Number** filter on a dataset with no numeric column. |
 | "You can connect filters to `{{variables}}` in heading cards." | Heading and text cards read filter values through `{{slug}}` instead. |
 | "Link cards can't use a filter's value." | Link cards have no query. |
 | "The selected filter is on another tab." | A filter placed on a card of another tab. |
 
 :::note
-The list of columns is the chart's own dimensions and plain columns, not every column of its dataset, and it is not narrowed by the filter's type. Columns whose **Filter** switch is off in the card's dataset are left out, except the column the filter is already connected to ([Columns](../datasets-and-metrics/columns#filter)). Add the column to the chart if you need to filter on it, and choose a column of a matching kind: a date filter connected to a text column produces a condition that fails when the query runs. Metric-only charts, such as a single-number card, therefore cannot be connected in the editor.
+The list is narrowed by the filter's type for two types: a **Number** filter lists numeric columns and a **Date** filter lists date and time columns. The other types list every column, so choose one of a matching kind. A **Date** filter does not list a date stored as text; the column a filter is already connected to stays listed. Columns whose **Filter** switch is off in the card's dataset are left out, except the column the filter is already connected to ([Columns](../datasets-and-metrics/columns#filter)). A **Time grouping** filter still lists only the card's time-grouped columns, because it re-groups a column the chart already groups by.
 :::
+
+![The Country filter selected; the single-number card offers every column of its dataset](/img/platform/dashboards/edit-filter-mapping-dataset-columns.png)
 
 A card can be connected to several filters, and a filter to several cards. Connections are stored on the card (`paramMappings`), so replacing a card's chart clears them.
 
