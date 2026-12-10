@@ -44,13 +44,13 @@ On a narrow screen the environment, release and trigger move under the run name.
 
 ## A pipeline run
 
-Click a pipeline run in **Runs** to open it. A job run opens the same page without the pipeline parts.
+Click a pipeline run in **Runs** to open it. A job run opens the same page without the pipeline parts. **Back to runs** returns to the list with the filters you had, and **Runs** stays lit in the sidebar.
 
 ![A failed pipeline run, light](/img/platform/dbt-studio/run-detail-failed-light.png)
 ![A failed pipeline run, dark](/img/platform/dbt-studio/run-detail-failed-dark.png)
 
 - **A failed run opens on the error.** The banner names the model or test that failed, the first line of the dbt error, the step, the file and line, and when. If the pipeline has failed since an earlier release, it says since which one.
-- **Rerun from failed model** continues the run and keeps the models that already finished. It needs `pipeline:manage` and `dbt:job:run`. If the environment has moved to another release, or the results were deleted, the server cannot continue; the page says why and offers **Rerun from start** instead. A rerun opens as a new run that links back to this one.
+- **Rerun from failed model** continues the run and keeps the models that already finished. **Rerun from start** runs it all again. Both need `pipeline:manage` and `dbt:job:run`. Without them the buttons stay on the page but are off, and the page says which permission is missing. They are also off, with the reason, when the environment has moved to another release, when the results were deleted, or when the run is still going. If the server refuses to continue from the failed model when you click, the page says so and **Rerun from start** is the one left. A rerun opens as a new run that links back to this one, and shows in **Runs** when you go back.
 - **A queued run is not an error.** It says what it waits for, a pool (with its place in the queue) or an asset, and starts by itself.
 - **Steps** show each step of the pipeline and its log. The failed step opens first; a queued run opens none.
 - **Models** lists the models, seeds and tests of the run, failures first, with their time and row count. Before the run starts it says "Models appear when the run starts."
@@ -58,7 +58,7 @@ Click a pipeline run in **Runs** to open it. A job run opens the same page witho
 
 ![Model results, inputs and artifacts of a run](/img/platform/dbt-studio/run-detail-models-light.png)
 
-On a narrow screen the facts wrap under the title.
+On a narrow screen the sidebar shrinks to icons and the page uses the full width.
 
 ![A run waiting for a pool, on a narrow screen](/img/platform/dbt-studio/run-detail-waiting-narrow.png)
 
