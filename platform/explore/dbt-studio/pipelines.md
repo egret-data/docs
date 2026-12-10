@@ -132,8 +132,27 @@ Rules:
 - The plan comes with a `plan_token`. It is good for 15 minutes and only for the same request by the same person. If a partition is built or published in between, creating the backfill with that token answers `plan_stale`: plan again.
 - When every day is `skip` or `blocked`, creating the backfill answers 422 `nothing_to_build` and no empty backfill is made.
 
+The plan does not yet list models or estimate time and cost.
+
+## Starting, cancelling and approving a backfill
+
+`POST /projects/{id}/pipelines/{name}/backfills` takes the same request as the plan plus its `plan_token`, and answers 201 with the backfill. It needs the same permissions as the plan.
+
+- **Token.** A token of another request, an expired one or a stale one is refused (`plan_mismatch`, `plan_expired`, `plan_stale`). Plan again and send the new token.
+- **Nothing to build.** If every day is `skip` or `blocked`, the answer is 422 `nothing_to_build` and nothing is created.
+- **Production.** `confirm` must equal the pipeline name (`confirmation_required` otherwise). A backfill that builds two or more days waits as `awaiting_approval` and runs nothing until somebody other than you approves it. The approver needs `dbt:deploy` and **can approve** in the environment's access list; approving your own request answers 403 `self_approval`. Rejecting needs a reason of 1 to 1000 characters and cancels every day.
+- **Overlap.** A second backfill of the same pipeline and environment with a day in common, while the first is unfinished, answers 409 `backfill_overlap`.
+
+Each day that is built becomes one pipeline run, started by the job runner, at most `max_parallel` at a time. A day that is `skipped` or `blocked` gets no run; the backfill keeps its `reason` and, for `blocked`, the asset and partition it waits for (`blocked_by`). The backfill's status is derived from its runs: `queued`, `running`, `succeeded`, `partially_failed` or `failed`; the stored decisions are `awaiting_approval`, `cancelled` and `rejected`. `GET /projects/{id}/backfills/{backfill}` lists the days with their run, times and a short error; poll it every 3 seconds while it is active. `GET /projects/{id}/backfills` lists newest first, with `pipeline`, `env`, `status` and `include=partitions` filters and a cursor.
+
+`POST …/backfills/{backfill}/cancel` cancels the days not started, and also withdraws a backfill that waits for approval. Days already running finish, unless the request has `include_running: true`. Cancelling a finished backfill answers 409 `backfill_not_active`.
+
+If the environment is moved to another release while a backfill runs, the days not started are cancelled, so one backfill never mixes releases.
+
+`select_override` is shown in a backfill only to someone who can manage pipelines and run jobs; others see `null`. Creating, cancelling, approving and rejecting are written to the audit log.
+
 :::note
-Creating a backfill is not available yet; it still answers `501 not_implemented`. The plan does not yet list models or estimate time and cost.
+Pause, resume and rerun of a backfill are not available yet and still answer `501 not_implemented`.
 :::
 
 ## Notifications
