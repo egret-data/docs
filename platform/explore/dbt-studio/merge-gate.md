@@ -30,7 +30,7 @@ The gate shows each requirement as `met`, `unmet`, `pending`, `blocked` or `skip
 
 ## Classification
 
-A change is **minor** or **model-extending**. Egret compares the head manifest with the baseline release: a public model added or removed, a grain or contract changed, or a source added makes it model-extending. When the plan has not run, the class is **unknown** and is treated as model-extending.
+A change is **minor** or **model-extending**. Egret compares the head manifest with the baseline release: a public model added or removed, a grain or contract changed, or a source added makes it model-extending. When the plan has not run (no CI run yet, or `parse` has not finished), the class is **unknown** and is treated as model-extending: a change nobody could classify gets the stricter rule, two approvals by default, until the plan is ready or a person raises the class. This is on purpose, not a default that was forgotten. The `approvals` line says so ("The change is not classified yet … so the rule for model-extending changes applies"), so a change request with no plan is not left asking for two approvals without a reason.
 
 A person with `dbt:policy:manage` can **raise** a change to model-extending, with a reason (`POST .../classification`). The class is never lowered (`classification_downgrade`, 422). The raise is recorded on the timeline and audited (`dbt_cr:reclassify`).
 
