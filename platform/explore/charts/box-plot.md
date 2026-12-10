@@ -27,8 +27,18 @@ Unlike most charts, a box plot reads **raw rows, not aggregates**: the query ret
 | **Sort**, **Row limit** | Query controls. |
 
 :::warning
-Because the quartiles are computed from the rows the query returns, **Row limit** (at most 10,000) decides how much data they are based on. On a dataset with more rows than the limit, the box plot summarises only the first rows the database returns, not the whole table. Add a filter by drilling in, or build a dataset that contains only the rows you want to compare.
+Because the quartiles are computed from the rows the query returns, **Row limit** (at most 10,000) decides how much data they are based on. On a dataset with more rows than the limit, the box plot summarises only the first rows the database returns, not the whole table. When the result is as long as **Row limit**, the chart says so (see below). Raise **Row limit** or add a filter, for example by drilling in, or build a dataset that contains only the rows you want to compare.
 :::
+
+### The Row limit notice
+
+When the query returns as many rows as **Row limit** allows, the database may have had more, and a notice appears above the box plot in the chart editor, on dashboards and in reports:
+
+> This box plot is worked out from the first 5,000 rows only. The query stopped at its Row limit, so there may be more data that is not in the boxes. Raise the Row limit or filter the data down to see every row.
+
+![A box plot with the Row limit notice above it](/img/platform/charts/boxplot-row-limit-warning.png)
+
+The number in the notice is the number of rows the chart received. A result that is exactly as long as the limit also shows the notice, because Egret cannot tell it from a cut-off result. The notice only warns: the quartiles are still computed in the browser from those rows ([KI-048](../../known-issues)).
 
 ## Display
 
@@ -89,7 +99,7 @@ With **Show points** set to **All points**, every row is drawn as a dot over its
 
 ## Limits and known issues
 
-- Quartiles are computed on at most 10,000 raw rows; see the warning above.
+- Quartiles are computed in the browser on at most 10,000 raw rows; the Row limit notice warns when the result reached the limit, but the boxes still cover only those rows ([KI-048](../../known-issues)).
 - Rows whose value is not a number are ignored.
 - A category needs at least one numeric value to get a box.
 - The **Axes** tab has no **Compact** option for category names.
