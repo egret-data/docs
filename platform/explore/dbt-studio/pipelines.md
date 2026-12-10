@@ -72,7 +72,7 @@ Body (all optional): `partition` (`YYYY-MM-DD`), `full_refresh`, `vars`, `confir
 | 422 | `partition_invalid` | Not a `YYYY-MM-DD` date, before `start`, or after today in the pipeline's time zone |
 | 422 | `confirmation_required` | `full_refresh` on production without `confirm` equal to the pipeline name |
 | 422 | `invalid_vars` | Not an object, a key the pipeline does not declare in `inputs`, a value that is not of the declared type (`string`, `int`, `bool`), the reserved name `egret_partition`, or over 16 KB |
-| 400 | `kind_not_supported` | The pipeline has a `wait_asset` or `notify` step; those do not run yet |
+| 400 | `kind_not_supported` | The pipeline has a `notify` step on a channel other than `email` |
 
 - **How it runs.** The steps run one at a time in dependency order, each as the dbt command of its type (`dbt.build` with `select: tag:daily` runs `dbt build --select tag:daily`). `full_refresh` adds `--full-refresh` to build, run, seed and snapshot steps.
 - **Overlap.** A run with a partition is stopped only by another queued or running run of the *same* partition (`partition_running`); different partitions can run together and `on_overlap` does not apply to them. `on_overlap: skip` applies to runs without a partition.
@@ -96,7 +96,7 @@ A `schedule` trigger starts the pipeline by itself. For each environment that pi
 - **What runs.** The same steps and release as Run now. A partitioned pipeline runs today's partition in the pipeline's own time zone. If that partition is already running, or `on_overlap: skip` and the pipeline is already running, the fire is skipped and nothing is recorded.
 - **Who it is.** A scheduled run has no user. It shows as triggered by `schedule` and, like the job schedules, is not written to the audit log; pause and resume are.
 - **Same name as a job.** If the environment pins a pipeline with the same name as a scheduled job, the pipeline replaces the job's schedule: the job's flow is switched off and a fire already on its way is skipped. The job is not changed and can still be run by hand.
-- **Not yet.** The `notify` step is still refused (`kind_not_supported`): there is no list of notification channels to send to yet.
+- **Not yet.** A `notify` step on a channel other than `email` (a webhook, a chat) is refused when a run starts (`kind_not_supported`).
 
 ## Assets
 
@@ -104,3 +104,13 @@ A step can publish assets with `publish_assets`. When a run succeeds, each asset
 
 - **`asset` trigger.** A pipeline with `triggers: [{kind: asset, asset: <name>}]` starts when another run publishes that asset, for the same partition. It needs a partitioned pipeline. The run shows as triggered by `asset` with the asset name, is not written to the audit log, and is skipped if the pipeline is paused, the partition is already running, or the pipeline is the one that published it. Staging never starts production.
 - **`wait_asset` step.** `params: {asset, timeout_s, partition}` holds the run until that partition of the asset has been published in the same environment. `partition` is `same` (default) or `previous` (the day before). While it waits, the partition shows `waiting_asset` with the asset name. If the asset is not there when `timeout_s` ends (or the run's own time limit comes first) the step and the run end as `timed_out`; cancelling the run stops the wait.
+
+## Notifications
+
+A `notify` step tells someone by email how the run ended: `params: {channel: email, to, message, when}`.
+
+- **`to`** is an email address, or the id of a user who has been given a role directly in this workspace (a user of another workspace is never reachable this way). A file whose `email` step has no valid `to` is invalid. The mail goes out through the workspace's SMTP settings, the same ones alerts use.
+- **When it sends.** A notify step does not wait for its place in the file: it is settled once, when the run ends. `when: failure` (the default) sends if the run ended in `error` or `timed_out`, `when: always` also on `success`. A cancelled run tells nobody. Because a run stops at its first failed step, this is what lets a notify step report a failure.
+- **What it shows.** The step is `success` when the mail was sent and `error` when it could not be (no SMTP settings, a recipient who is not a member, a refused address). A step that did not apply shows as `cancelled`. A failed notification never changes the run's own status.
+- **Audit.** Each send is recorded as `dbt.run.notify` and each failure as `dbt.run.notify_failed`, with the pipeline and the reason but never the address.
+- **Not covered.** The pipeline-level `notify.on_failure` list is stored but does not send yet.
