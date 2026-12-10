@@ -11,9 +11,11 @@ permissions:
   pages: write
   id-token: write
 
+# Only main shares the Pages group; each PR gets its own group, so PR builds
+# no longer cancel one another (one pending run per group).
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
