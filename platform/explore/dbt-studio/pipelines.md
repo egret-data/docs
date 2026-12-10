@@ -62,9 +62,35 @@ On a narrow screen the sidebar shrinks to icons and the page uses the full width
 
 ![A run waiting for a pool, on a narrow screen](/img/platform/dbt-studio/run-detail-waiting-narrow.png)
 
+## Edit a pipeline
+
+Open a pipeline in the editor at `/dbt/<project>/pipelines/<name>/edit`. You need `dbt:read` to look at it and `dbt:develop` to change it. Without `dbt:develop` the editor is read-only and says so.
+
+![The pipeline editor, Design tab](/img/platform/dbt-studio/editor-design-light.png)
+
+- **Design** lists the steps in order. Steps that wait for the same steps sit in one row and run in parallel. Pick a step to change it on the right: its name, its command, and the fields that command needs. A dbt step has **Select** and **Exclude**, and says how many models the selector matches ("Matches 4 models"). A wait step has the **Asset** and how many hours to wait. A notify step has the **Channel**. **Runs after** ticks the steps this one waits for. **Add step** adds one, **Remove step** deletes it.
+- **Triggers and partition** shows the schedule, the asset trigger, the partition and the pool. Change them in **Code** for now.
+- **Code** shows the YAML. Edit it and go back to Design: the form reads your change. If the YAML has a syntax error you stay in Code and the page says so.
+- **Full refresh** cannot be set in the file. Choose it when you run the pipeline.
+
+The badge next to the name checks the pipeline after every change: **Valid**, or **1 problem**. The list under the editor names each problem and where it is, a step or a line; click one to jump there. A problem under a step is also shown in its form. While there is a problem, **Copy YAML** is off.
+
+![A problem under a step and in the list](/img/platform/dbt-studio/editor-problem-light.png)
+
+If the file has comments, the form would drop them, so Design is locked and the page says "Change it in Code".
+
+![The Code tab](/img/platform/dbt-studio/editor-code-light.png)
+
+On a narrow screen the step form moves under the step list.
+
+![The editor on a narrow screen](/img/platform/dbt-studio/editor-design-narrow.png)
+
+The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a change request as usual.
+
 ## Limits and known issues
 
 - The preview supports daily partitions only.
+- The editor does not save or open a change request yet; copy the YAML into Studio.
 - Steps that do not depend on each other run one at a time for now.
 - Backfill of a production environment from two partitions up waits for approval, as a deployment does.
 
