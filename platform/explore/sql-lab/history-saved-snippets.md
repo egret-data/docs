@@ -57,7 +57,18 @@ A saved query is a named SQL text with an optional description and the database 
 
 ![The Save query dialog](/img/platform/sql-datasets/sqllab-save-dialog.png)
 
-**Save** always creates a new saved query. It stores the editor text exactly as it is, placeholders included, together with the tab's database. Two saved queries can have the same name.
+A tab that is not from a saved query has one **Save**, and it creates a new saved query. It stores the editor text exactly as it is, placeholders included, together with the tab's database. Two saved queries can have the same name.
+
+### Overwrite a saved query
+
+A tab [opened from **Saved**](#open-a-saved-query) remembers that query, and its toolbar then has two buttons:
+
+![The toolbar of a tab opened from a saved query: Save and Save as new](/img/platform/sql-datasets/sqllab-save-and-save-as-new.png)
+
+- **Save** replaces the saved query's SQL and database with the editor's. Its name and description stay as they are (change them with **Edit** in the **Saved** tab). A toast says *Saved "Monthly revenue"*. The command palette has the same action, *Save "Monthly revenue"*.
+- **Save as new** opens the **Save query** dialog and creates another saved query, leaving the first alone. The tab then belongs to the new query and takes its name.
+
+If the saved query was deleted after the tab was opened, the tab falls back to the single **Save**, which creates a new one.
 
 ### Open a saved query
 
