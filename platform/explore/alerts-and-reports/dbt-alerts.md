@@ -12,7 +12,7 @@ The dbt endpoints answer `501 not_implemented` on the server for now. The screen
 
 ## Create one
 
-Press **Alert me** on a [Catalog](../dbt-studio/catalog) node, or on a failing or late row of [Health](../dbt-studio/health). The **New dbt alert** dialog opens with the node filled in.
+Press **Alert me** on a [Catalog](../dbt-studio/catalog.md) node, or on a failing or late row of [Health](../dbt-studio/health.md). The **New dbt alert** dialog opens with the node filled in.
 
 ![The New dbt alert dialog](/img/platform/alerts/dbt-alert-dialog.png)
 
