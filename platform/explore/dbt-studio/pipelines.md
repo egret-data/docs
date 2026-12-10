@@ -108,6 +108,37 @@ A step can publish assets with `publish_assets`. An asset name is one or more pa
 - **`asset` trigger.** A pipeline with `triggers: [{kind: asset, asset: <name>}]` starts when another run publishes that asset, for the same partition. It needs a partitioned pipeline. The run shows as triggered by `asset` with the asset name, is not written to the audit log, and is skipped if the pipeline is paused, the partition is already running, or the pipeline is the one that published it. Staging never starts production.
 - **`wait_asset` step.** `params: {asset, timeout_s, partition}` holds the run until that partition of the asset has been published in the same environment. `partition` is `same` (default) or `previous` (the day before). While it waits, the partition shows `waiting_asset` with the asset name. If the asset is not there when `timeout_s` ends (or the run's own time limit comes first) the step and the run end as `timed_out`; cancelling the run stops the wait.
 
+## Planning a backfill
+
+A plan tells you what a backfill of a date range would do, before anything runs. It changes nothing and creates no backfill. `POST /projects/{id}/pipelines/{name}/backfills/plan` takes the environment, `from`, `to` and a mode, and answers one line per day.
+
+| Mode | What it does |
+|---|---|
+| `all` (default) | Builds every day of the range. A request without `mode` means `all` |
+| `missing` | Builds only the days that need it |
+
+In `missing` mode each day gets one action:
+
+| Action | Reason | Meaning |
+|---|---|---|
+| `build` | none | The day has not been built on the release the environment pins, and everything it waits for is published |
+| `skip` | `already_built` | The day already succeeded on this release |
+| `blocked` | `asset_not_ready` | A `wait_asset` step needs an asset partition that is not published yet. The line names the asset and the partition (`blocked_by`) |
+
+Rules:
+
+- The range is at most 366 days. It cannot start before the pipeline's `start` or end after today in the pipeline's time zone.
+- `max_parallel` is 1 to 8 (default 1).
+- Production asks for confirmation, and from two partitions to build it needs approval.
+- `select_override` (run other models than the pipeline's) also needs `pipeline:manage`.
+- The plan needs `pipeline:backfill` and `dbt:job:run`, and the environment's access list must let you request a deployment there. Without them the answer is 403.
+- The plan comes with a `plan_token`. It is good for 15 minutes and only for the same request by the same person. If a partition is built or published in between, creating the backfill with that token answers `plan_stale`: plan again.
+- When every day is `skip` or `blocked`, creating the backfill answers 422 `nothing_to_build` and no empty backfill is made.
+
+:::note
+Creating a backfill is not available yet; it still answers `501 not_implemented`. The plan does not yet list models or estimate time and cost.
+:::
+
 ## Notifications
 
 A `notify` step tells someone by email how the run ended: `params: {channel: email, to, message, when}`.
