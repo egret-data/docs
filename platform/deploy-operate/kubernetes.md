@@ -179,6 +179,7 @@ Running a script task also needs the workspace feature `workflow_containers` (of
 | `ranger.enabled` | `false` | Sets `EGRET_RANGER__ENABLED`. The chart sets `EGRET_RANGER__AUTH_TOKEN` to empty, so stock plugins can download policies. |
 | `engineNamespace` | `egret-engines` | Where Egret provisions engines. Normally pre-created by `just k8s-up`; set `createEngineNamespace=true` on a bare cluster. |
 | `engineNetworkPolicy.enabled` | `true` | Render `NetworkPolicy/egret-engine-isolation` in `engineNamespace` and `NetworkPolicy/egret-ingress` in the release namespace. |
+| `engineNetworkPolicy.egretExtraPorts` | `[]` | Extra TCP ports Egret's own pods may reach on the engines, beyond 8030, 9030, 8080 and 8443. |
 | `engineNetworkPolicy.operatorNamespaces` | `[starrocks]` | Namespaces of the StarRocks operator, let in on the front end's 8030 and 9030. |
 | `engineNetworkPolicy.ingressFrom` | `[]` | NetworkPolicy peers an engine Ingress forwards from (your ingress controller), let in on 8030 (StarRocks front end) and 8080 and 8443 (Trino). **Required when an engine has an Ingress**, or the Ingress gets no traffic. |
 | `engineNetworkPolicy.extraFrom` | `[]` | Other NetworkPolicy peers, let in on every port, for example a metrics scraper. |
@@ -209,7 +210,7 @@ its HTTP port, and only Egret needs either. `NetworkPolicy/egret-engine-isolatio
 | From | Ports |
 |---|---|
 | pods of `engineNamespace` itself (StarRocks front end and compute nodes, Trino coordinator and workers, the StarRocks password Job) | all |
-| Egret's pods (`app: egret` in the release namespace) | all |
+| Egret's pods (`app: egret` in the release namespace) | 8030, 9030, 8080, 8443, plus `engineNetworkPolicy.egretExtraPorts`. Not the StarRocks brpc (8060), front end thrift (9020) or edit-log (9010) ports, which answer without authentication |
 | `engineNetworkPolicy.operatorNamespaces` (the StarRocks operator runs SQL and HTTP calls against the front end) | 8030, 9030 |
 | `engineNetworkPolicy.ingressFrom` (the ingress controller of an engine Ingress) | 8030, 8080, 8443 |
 | `engineNetworkPolicy.extraFrom` | all |
