@@ -7,7 +7,7 @@ sidebar_position: 17
 **Health** answers one question for a dbt environment: is the data fine today? It shows what broke, whether sources are fresh, which daily partitions ran, and which models are slowest. Open it from **dbt → Health** in the sidebar. The same four summary cards also sit at the top of the dbt **Home** page.
 
 :::warning Preview: part on real data
-Summary, project health and failures answer from real runs: every run records each model, test and seed result, and the last 30 days of finished runs are imported once at start. **Freshness** checks and the **Partitions** grid are not on the server yet (they show *not configured* and an empty grid), and **Rerun** is off until pipelines land. The screenshots below come from the built-in mock.
+Summary, project health and failures answer from real runs: every run records each model, test and seed result, and the last 30 days of finished runs are imported once at start. **Freshness** of sources is real too: a job step `dbt source freshness` writes `sources.json` and the run stores the result per source. The **Partitions** grid is not on the server yet (an empty grid), and model freshness and **Check now** are not either, and **Rerun** is off until pipelines land. The screenshots below come from the built-in mock.
 :::
 
 ![The Health page in light theme, with summary cards, failures and freshness](/img/platform/dbt-studio/health-light.png)
@@ -30,7 +30,22 @@ Failed models and tests of the day, with **Failing since** and a **Rerun** butto
 
 ## Is data fresh
 
-Sources and models with a freshness policy, worst first: error, warn, unknown, fresh. Columns: **Checked**, **Last data**, **Late by** and the policy (for example "warn 6h · error 12h"). **Check now** runs a freshness check for one row and needs `dbt:job:run`. It can answer that freshness is not configured, or that a check is already running.
+Sources and models with a freshness policy, worst first: error, warn, unknown, fresh. Columns: **Checked**, **Last data**, **Late by** and the policy (for example "warn 6h · error 12h"). **Check now** runs a freshness check for one row and needs `dbt:job:run`. It can answer that freshness is not configured, or that a check is already running. Until a source has been checked it shows *unknown*; a source with no `freshness` rule in dbt shows *not configured* and is not an error.
+
+### Limits and permissions
+
+- A source shows *unknown* until a job runs the `dbt source freshness` step: no step, no result.
+- Read only the first 50 MiB of `sources.json`. A result counts only if its id is a source of the release; names are cut at 200 characters and one file adds at most 5000 results. Anything else is ignored.
+- The freshness lag chart keeps 30 daily points. Alerts and results are kept for `history_retention_days` (default 180).
+
+| What | Needs |
+| --- | --- |
+| Health page | `dbt:read` and `dbt:run:read` |
+| Catalog and the freshness API (list and a node's freshness) | `dbt:read` |
+| The `freshness_late` Inbox item | `dbt:run:read` |
+| **Check now** | `dbt:job:run` |
+
+When a source turns late (warn or error), one `freshness_late` item lands in the Inbox of everyone with `dbt:run:read`. It is told once: later runs that stay late add nothing, and it is told again only after the source was fresh in between. Fresh closes it.
 
 ## Partitions and runs
 
@@ -55,7 +70,7 @@ Build time per model with a sparkline. Build time is what dbt measured. CPU and 
 - History is kept for `history_retention_days` (default 180, see [configuration keys](../../reference/configuration-keys.md)).
 - Build time is the time dbt measured; there is no cost figure.
 - A failing model keeps its **Failing since** across runs until it passes; a skipped model does not change it.
-- Freshness, partitions and **Rerun** are not on the server yet.
+- **Check now**, model freshness, partitions and **Rerun** are not on the server yet.
 
 ## Further reading
 
