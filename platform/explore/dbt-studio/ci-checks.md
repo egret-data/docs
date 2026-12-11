@@ -4,7 +4,7 @@ sidebar_position: 10
 
 # CI checks
 
-When a change request is opened and on every new commit, Egret runs five checks on the head commit. CI only reports: it does not block a merge.
+When a change request is opened and on every new commit, Egret runs five checks on the head commit. CI reports. By default it does not block a merge; a check blocks only when an admin lists it in `required_checks` (or the project lists it in `checks.required`).
 
 :::warning Draft: depends on platform PR #1051
 The screens come with the UI. The CI runner itself is built in a separate backend step; see the platform PR for what is available.
@@ -51,7 +51,7 @@ checks:
 
 ## Data diff (preview)
 
-Data diff compares the rows a change request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. It never blocks the merge unless the project lists `data-diff` in `checks.required`. Its status is **Passed**, **Skipped** or **Errored**, never **Failed**: a difference is information, not a failure.
+Data diff compares the rows a change request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. By default it does not block the merge, unless an admin lists `data-diff` in `required_checks` (or the project lists it in `checks.required`). Its status is **Passed**, **Skipped** or **Errored**, never **Failed**: a difference is information, not a failure.
 
 ```yaml
 checks:
@@ -106,7 +106,7 @@ Under the checks list, on the **Checks** tab, the **Data diff** section shows on
 
 A model that was not compared says why: it is new, it is a view, it has no table in production yet, the table is too large, the comparison took too long, or it failed. If the check could not run, the section shows the check's own message.
 
-When data diff is **off** (the default), the section is one line that says how to turn it on (`checks.data_diff.enabled: true` in `egret.yml`). It does not block a merge.
+When data diff is **off** (the default), the section is one line that says how to turn it on (`checks.data_diff.enabled: true` in `egret.yml`). By default it does not block a merge, unless an admin lists `data-diff` in `required_checks`.
 
 ![The Data diff section when it is off](/img/platform/dbt-studio/cr-data-diff-off.png)
 
