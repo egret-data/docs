@@ -171,11 +171,16 @@ A backfill that waits for approval shows **Approve** and **Reject** next to **Ca
 ![A backfill waiting for approval, light](/img/platform/dbt-studio/backfill-approval-light.png)
 ![A backfill waiting for approval, dark](/img/platform/dbt-studio/backfill-approval-dark.png)
 
-- **Approve** needs `dbt:deploy`. It is locked, with the reason in its tooltip, for the person who requested the backfill: someone else has to approve it. If the server refuses anyway (`self_approval`), the screen says so in words. Once the approvals needed are in, the backfill starts. A backfill that is no longer waiting answers `backfill_not_awaiting_approval`.
+- **Approve** needs `dbt:deploy`. It is locked, with the reason in its tooltip, for the person who requested the backfill: someone else has to approve it. **Reject** is locked for them too, because the server also answers `self_approval` to a reject by the requester. If the server refuses anyway (`self_approval`), the screen says so in words. Once the approvals needed are in, the backfill starts. A backfill that is no longer waiting answers `backfill_not_awaiting_approval`.
 - **Reject** asks for a reason of 1 to 1000 characters and stays disabled until there is one. A rejected backfill shows who rejected it and runs nothing.
 
-![Rejecting a backfill, light](/img/platform/dbt-studio/backfill-reject-light.png)
-![Rejecting a backfill, dark](/img/platform/dbt-studio/backfill-reject-dark.png)
+![Rejecting a backfill: the reason is filled in, so Reject backfill is enabled, light](/img/platform/dbt-studio/backfill-reject-light.png)
+![Rejecting a backfill: the reason is filled in, so Reject backfill is enabled, dark](/img/platform/dbt-studio/backfill-reject-dark.png)
+
+On a backfill you requested yourself, both buttons are locked:
+
+![Approve and Reject locked for the person who requested the backfill, light](/img/platform/dbt-studio/backfill-self-requested-light.png)
+![Approve and Reject locked for the person who requested the backfill, dark](/img/platform/dbt-studio/backfill-self-requested-dark.png)
 
 **Cancel remaining** asks first. Days that are running finish unless you tick **Also stop the running days** (`include_running`), which is offered only while a day is running.
 
