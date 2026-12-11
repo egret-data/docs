@@ -6,8 +6,8 @@ sidebar_position: 18
 
 The **Catalog** lists the models, sources, seeds, snapshots and tests of an environment's current release, with their last run. Open it from **dbt → Catalog**.
 
-:::warning Preview: freshness is not on the server yet
-List, node detail, history, tests and lineage answer from real runs. Node **freshness** answers *not configured* until it lands.
+:::warning Preview: model freshness is not on the server yet
+List, node detail, history, tests and lineage answer from real runs. Source **freshness** comes from `dbt source freshness` (`sources.json`); a source with no rule answers *not configured*, a model answers *not configured* until model freshness lands.
 :::
 
 ## What you see
