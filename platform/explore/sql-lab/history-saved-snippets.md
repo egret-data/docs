@@ -71,7 +71,7 @@ A tab [opened from **Saved**](#open-a-saved-query) remembers that query, and its
 
 - **Save as new** opens the **Save query** dialog and creates another saved query, leaving the first alone. The tab then belongs to the new query and takes its name.
 
-Only the query's owner can overwrite it. For anyone else **Save** is disabled (its tooltip says so) and **Save as new** keeps a copy.
+Anyone with the `saved_query:manage` permission can overwrite a saved query, not only its owner: the server checks the permission, not who created the query. **Save** always asks for confirmation first, and **Save as new** keeps a copy instead. If the server refuses the overwrite, the screen says it could not save and gives the server's reason.
 
 If the saved query was deleted after the tab was opened, the tab falls back to the single **Save**, which creates a new one.
 
