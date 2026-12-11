@@ -28,7 +28,7 @@ If a run is already going and the pipeline does not allow an overlap, or the day
 
 On a failed or timed-out run, **Rerun from failed model** keeps the models that finished and runs only the rest, on the release that ran them. **Rerun from start** runs every step of the release the environment pins now. When the server cannot continue from the failed model (`retry_unavailable`: a newer release is pinned, results were deleted) the page says **This run cannot continue from the failed model. You can rerun it from the start.** and only **Rerun from start** stays on.
 
-A rerun repeats the same environment, day and inputs. A full refresh is not inherited: on production it is refused, and you use **Run now** with the name typed.
+A rerun repeats the same environment, day and inputs. A full refresh is not inherited. The rerun request has no field for the pipeline name, so a rerun with full refresh on production is refused (`confirmation_required`); use **Run now** with the name typed.
 
 ## Errors and what the screen says
 
@@ -36,7 +36,7 @@ A rerun repeats the same environment, day and inputs. A full refresh is not inhe
 |---|---|---|---|
 | `partition_invalid` | 422 | Run now | That day is outside the range this pipeline can run. Shown under **Day to run**, the popover stays open |
 | `partition_invalid` | 422 | Rerun | The message the server sent; the screen has no sentence of its own for it here, so an empty message gives **Could not rerun.** |
-| `kind_not_supported` | 400 | Run now, rerun | This kind of run cannot be rerun from here. The pipeline has a step the job runner cannot run yet |
+| `kind_not_supported` | 400 | Run now, rerun | This kind of run cannot be rerun from here. |
 | `dbt_not_configured` | 503 | Run now, rerun | This server has no dbt executor set up, so this cannot run. Ask a workspace admin to configure it. |
 
 :::note `dbt_not_configured` needs #1116

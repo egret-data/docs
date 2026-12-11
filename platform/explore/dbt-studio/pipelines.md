@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview: read side only
-Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, partitions, runs, backfills and pools still answer `501 not_implemented` after their permission check. Nothing here is verified against a running pipeline.
+Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions, runs, backfills and pools are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills); they depend on the P4.4 server stack and are read from its code. Nothing here is verified against a running pipeline.
 :::
 
 ## Permissions
@@ -18,7 +18,7 @@ Platform PR #1078 (depends on #1065) makes the read side real: list, open, valid
 | `dbt:run:read` | Read run results of a pipeline | `ws_admin`, `ws_editor` |
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
-| `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: that is decided by the environment's access list (**can approve**), as for a deployment | `ws_admin` |
+| `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
 | `dbt:manage` | Create, change and delete concurrency pools | `ws_admin` |
 
 `pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.

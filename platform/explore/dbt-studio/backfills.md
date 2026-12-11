@@ -18,9 +18,9 @@ The screens match the P4.4 UI. The server rules below are read from the backfill
 | Pause, cancel | `pipeline:backfill` | Your place in the environment's access list |
 | Resume, rerun a day, rerun every failed day | `pipeline:backfill` and `dbt:job:run` | Your place in the environment's access list |
 | Choose the models to build yourself (`select_override`) | `pipeline:manage` as well | |
-| Approve or reject | Allowed to approve in the environment | Not the person who asked |
+| Approve or reject | `dbt:deploy`, and allowed to approve in the environment's access list | Not the person who asked |
 
-Resume and rerun start runs, so they also need `dbt:job:run`; pause and cancel do not. Without a permission the button is shown off, with the missing permission in its tooltip. If the environment's access list leaves you out, the server refuses with `403`.
+Resume and rerun start runs, so they also need `dbt:job:run`; pause and cancel do not. Only a missing `pipeline:backfill` turns the buttons off (the tooltip names it). **Resume**, **Rerun this day** and **Rerun all failed** stay on when you lack `dbt:job:run`: the server refuses them with `403` and the screen says **You do not have permission for this.** The same `403` comes when the environment's access list leaves you out. Approve and reject check `dbt:deploy` first, then the access list.
 
 ## Start a backfill
 
@@ -90,8 +90,9 @@ The screen never shows the code, only the sentence.
 | `partition_invalid` | 422 | Partition grid | The first day is after the last day, so there are no partitions to show. |
 
 - `nothing_to_build` is only an answer to starting a backfill. A preview of a range where every day is skipped or blocked is `200` with **Nothing to run in this range.**
-- `max_parallel_exceeds_pool` (Max parallel is higher than the pool allows) and `range_too_large` (at most 400 days) are shown in words too.
-- `403` names the permission the server named. An error the screen does not know says **Could not preview this range.** or **Could not start the backfill.**
+- `max_parallel_exceeds_pool` (Max parallel is higher than the pool allows) is shown in words too.
+- `range_too_large`: the server allows at most 366 days and the screen says **That range is too large.** (no number of days). The wizard stops this earlier: it says **A backfill covers at most 366 days.** and also refuses a **From** day before the pipeline's `start` (**This pipeline starts on DATE.**) and an end day after today, so the server answer is rarely seen.
+- A `403` shows the server's sentence when it has one; otherwise **You do not have permission for this.** An error the screen does not know says **Could not preview this range.** or **Could not start the backfill.**
 
 ## Limits and known issues
 
