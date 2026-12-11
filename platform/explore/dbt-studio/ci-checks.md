@@ -79,12 +79,12 @@ models:
 
 - The check runs after **Tests**, only when the build changed at least one model and there is a baseline. Otherwise it shows **Skipped** and says why (data diff is off, no baseline, the build changed no model, an earlier check did not pass). **Errored** means it could not run (for example no engine).
 - Views, new models and models with no table in production are skipped. A model with no key still gets its row counts and its added and removed columns, but no key counts.
-- `filter` is one SQL expression applied to both sides. It cannot contain `;` or comments.
+- `filter` is one boolean SQL expression applied to both sides. It may use only columns of the model itself, literals, comparisons, `AND`/`OR`/`NOT`, `LIKE`, `BETWEEN`, `IS NULL`, `interval` arithmetic and a few scalar functions (`coalesce`, `lower`, `upper`, `abs`, `length`, `date_trunc`, `date_add`, `year`, `month`, `day`). A subquery, another table, a quoted name, `;` or a comment makes the model skipped with an error. The filter runs as the CI run-as account, which reads unmasked data, and the counts go to reviewers. So if the filter reads a column that a mask hides from you, you get no counts at all for that model.
 - The counts are stored once, per run. **Who sees what is decided when you read them**, by your own rights on the model's published table: a column that a mask hides from you answers `null` (**Hidden: column is masked**), and if the model's key is masked the key counts are hidden too. A model with a row filter for you shows its row counts and schema changes only, with a **Filtered** warning. With no read on the table you get no counts at all.
 
 ## Data diff API
 
-`GET /api/dbt/projects/{project_id}/change-requests/{n}/data-diff?run=<ci_run_id>` returns the stored diff of the latest CI run on the head commit, or of `run`, which must belong to this change request. It needs `dbt:cr:read`. A project or change request of another workspace answers `404`.
+`GET /api/ws/{workspace}/dbt/projects/{project_id}/change-requests/{n}/data-diff?run=<ci_run_id>` returns the stored diff of the latest CI run on the head commit, or of `run`, which must belong to this change request. It needs `dbt:cr:read`. A project or change request of another workspace answers `404`.
 
 | Answer | Meaning |
 | --- | --- |
