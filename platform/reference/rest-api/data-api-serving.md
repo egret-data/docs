@@ -58,7 +58,7 @@ Call a published Data API endpoint (GET)
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `status` | ServingStatus | yes | Always [`ServingStatus::Ok`] here — this type is only built on the success path — but read off `StatusCode::OK` rather than written as a constant, so the two cannot drift apart. See [`ServingStatus`]. |
-| `message` | string, nullable | no | `null` on success. It is the human-readable half of a REFUSAL ([`ServingErrorBody`](super::error::ServingErrorBody)), not a success banner, and a client that finds a string here is reading an error. |
+| `message` | string, nullable | no | `null` on success. It is the human-readable half of a REFUSAL (`ServingErrorBody`), not a success banner, and a client that finds a string here is reading an error. |
 | `data` | object | yes | The rows for a ONE-statement endpoint — an array of objects (default) or of arrays, per `output.shape` — and an object keyed by statement NAME for several. |
 | `meta` | ServingMeta | yes | The endpoint-wide half of `meta`, plus whichever contract shape the endpoint's statement count calls for. |
 
@@ -94,7 +94,7 @@ Call a published Data API endpoint (POST)
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `status` | ServingStatus | yes | Always [`ServingStatus::Ok`] here — this type is only built on the success path — but read off `StatusCode::OK` rather than written as a constant, so the two cannot drift apart. See [`ServingStatus`]. |
-| `message` | string, nullable | no | `null` on success. It is the human-readable half of a REFUSAL ([`ServingErrorBody`](super::error::ServingErrorBody)), not a success banner, and a client that finds a string here is reading an error. |
+| `message` | string, nullable | no | `null` on success. It is the human-readable half of a REFUSAL (`ServingErrorBody`), not a success banner, and a client that finds a string here is reading an error. |
 | `data` | object | yes | The rows for a ONE-statement endpoint — an array of objects (default) or of arrays, per `output.shape` — and an object keyed by statement NAME for several. |
 | `meta` | ServingMeta | yes | The endpoint-wide half of `meta`, plus whichever contract shape the endpoint's statement count calls for. |
 

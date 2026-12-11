@@ -48,8 +48,13 @@ const publicPaths = new Set([
 ]);
 
 // Escape text for MDX table cells and paragraphs.
+// Rust intra-doc links in doc comments, e.g. [`ErrorBody`](super::error::ErrorBody),
+// point at a Rust path, not a URL. MDX reads them as a link with an invalid port
+// and the build fails, so keep the link text and drop the target.
+const rustLink = /\[([^\]]+)\]\(((?:[A-Za-z_]\w*)(?:::\w+)+)\)/g;
 const esc = (s) =>
   String(s ?? '')
+    .replace(rustLink, '$1')
     .replace(/\r?\n+/g, ' ')
     .replace(/\|/g, '\\|')
     .replace(/</g, '&lt;')

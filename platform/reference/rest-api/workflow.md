@@ -1041,7 +1041,7 @@ Operation id: `delete_execution`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Delete execution
 
-Every check is the worker's, under the execution's lock ([`worker::delete_execution`](crate::worker::delete_execution), plan S5): the route reads nothing but the permission and the query.
+Every check is the worker's, under the execution's lock (`worker::delete_execution`, plan S5): the route reads nothing but the permission and the query.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1574,7 +1574,7 @@ Operation id: `pause_execution`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Pause execution
 
-One `SetExecutionState \{ PAUSED \}` under the execution's lock ([`worker::pause_by_hand`](crate::worker::pause_by_hand)), which re-checks the state and the runs there. A disabled flow does not block it (D9).
+One `SetExecutionState \{ PAUSED \}` under the execution's lock (`worker::pause_by_hand`), which re-checks the state and the runs there. A disabled flow does not block it (D9).
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1709,7 +1709,7 @@ Operation id: `restart_execution`. Auth: Session cookie and `X-Egret-CSRF` heade
 
 Restart execution
 
-The scoped read keeps a foreign id from reaching the worker, which is unscoped; every other check is the worker's ([`worker::restart_execution`](crate::worker::restart_execution) in place, [`worker::replay_execution`](crate::worker::replay_execution) into a new execution), made under the execution's lock, and its answer is authoritative.
+The scoped read keeps a foreign id from reaching the worker, which is unscoped; every other check is the worker's (`worker::restart_execution` in place, `worker::replay_execution` into a new execution), made under the execution's lock, and its answer is authoritative.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1773,7 +1773,7 @@ Operation id: `resume_execution`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Resume execution
 
-The `PAUSED` check is made twice: here off the scoped read (so a foreign id never reaches the unscoped worker, and the common refusal is cheap), and again by [`worker::resume_with`](crate::worker::resume_with) under the execution's lock, which decides the race with the waker and with another resume. The `egret.sql` gate (D7) and the trash gate (D9) come before the body is read, so a refused resume stores nothing; once files are stored under the `Pause` run (S2), every answer but a success deletes them.
+The `PAUSED` check is made twice: here off the scoped read (so a foreign id never reaches the unscoped worker, and the common refusal is cheap), and again by `worker::resume_with` under the execution's lock, which decides the race with the waker and with another resume. The `egret.sql` gate (D7) and the trash gate (D9) come before the body is read, so a refused resume stores nothing; once files are stored under the `Pause` run (S2), every answer but a success deletes them.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
