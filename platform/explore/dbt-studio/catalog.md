@@ -56,13 +56,11 @@ The current state, the policy (for example "warn 6h · error 12h") and the file 
 
 ![A node's Freshness tab](/img/platform/dbt-studio/catalog-node-freshness.png)
 
-A freshness policy lives in the project's YAML. **Add freshness policy** (or **Change freshness policy**) asks for the **Warn after** and **Error after** limits and what the age is **Measured from**, then shows the exact lines to paste and the file to paste them in. It saves nothing: the policy takes effect when you merge the change and deploy.
+A freshness policy lives in the project's YAML. On a **source**, **Add freshness policy** (or **Change freshness policy**) asks for the **Warn after** and **Error after** limits and, optionally, the **Load-time column** the age is measured from. Leave the column empty to use the one the source already names as its `loaded_at_field`; if it names none, the server asks you for one. Then it shows the exact lines to paste and the file to paste them in. It saves nothing: the policy takes effect when you merge the change and deploy.
 
-| Measured from | Needs |
-|---|---|
-| Last successful build | Nothing else |
-| A load-time column | The column's name |
-| The latest value of a column | The column's name |
+A freshness rule can be written for a source only. On a model, seed or snapshot the same button opens a short note saying so and offers no YAML; set the rule on the source it reads from.
+
+![What a model's Freshness tab says when you add a policy](/img/platform/dbt-studio/catalog-freshness-model.png)
 
 Rules: a limit is a whole number above zero, at least one limit is set, and **Warn after** is shorter than **Error after**.
 
