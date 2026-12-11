@@ -17,7 +17,7 @@ The page shows a table with six columns:
 | Column | Meaning |
 |---|---|
 | **Time** | When it happened, relative. |
-| **Actor** | The user's email, or a short id for an actor that is not a user who still exists (for example a deleted account or a service account). |
+| **Actor** | The user's email, or a short id for an actor that is not a user who still exists (for example a deleted account or a service account). While an admin impersonates, the row ends with *(by admin-email)* naming the admin who really acted. |
 | **Action** | What was attempted, in the form `thing:action`, for example `secret:read`, `member:add`, `perm_rule:create`. |
 | **Resource** | What it was about: the resource type and id, for example `workspace (e76a8865-…)` or `platform`. |
 | **Decision** | **Allow** or **Deny** for an authorization decision, a dash for a recorded change. |
@@ -32,7 +32,7 @@ Every page loads 100 rows. **Load more** fetches the next 100 using a keyset cur
 | **Decision** | An authorization check: the actor asked to do something and the policy engine answered. | **Allow** or **Deny**, with the grants that decided. | `secret:read` on `platform`, **Allow**, `grant-0` |
 | **Mutation** | A change that was made. | A dash. | `member:add`, `object_grant:put`, `perm_rule:create`, `tag:assign` |
 
-Decisions are recorded for the platform's role-based checks. Impersonation is recorded as the mutations `impersonation.start` (with the reason) and `impersonation.end`, with the admin as the actor; the decisions made while impersonating are recorded under the impersonated user, with nothing that names the admin. Governance changes also appear on the Governance overview's **Recent changes**; the audit log keeps the raw entries. Deleting a user is recorded as the mutation `user:delete`, with the deleted person's username, email, name and provider in the detail; on **Recent changes** only readers who hold **user:read** see it. A workspace pre-registration is recorded as `member:invite` and `member:uninvite`, and its redemption at the person's first sign-in as `member:add` with the inviting admin as the actor and `"via": "pre-registration"` in the detail.
+Decisions are recorded for the platform's role-based checks. Impersonation is recorded as the mutations `impersonation.start` (with the reason) and `impersonation.end`, with the admin as the actor; the decisions and changes made while impersonating are recorded under the impersonated user as the actor, and each also names the real admin: **Actor** shows *(by admin-email)*, the entry's `detail.impersonated_by` holds the admin's user id, and the API returns `impersonatorUserId` and `impersonatorEmail`. Governance changes also appear on the Governance overview's **Recent changes**; the audit log keeps the raw entries. Deleting a user is recorded as the mutation `user:delete`, with the deleted person's username, email, name and provider in the detail; on **Recent changes** only readers who hold **user:read** see it. A workspace pre-registration is recorded as `member:invite` and `member:uninvite`, and its redemption at the person's first sign-in as `member:add` with the inviting admin as the actor and `"via": "pre-registration"` in the detail.
 
 ## Filter the log
 

@@ -84,7 +84,7 @@ The menu also has **Impersonate**, which lets a platform admin see the workspace
 
 The workspace reloads as that person, with a banner at the top: *Impersonating member-sso@egret.local · 29:57 left* and an **Exit** button. The session lasts 30 minutes. Pages and actions the person may not use behave as they would for them (for example **Workspace settings → Members** is refused). Press **Exit** to return to your own session.
 
-The audit log records `impersonation.start` (with your reason) and `impersonation.end` with you as the actor. What you do in between is recorded under the person you impersonate, not under your name.
+The audit log records `impersonation.start` (with your reason) and `impersonation.end` with you as the actor. What you do in between is recorded under the person you impersonate as the actor, and each of those rows also names you: the audit row's `impersonator` is your account and its `detail.impersonated_by` is your user id. The Audit log and the workspace **Activity** tab show *(by your-email)* beside the actor.
 
 :::caution
 Impersonation changes the session you are signed in with. Do not use it from a browser session that someone else, or a script, shares.
