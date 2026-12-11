@@ -4,7 +4,7 @@ sidebar_position: 10
 
 # CI checks
 
-When a change request is opened and on every new commit, Egret runs five checks on the head commit. CI only reports: it does not block a merge.
+When a change request is opened and on every new commit, Egret runs five checks on the head commit. CI reports. By default it does not block a merge; a check blocks only when an admin lists it in `required_checks` (or the project lists it in `checks.required`).
 
 :::warning Draft: depends on platform PR #1051
 The screens come with the UI. The CI runner itself is built in a separate backend step; see the platform PR for what is available.
@@ -51,7 +51,7 @@ checks:
 
 ## Data diff (preview)
 
-Data diff compares the rows a change request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. It never blocks the merge unless the project lists `data-diff` in `checks.required`. Its status is **Passed**, **Skipped** or **Errored**, never **Failed**: a difference is information, not a failure.
+Data diff compares the rows a change request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. By default it does not block the merge, unless an admin lists `data-diff` in `required_checks` (or the project lists it in `checks.required`). Its status is **Passed**, **Skipped** or **Errored**, never **Failed**: a difference is information, not a failure.
 
 ```yaml
 checks:
@@ -80,7 +80,7 @@ models:
 - The check runs after **Tests**, only when the build changed at least one model and there is a baseline. Otherwise it shows **Skipped** and says why (data diff is off, no baseline, the build changed no model, an earlier check did not pass). **Errored** means it could not run (for example no engine).
 - Views, new models and models with no table in production are skipped. A model with no key still gets its row counts and its added and removed columns, but no key counts.
 - `filter` is one boolean SQL expression applied to both sides. It may use only columns of the model itself, literals, comparisons, `AND`/`OR`/`NOT`, `LIKE`, `BETWEEN`, `IS NULL`, `interval` arithmetic and a few scalar functions (`coalesce`, `lower`, `upper`, `abs`, `length`, `date_trunc`, `date_add`, `year`, `month`, `day`). A subquery, another table, a quoted name, `;` or a comment makes the model skipped with an error. The filter runs as the CI run-as account, which reads unmasked data, and the counts go to reviewers. So if the filter reads a column that a mask hides from you, you get no counts at all for that model.
-- The counts are stored once, per run. **Who sees what is decided when you read them**, by your own rights on the model's published table: a column that a mask hides from you answers `null` (**Hidden: column is masked**), and if the model's key is masked the key counts are hidden too. A model with a row filter for you shows its row counts and schema changes only, with a **Filtered** warning. With no read on the table you get no counts at all.
+- The counts are stored once, per run. **Who sees what is decided when you read them**, by your own rights on the model's published table: a column that a mask hides from you answers `null` (the UI shows **masked**), and if the model's key is masked the key counts are hidden too. A model with a row filter for you shows its row counts and schema changes only. With no read on the table you get no counts at all.
 
 ## Data diff API
 
@@ -96,16 +96,19 @@ The [plan](./plan) carries `data_diff_summary` (`ci_run_id`, `status`, `compared
 
 ### Reading the result
 
-Open the **Data diff** check to see, above the list, one line such as **6 models compared · 2 changed · 1 skipped**, then one block per model:
+Under the checks list, on the **Checks** tab, the **Data diff** section shows one line such as **3 compared, 2 changed, 1 skipped against r1**, then one block per model:
 
-- **Rows**: before → after, with the difference, for example `1,204,331 → 1,204,390 (+59)`.
+- **Rows**: before → after, with the difference, for example `1,000 → 1,042 rows (+42 rows)`.
 - **Keys**: how many keys were added, removed, changed and unchanged, and how many appear twice after the change. The key is the model's `unique_key`, or `meta.egret.diff.primary_key`.
-- **Columns added**, **Columns removed**, **Type changes**, and for each changed column how many rows changed and what share that is.
-- A column that a mask hides from you shows **Hidden: column is masked**, without a number.
-- Warning badges: **Rows removed**, **Column dropped**, **Type changed**, **Duplicate keys**.
-- **Preview rows** opens the [Preview](./preview) tab on that model. It appears only for who may preview.
+- **Columns added**, **Columns removed** and type changes, and for each column how many rows changed and what share that is.
+- A column that a mask hides from you shows **masked** instead of a number.
+- A model with a row filter for you shows its row counts only, with a sentence saying why: key and column counts would reveal rows you cannot see. With no read on the table you get a sentence and no counts.
 
-A model that was not compared says why: it is new, it is a view, it has no table in production yet, the table is too large, the comparison took too long, or it failed.
+A model that was not compared says why: it is new, it is a view, it has no table in production yet, the table is too large, the comparison took too long, or it failed. If the check could not run, the section shows the check's own message.
+
+When data diff is **off** (the default), the section is one line that says how to turn it on (`checks.data_diff.enabled: true` in `egret.yml`). By default it does not block a merge, unless an admin lists `data-diff` in `required_checks`.
+
+![The Data diff section when it is off](/img/platform/dbt-studio/cr-data-diff-off.png)
 
 ![The Data diff check expanded, light](/img/platform/dbt-studio/cr-data-diff-light.png)
 ![The Data diff check expanded, narrow screen, dark](/img/platform/dbt-studio/cr-data-diff-narrow-dark.png)
