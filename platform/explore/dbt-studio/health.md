@@ -51,6 +51,7 @@ Build time per model with a sparkline. Build time is what dbt measured. CPU and 
 
 ## Limits and known issues
 
+- A day older than the retention returns an empty list with `truncated_by_retention=true`.
 - History is kept for `history_retention_days` (default 180, see [configuration keys](../../reference/configuration-keys.md)).
 - Build time is the time dbt measured; there is no cost figure.
 - A failing model keeps its **Failing since** across runs until it passes; a skipped model does not change it.
