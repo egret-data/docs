@@ -13,8 +13,8 @@ It reads only what dbt already recorded (runs, node state, source freshness). It
 | Kind | Fires when | Scope you can pick |
 | --- | --- | --- |
 | `node_failed` | a node has a failing build or test | project, node, tag, pipeline |
-| `freshness_error` | a source or model is past its `error_after` | project, node, tag |
-| `freshness_warn` | a source or model is past its `warn_after` (an error counts too) | project, node, tag |
+| `freshness_error` | a source is past its `error_after` | project, node, tag |
+| `freshness_warn` | a source is past its `warn_after` but not its `error_after` | project, node, tag |
 | `pipeline_failed` | the newest run of a pipeline had a failed step | project, pipeline |
 | `build_time_above` | today's build time is above the median of the previous 14 days by more than `threshold_pct` | project |
 
@@ -37,13 +37,13 @@ An alert of this type takes no SQL, database, chart or dashboard.
 The title is `[<environment>] <summary>`. The body lists up to 10 incidents, each with a link to the run or node in Egret, and "…and N more" when there are more. Email, Slack and webhook recipients work as for other alerts, including the check that refuses private network addresses. A webhook receives the incidents as `rows`.
 
 - While incidents stay open, the quiet period stops the same message from repeating.
-- When the incidents go from some to none, and **Send resolved** is on, one "resolved" message goes out. It does not start a quiet period.
+- When the incidents go from some to none, and **Send resolved** is on, one "resolved" message goes out. It does not start a quiet period. If no destination could be reached, the message counts as not sent and is tried again on the next run. If some destinations were reached and others failed, it is not sent again.
 
 ## Who can create one
 
 Creating or editing a dbt alert needs `alert:manage`, `dbt:read` and `dbt:run:read`. Without the dbt permissions the API answers 403, and the list hides the last state of dbt alerts from you.
 
-The permissions of the alert's owner are checked again on **every run**. If the owner can no longer read the project, the run ends in `error` with *owner can no longer read this project* and nothing is sent.
+The permissions of the alert's owner are checked again on **every run**. If the owner can no longer read the project, the run ends in `error` with *owner can no longer read this project* and nothing is sent. A deactivated owner counts as having lost access, so the alert stops sending until someone with access takes it over.
 
 ## Errors
 
