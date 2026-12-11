@@ -33,6 +33,8 @@ Pausing a pipeline turns its triggers off in one environment. **Run now** and ba
 
 ## Further reading
 
+- [Backfills](./backfills)
+- [Run now and rerun](./pipeline-run-now)
 - [Runs](./runs)
 - [Releases and deployments](./releases-and-deployments)
 - [Permissions reference](../../reference/permissions)
@@ -52,5 +54,6 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 - **Which copy is read.** Only `ref=release:<n>` is supported. With `env`, the release that environment pins; without either, the newest release. A pipeline in a release the environment does not pin is `not_deployed`. A `branch:` ref is `400` for now.
 - **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps or 5 triggers). Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Selector counts need a manifest and are not read yet, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`.
 - **Not checked yet.** That a named pool or asset exists.
+- **Notify recipients.** A `notify` step by email whose `to` is not a member of the workspace gets the error `recipient_not_member` (on `params.to`). Only callers with `workspace:manage_members` get this finding; for anyone else the recipient is not checked.
 - **Counts that are zero for now.** `summary` and `last_run` in the list stay empty until runs land.
 - **Other workspaces.** A project of another workspace is `404`.

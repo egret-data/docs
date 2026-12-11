@@ -1,0 +1,109 @@
+---
+sidebar_position: 17
+---
+
+# Backfills
+
+A backfill runs a [pipeline](./pipelines) for a range of days. It is how you fill days that are missing or failed, or rebuild a range after a change. Each day (a partition) is its own run, and at most **Max parallel** days run at the same time.
+
+:::warning Draft: depends on the server side
+The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`5f39cc0a`), not from a running stack. `dbt_not_configured` only exists after platform #1116. Screenshots are still to do.
+:::
+
+## Permissions
+
+| What you do | You need | Also |
+|---|---|---|
+| Preview and start a backfill | `pipeline:backfill` and `dbt:job:run` | Your place in the environment's access list |
+| Pause, cancel | `pipeline:backfill` | Your place in the environment's access list |
+| Resume, rerun a day, rerun every failed day | `pipeline:backfill` and `dbt:job:run` | Your place in the environment's access list |
+| Choose the models to build yourself (`select_override`) | `pipeline:manage` as well | |
+| Approve or reject | Allowed to approve in the environment | Not the person who asked |
+
+Resume and rerun start runs, so they also need `dbt:job:run`; pause and cancel do not. Without a permission the button is shown off, with the missing permission in its tooltip. If the environment's access list leaves you out, the server refuses with `403`.
+
+## Start a backfill
+
+1. Open a pipeline that has a daily partition. On a day that is **Missing** or **Failed** in the partition grid, press **Backfill from here**, or press **Backfill** at the top.
+2. Set **From** and **To**, then **Which days**: **Only missing and failed** or **All in range**.
+3. Optional: **Models to build (optional)** limits the models; **Max parallel** is how many days run at once (a whole number of 1 or more, and not above what the pool allows); **Full refresh** rebuilds every table from scratch.
+4. Press **Preview**. Nothing runs yet.
+5. Read the plan and press **Continue**.
+6. In production, type the pipeline's name to confirm.
+7. Press **Run backfill**. When the backfill needs an approval the button reads **Request backfill**.
+
+The server answers `201 Created` and the backfill page opens. The page polls every 3 seconds while the backfill is active.
+
+### The plan
+
+The plan counts days: **to build**, **skipped** (**Skipped, already built**: the day already succeeded on this release, only with **Only missing and failed**) and **blocked** (**Blocked, input not ready**: an upstream asset the pipeline waits for is not published; the plan names it). It also shows the pool and any warnings.
+
+| The plan says | What it means |
+|---|---|
+| `N model runs, about … at M at a time` | Models and time come from the last runs |
+| **The number of models and the time are not known yet.** | The manifest was not read, so the number of models is 0 and there is no estimate. The page never shows "0 model runs" |
+| **Nothing to run in this range.** | Every day is skipped or blocked. **Continue** stays off |
+
+A plan is valid for 15 minutes and only for the person who asked. Starting a backfill needs the plan of the same request.
+
+### Approval
+
+A production backfill that builds more than one day waits for an approval (**This backfill waits for an approval before it starts.**), as a deployment does. Nobody approves their own request.
+
+## Manage a running backfill
+
+The backfill page shows the range, environment, release, who started it, the mode, the progress and one cell per day.
+
+| Button | What it does |
+|---|---|
+| **Pause** | Stops starting days; days already running finish. Pausing a paused backfill changes nothing |
+| **Resume** | Starts handing out days again |
+| **Cancel remaining** | Cancels the days not started. **Keep running** in the dialog leaves it as it is. It also withdraws a backfill that waits for approval |
+| **Rerun this day** | Queues one day again, also one cancelled before it started |
+| **Rerun all failed** | Queues again every failed day and says how many |
+
+A **Paused** backfill counts as active: it still blocks another backfill over the same days. If the environment moves to another release, the days not started are cancelled.
+
+### Why a button is refused
+
+| Answer | When |
+|---|---|
+| `409 partition_running` | Rerun of a day whose run is still going |
+| `400` | Rerun of a day that was skipped or blocked: it has no run to repeat |
+| `409 backfill_not_active` | The backfill is finished, cancelled (also when every day was cancelled because the environment moved to another release) or rejected |
+| `409 backfill_awaiting_approval` | Pause, resume or rerun while it waits for an approval; only cancel is possible |
+
+## Errors and what the screen says
+
+The screen never shows the code, only the sentence.
+
+| Code | Status | Where | The screen says |
+|---|---|---|---|
+| `plan_stale` | 409 | Start | The partitions changed since the preview, so this plan is out of date. Preview again to see the new plan. A **Back to preview** link goes back |
+| `plan_expired` | 409 | Start | The preview expired. Preview again. **Back to preview** |
+| `plan_mismatch` | 422 | Start | The settings changed after the preview. Preview again. **Back to preview** |
+| `plan_token_invalid` | 422 | Start | The preview is no longer valid. Preview again. **Back to preview** |
+| `max_parallel_invalid` | 422 | Preview, start | Max parallel must be a whole number of 1 or more. |
+| `nothing_to_build` | 422 | Start only | Nothing in this range needs to be built. Choose a wider range, or rebuild every day. |
+| `backfill_overlap` | 409 | Start | Another backfill of this pipeline already covers part of that range. (a paused backfill counts) |
+| `partition_invalid` | 422 | Preview | That day is outside the range this pipeline can run. |
+| `partition_invalid` | 422 | Partition grid | The first day is after the last day, so there are no partitions to show. |
+
+- `nothing_to_build` is only an answer to starting a backfill. A preview of a range where every day is skipped or blocked is `200` with **Nothing to run in this range.**
+- `max_parallel_exceeds_pool` (Max parallel is higher than the pool allows) and `range_too_large` (at most 400 days) are shown in words too.
+- `403` names the permission the server named. An error the screen does not know says **Could not preview this range.** or **Could not start the backfill.**
+
+## Limits and known issues
+
+- Backfills work on daily partitions only.
+- Model counts and the estimate need the manifest, which is not read yet.
+- TODO screenshot: the backfill wizard plan step with the **not known yet** line.
+- TODO screenshot: the plan step for a range with nothing to run.
+- TODO screenshot: the start error with **Back to preview**.
+- TODO screenshot: the backfill page with **Paused** and its buttons.
+
+## Further reading
+
+- [Pipelines](./pipelines)
+- [Run now and rerun](./pipeline-run-now)
+- [Environment access](./environment-access)
