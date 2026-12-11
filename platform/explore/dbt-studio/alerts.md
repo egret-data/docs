@@ -37,7 +37,7 @@ An alert of this type takes no SQL, database, chart or dashboard.
 The title is `[<environment>] <summary>`. The body lists up to 10 incidents, each with a link to the run or node in Egret, and "…and N more" when there are more. Email, Slack and webhook recipients work as for other alerts, including the check that refuses private network addresses. A webhook receives the incidents as `rows`.
 
 - While incidents stay open, the quiet period stops the same message from repeating.
-- When the incidents go from some to none, and **Send resolved** is on, one "resolved" message goes out. It does not start a quiet period. If no destination could be reached, the message counts as not sent and is tried again on the next run. If some destinations were reached and others failed, it is not sent again.
+- When the incidents go from some to none, and **Send resolved** is on, one "resolved" message goes out. It does not start a quiet period. If no destination could be reached, the message counts as not sent, the run ends in `error`, and it is tried again once the quiet period has passed (not on every run). If the incidents come back first, the new "resolved" message is not held back. If some destinations were reached and others failed, it is not sent again.
 
 ## Who can create one
 
