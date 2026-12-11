@@ -32,6 +32,19 @@ Failed models and tests of the day, with **Failing since** and a **Rerun** butto
 
 Sources and models with a freshness policy, worst first: error, warn, unknown, fresh. Columns: **Checked**, **Last data**, **Late by** and the policy (for example "warn 6h · error 12h"). **Check now** runs a freshness check for one row and needs `dbt:job:run`. It can answer that freshness is not configured, or that a check is already running. Until a source has been checked it shows *unknown*; a source with no `freshness` rule in dbt shows *not configured* and is not an error.
 
+### Limits and permissions
+
+- A source shows *unknown* until a job runs the `dbt source freshness` step: no step, no result.
+- Read only the first 50 MiB of `sources.json`. A result counts only if its id is a source of the release; names are cut at 200 characters and one file adds at most 5000 results. Anything else is ignored.
+- The freshness lag chart keeps 30 daily points. Alerts and results are kept for `history_retention_days` (default 180).
+
+| What | Needs |
+| --- | --- |
+| Health page | `dbt:read` and `dbt:run:read` |
+| Catalog and the freshness API (list and a node's freshness) | `dbt:read` |
+| The `freshness_late` Inbox item | `dbt:run:read` |
+| **Check now** | `dbt:job:run` |
+
 When a source turns late (warn or error), one `freshness_late` item lands in the Inbox of everyone with `dbt:run:read`. It is told once: later runs that stay late add nothing, and it is told again only after the source was fresh in between. Fresh closes it.
 
 ## Partitions and runs
