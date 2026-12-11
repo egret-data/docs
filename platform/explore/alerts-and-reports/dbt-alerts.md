@@ -2,13 +2,9 @@
 sidebar_position: 8
 ---
 
-# dbt alerts (preview)
+# dbt alerts
 
 A dbt alert tells you when something in a dbt project is wrong: a model or test fails, data is late, a pipeline fails, or a build takes much longer than usual. It lives in **Alerts & Reports** like any other alert, with a **dbt** tag.
-
-:::warning Preview: runs on sample data
-The dbt endpoints answer `501 not_implemented` on the server for now. The screenshot comes from the built-in mock, and the alert is not evaluated against real runs. Nothing here is verified against a real project.
-:::
 
 ## Create one
 
@@ -42,7 +38,7 @@ Open it from the **Alerts** tab and go to **Condition**. A line at the top says 
 | Setting | What it does |
 |---|---|
 | **When** | The kind of incident, as in the dialog above. |
-| **Where** | The whole project, a model, a tag or a pipeline. Pick one other than the project and fill in its name. |
+| **Where** | Only the places the kind can watch: model or test fails: project, model, tag or pipeline; data is late: project, model or tag; a pipeline fails: project or pipeline; build time: the whole project. Pick one other than the project and fill in its name. Changing **When** moves an unfit place back to the whole project. |
 | **Limit (%)** | Only for **Build time is above a limit**: a whole number from 10 to 1000. |
 | **Tell me when it is fixed** | One more message when the last open incident closes. |
 
@@ -51,6 +47,22 @@ The project and environment stay as saved. To watch another project, create a ne
 ![The Condition tab of a dbt alert](/img/platform/alerts/dbt-alert-editor-light.png)
 
 **Schedule** and **Notification** work as for any [alert](./create-an-alert). Slack and webhook destinations can be added there.
+
+## When saving is refused
+
+| You see | Why | What to do |
+|---|---|---|
+| **Choose what this alert watches before saving.** (beside the condition) | The alert has no condition. | Pick a kind in **When**. |
+| **The server did not accept this condition.** and the server's reason (beside the condition) | A limit outside 10 to 1000, a scope the kind cannot use, or a name the project does not know. | Fix the field named in the reason. |
+| **This dbt project or environment is not in this workspace any more.** | The project or environment was deleted or belongs to another workspace. | Create the alert again from the Catalog or Health page. |
+| **You need the alert:manage and dbt:read permissions to save a dbt alert.** | You are missing one of the two. | Ask a workspace admin. |
+
+Saving can also succeed with a **warning**. The alert is saved and each warning shows as a notice. A warning appears only for a model, tag or pipeline, when the server cannot find it in the release pinned to the environment:
+
+- *the environment has no release with a manifest yet, so … cannot be checked*
+- *node … is not in the pinned release*, *no node has the tag … in the pinned release*, *pipeline … is not in the pinned release*
+
+The alert starts to fire once that name exists in a release.
 
 ## Permissions
 
