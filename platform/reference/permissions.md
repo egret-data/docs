@@ -209,7 +209,7 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:environment:set_run_as` | workspace | Change the service principal a deployment environment runs as; audited separately (also needs `dbt:environment:manage`) | `ws_admin` |
 | `dbt:job:read` | workspace | List and open a project's jobs (also needs `dbt:read`) | `ws_admin`, `ws_editor` |
 | `dbt:job:manage` | workspace | Create, edit and delete jobs; validate a schedule (also needs `dbt:read`) | `ws_admin` |
-| `dbt:job:run` | workspace | Start and cancel a job run (also needs `dbt:read`; with `dbt.job_executor = none` a run answers `501`) | `ws_admin` |
+| `dbt:job:run` | workspace | Start and cancel a job run (also needs `dbt:read`; with `dbt.job_executor = none` a run answers `503` `dbt_not_configured`) | `ws_admin` |
 | `dbt:run:read` | workspace | List runs, read their logs and artifacts (also needs `dbt:read`) | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | workspace | Run now, rerun, pause and resume a dbt pipeline (also needs `dbt:read`; running also needs `dbt:job:run`). Preview: the routes answer `501` | `ws_admin` |
 | `pipeline:backfill` | workspace | Plan and run pipeline backfills, and pause, resume, cancel them (also needs `dbt:read`). Approving or rejecting one needs **can approve** on the environment's access list, not this permission. Preview: the routes answer `501` | `ws_admin` |

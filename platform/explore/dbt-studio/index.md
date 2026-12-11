@@ -24,7 +24,7 @@ dbt Studio is being built in phases. This page documents what is merged on `main
 dbt Studio needs two things: the workspace feature and the server configuration.
 
 1. A platform admin enables the **dbt Studio** feature for the workspace in **Control Plane → Workspaces → \<workspace\> → Features**. It is off by default. While it is off, every dbt route answers `403 feature_disabled`.
-2. The operator sets the `[dbt]` keys below. With the default `launcher = "none"`, projects can be created and edited but no session can start (session routes answer `501`).
+2. The operator sets the `[dbt]` keys below. With the default `launcher = "none"`, projects can be created and edited but no session can start (session routes answer `503` with the code `dbt_not_configured`: dbt Studio is not enabled on this server, so an administrator must configure the session runner).
 
 | Key | Environment variable | Default | What it does |
 |---|---|---|---|
@@ -37,7 +37,7 @@ dbt Studio needs two things: the workspace feature and the server configuration.
 | `dbt.start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | How long a starting session may take to answer. Must be greater than 0. |
 | `dbt.policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | How long session start waits for the engine's Ranger plugin to apply your personal-schema grant. The plugin polls about every 30 seconds, so keep this above that. Must be greater than 0. |
 | `dbt.engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token a dbt command runs with. dbt cannot refresh a token, so a command still running when it expires is stopped. From 1 to 14400 seconds. |
-| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How [job runs](environments-and-jobs.md#run-jobs-on-kubernetes) execute: `none` (runs answer `501`), `kubernetes` (production: one ephemeral pod per run) or `process` (development only, a host process per run; needs `dbt.allow_dev_launcher = true`). `kubernetes` needs `dbt.pod.image` and `dbt.instance_id`, and does not need `dbt.launcher`. |
+| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How [job runs](environments-and-jobs.md#run-jobs-on-kubernetes) execute: `none` (runs answer `503` `dbt_not_configured`), `kubernetes` (production: one ephemeral pod per run) or `process` (development only, a host process per run; needs `dbt.allow_dev_launcher = true`). `kubernetes` needs `dbt.pod.image` and `dbt.instance_id`, and does not need `dbt.launcher`. |
 | `dbt.preview_enabled` | `EGRET_DBT__PREVIEW_ENABLED` | `false` | Turns [change request Preview](preview.md) on. While `false` the preview route answers `404` and the tab is hidden. |
 | `dbt.ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open change request loses its CI schema (1 to 365). |
 | `dbt.job_namespace` | `EGRET_DBT__JOB_NAMESPACE` | `egret-dbt-jobs` | `kubernetes` job executor: the namespace of the job pods. Must differ from `dbt.pod.namespace`; `pods/exec` is granted only here. |
