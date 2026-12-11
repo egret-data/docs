@@ -128,6 +128,7 @@ Create an alert
 | `dataapi_metric` | DataapiMetric | no |  |
 | `dataapi_error_code` | string, nullable | no | Required, and only meaningful, when `dataapi_metric` is `error_code_count` — `schedule_dataapi_error_code_needs_metric` / `schedule_dataapi_metric_needs_error_code` (migration 0128). |
 | `dataapi_window_s` | integer (int32), nullable | no |  |
+| `dbt_condition` | DbtAlertCondition | no |  |
 | `grace_period_s` | integer (int32), nullable | no |  |
 | `working_timeout_s` | integer (int32), nullable | no |  |
 | `log_retention_days` | integer (int32), nullable | no |  |
@@ -167,6 +168,8 @@ Create an alert
 | `dataapi_metric` | DataapiMetric | no |  |
 | `dataapi_error_code` | string, nullable | no |  |
 | `dataapi_window_s` | integer (int32), nullable | no |  |
+| `dbt_condition` | DbtAlertCondition | no |  |
+| `warnings` | string[] | no | Soft findings of the last save (P4.5): for a `dbt_alert`, a node or pipeline the pinned release does not have. Only on the answer to a create or an update; empty otherwise. |
 | `grace_period_s` | integer (int32) | yes |  |
 | `working_timeout_s` | integer (int32) | yes |  |
 | `log_retention_days` | integer (int32) | yes |  |
@@ -226,6 +229,8 @@ Get an alert
 | `dataapi_metric` | DataapiMetric | no |  |
 | `dataapi_error_code` | string, nullable | no |  |
 | `dataapi_window_s` | integer (int32), nullable | no |  |
+| `dbt_condition` | DbtAlertCondition | no |  |
+| `warnings` | string[] | no | Soft findings of the last save (P4.5): for a `dbt_alert`, a node or pipeline the pinned release does not have. Only on the answer to a create or an update; empty otherwise. |
 | `grace_period_s` | integer (int32) | yes |  |
 | `working_timeout_s` | integer (int32) | yes |  |
 | `log_retention_days` | integer (int32) | yes |  |
@@ -278,6 +283,7 @@ Update an alert
 | `dataapi_metric` | DataapiMetric | no |  |
 | `dataapi_error_code` | string, nullable | no | Required, and only meaningful, when `dataapi_metric` is `error_code_count` — `schedule_dataapi_error_code_needs_metric` / `schedule_dataapi_metric_needs_error_code` (migration 0128). |
 | `dataapi_window_s` | integer (int32), nullable | no |  |
+| `dbt_condition` | DbtAlertCondition | no |  |
 | `grace_period_s` | integer (int32), nullable | no |  |
 | `working_timeout_s` | integer (int32), nullable | no |  |
 | `log_retention_days` | integer (int32), nullable | no |  |
@@ -317,6 +323,8 @@ Update an alert
 | `dataapi_metric` | DataapiMetric | no |  |
 | `dataapi_error_code` | string, nullable | no |  |
 | `dataapi_window_s` | integer (int32), nullable | no |  |
+| `dbt_condition` | DbtAlertCondition | no |  |
+| `warnings` | string[] | no | Soft findings of the last save (P4.5): for a `dbt_alert`, a node or pipeline the pinned release does not have. Only on the answer to a create or an update; empty otherwise. |
 | `grace_period_s` | integer (int32) | yes |  |
 | `working_timeout_s` | integer (int32) | yes |  |
 | `log_retention_days` | integer (int32) | yes |  |
