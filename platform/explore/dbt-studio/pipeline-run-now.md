@@ -7,7 +7,7 @@ sidebar_position: 18
 **Run now** starts a [pipeline](./pipelines) in one environment by hand. **Rerun** repeats a pipeline run that failed or timed out. Both run the copy stamped into the release the environment pins, never the branch.
 
 :::warning Draft: depends on the server side
-Read from the routes of the `q44/7-backfill-control` stack (`adf1b1b7`) and the P4.4 UI, not from a running stack. `dbt_not_configured` only exists after platform #1116. Screenshots are still to do.
+Read from the routes of the `q44/7-backfill-control` stack (`adf1b1b7`) and the P4.4 UI, not from a running stack. A server without a dbt executor answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). Screenshots are marked TODO below.
 :::
 
 ## Permissions
@@ -40,7 +40,7 @@ A rerun repeats the same environment, day and inputs. A full refresh is not inhe
 | `dbt_not_configured` | 503 | Run now, rerun | This server has no dbt executor set up, so this cannot run. Ask a workspace admin to configure it. |
 
 :::note `dbt_not_configured` needs #1116
-The `503 dbt_not_configured` answer for a pipeline with no executor exists only after platform #1116. Before that the server answers `501 not_implemented`, and the screen says **This is not available on the server yet.**
+A server with no executor answers `503 dbt_not_configured`; servers before platform #1116 answer `501 not_implemented`. For the `501` the screen says **This is not available on the server yet.**
 :::
 
 Other answers shown as sentences: `partition_running` (That day is already running.), `pipeline_overlap_skipped` (A run is already in progress.), `confirmation_required` (Type the pipeline name to confirm.), `pipeline_not_deployed` and `invalid_vars`. A code the screen does not know gives a general sentence, never the code.
