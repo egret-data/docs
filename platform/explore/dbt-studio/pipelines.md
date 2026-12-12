@@ -92,8 +92,32 @@ On a narrow screen the step form moves down, under the **Triggers and partition*
 Your edits are only on this page. Closing or reloading the tab asks you first; leaving through a link in Egret does not, so copy the YAML before you go. The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a change request as usual.
 
 :::note
-Open, check and convert are real routes on the server. Only the model count of a selector (`selector-preview`) still answers `501 not_implemented`; the editor then says "The server cannot count the models yet." under **Select** and **Exclude**, and everything else keeps working. If a pipeline cannot be opened because that route answers 501, the editor says "Pipelines are not available on this server yet." The screenshots are shot on a mock of the API, with the count working, and the editor has not been tried against a running server.
+Open, check and convert are real routes on the server. Only the model count of a selector (`selector-preview`) still answers `501 not_implemented`; the editor then says "The server cannot count the models yet." under **Select** and **Exclude**, and everything else keeps working. The screenshots are shot on a mock of the API, with the count working, and the editor has not been tried against a running server.
 :::
+
+## The pipeline page
+
+Open **Explore → dbt Studio → Pipelines** and pick a pipeline. The page shows:
+
+- the **Environment** menu, which picks the environment you are looking at, and the release it runs (**Release**, and the **Source** it was read from);
+- **Partitions, last 30 days**, a grid with one cell per day (a pipeline without a partition says "Not partitioned.");
+- **Triggers**, with **Pause schedule** or **Resume schedule**;
+- **Pool**, the concurrency pool the pipeline names;
+- **Latest runs**, the newest runs of this pipeline in this environment;
+- the buttons **Run now**, **Backfill** and **Edit**.
+
+![Pipeline page, light](/img/platform/dbt-studio/pipeline-detail-light.png)
+![Pipeline page on a narrow screen](/img/platform/dbt-studio/pipeline-detail-narrow.png)
+
+Each day is ready, running, queued, failed, missing, or waiting for data. Pick a day to see its run or to start a backfill from it. What the grid and the buttons call is described in [Partitions, pause and resume](#partitions-pause-and-resume); this page does not repeat it. **Pause schedule** and **Resume schedule** stop and restart the schedule only; a run that already started carries on, and **Run now** and backfills ignore the pause.
+
+How to start a run, with the screen and its errors, is in [Run now and rerun](./pipeline-run-now). Backfills (the three-step dialog, the backfill page, approval, cancel) are in [Backfills](./backfills).
+
+:::note
+The screenshots on this page are shot on a mock of the API, and the page was written from the platform code, not tried against a running stack. **Pool** shows the pool's name and its slots in use and waiting for the environment you picked; managing pools (list, create, change, delete) is a separate set of routes that still answers `501 not_implemented`.
+:::
+
+Buttons you may not use stay visible but disabled; hover for the permission needed (`pipeline:manage`, `pipeline:backfill`, `dbt:job:run`).
 
 ## Limits and known issues
 
