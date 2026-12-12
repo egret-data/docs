@@ -150,7 +150,6 @@ Concurrency pools are not available yet; see [Concurrency pools](../../workspace
 - Selectors are not counted yet: the server answers `501` for the model count.
 - Steps that do not depend on each other run one at a time for now.
 - The Pipelines list and Home cards in the screenshots are shot on a mock of the API, not on a running stack. A pool shown in a row only comes from the pipeline's own file: the pool routes themselves are not available yet.
-- The Pipelines list, Home cards and pools are shown on a mock while the pipelines endpoints are stubs.
 - Backfill of a production environment from two partitions up waits for approval, as a deployment does.
 
 ## Further reading
