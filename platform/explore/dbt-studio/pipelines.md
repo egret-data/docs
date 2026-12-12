@@ -60,6 +60,10 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 
 ## Running a pipeline now
 
+:::note Status
+Checked against platform `e8cfe0c5`. The request is checked and the run is created and audited. A server without a dbt executor answers `501 not_implemented` after the checks below pass. A `wait_asset` or `notify` step is not run yet (`400 kind_not_supported`). How the steps then run, the variables and who sees their values are written from the design and not checked against a running stack.
+:::
+
 `POST /projects/{id}/environments/{env}/pipelines/{name}/runs` starts one run of the copy of the pipeline in the release that `env` pins, never the branch. It needs `pipeline:manage` and `dbt:job:run` (the Admin role). It answers `202` with the run (`kind: pipeline`, `status: queued`); the run then shows in the run list like a job run, with no job.
 
 Body (all optional): `partition` (`YYYY-MM-DD`), `full_refresh`, `vars`, `confirm`.
@@ -75,7 +79,8 @@ Body (all optional): `partition` (`YYYY-MM-DD`), `full_refresh`, `vars`, `confir
 | 422 | `partition_invalid` | Not a `YYYY-MM-DD` date, before `start`, or after today in the pipeline's time zone |
 | 422 | `confirmation_required` | `full_refresh` on production without `confirm` equal to the pipeline name |
 | 422 | `invalid_vars` | Not an object, a key the pipeline does not declare in `inputs`, a value that is not of the declared type (`string`, `int`, `bool`), the reserved name `egret_partition`, or over 16 KB |
-| 400 | `kind_not_supported` | The pipeline has a `notify` step on a channel other than `email` |
+| 400 | `kind_not_supported` | The pipeline has a `wait_asset` or a `notify` step: the runner does not run these yet |
+| 501 | `not_implemented` | The server has no dbt executor |
 
 - **How it runs.** The steps run one at a time in dependency order, each as the dbt command of its type (`dbt.build` with `select: tag:daily` runs `dbt build --select tag:daily`). `full_refresh` adds `--full-refresh` to build, run, seed and snapshot steps.
 - **Overlap.** A run with a partition is stopped only by another queued or running run of the *same* partition (`partition_running`); different partitions can run together and `on_overlap` does not apply to them. `on_overlap: skip` applies to runs without a partition.
@@ -86,11 +91,19 @@ Body (all optional): `partition` (`YYYY-MM-DD`), `full_refresh`, `vars`, `confir
 
 ## Partitions, pause and resume
 
+:::warning Not available yet
+On platform `e8cfe0c5` the partition grid, pause and resume still answer `501 not_implemented` (only the shape of the request and answer is fixed). Nothing below has run against a real server, and no `dbt.pipeline.pause` or `dbt.pipeline.resume` audit event is written yet.
+:::
+
 **Partition grid.** `GET /projects/{id}/pipelines/{name}/partitions?env=…&from=…&to=…` gives the latest state of each day of a partitioned pipeline in one environment: `ready`, `running`, `queued`, `failed` or `missing`. `to` is today in the pipeline's time zone and `from` is 13 days before it unless you send them. Days before the pipeline's `start` do not exist. A range of more than 400 days is `422 range_too_large`; a pipeline without a partition is `422 partition_not_supported`. The state follows the runs themselves (queued, started, finished, cancelled, timed out or swept), so a run started by Run now shows up at once. A `missing` day is one nothing has run for; it is not stored. A `failed` day carries a short `error_short`, at most 200 characters, without paths.
 
 **Pause and resume.** `POST …/environments/{env}/pipelines/{name}/pause` (body `{}` or `{"reason": "…"}`, cut at 200 characters) and `…/resume` need `pipeline:manage` (the Admin role). Both answer `200` with `{paused, paused_by, paused_at}` and are idempotent: pausing a paused pipeline keeps who paused it and when, and is not audited again. `409 pipeline_not_deployed` when the environment's release does not have the file; `404` for a pipeline or environment the project does not have. A change is written to the audit log as `dbt.pipeline.pause` or `dbt.pipeline.resume`. Pausing one environment does not touch another, and Run now keeps working.
 
 ## Schedules
+
+:::warning Not available yet
+Platform `e8cfe0c5` has no code that creates the hidden flow, so a `schedule` trigger in a pipeline file does not start anything yet. The rest of this section is the design.
+:::
 
 A `schedule` trigger starts the pipeline by itself. For each environment that pins a release with the file, Egret keeps one hidden flow (namespace `egret.dbt.pipeline`, `managed_by = release`) with a Schedule trigger per `schedule` entry and one task that starts the run and waits for it. You never write or see that flow: it is out of flow lists, search and export, and the workflow API answers `409 flow_system_managed` if you try to change it.
 
@@ -99,47 +112,23 @@ A `schedule` trigger starts the pipeline by itself. For each environment that pi
 - **What runs.** The same steps and release as Run now. A partitioned pipeline runs today's partition in the pipeline's own time zone. If that partition is already running, or `on_overlap: skip` and the pipeline is already running, the fire is skipped and nothing is recorded.
 - **Who it is.** A scheduled run has no user. It shows as triggered by `schedule` and, like the job schedules, is not written to the audit log; pause and resume are.
 - **Same name as a job.** If the environment pins a pipeline with the same name as a scheduled job, the pipeline replaces the job's schedule: the job's flow is switched off and a fire already on its way is skipped. The job is not changed and can still be run by hand.
-- **Not yet.** A `notify` step on a channel other than `email` (a webhook, a chat) is refused when a run starts (`kind_not_supported`).
 
 ## Assets
+
+:::warning Not available yet
+Platform `e8cfe0c5` reads `publish_assets`, the `asset` trigger and the `wait_asset` step from the file, but a run does not publish assets, nothing starts on an `asset` trigger and a run with a `wait_asset` step is refused (`kind_not_supported`). The `waiting_asset` state does not exist yet. Below is the design.
+:::
 
 A step can publish assets with `publish_assets`. An asset name is one or more parts joined by dots; each part starts with a lowercase letter and holds only lowercase letters, digits and `_`, and the whole name is at most 128 characters (`sales.daily_revenue`). Anything else is `name_invalid`. When a run succeeds, each asset its steps published is recorded for that environment and partition (an unpartitioned pipeline publishes the asset without a partition). A failed, timed-out or cancelled run publishes nothing.
 
 - **`asset` trigger.** A pipeline with `triggers: [{kind: asset, asset: <name>}]` starts when another run publishes that asset, for the same partition. It needs a partitioned pipeline. The run shows as triggered by `asset` with the asset name, is not written to the audit log, and is skipped if the pipeline is paused, the partition is already running, or the pipeline is the one that published it. Staging never starts production.
 - **`wait_asset` step.** `params: {asset, timeout_s, partition}` holds the run until that partition of the asset has been published in the same environment. `partition` is `same` (default) or `previous` (the day before). While it waits, the partition shows `waiting_asset` with the asset name. If the asset is not there when `timeout_s` ends (or the run's own time limit comes first) the step and the run end as `timed_out`; cancelling the run stops the wait.
 
-## Planning a backfill
-
-A plan tells you what a backfill of a date range would do, before anything runs. It changes nothing and creates no backfill. `POST /projects/{id}/pipelines/{name}/backfills/plan` takes the environment, `from`, `to` and a mode, and answers one line per day.
-
-| Mode | What it does |
-|---|---|
-| `all` (default) | Builds every day of the range. A request without `mode` means `all` |
-| `missing` | Builds only the days that need it |
-
-In `missing` mode each day gets one action:
-
-| Action | Reason | Meaning |
-|---|---|---|
-| `build` | none | The day has not been built on the release the environment pins, and everything it waits for is published |
-| `skip` | `already_built` | The day already succeeded on this release |
-| `blocked` | `asset_not_ready` | A `wait_asset` step needs an asset partition that is not published yet. The line names the asset and the partition (`blocked_by`) |
-
-Rules:
-
-- The range is at most 366 days. It cannot start before the pipeline's `start` or end after today in the pipeline's time zone.
-- `max_parallel` is 1 to 8 (default 1).
-- Production asks for confirmation, and from two partitions to build it needs approval.
-- `select_override` (run other models than the pipeline's) also needs `pipeline:manage`.
-- The plan needs `pipeline:backfill` and `dbt:job:run`, and the environment's access list must let you request a deployment there. Without them the answer is 403.
-- The plan comes with a `plan_token`. It is good for 15 minutes and only for the same request by the same person. If a partition is built or published in between, creating the backfill with that token answers `plan_stale`: plan again.
-- When every day is `skip` or `blocked`, creating the backfill answers 422 `nothing_to_build` and no empty backfill is made.
-
-:::note
-Creating a backfill is not available yet; it still answers `501 not_implemented`. The plan does not yet list models or estimate time and cost.
-:::
-
 ## Notifications
+
+:::warning Not available yet
+A pipeline `notify` step is not run yet: starting a run of a pipeline that has one answers `400 kind_not_supported`. The audit events below are the design; platform `e8cfe0c5` writes `dbt.run.notify` only for a job's notifications.
+:::
 
 A `notify` step tells someone by email how the run ended: `params: {channel: email, to, message, when}`.
 
