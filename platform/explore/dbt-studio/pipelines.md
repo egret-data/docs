@@ -30,7 +30,7 @@ Pausing a pipeline turns its triggers off in one environment. **Run now** and ba
 **Runs** in the DBT section of the sidebar lists the runs of every project in the workspace: pipelines, jobs and backfills, newest queued first. It shows the last 24 hours until you pick another period. This is a different screen from the **Runs** tab of one project, described in [Runs](./runs), which lists the runs of a single job.
 
 :::warning Preview
-The route behind this list still answers `501 not_implemented` after its `dbt:run:read` check, so on a real server the screen shows an error, not rows. The screenshots below come from the Playwright mock with sample data.
+The route behind this list still answers `501 not_implemented` after its `dbt:run:read` check, so on a real server the screen says "Runs are not available on this server yet." and shows no rows. The screenshots below come from the Playwright mock with sample data.
 :::
 
 ![Runs list, light](/img/platform/dbt-studio/runs-list-light.png)
