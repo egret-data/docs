@@ -125,7 +125,7 @@ Press **⌘ K** (macOS) or **Ctrl K** to open the palette, or press the **⌘K**
 | **Format SQL** | Same as **Format**. |
 | **Save query…** | Opens the **Save query** dialog. |
 | **Save as dataset…** | Opens the **Save as dataset** dialog. |
-| **Hide explorer** / **Show explorer** | Collapses or restores the left panel. |
+| **Hide explorer** / **Show explorer** | Collapses or restores the left panel. Not in the palette below 768 px: there the **Data** button opens the Explorer as a sheet. |
 | **Go to Results**, **Go to History**, **Go to Saved** | Switches the lower panel. There is no entry for **Snippets**. |
 | **Keyboard shortcuts** | Opens the shortcut list. |
 | **Download results as CSV** | Only listed after a successful run. |
