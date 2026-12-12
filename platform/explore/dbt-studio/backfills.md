@@ -7,7 +7,7 @@ sidebar_position: 17
 A backfill runs a [pipeline](./pipelines) for a range of days. It is how you fill days that are missing or failed, or rebuild a range after a change. Each day (a partition) is its own run, and at most **Max parallel** days run at the same time.
 
 :::warning Draft: depends on the server side
-The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`5f39cc0a`), not from a running stack. Starting a backfill on a server with no dbt executor answers `501 not_implemented` today; after platform #1116 it answers `503 dbt_not_configured`. Screenshots are still to do.
+The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Starting a backfill on a server with no dbt executor answers `501 not_implemented` today; after platform #1116 it answers `503 dbt_not_configured`. Screenshots are still to do.
 :::
 
 ## Permissions
@@ -107,4 +107,5 @@ The screen never shows the code, only the sentence.
 
 - [Pipelines](./pipelines)
 - [Run now and rerun](./pipeline-run-now)
+- [Backfill REST API](./backfills-api)
 - [Environment access](./environment-access)

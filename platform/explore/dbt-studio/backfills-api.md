@@ -163,10 +163,10 @@ An unknown `status`, a `limit` out of range or an `env` that is not an id is `40
 |---|---|
 | `pause` | Works on `queued`, `running` and `paused`. Pausing a paused backfill changes nothing |
 | `resume` | Same states. Resuming one that is not paused changes nothing |
-| `cancel` | Works on `awaiting_approval`, `queued`, `running` and `paused`; it withdraws one that waits for approval. Days not started are cancelled. Running days finish unless the body is `{"include_running": true}`; the body may be left out |
+| `cancel` | Works on `awaiting_approval`, `queued`, `running` and `paused`; it withdraws one that waits for approval. Days not started are cancelled. Running days finish unless the body is `{"include_running": true}`. To use the default, leave out both the body and the `Content-Type` header: a `Content-Type: application/json` header with an empty body is `400` |
 | `partitions/{key}/rerun` | Queues the day as a new run (the old run stays in the history). Works for a failed or finished day and for one cancelled before it started. A finished backfill goes back to `running` |
 | `rerun-failed` | Queues every `error` day again and answers how many in `queued` (0 when none failed) |
-| `approve` | One approval; the backfill starts when the approvals it needs are in. Approving twice is `409` |
+| `approve` | One approval; the backfill starts when the approvals it needs are in. Approving twice is `409` with the general code `conflict` (the message says you already decided); there is no code of its own |
 | `reject` | Body `{"reason": "…"}`, 1 to 1000 characters once trimmed. Cancels every day |
 
 ### Why a route is refused
@@ -186,12 +186,12 @@ Rerunning a day that is `queued` with no run changes nothing: it already waits f
 
 | Route | Success | Refusals |
 |---|---|---|
-| plan | 200 | 401, 403, 404, 409, 422 |
+| plan | 200 | 400, 401, 403, 404, 409, 422 |
 | create | 201 | 400, 401, 403, 404, 409, 422, 501 |
 | list | 200 | 400, 401, 403, 404 |
 | get | 200 | 401, 403, 404 |
 | pause, resume | 200 | 401, 403, 404, 409 |
-| cancel | 200 | 401, 403, 404, 409 |
+| cancel | 200 | 400, 401, 403, 404, 409 |
 | approve | 200 | 401, 403, 404, 409 |
 | reject | 200 | 400, 401, 403, 404, 409 |
 | rerun a day | 200 | 400, 401, 403, 404, 409 |

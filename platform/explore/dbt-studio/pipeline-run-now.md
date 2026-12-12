@@ -7,7 +7,7 @@ sidebar_position: 18
 **Run now** starts a [pipeline](./pipelines) in one environment by hand. **Rerun** repeats a pipeline run that failed or timed out. Both run the copy stamped into the release the environment pins, never the branch.
 
 :::warning Draft: depends on the server side
-Read from the routes of the `q44/7-backfill-control` stack (`5f39cc0a`) and the P4.4 UI, not from a running stack. `dbt_not_configured` only exists after platform #1116. Screenshots are still to do.
+Read from the routes of the `q44/7-backfill-control` stack (`adf1b1b7`) and the P4.4 UI, not from a running stack. `dbt_not_configured` only exists after platform #1116. Screenshots are still to do.
 :::
 
 ## Permissions
