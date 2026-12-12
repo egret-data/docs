@@ -74,9 +74,27 @@ A backfill that waits for an approval shows **Approve** and **Reject**, and a no
 - Both buttons are off for the person who requested the backfill, because the server answers `403 self_approval` to either. The tooltip says so: **You requested this backfill, so someone else has to approve or reject it.** Without `dbt:deploy` the tooltip says **You need the dbt:deploy permission.**
 - A backfill that is no longer waiting answers `409 backfill_not_awaiting_approval`.
 
+A backfill that waits for an approval:
+
+![A backfill that waits for an approval, with Approve and Reject, light](/img/platform/dbt-studio/backfill-approval-light.png)
+![A backfill that waits for an approval, with Approve and Reject, dark](/img/platform/dbt-studio/backfill-approval-dark.png)
+
+The **Reject this backfill?** dialog with a reason filled in:
+
+![The Reject this backfill dialog, light](/img/platform/dbt-studio/backfill-reject-light.png)
+![The Reject this backfill dialog, dark](/img/platform/dbt-studio/backfill-reject-dark.png)
+
+The same backfill for the person who requested it: both buttons are off.
+
+![Approve and Reject locked for the person who requested the backfill, light](/img/platform/dbt-studio/backfill-self-requested-light.png)
+![Approve and Reject locked for the person who requested the backfill, dark](/img/platform/dbt-studio/backfill-self-requested-dark.png)
+
 ### Cancel remaining
 
 **Cancel remaining** opens **Cancel the remaining days?** The days not started do not run. Days that are running finish. When at least one day is running, the dialog also offers **Also stop the N running days** (`include_running`); ticking it stops those days too. **Keep running** closes the dialog and changes nothing.
+
+![The Cancel the remaining days dialog with Also stop the running day, light](/img/platform/dbt-studio/backfill-cancel-light.png)
+![The Cancel the remaining days dialog with Also stop the running day, dark](/img/platform/dbt-studio/backfill-cancel-dark.png)
 
 ### Why a button is refused
 
@@ -119,10 +137,6 @@ The screen never shows the code, only the sentence.
 - TODO screenshot: the plan step for a range with nothing to run.
 - TODO screenshot: the start error with **Back to preview**.
 - TODO screenshot: the backfill page with **Paused** and its buttons.
-- TODO screenshot: a backfill that waits for an approval, with **Approve** and **Reject**.
-- TODO screenshot: the **Reject this backfill?** dialog with a reason filled in.
-- TODO screenshot: **Approve** and **Reject** locked for the person who requested the backfill.
-- TODO screenshot: the **Cancel the remaining days?** dialog with **Also stop the N running days**.
 
 ## Further reading
 
