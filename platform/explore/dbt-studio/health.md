@@ -6,15 +6,15 @@ sidebar_position: 17
 
 **Health** answers one question for a dbt environment: is the data fine today? It shows what broke, whether sources are fresh, which daily partitions ran, and which models are slowest. Open it from **dbt → Health** in the sidebar. The same four summary cards also sit at the top of the dbt **Home** page.
 
-:::warning Preview: runs on sample data
-The Health endpoints answer `501 not_implemented` on the server for now, so the screen shows **Health is not available on this server yet.** The screenshots below come from the built-in mock, not from a running pipeline. Nothing here is verified against real runs.
+:::warning Preview: part on real data
+Summary, project health and failures answer from real runs: every run records each model, test and seed result, and the last 30 days of finished runs are imported once at start. **Freshness** checks and the **Partitions** grid are not on the server yet (they show *not configured* and an empty grid), and **Rerun** is off until pipelines land. The screenshots below come from the built-in mock.
 :::
 
 ![The Health page in light theme, with summary cards, failures and freshness](/img/platform/dbt-studio/health-light.png)
 
 ## Scope
 
-At the top, pick the **Projects** project, the environment, and the day. The environment defaults to production, and the choice is kept in the URL (`?env=`). Use ‹ and › to move one day. A **Viewing** banner with a **Today** button shows when you are not on today. A day older than the history kept shows empty lists.
+At the top, pick the **Projects** project, the environment, and the day. The environment defaults to production, and the choice is kept in the URL (`?env=`). Use ‹ and › to move one day. A **Viewing** banner with a **Today** button shows when you are not on today. Days are UTC. A day older than the history kept shows only what is left; a future day is refused.
 
 ## Summary cards
 
@@ -46,15 +46,19 @@ Build time per model with a sparkline. Build time is what dbt measured. CPU and 
 
 | Permission | What it allows |
 |---|---|
-| `dbt:run:read` | See **Health** and the Home strip |
+| `dbt:read` and `dbt:run:read` | See **Health** and the Home strip |
 | `dbt:job:run` | **Check now** and **Rerun** |
 
 ## Limits and known issues
 
-- Preview: the server routes are not implemented yet.
-- The screen has only been exercised against the mock.
+- A day older than the retention returns an empty list with `truncated_by_retention=true`.
+- History is kept for `history_retention_days` (default 180, see [configuration keys](../../reference/configuration-keys.md)).
+- Build time is the time dbt measured; there is no cost figure.
+- A failing model keeps its **Failing since** across runs until it passes; a skipped model does not change it.
+- Freshness, partitions and **Rerun** are not on the server yet.
 
 ## Further reading
 
 - [Runs](./runs)
 - [Pipelines](./pipelines)
+- [Catalog](./catalog)
