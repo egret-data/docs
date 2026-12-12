@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
-Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list and the editor's selector count (`selector-preview`) still answer `501 not_implemented`. Concurrency pools are not turned on in this version (see [Concurrency pools](#pools-are-not-turned-on-in-this-version)). The Runs list screen below is shown on a mock for that reason; the screenshots are not from a live stack. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
+Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list and the editor's selector count (`selector-preview`) still answer `501 not_implemented`. Concurrency pools are not turned on in this version (see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screen below is shown on a mock for that reason; the screenshots are not from a live stack. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
 :::
 
 ## Permissions
@@ -148,7 +148,7 @@ DBT **Home** starts with three cards: **Pipelines failing** (the last run in pro
 
 ![Home health cards](/img/platform/dbt-studio/home-cards-light.png)
 
-Pools are not turned on in this version; see [Concurrency pools](#pools-are-not-turned-on-in-this-version).
+Pools are not turned on in this version; see [Concurrency pools](../../workspace-settings/concurrency-pools).
 
 ## Pools are not turned on in this version
 
