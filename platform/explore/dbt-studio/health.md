@@ -32,6 +32,12 @@ Failed models and tests of the day, with **Failing since** and a **Rerun** butto
 
 Sources and models with a freshness policy, worst first: error, warn, unknown, fresh. Columns: **Checked**, **Last data**, **Late by** and the policy (for example "warn 6h · error 12h"). **Alert me** on a failure or freshness row opens [New dbt alert](../alerts-and-reports/dbt-alerts) for that node (needs `alert:manage`). **Check now** runs a freshness check for one row and needs `dbt:job:run`. It can answer that freshness is not configured, or that a check is already running.
 
+![Check now on raw.orders: the row is Fresh and a note says the check started](/img/platform/dbt-studio/health-check-now-done.png)
+
+On a server that has not built the check yet, **Check now** answers 501 and a message says **Check now is not available on this server yet.** The table does not change.
+
+![Check now on a server that has not built it yet: a message says so and the table is unchanged](/img/platform/dbt-studio/health-check-now-unavailable.png)
+
 ## Partitions and runs
 
 A 7-day grid per pipeline with daily partitions. If no pipeline has partitions in the environment, the section says so.
