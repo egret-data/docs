@@ -7,7 +7,7 @@ sidebar_position: 18
 **Run now** starts a [pipeline](./pipelines) in one environment by hand. **Rerun** repeats a pipeline run that failed or timed out. Both run the copy stamped into the release the environment pins, never the branch.
 
 :::warning Draft: depends on the server side
-Read from the routes of the `q44/7-backfill-control` stack (`adf1b1b7`) and the P4.4 UI, not from a running stack. A server without a dbt executor answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshot of the rerun buttons is from the Playwright mock; the other is still TODO below.
+Read from the routes of the `q44/7-backfill-control` stack (`adf1b1b7`) and the P4.4 UI, not from a running stack. A server without a dbt executor answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock; the one of the **Day to run** error is still TODO below.
 :::
 
 ## Permissions
@@ -21,6 +21,8 @@ Run now and rerun need `pipeline:manage` **and** `dbt:job:run`. Without them **R
 3. Otherwise set **Day to run** (it starts on the latest day that is missing or failed), the pipeline's inputs and, if needed, **Full refresh**.
 4. In production, a full refresh asks you to type the pipeline name to confirm.
 5. Press **Start**. The run page opens.
+
+![The Run now popover with Day to run and Full refresh](/img/platform/dbt-studio/run-now-light.png)
 
 If a run is already going and the pipeline does not allow an overlap, or the day is already running, the message links to it with **Open it**.
 

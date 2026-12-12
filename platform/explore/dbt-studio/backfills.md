@@ -7,7 +7,7 @@ sidebar_position: 17
 A backfill runs a [pipeline](./pipelines) for a range of days. It is how you fill days that are missing or failed, or rebuild a range after a change. Each day (a partition) is its own run, and at most **Max parallel** days run at the same time.
 
 :::warning Draft: depends on the server side
-The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). Screenshots are still to do.
+The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock; three more are still TODO under Limits.
 :::
 
 ## Permissions
@@ -32,6 +32,8 @@ Resume and rerun start runs, so they also need `dbt:job:run`; pause and cancel d
 6. In production, type the pipeline's name to confirm.
 7. Press **Run backfill**. When the backfill needs an approval the button reads **Request backfill**.
 
+![The Backfill dialog, step 1 of 3: Range](/img/platform/dbt-studio/backfill-range-light.png)
+
 The server answers `201 Created` and the backfill page opens. The page polls every 3 seconds while the backfill is active.
 
 ### The plan
@@ -46,9 +48,13 @@ The plan counts days: **to build**, **skipped** (**Skipped, already built**: the
 
 A plan is valid for 15 minutes and only for the person who asked. Starting a backfill needs the plan of the same request.
 
+![The dry run step: 4 to build, 4 skipped, 1 blocked](/img/platform/dbt-studio/backfill-dry-run-light.png)
+
 ### Approval
 
 A production backfill that builds more than one day waits for an approval (**This backfill waits for an approval before it starts.**), as a deployment does. Nobody approves their own request.
+
+![The Confirm step in production: type the pipeline name, Request backfill](/img/platform/dbt-studio/backfill-confirm-light.png)
 
 ## Manage a running backfill
 
@@ -62,6 +68,9 @@ The backfill page shows the range, environment, release, who started it, the mod
 | **Rerun this day** | Queues one day again, also one cancelled before it started |
 | **Rerun all failed** | Queues again every failed day and says how many. Shown only when a day failed; off while the backfill waits for an approval |
 | **Approve**, **Reject** | Shown only while the backfill waits for an approval. See [Approve or reject](#approve-or-reject) |
+
+![The backfill page, light](/img/platform/dbt-studio/backfill-detail-light.png)
+![The backfill page, dark](/img/platform/dbt-studio/backfill-detail-dark.png)
 
 A **Paused** backfill counts as active: it still blocks another backfill over the same days. If the environment moves to another release, the days not started are cancelled.
 
