@@ -40,7 +40,7 @@ A 7-day grid per pipeline with daily partitions. If no pipeline has partitions i
 
 Build time per model with a sparkline. Build time is what dbt measured. CPU and bytes scanned are not measured.
 
-![The Health page at a narrow width in dark theme](/img/platform/dbt-studio/health-dark.png)
+![The Health page at a narrow width in dark theme](/img/platform/dbt-studio/health-narrow.png)
 
 ## Permissions
 
