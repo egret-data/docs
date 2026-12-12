@@ -939,6 +939,7 @@ Run a dbt job now
 | 404 | Project or object not found |
 | 409 | The job already has an active run and `on_overlap` is `skip` (`job_overlap_skipped`) |
 | 500 | Internal error |
+| 503 | `dbt_not_configured`: no job executor is configured on this server (`dbt.job_executor = none`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}/runs`
 
@@ -1560,7 +1561,7 @@ sqlfmt on the editor text in `sql`, or on the saved file when `sql` is absent. `
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned; `session_busy`: two lint or format runs are already in flight |
 | 500 | Internal error |
-| 501 | `not_implemented`: dbt sessions are not enabled on this deployment (`dbt.launcher = none`) |
+| 503 | `dbt_not_configured`: dbt Studio is not enabled on this server (`dbt.launcher = none`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/git/branch`
 
@@ -2154,7 +2155,7 @@ sqlfluff (jinja templater, not the dbt templater, so no warehouse connection is 
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned; `session_busy`: two lint or format runs are already in flight |
 | 500 | Internal error |
-| 501 | `not_implemented`: dbt sessions are not enabled on this deployment (`dbt.launcher = none`) |
+| 503 | `dbt_not_configured`: dbt Studio is not enabled on this server (`dbt.launcher = none`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/manifest/index`
 

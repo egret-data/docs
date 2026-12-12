@@ -24,7 +24,7 @@ dbt Studio is being built in phases. This page documents what is merged on `main
 dbt Studio needs two things: the workspace feature and the server configuration.
 
 1. A platform admin enables the **dbt Studio** feature for the workspace in **Control Plane → Workspaces → \<workspace\> → Features**. It is off by default. While it is off, every dbt route answers `403 feature_disabled`.
-2. The operator sets the `[dbt]` keys below. With the default `launcher = "none"`, projects can be created and edited but no session can start (session routes answer `501`).
+2. The operator sets the `[dbt]` keys below. With the default `launcher = "none"`, projects can be created and edited but no session can start (session routes answer `503` with the code `dbt_not_configured`: dbt Studio is not enabled on this server, so an administrator must configure the session runner).
 
 | Key | Environment variable | Default | What it does |
 |---|---|---|---|
@@ -37,7 +37,7 @@ dbt Studio needs two things: the workspace feature and the server configuration.
 | `dbt.start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | How long a starting session may take to answer. Must be greater than 0. |
 | `dbt.policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | How long session start waits for the engine's Ranger plugin to apply your personal-schema grant. The plugin polls about every 30 seconds, so keep this above that. Must be greater than 0. |
 | `dbt.engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token a dbt command runs with. dbt cannot refresh a token, so a command still running when it expires is stopped. From 1 to 14400 seconds. |
-| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How [job runs](environments-and-jobs.md#run-jobs-on-kubernetes) execute: `none` (runs answer `501`), `kubernetes` (production: one ephemeral pod per run) or `process` (development only, a host process per run; needs `dbt.allow_dev_launcher = true`). `kubernetes` needs `dbt.pod.image` and `dbt.instance_id`, and does not need `dbt.launcher`. |
+| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How [job runs](environments-and-jobs.md#run-jobs-on-kubernetes) execute: `none` (runs answer `503` `dbt_not_configured`), `kubernetes` (production: one ephemeral pod per run) or `process` (development only, a host process per run; needs `dbt.allow_dev_launcher = true`). `kubernetes` needs `dbt.pod.image` and `dbt.instance_id`, and does not need `dbt.launcher`. |
 | `dbt.preview_enabled` | `EGRET_DBT__PREVIEW_ENABLED` | `false` | Turns [change request Preview](preview.md) on. While `false` the preview route answers `404` and the tab is hidden. |
 | `dbt.ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open change request loses its CI schema (1 to 365). |
 | `dbt.job_namespace` | `EGRET_DBT__JOB_NAMESPACE` | `egret-dbt-jobs` | `kubernetes` job executor: the namespace of the job pods. Must differ from `dbt.pod.namespace`; `pods/exec` is granted only here. |
@@ -272,7 +272,7 @@ A project can have **deployment environments** and **jobs** that run its dbt com
 
 `dbt:develop` is enough to defer. The manifest holds the **compiled SQL** of the production project, so it is copied into the pod of whoever defers: grant `dbt:develop` with that in mind. A manifest above **11 MiB** is refused with `400` (invalid input; no `code`) and nothing is staged.
 
-**Which runner exists.** Job runs need a job executor, set with `dbt.job_executor`. This build has **no Kubernetes job runner yet** (tracked in egret-data/platform#1034): with the default `none`, "Run now" answers `501` and a schedule creates no run. `process` runs jobs as host processes for development only and has no isolation; it needs `dbt.allow_dev_launcher = true`.
+**Which runner exists.** Job runs need a job executor, set with `dbt.job_executor`. This build has **no Kubernetes job runner yet** (tracked in egret-data/platform#1034): with the default `none`, "Run now" answers `503` (`dbt_not_configured`) and a schedule creates no run. `process` runs jobs as host processes for development only and has no isolation; it needs `dbt.allow_dev_launcher = true`.
 
 | Key | Environment variable | Default | What it does |
 |---|---|---|---|
@@ -511,7 +511,7 @@ Both variables are read by the session server in the dbt image.
 | `409 secret_name_taken` | A secret with this name exists in the workspace | Pick another name |
 | `409 session_busy` | Two lint or format runs are already in progress | Wait a moment and try again |
 | `409 session_not_ready` | The session is starting | Wait until the status bar says **Session ready** |
-| `501 not_implemented` | The server has `dbt.launcher = none`, so there is no session to run the tools | Ask the operator to set a launcher |
+| `503 dbt_not_configured` | The server has `dbt.launcher = none` (sessions) or `dbt.job_executor = none` (job runs), so there is nothing to run the tools or the job | Ask the operator to set a launcher or a job executor |
 
 Routes: `POST .../session/lint` (`path`, optional `sql`, optional `fix`) and `POST .../session/format` (`path`, optional `sql`). Without `sql` the saved file is read. Only `.sql` files are accepted. Both are **audited** as `dbt.lint` and `dbt.format` with the path and the size of the SQL, never the SQL itself. They do not appear in the invocation history.
 
@@ -542,7 +542,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 git_clone_failed` | The first clone failed. The message is one of: `git clone failed: authentication`, `git clone failed: repository not found or not accessible`, `git clone failed: the repository host could not be reached`, or plain `git clone failed`. The session becomes `failed` and its `error` reads `git_clone_failed: <message>`. Git's own output (host, user name) is not shown | Check the credential and the repository URL in the project, then start a new session |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `409 environment_has_jobs` | The environment still has jobs | Delete or move its jobs first |
-| `501 not_implemented` | The route or the launcher is not available yet in this build | |
+| `501 not_implemented` | The route itself is not built yet in this build. A server where dbt is simply not switched on answers `503 dbt_not_configured` instead | |
 | `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
 
 ## The Trino list-relations override
