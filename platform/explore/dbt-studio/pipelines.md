@@ -14,8 +14,8 @@ Platform PR #1078 (depends on #1065) makes the read side real: list, open, valid
 
 | Permission | What it allows | Default roles |
 |---|---|---|
-| `dbt:read` | Read pipelines, partitions, backfills, pools and the workspace **Runs** list. The list of CI runs inside it also needs `dbt:cr:read` | `ws_admin`, `ws_editor` |
-| `dbt:run:read` | Read run results of a pipeline | `ws_admin`, `ws_editor` |
+| `dbt:read` | Read pipelines, backfills, pools and the workspace **Runs** list. The list of CI runs inside it also needs `dbt:cr:read` | `ws_admin`, `ws_editor` |
+| `dbt:run:read` | Read run results of a pipeline and its partition grid | `ws_admin`, `ws_editor` |
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
@@ -23,7 +23,7 @@ Platform PR #1078 (depends on #1065) makes the read side real: list, open, valid
 
 `pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
 
-Pausing a pipeline turns its triggers off in one environment. **Run now** and backfills still work while it is paused. Every permission change and every run, pause, backfill decision and pool change is written to the audit log.
+Pausing a pipeline records that its triggers are off in one environment (nothing reads it yet: see Schedules). **Run now** and backfills still work while it is paused. Every permission change and every run, pause, backfill decision and pool change is written to the audit log.
 
 ## Limits and known issues
 
@@ -91,13 +91,44 @@ Body (all optional): `partition` (`YYYY-MM-DD`), `full_refresh`, `vars`, `confir
 
 ## Partitions, pause and resume
 
-:::warning Not available yet
-On platform `e8cfe0c5` the partition grid, pause and resume still answer `501 not_implemented` (only the shape of the request and answer is fixed). Nothing below has run against a real server, and no `dbt.pipeline.pause` or `dbt.pipeline.resume` audit event is written yet.
+:::note What exists on platform main
+The partition grid, pause and resume are real routes (platform #1088, `fe98c121`). There is **no screen** for them yet: use the API. The pause switch is only recorded for now: nothing reads it, because schedules are not built yet (see [Schedules](#schedules)), and Run now and backfills ignore it by design.
 :::
 
-**Partition grid.** `GET /projects/{id}/pipelines/{name}/partitions?env=…&from=…&to=…` gives the latest state of each day of a partitioned pipeline in one environment: `ready`, `running`, `queued`, `failed` or `missing`. `to` is today in the pipeline's time zone and `from` is 13 days before it unless you send them. Days before the pipeline's `start` do not exist. A range of more than 400 days is `422 range_too_large`; a pipeline without a partition is `422 partition_not_supported`. The state follows the runs themselves (queued, started, finished, cancelled, timed out or swept), so a run started by Run now shows up at once. A `missing` day is one nothing has run for; it is not stored. A `failed` day carries a short `error_short`, at most 200 characters, without paths.
+**Partition grid.** `GET /projects/{id}/pipelines/{name}/partitions?env=…&from=…&to=…` gives the latest state of each day of a partitioned pipeline in one environment. It needs `dbt:run:read`. `env` (an environment id) is required; `from` and `to` are `YYYY-MM-DD`. `to` is today in the pipeline's time zone and `from` is 13 days before `to` unless you send them; `from` earlier than the pipeline's `start` is moved up to `start`, so days before `start` do not exist (a range wholly before `start` gives an empty list).
 
-**Pause and resume.** `POST …/environments/{env}/pipelines/{name}/pause` (body `{}` or `{"reason": "…"}`, cut at 200 characters) and `…/resume` need `pipeline:manage` (the Admin role). Both answer `200` with `{paused, paused_by, paused_at}` and are idempotent: pausing a paused pipeline keeps who paused it and when, and is not audited again. `409 pipeline_not_deployed` when the environment's release does not have the file; `404` for a pipeline or environment the project does not have. A change is written to the audit log as `dbt.pipeline.pause` or `dbt.pipeline.resume`. Pausing one environment does not touch another, and Run now keeps working.
+```json
+{
+  "items": [
+    {"key": "2026-12-11", "status": "ready", "run_id": "…", "release_id": "…", "finished_at": "…", "duration_s": 41.2, "error_short": null, "backfill_id": null},
+    {"key": "2026-12-12", "status": "missing", "run_id": null, "release_id": null, "finished_at": null, "duration_s": null, "error_short": null, "backfill_id": null}
+  ],
+  "range": {"from": "2026-11-29", "to": "2026-12-12"},
+  "pipeline": {"name": "daily_sales", "partition": {"start": "2026-01-01", "timezone": "Asia/Bangkok"}}
+}
+```
+
+- **`status`** is `ready` (the last run succeeded), `running`, `queued`, `failed` or `missing`. `failed` covers every run that did not succeed: error, cancelled, timed out or swept. `waiting_asset` can be stored but nothing sets it yet. A `missing` day is one nothing has run for; it is generated and not stored.
+- **Where it comes from.** A database trigger on the run table keeps one row per partition from the runs themselves, so a run started by Run now or by a backfill shows up at once, and a cancel, a timeout or the sweeper updates it too. An older run that is touched again never replaces what a newer run wrote. Runs without a partition do not appear.
+- **`error_short`** is set on a `failed` day: at most 200 characters of the run's error. `duration_s` is the run's start to finish. `backfill_id` is set when a backfill started the run.
+- **Errors.** `400` when `env` is missing or `env`, `from` or `to` is malformed; `404` when the environment is not the project's or its release does not have the pipeline; `422 partition_not_supported` for a pipeline without a partition; `422 partition_invalid` when `from` is after `to`; `422 range_too_large` for more than 400 days (400 days is allowed, 401 is not).
+
+**Pause and resume.** `POST /projects/{id}/environments/{env}/pipelines/{name}/pause` and `…/resume` need `pipeline:manage` (the Admin role). The pause body is `{}` or `{"reason": "…"}` (trimmed, cut at 200 characters, kept in the database but not returned); resume takes no body. Both answer `200` with the state of that one pipeline in that environment:
+
+```json
+{"paused": true, "paused_by": {"id": "…", "display_name": "Ada"}, "paused_at": "2026-12-12T03:00:00Z"}
+```
+
+After a resume the answer is `{"paused": false, "paused_by": null, "paused_at": null}`.
+
+- **Idempotent.** Pausing a paused pipeline changes nothing: who and when stay as they were, and nothing is audited again. Resuming one that is not paused is also a no-op.
+- **Audit.** A real change is written as `dbt.pipeline.pause` or `dbt.pipeline.resume`, with the pipeline name and the environment id.
+- **One environment.** Pausing in one environment does not touch another. There is no route that reads the state on its own: the answer to pause or resume is the only place it is returned.
+- **Errors.** `404` when the environment is not the project's, or the project has never had a pipeline of that name; `409 pipeline_not_deployed` when the project has the file in some release but the environment's pinned release does not.
+
+:::info Screenshot
+TODO: no screen shows the partition grid or the pause switch on platform main, so there is no screenshot. Add one when the screens land.
+:::
 
 ## Schedules
 
