@@ -65,6 +65,9 @@ The backfill page shows the range, environment, release, who started it, the mod
 
 A **Paused** backfill counts as active: it still blocks another backfill over the same days. If the environment moves to another release, the days not started are cancelled.
 
+![A paused backfill, light](/img/platform/dbt-studio/backfill-paused-light.png)
+![A paused backfill, dark](/img/platform/dbt-studio/backfill-paused-dark.png)
+
 ### Approve or reject
 
 A backfill that waits for an approval shows **Approve** and **Reject**, and a note with how many approvals it needs and how many it has. No day runs until then.
@@ -136,7 +139,6 @@ The screen never shows the code, only the sentence.
 - TODO screenshot: the backfill wizard plan step with the **not known yet** line.
 - TODO screenshot: the plan step for a range with nothing to run.
 - TODO screenshot: the start error with **Back to preview**.
-- TODO screenshot: the backfill page with **Paused** and its buttons.
 
 ## Further reading
 
