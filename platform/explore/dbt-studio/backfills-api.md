@@ -44,6 +44,8 @@ Every route needs `dbt:read` and the permission in the table. The first column n
 
 The `403` message names the permission that is missing. An access-list refusal is also `403`. `approve` and `reject` answer `403 self_approval` to the person who started the backfill.
 
+Runs of a backfill are made as the person who created it, not as the person who approved it. A run made by `rerun` or `rerun-failed` is made as the person who pressed rerun; the audit entry names both (`run_as` and `backfill_created_by`). `list` and `get` need only `dbt:run:read`: no access-list check.
+
 The `select_override` of a backfill is shown only to someone who has both `pipeline:manage` and `dbt:job:run`; for everyone else it is `null`.
 
 ## Plan a backfill
@@ -59,9 +61,9 @@ curl -X POST "$EGRET/api/ws/$WS/dbt/projects/$PROJECT/pipelines/daily_sales/back
 | `env` | yes | The environment id |
 | `from`, `to` | yes | First and last day, `YYYY-MM-DD`, both included |
 | `mode` | no | `all` (default) builds every day. `missing` builds only the days that need it |
-| `select_override` | no | Models to build instead of the pipeline's own. Needs `pipeline:manage`; an invalid selector is refused |
+| `select_override` | no | Models to build instead of the pipeline's own. Needs `pipeline:manage`. Refused with `422 select_override_invalid` when it is empty, longer than 500 characters, uses a character other than letters, digits and `_ . : + @ * / ,` `-` and spaces, or has a word that starts with `-` |
 | `full_refresh` | no | Rebuild every table from scratch. Default `false` |
-| `max_parallel` | no | Days run at once, 1 to 8. Default 1 |
+| `max_parallel` | no | Days run at once, 1 to 8. Default 1. A value below 1 counts as 1; above 8 is `422 max_parallel_exceeds_pool` |
 
 A range is valid when `from` is not after `to`, not before the pipeline's `start`, not after today in the pipeline's time zone, and at most 366 days. The pipeline must have a partition and be deployed, and valid, in the release the environment pins.
 
@@ -104,7 +106,7 @@ For each of them, plan again and send the new token.
 - **Overlap.** A second backfill of the same pipeline and environment with a day in common, while the first is not finished, is `409 backfill_overlap`. A paused backfill counts as not finished.
 - **Releases.** If the environment moves to another release, the days not started are cancelled, so one backfill never mixes releases.
 
-It shares its refusals with the plan: `403`, `404 pipeline_not_found`, `409 pipeline_not_deployed` and `pipeline_invalid`, and `422 range_too_large`, `partition_invalid`, `partition_not_supported`, `max_parallel_invalid` (below 1) and `max_parallel_exceeds_pool` (above 8).
+It shares its refusals with the plan: `403`, `404 pipeline_not_found`, `409 pipeline_not_deployed` and `pipeline_invalid`, and `422 range_too_large`, `partition_invalid`, `partition_not_supported`, `select_override_invalid` and `max_parallel_exceeds_pool` (above 8). A `max_parallel` below 1 is not refused: it counts as 1.
 
 :::note `dbt_not_configured`
 When the server has no job runner, starting a backfill answers `501 not_implemented`, after the permission and range checks and before the token is read. After platform #1116 the same case answers `503 dbt_not_configured`. Code that tests for `501` here will need to test for `503` too.
@@ -176,6 +178,7 @@ An unknown `status`, a `limit` out of range or an `env` that is not an id is `40
 | `backfill_awaiting_approval` | 409 | Pause, resume or rerun while it waits for an approval. Only cancel works |
 | `backfill_not_active` | 409 | Pause, resume or cancel on a finished, cancelled or rejected backfill. Rerun of a day or of the failed days on a `cancelled` or `rejected` one, including a backfill whose every day was cancelled because the environment moved to another release |
 | `backfill_not_awaiting_approval` | 409 | Approve or reject a backfill that is not waiting |
+| `backfill_release_changed` | 409 | Rerun of a day or of the failed days after the environment moved to another release since the plan. Nothing is reopened and the failed days stay as they are. Plan a new backfill |
 | `partition_running` | 409 | Rerun of a day whose run is queued or running |
 | `validation` | 400 | Rerun of a `skipped` or `blocked` day, which has no run to repeat; a missing or too long `reason` on reject |
 | `self_approval` | 403 | Approve or reject by the person who started the backfill |
