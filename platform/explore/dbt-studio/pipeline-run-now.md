@@ -7,7 +7,7 @@ sidebar_position: 18
 **Run now** starts a [pipeline](./pipelines) in one environment by hand. **Rerun** repeats a pipeline run that failed or timed out. Both run the copy stamped into the release the environment pins, never the branch.
 
 :::warning Draft: depends on the server side
-Read from the routes of the `q44/7-backfill-control` stack (`adf1b1b7`) and the P4.4 UI, not from a running stack. A server without a dbt executor answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). Screenshots are marked TODO below.
+Read from the routes of the `q44/7-backfill-control` stack (`adf1b1b7`) and the P4.4 UI, not from a running stack. A server without a dbt executor answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshot of the rerun buttons is from the Playwright mock; the other is still TODO below.
 :::
 
 ## Permissions
@@ -26,7 +26,9 @@ If a run is already going and the pipeline does not allow an overlap, or the day
 
 ## Rerun
 
-On a failed or timed-out run, **Rerun from failed model** keeps the models that finished and runs only the rest, on the release that ran them. **Rerun from start** runs every step of the release the environment pins now. When the server cannot continue from the failed model (`retry_unavailable`: a newer release is pinned, results were deleted) the page says **This run cannot continue from the failed model. You can rerun it from the start.** and only **Rerun from start** stays on.
+![A failed run with Rerun from failed model and Rerun from start](/img/platform/dbt-studio/run-detail-failed-light.png)
+
+On a failed or timed-out run, **Rerun from failed model** keeps the models that finished and runs only the rest, on the release that ran them. **Rerun from start** runs every step of the release the environment pins now. When the server cannot continue from the failed model (`retry_unavailable`: a newer release is pinned, results were deleted) the page says **This run cannot continue from the failed model. You can rerun it from the start.** and only **Rerun from start** stays on. **Rerun from failed model** is shown only when the run failed on a model or a test; for any other kind of failure the page offers **Rerun from start** alone. The rest of the run page is described in [A pipeline run](./pipelines#a-pipeline-run).
 
 A rerun repeats the same environment, day and inputs. A full refresh is not inherited. Through the API, a rerun with full refresh on production is refused (`confirmation_required`), because the rerun request has no field for the pipeline name. The screen only sends where to start (`from`), so you cannot hit this from the UI; use **Run now** with the name typed.
 
@@ -48,7 +50,6 @@ Other answers shown as sentences: `partition_running` (That day is already runni
 ## Limits and known issues
 
 - TODO screenshot: the **Run now** popover with the **Day to run** error.
-- TODO screenshot: a failed run with **Rerun from failed model** and **Rerun from start**.
 
 ## Further reading
 
