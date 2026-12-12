@@ -7,7 +7,7 @@ sidebar_position: 17
 A backfill runs a [pipeline](./pipelines) for a range of days. It is how you fill days that are missing or failed, or rebuild a range after a change. Each day (a partition) is its own run, and at most **Max parallel** days run at the same time.
 
 :::warning Draft: depends on the server side
-The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock; three more are still TODO under Limits.
+The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock; the dry run step on this server version has no "not known yet" line (see Limits).
 :::
 
 ## Permissions
@@ -42,9 +42,11 @@ The plan counts days: **to build**, **skipped** (**Skipped, already built**: the
 
 | The plan says | What it means |
 |---|---|
-| `N model runs, about … at M at a time` | Models and time come from the last runs |
-| **The number of models and the time are not known yet.** | The manifest was not read, so the number of models is 0 and there is no estimate. The page never shows "0 model runs" |
+| `N model runs, about … at M at a time (from the last runs)` | Models and time come from the last runs |
+| `N model runs, no estimate yet (no earlier runs)` | There is no earlier run to take a time from |
 | **Nothing to run in this range.** | Every day is skipped or blocked. **Continue** stays off |
+
+![The dry run step for a range with nothing to run](/img/platform/dbt-studio/backfill-nothing-to-run-light.png)
 
 A plan is valid for 15 minutes and only for the person who asked. Starting a backfill needs the plan of the same request.
 
@@ -136,6 +138,10 @@ The screen never shows the code, only the sentence.
 | `partition_invalid` | 422 | Preview | That day is outside the range this pipeline can run. |
 | `partition_invalid` | 422 | Partition grid | The first day is after the last day, so there are no partitions to show. |
 
+Start error with **Back to preview**, from the mock answering `409 plan_stale`:
+
+![The confirm step with the plan_stale error and Back to preview](/img/platform/dbt-studio/backfill-start-error-light.png)
+
 - `nothing_to_build` is only an answer to starting a backfill. A preview of a range where every day is skipped or blocked is `200` with **Nothing to run in this range.**
 - `max_parallel_exceeds_pool` (Max parallel is higher than the pool allows) is shown in words too. A max parallel below 1 is not refused: the server counts it as 1.
 - `backfill_release_changed` (409, rerun only): the environment moved to another release since the plan. Nothing is reopened. It is only raised when the rerun would reopen at least one day. The screen shows the server's sentence.
@@ -147,9 +153,7 @@ The screen never shows the code, only the sentence.
 
 - Backfills work on daily partitions only.
 - Model counts and the estimate need the manifest, which is not read yet.
-- TODO screenshot: the backfill wizard plan step with the **not known yet** line.
-- TODO screenshot: the plan step for a range with nothing to run.
-- TODO screenshot: the start error with **Back to preview**.
+- A later release will add a line to the dry run step for when the manifest was not read (the number of models and the time are not known yet) instead of `0 model runs`. The platform `main` this page was checked against (`ee7cab2f`) does not print it: it shows `0 model runs` with no estimate. This page will change when it ships.
 
 ## Further reading
 
