@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
-Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Only **pools** (list, create, change, delete) and the workspace **Runs** list still answer `501 not_implemented`. The Runs list screen below is shown on a mock for that reason; the screenshots are not from a live stack. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Nothing here is verified against a running pipeline.
+Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Only **pools** (list, create, change, delete), the workspace **Runs** list and the editor's selector count (`selector-preview`) still answer `501 not_implemented`. The Runs list screen below is shown on a mock for that reason; the screenshots are not from a live stack. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Nothing here is verified against a running pipeline.
 :::
 
 ## Permissions
@@ -66,9 +66,41 @@ On a narrow screen the sidebar shrinks to icons and the page uses the full width
 
 ![A run waiting for a pool, on a narrow screen](/img/platform/dbt-studio/run-detail-waiting-narrow.png)
 
+## Edit a pipeline
+
+There are two ways in. On a pipeline's page, **Edit** opens the editor. On the page of a pipeline run, **Open pipeline** (shown with `dbt:read`) opens it too. The **Open pipeline** button on a backfill page goes to the pipeline's own page, not to the editor. The address of the editor is `/explore/<workspace>/dbt/<project>/pipelines/<name>/edit`. The tab and the step you are on are in the address, so a reload or a shared link opens the same place. You need `dbt:read` to look at it and `dbt:develop` to change it. Without `dbt:develop` the editor is read-only and says so, and the check (**Valid** or **problem**) does not run, because checking a pipeline needs `dbt:develop`.
+
+![The pipeline editor, Design tab](/img/platform/dbt-studio/editor-design-light.png)
+
+- **Design** lists the steps in order. Steps that do not wait for each other sit in one row, and the rows follow the order the pipeline runs (a step with nothing ticked in **Runs after** is in the first row). For now steps still run one at a time, also those in one row. Pick a step to change it on the right: its name, its command, and the fields that command needs. A dbt step has **Select** and **Exclude**, and says how many models the selector matches ("Matches 4 models"). A wait step has the **Asset** and how many minutes to wait (from 1 to 2880, which is 48 hours). An empty **Asset** is a problem: "Choose the asset to wait for." A notify step has the **Channel**. **Runs after** ticks the steps this one waits for. **Add step** adds one (up to 30; at 30 the page says so), **Remove step** deletes it. If you change a step to a command that cannot keep what you filled in, the page asks first. Switching between dbt commands keeps **Select** and **Exclude**.
+- **Triggers and partition** shows the schedule, the asset trigger, the partition and the pool. This card is read-only: change them in **Code**.
+- **Code** shows the YAML. Edit it and go back to Design: the form reads your change. If the YAML has a syntax error you stay in Code and the page says so. If the server cannot read it for another reason, the page says that instead and you also stay in Code. Going from Design to Code works the same way: if the form cannot be turned into code, you stay in Design and are told.
+- **Full refresh** cannot be set in the file. Choose it when you run the pipeline.
+
+The badge next to the name checks the pipeline after every change: **Valid**, or **1 problem**. If the check itself fails (the server is down, does not have it yet, or refuses you), the badge says **Could not check**, the page tells you why and has **Try again**; the pipeline is not shown as valid. The list under the editor names each problem and where it is, a step or a line; click one to jump there. A problem under a step is also shown in its form. While there is a problem, or the check did not run, **Copy YAML** is off and the page says why. If the form cannot be turned into YAML, nothing is copied and you are told.
+
+![A problem under a step and in the list](/img/platform/dbt-studio/editor-problem-light.png)
+
+If the file has comments, the form would drop them, so Design is locked and the page says "Change it in Code".
+
+![The Code tab](/img/platform/dbt-studio/editor-code-light.png)
+
+On a narrow screen the step form moves down, under the **Triggers and partition** card.
+
+![The editor on a narrow screen](/img/platform/dbt-studio/editor-design-narrow.png)
+
+Your edits are only on this page. Closing or reloading the tab asks you first; leaving through a link in Egret does not, so copy the YAML before you go. The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a change request as usual.
+
+:::note
+Open, check and convert are real routes on the server. Only the model count of a selector (`selector-preview`) still answers `501 not_implemented`; the editor then says "The server cannot count the models yet." under **Select** and **Exclude**, and everything else keeps working. If a pipeline cannot be opened because that route answers 501, the editor says "Pipelines are not available on this server yet." The screenshots are shot on a mock of the API, with the count working, and the editor has not been tried against a running server.
+:::
+
 ## Limits and known issues
 
 - The preview supports daily partitions only.
+- The editor does not save or open a change request yet; copy the YAML into Studio.
+- The editor cannot change triggers, partition or pool: they are shown only, and changed in **Code**.
+- Selectors are not counted yet: the server answers `501` for the model count.
 - Steps that do not depend on each other run one at a time for now.
 - Backfill of a production environment from two partitions up waits for approval, as a deployment does.
 
