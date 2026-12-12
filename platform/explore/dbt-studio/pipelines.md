@@ -6,8 +6,8 @@ sidebar_position: 16
 
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
-:::warning Preview: read side only
-Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions, runs, backfills and pools are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills); they depend on the P4.4 server stack and are read from its code. Nothing here is verified against a running pipeline.
+:::warning Preview
+Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills); pools and the workspace Runs list still answer `501 not_implemented`. Nothing here is verified against a running pipeline.
 :::
 
 ## Permissions

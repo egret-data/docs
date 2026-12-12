@@ -28,7 +28,7 @@ If a run is already going and the pipeline does not allow an overlap, or the day
 
 On a failed or timed-out run, **Rerun from failed model** keeps the models that finished and runs only the rest, on the release that ran them. **Rerun from start** runs every step of the release the environment pins now. When the server cannot continue from the failed model (`retry_unavailable`: a newer release is pinned, results were deleted) the page says **This run cannot continue from the failed model. You can rerun it from the start.** and only **Rerun from start** stays on.
 
-A rerun repeats the same environment, day and inputs. A full refresh is not inherited. The rerun request has no field for the pipeline name, so a rerun with full refresh on production is refused (`confirmation_required`); use **Run now** with the name typed.
+A rerun repeats the same environment, day and inputs. A full refresh is not inherited. Through the API, a rerun with full refresh on production is refused (`confirmation_required`), because the rerun request has no field for the pipeline name. The screen only sends where to start (`from`), so you cannot hit this from the UI; use **Run now** with the name typed.
 
 ## Errors and what the screen says
 
