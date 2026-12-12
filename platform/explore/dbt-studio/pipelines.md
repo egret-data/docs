@@ -96,7 +96,7 @@ On a narrow screen the step form moves down, under the **Triggers and partition*
 Your edits are only on this page. Closing or reloading the tab asks you first; leaving through a link in Egret does not, so copy the YAML before you go. The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a change request as usual.
 
 :::note
-Open, check and convert are real routes on the server. Only the model count of a selector (`selector-preview`) still answers `501 not_implemented`; the editor then says "The server cannot count the models yet." under **Select** and **Exclude**, and everything else keeps working. The screenshots are shot on a mock of the API, with the count working, and the editor has not been tried against a running server.
+Open, check, convert and the model count of a selector (`selector-preview`, see [Selector preview](#selector-preview)) are real routes on the server. The screenshots are shot on a mock of the API, with the count working; the editor has not been tried against a running server.
 :::
 
 ## The pipeline page
@@ -155,7 +155,7 @@ Concurrency pools are not available yet; see [Concurrency pools](../../workspace
 - The preview supports daily partitions only.
 - The editor does not save or open a change request yet; copy the YAML into Studio.
 - The editor cannot change triggers, partition or pool: they are shown only, and changed in **Code**.
-- Selectors are not counted yet: the server answers `501` for the model count.
+- Selector counts are not part of validate: it does not count (see `selector_matches` above). Use [`selector-preview`](#selector-preview) to count the models of a selector.
 - Steps that do not depend on each other run one at a time for now.
 - The Pipelines list and Home cards in the screenshots are shot on a mock of the API, not on a running stack. A pool shown in a row only comes from the pipeline's own file: the pool routes themselves are not available yet.
 - Backfill of a production environment from two partitions up waits for approval, as a deployment does.
@@ -182,7 +182,7 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 | `GET /projects/{id}/pipelines/selector-preview` | `dbt:read` | How many models a dbt selector matches: see [Selector preview](#selector-preview) |
 
 - **Which copy is read.** Only `ref=release:<n>` is supported. With `env`, the release that environment pins; without either, the newest release. A pipeline in a release the environment does not pin is `not_deployed`. A `branch:` ref is `400` for now.
-- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps or 5 triggers). Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Selector counts need a manifest and are not read yet, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`.
+- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps or 5 triggers). Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Validate does not count selectors, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`; to count the models of a selector use [`selector-preview`](#selector-preview).
 - **Not checked yet.** That a named pool or asset exists.
 - **Notify recipients.** A `notify` step by email whose `to` is not a member of the workspace gets the error `recipient_not_member` (on `params.to`). Only callers with `workspace:manage_members` get this finding; for anyone else the recipient is not checked.
 - **Counts that are zero for now.** `summary` and `last_run` in the list stay empty until runs land.
@@ -314,7 +314,7 @@ The `422` message is the server's own and starts with `invalid selector: ` or `n
 
 ### The count in the pipeline editor
 
-Select a dbt step in the editor (dbt build, run, test and the other dbt commands) and a line under **Select** says how many models the step matches, for example **Matches 4 models.**, with the first few names below it. The editor asks for the newest release; it passes no `ref` or `env`. It counts again about half a second after you stop typing in **Select** or **Exclude**.
+Select a dbt step in the editor (dbt build, run, test and the other dbt commands) and a line under **Select** says how many models the step matches, for example **Matches 4 models.**, with the first 6 names below it, and **+N more** when it matches more than 6. The editor asks for the newest release; it passes no `ref` or `env`. It counts again about half a second after you stop typing in **Select** or **Exclude**.
 
 ![The Select box of a dbt step with its match count and the first model names](/img/platform/dbt-studio/selector-count-light.png)
 
@@ -325,6 +325,6 @@ Select a dbt step in the editor (dbt build, run, test and the other dbt commands
 | **There is no manifest to count against yet. Build or deploy this project first, then the count appears here.** | `409 manifest_unavailable`. |
 | The server's reason, in red under **Select** or **Exclude** | `422 selector_invalid` that names the box it refused (for example `exclude has more than 50 terms`). A reason that names neither box is shown on the count line. |
 | **The release, branch or environment this count looks at is not valid.** | `400`. |
-| **Fix the select to see the count.** / **Fix the exclude to see the count.** | The other box has the problem. |
+| **Fix the select to see the count.** / **Fix the exclude to see the count.** | The box named in the sentence has the problem; the reason is shown under that box. |
 
 The count needs `dbt:read`; for someone without it the line stays on **Counting…** and the rest of the editor works. The count is a hint: **Valid** on the page comes from the pipeline check, and the run itself decides what the selector matches.
