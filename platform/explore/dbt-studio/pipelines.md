@@ -272,8 +272,8 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 
 ## Selector preview
 
-:::note Draft
-Written from the code of the branch `feat/dbt-selector-preview` (`01e57da8`), tracked in platform issue #1124. That branch has no pull request yet and no merged release; the link to the PR will be added when it is opened. Nothing here has run against a real server.
+:::note Preview
+Platform issue #1124. The route and the editor's count are checked against an in-memory mock of the API and by the route's own tests; the count has not been seen against a real project with a stored manifest.
 :::
 
 `GET /api/ws/{workspace}/dbt/projects/{id}/pipelines/selector-preview` counts the models, seeds and snapshots a dbt selector matches. It reads a manifest that is already stored and never compiles, so it is quick and changes nothing. It needs `dbt:read` (`ws_admin`, `ws_editor`); without it, or when dbt Studio is switched off for the workspace, the answer is `403`.
@@ -312,4 +312,19 @@ Written from the code of the branch `feat/dbt-selector-preview` (`01e57da8`), tr
 
 The `422` message is the server's own and starts with `invalid selector: ` or `not supported in the preview: `. When it is about one box it names it, for example ``invalid selector: exclude has more than 50 terms``.
 
-The pipeline editor calls this route for the count under **Select**; how the page shows the count and each of these answers is described with the editor (docs PR #186), not here.
+### The count in the pipeline editor
+
+Select a dbt step in the editor (dbt build, run, test and the other dbt commands) and a line under **Select** says how many models the step matches, for example **Matches 4 models.**, with the first few names below it. The editor asks for the newest release; it passes no `ref` or `env`. It counts again about half a second after you stop typing in **Select** or **Exclude**.
+
+![The Select box of a dbt step with its match count and the first model names](/img/platform/dbt-studio/selector-count-light.png)
+
+| The line says | Why |
+|---|---|
+| **Counting…** | The answer is on its way. |
+| **Matches 1 model.** / **Matches 4 models.** | The count. With more than 50 matches it adds *(showing the first 50)*. |
+| **There is no manifest to count against yet. Build or deploy this project first, then the count appears here.** | `409 manifest_unavailable`. |
+| The server's reason, in red under **Select** or **Exclude** | `422 selector_invalid` that names the box it refused (for example `exclude has more than 50 terms`). A reason that names neither box is shown on the count line. |
+| **The release, branch or environment this count looks at is not valid.** | `400`. |
+| **Fix the select to see the count.** / **Fix the exclude to see the count.** | The other box has the problem. |
+
+The count needs `dbt:read`; for someone without it the line stays on **Counting…** and the rest of the editor works. The count is a hint: **Valid** on the page comes from the pipeline check, and the run itself decides what the selector matches.
