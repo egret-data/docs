@@ -7,7 +7,7 @@ sidebar_position: 17
 A backfill runs a [pipeline](./pipelines) for a range of days. It is how you fill days that are missing or failed, or rebuild a range after a change. Each day (a partition) is its own run, and at most **Max parallel** days run at the same time.
 
 :::warning Draft: depends on the server side
-The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Starting a backfill on a server with no dbt executor answers `501 not_implemented` today; after platform #1116 it answers `503 dbt_not_configured`. Screenshots are still to do.
+The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). Screenshots are still to do.
 :::
 
 ## Permissions
@@ -70,7 +70,7 @@ A **Paused** backfill counts as active: it still blocks another backfill over th
 A backfill that waits for an approval shows **Approve** and **Reject**, and a note with how many approvals it needs and how many it has. No day runs until then.
 
 - **Approve** needs `dbt:deploy`. Once the approvals needed are in, the backfill starts.
-- **Reject** asks for a **Reason** of 1 to 1000 characters; **Reject backfill** stays off until there is one. A rejected backfill runs nothing and shows **Rejected by NAME.** The person who requested it sees the reason.
+- **Reject** asks for a **Reason** of 1 to 1000 characters, counted after leading and trailing spaces are removed; **Reject backfill** stays off until there is one. The reason is stored with the decision. A rejected backfill runs nothing and shows **Rejected by NAME.**
 - Both buttons are off for the person who requested the backfill, because the server answers `403 self_approval` to either. The tooltip says so: **You requested this backfill, so someone else has to approve or reject it.** Without `dbt:deploy` the tooltip says **You need the dbt:deploy permission.**
 - A backfill that is no longer waiting answers `409 backfill_not_awaiting_approval`.
 
@@ -87,6 +87,7 @@ A backfill that waits for an approval shows **Approve** and **Reject**, and a no
 | `409 backfill_not_active` | The backfill is finished, cancelled (also when every day was cancelled because the environment moved to another release) or rejected |
 | `409 backfill_awaiting_approval` | Pause, resume or rerun while it waits for an approval; only cancel is possible |
 | `409 backfill_not_awaiting_approval` | Approve or reject a backfill that is not waiting |
+| `409 conflict` | Approve a second time as the same person: the message says **you already decided on this backfill**. It has no code of its own |
 | `403 self_approval` | Approve or reject by the person who requested the backfill. The screen locks both buttons first, and says so in words if the server still refuses |
 
 ## Errors and what the screen says
