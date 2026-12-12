@@ -93,6 +93,7 @@ Starting a backfill checks the token in this order:
 | `plan_expired` | 409 | Older than 15 minutes |
 | `plan_mismatch` | 422 | The request differs from the one that was planned |
 | `plan_stale` | 409 | The request is the same but the days are no longer as they were |
+| `plan_token_used` | 409 | The token already started a backfill (see [Start a backfill](#start-a-backfill)) |
 
 For each of them, plan again and send the new token.
 
@@ -103,6 +104,7 @@ For each of them, plan again and send the new token.
 - **Production.** `confirm` must equal the pipeline name, or the answer is `422 confirmation_required`.
 - **Approval.** In production a backfill with more than one day to build is created as `awaiting_approval` and starts nothing until someone other than the requester approves it. Otherwise it is queued and the runner starts its days.
 - **Nothing to build.** When every day is `skip` or `blocked`, the answer is `422 nothing_to_build` and no backfill is made.
+- **One start per plan.** A plan token starts one backfill, even after that backfill has finished. A second start with the same token is `409 plan_token_used`, checked before the overlap rule. To run again, preview again and use the new token.
 - **Overlap.** A second backfill of the same pipeline and environment with a day in common, while the first is not finished, is `409 backfill_overlap`. A paused backfill counts as not finished.
 - **Releases.** If the environment moves to another release, the days not started are cancelled, so one backfill never mixes releases.
 

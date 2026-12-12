@@ -118,6 +118,7 @@ The screen never shows the code, only the sentence.
 | Code | Status | Where | The screen says |
 |---|---|---|---|
 | `plan_stale` | 409 | Start | Partitions changed since the preview. Preview again. A **Back to preview** link goes back |
+| `plan_token_used` | 409 | Start | This preview already started a backfill. Preview again to start another. **Back to preview** |
 | `plan_expired` | 409 | Start | The preview expired. Preview again. **Back to preview** |
 | `plan_mismatch` | 422 | Start | The settings changed after the preview. Preview again. **Back to preview** |
 | `plan_token_invalid` | 422 | Start | The preview is no longer valid. Preview again. **Back to preview** |
