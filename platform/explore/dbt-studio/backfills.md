@@ -7,7 +7,7 @@ sidebar_position: 17
 A backfill runs a [pipeline](./pipelines) for a range of days. It is how you fill days that are missing or failed, or rebuild a range after a change. Each day (a partition) is its own run, and at most **Max parallel** days run at the same time.
 
 :::warning Draft: depends on the server side
-The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock; the **not known yet** line has no screenshot (see Limits).
+The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock; the dry run step on this server version has no "not known yet" line (see Limits).
 :::
 
 ## Permissions
@@ -42,8 +42,8 @@ The plan counts days: **to build**, **skipped** (**Skipped, already built**: the
 
 | The plan says | What it means |
 |---|---|
-| `N model runs, about … at M at a time` | Models and time come from the last runs |
-| **The number of models and the time are not known yet.** | The manifest was not read, so the number of models is 0 and there is no estimate. The page never shows "0 model runs" |
+| `N model runs, about … at M at a time (from the last runs)` | Models and time come from the last runs |
+| `N model runs, no estimate yet (no earlier runs)` | There is no earlier run to take a time from |
 | **Nothing to run in this range.** | Every day is skipped or blocked. **Continue** stays off |
 
 ![The dry run step for a range with nothing to run](/img/platform/dbt-studio/backfill-nothing-to-run-light.png)
@@ -153,7 +153,7 @@ Start error with **Back to preview**, from the mock answering `409 plan_stale`:
 
 - Backfills work on daily partitions only.
 - Model counts and the estimate need the manifest, which is not read yet.
-- The **not known yet** line of the dry run step has no screenshot: the platform `main` this page was checked against (`ee7cab2f`) does not print it, so the mock cannot show it.
+- A later release will add a line to the dry run step for when the manifest was not read (the number of models and the time are not known yet) instead of `0 model runs`. The platform `main` this page was checked against (`ee7cab2f`) does not print it: it shows `0 model runs` with no estimate. This page will change when it ships.
 
 ## Further reading
 
