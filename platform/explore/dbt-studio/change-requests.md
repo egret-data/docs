@@ -7,7 +7,7 @@ sidebar_position: 9
 A change request (CR) is a pull request for a branch of a dbt project, seen from Egret. Its number is the pull request's number on the Git host, so `#N` in a squash commit message matches the CR and the release. Egret starts CI on every new commit of the branch.
 
 :::warning Draft: depends on platform PRs #1050 and #1051
-The screens come with platform PR #1051. Until the backend is deployed the routes answer `501`. The project needs a [Git connection](./git-connection) first; without one every change request call answers that the project is not connected.
+The screens come with platform PR #1051. The routes are real; a server older than that PR answers `501`. The project needs a [Git connection](./git-connection) first; without one every change request call answers that the project is not connected.
 :::
 
 ## Create a change request

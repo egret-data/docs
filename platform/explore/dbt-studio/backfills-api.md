@@ -192,7 +192,7 @@ Rerunning a day that is `queued` with no run changes nothing: it already waits f
 | Route | Success | Refusals |
 |---|---|---|
 | plan | 200 | 400, 401, 403, 404, 409, 422 |
-| create | 201 | 400, 401, 403, 404, 409, 422, 501 |
+| create | 201 | 400, 401, 403, 404, 409, 422, 503 |
 | list | 200 | 400, 401, 403, 404 |
 | get | 200 | 401, 403, 404 |
 | pause, resume | 200 | 401, 403, 404, 409 |

@@ -96,7 +96,7 @@ On a narrow screen the step form moves down, under the **Triggers and partition*
 Your edits are only on this page. Closing or reloading the tab asks you first; leaving through a link in Egret does not, so copy the YAML before you go. The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a change request as usual.
 
 :::note
-Open, check and convert are real routes on the server. Only the model count of a selector (`selector-preview`) still answers `501 not_implemented`; the editor then says "The server cannot count the models yet." under **Select** and **Exclude**, and everything else keeps working. The screenshots are shot on a mock of the API, with the count working, and the editor has not been tried against a running server.
+Open, check and convert are real routes on the server. The model count of a selector (`selector-preview`) is real too: it counts in a stored manifest and answers `409 manifest_unavailable` while the release has none, and then the count is missing but everything else in the editor keeps working. The screenshots are shot on a mock of the API, with the count working, and the editor has not been tried against a running server.
 :::
 
 ## The pipeline page
@@ -155,7 +155,7 @@ Concurrency pools are not available yet; see [Concurrency pools](../../workspace
 - The preview supports daily partitions only.
 - The editor does not save or open a change request yet; copy the YAML into Studio.
 - The editor cannot change triggers, partition or pool: they are shown only, and changed in **Code**.
-- Selectors are not counted yet: the server answers `501` for the model count.
+- Selectors are counted only in a stored manifest: until the release has one, the model count answers `409 manifest_unavailable`.
 - Steps that do not depend on each other run one at a time for now.
 - The Pipelines list and Home cards in the screenshots are shot on a mock of the API, not on a running stack. A pool shown in a row only comes from the pipeline's own file: the pool routes themselves are not available yet.
 - Backfill of a production environment from two partitions up waits for approval, as a deployment does.

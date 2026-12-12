@@ -42,14 +42,14 @@ The plan counts days: **to build**, **skipped** (**Skipped, already built**: the
 
 | The plan says | What it means |
 |---|---|
-| **The number of models and the time are not known yet.** | The plan has no model count (`models_count` is 0). **This is what every plan says on the server today**: it does not read the manifest yet and always sends `models_count: 0` |
+| **The number of models and the time are not known yet.** | The plan has no model count (`models_count` is 0): the release the environment pins has no stored manifest yet, the manifest cannot answer the selector, or the pipeline selects no model |
 | `N model runs, about … at M at a time (from the last runs)` | Models and time come from the last runs. Only appears when the server sends a model count, which today is only the mock |
 | `N model runs, no estimate yet (no earlier runs)` | Same, and there is no earlier run to take a time from |
 | **Nothing to run in this range.** | Every day is skipped or blocked. **Continue** stays off |
 
 ![The dry run step for a range with nothing to run](/img/platform/dbt-studio/backfill-nothing-to-run-light.png)
 
-When the plan has no model count (`models_count` is 0: the manifest was not read, or the pipeline selects no model), the line says **The number of models and the time are not known yet.** instead of `0 model runs`. Today that is every plan on a real server, and it also applies to a range with nothing to run: the screenshot of the **Nothing to run** step above, with its `N model runs` line and **Models:** list, is how the screen looks when the server sends a model count (the mock does):
+When the plan has no model count (`models_count` is 0: the manifest was not read, or the pipeline selects no model), the line says **The number of models and the time are not known yet.** instead of `0 model runs`. It also applies to a range with nothing to run: the screenshot of the **Nothing to run** step above, with its `N model runs` line and **Models:** list, is how the screen looks when the server sends a model count:
 
 ![The dry run step when the number of models is not known yet](/img/platform/dbt-studio/backfill-not-known-yet-light.png)
 
@@ -157,7 +157,7 @@ Start error with **Back to preview**, from the mock answering `409 plan_stale`:
 ## Limits and known issues
 
 - Backfills work on daily partitions only.
-- Model counts and the estimate need the manifest. The server does not read it yet (`models_count` is always 0), so every plan on a real server says the number of models and the time are not known yet; the `N model runs` lines in the table above appear only once it does, and today only on the mock. With no model list the dry run step does not show the **Models:** line.
+- The model count comes from the manifest stored for the release the environment pins, counted with the selector of the pipeline's build, run, seed and snapshot steps (a step with no `select` is every model; a `select_override` replaces the selectors). `models_count` is the number of models, and each `model_runs_*` figure is that number times the days to build, skip or block. Until that release has a stored manifest the plan sends `models_count: 0` and the screen says the number of models and the time are not known yet. The time estimate is not filled in yet (`estimate_basis` is `none`). The plan sends no model list yet, so the dry run step does not show the **Models:** line.
 
 ## Further reading
 

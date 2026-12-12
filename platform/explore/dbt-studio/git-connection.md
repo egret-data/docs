@@ -7,7 +7,7 @@ sidebar_position: 8
 A change request is a pull request on your Git host, so Egret needs to talk to the host. The **Git connection** of a project holds the token Egret uses to open and read pull requests and post CI results, and the webhook the host calls when something changes. Only GitHub is supported.
 
 :::warning Draft: depends on platform PRs #1050 and #1051
-Until the backend for change requests is merged and deployed, the routes answer `501`. The screens below come with platform PR #1051.
+The change request routes are real; a server older than that PR answers `501`. The screens below come with platform PR #1051.
 :::
 
 ## Connect a project

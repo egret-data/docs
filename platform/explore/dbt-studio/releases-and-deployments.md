@@ -7,7 +7,7 @@ sidebar_position: 6
 A **release** is one commit of a dbt project, frozen so it can be deployed. A **deployment** moves a release into an environment. An environment runs the release it was last deployed with, so a job in that environment always checks out the same commit until you deploy another one.
 
 :::warning Draft: depends on platform PR #1048
-The routes below are implemented in platform PR #1048, which is still a draft. Until it is merged and deployed they answer `501`. The screens shown on this page come with platform PR #1049.
+The routes below are implemented in platform PR #1048, and are real routes; a server older than that PR answers `501`. The screens shown on this page come with platform PR #1049.
 :::
 
 All routes are under `/api/ws/{workspace}/dbt`. Every one needs `dbt:read` plus the permission shown.

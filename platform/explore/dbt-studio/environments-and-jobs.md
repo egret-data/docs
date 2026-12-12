@@ -7,7 +7,7 @@ sidebar_position: 5
 An **environment** says where a dbt project is deployed: which git ref, which catalog and schema, which dbt version and which variables. A **job** is an ordered list of dbt commands that runs in one environment, on a schedule or on demand.
 
 :::warning Draft: depends on the server side
-These tabs need the environments and jobs API from platform PR #1016. Until it is merged and deployed, the server answers `501` and the tabs say that environments or jobs are not available yet. Running a job and the **Runs** tab are not part of this page yet.
+These tabs need the environments and jobs API from platform PR #1016. A server older than that PR answers `501` and the tabs say that environments or jobs are not available yet. Running a job and the **Runs** tab are not part of this page yet.
 :::
 
 Both tabs are on the project page, next to **Overview**. A tab is shown only to people who can read what it lists:
