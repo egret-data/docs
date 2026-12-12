@@ -7,7 +7,7 @@ sidebar_position: 17
 **Health** answers one question for a dbt environment: is the data fine today? It shows what broke, whether sources are fresh, which daily partitions ran, and which models are slowest. Open it from **dbt → Health** in the sidebar. The same four summary cards also sit at the top of the dbt **Home** page.
 
 :::warning Preview: runs on sample data
-The Health endpoints answer `501 not_implemented` on the server for now, so the screen shows **Health is not available on this server yet.** The screenshots below come from the built-in mock, not from a running pipeline. Nothing here is verified against real runs.
+The Health routes are real on the server (platform #1136). A server where dbt is not switched on answers `503 dbt_not_configured` instead. The screenshots below come from the built-in mock, not from a running pipeline. Nothing here is verified against real runs.
 :::
 
 ![The Health page in light theme, with summary cards, failures and freshness](/img/platform/dbt-studio/health-light.png)

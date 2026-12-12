@@ -7,7 +7,7 @@ sidebar_position: 18
 The **Catalog** lists every model, source, seed and snapshot of the release an environment runs, and how each one is doing: last build, tests, freshness and build time. Open it from **dbt → Catalog** in the sidebar. Click a name to open the node's page.
 
 :::warning Preview: runs on sample data
-The Catalog endpoints answer `501 not_implemented` on the server for now, so the screen shows **The catalog is not available on this server yet.** The screenshots below come from the built-in mock, not from a real project. Nothing here is verified against real runs.
+The Catalog routes are real on the server (platform #1136). A server where dbt is not switched on answers `503 dbt_not_configured` instead. The screenshots below come from the built-in mock, not from a real project. Nothing here is verified against real runs.
 :::
 
 ![The Catalog list in light theme](/img/platform/dbt-studio/catalog-list-light.png)
