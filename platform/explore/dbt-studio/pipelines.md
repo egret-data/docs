@@ -46,6 +46,10 @@ On a narrow screen the environment, release and trigger move under the run name.
 
 ![Runs list on a narrow screen, with a backfill and CI runs open](/img/platform/dbt-studio/runs-list-narrow.png)
 
+At 390 px, the width of a phone, the filters stack in one column and the table scrolls sideways inside its own frame; the page itself does not.
+
+![Runs list at 390 px](/img/platform/dbt-studio/runs-list-390-light.png)
+
 ## A pipeline run
 
 Click a pipeline run in **Runs** to open it. A job run opens the same page without the pipeline parts. **Back to runs** returns to the list with the filters you had, and **Runs** stays lit in the sidebar. The run page reads the project's run routes, which are real; the screenshots below still come from the Playwright mock with sample data, and the workspace **Runs** list that leads here still answers `501` (see above).
@@ -110,6 +114,10 @@ Open **Explore → dbt Studio → Pipelines** and pick a pipeline. The page show
 ![Pipeline page on a narrow screen](/img/platform/dbt-studio/pipeline-detail-narrow.png)
 
 Each day is ready, running, queued, failed, missing, or waiting for data. Pick a day to see its run or to start a backfill from it. What the grid and the buttons call is described in [Partitions, pause and resume](#partitions-pause-and-resume); this page does not repeat it. **Pause schedule** and **Resume schedule** stop and restart the schedule only; a run that already started carries on, and **Run now** and backfills ignore the pause.
+
+The grid with a ready, running, queued, failed, missing and waiting day, one of each, from the mock:
+
+![The partition grid with every state](/img/platform/dbt-studio/pipeline-partition-grid-light.png)
 
 How to start a run, with the screen and its errors, is in [Run now and rerun](./pipeline-run-now). Backfills (the three-step dialog, the backfill page, approval, cancel) are in [Backfills](./backfills).
 
@@ -195,6 +203,12 @@ How to start a run by hand, the screen, the errors and the rerun are in [Run now
 ## Partitions, pause and resume
 
 On the pipeline's page the partition grid shows the last 30 days of the chosen environment, and the **Pause schedule** / **Resume schedule** button sits under **Triggers**. Both use the routes below (platform #1088). Pausing and resuming act on the pipeline's [schedules](#schedules). **Run now** and backfills ignore the pause by design.
+
+**Pause schedule** while the schedule runs, and **Resume schedule** once it is paused (the badge next to the name then says **Paused**):
+
+![Triggers with Pause schedule](/img/platform/dbt-studio/pipeline-pause-schedule-light.png)
+
+![Triggers with Resume schedule, the pipeline paused](/img/platform/dbt-studio/pipeline-resume-schedule-light.png)
 
 **Partition grid.** On the page each day is a small box (✓ Ready, … Running, · Queued, ✕ Failed, – Missing, ? Waiting for data) with a legend below. Pick a day to see its status, the short error of a failed day, when it finished and how long it took, then **Open run** or, on a Missing or Failed day, **Backfill from here** (see [Start a backfill](./backfills#start-a-backfill)). A pipeline without a partition says "Not partitioned.", and a pipeline with no runs says "No runs yet." instead of the grid. Through the API: `GET /projects/{id}/pipelines/{name}/partitions?env=…&from=…&to=…` gives the latest state of each day of a partitioned pipeline in one environment. It needs `dbt:run:read`. `env` (an environment id) is required; `from` and `to` are `YYYY-MM-DD`. `to` is today in the pipeline's time zone and `from` is 13 days before `to` unless you send them; `from` earlier than the pipeline's `start` is moved up to `start`, so days before `start` do not exist (a range wholly before `start` gives an empty list).
 
