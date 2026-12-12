@@ -19,7 +19,7 @@ Platform PR #1078 (depends on #1065) makes the read side real: list, open, valid
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
-| `dbt:manage` | Create, change and delete dbt projects, and attach a git credential or a git host connection to one. It is also the permission defined for managing concurrency pools, but pools cannot be created yet | `ws_admin` |
+| `dbt:manage` | Create, change and delete dbt projects, and attach a git credential or a git host connection to one. It is also the permission defined for managing concurrency pools, but pools are not turned on in this version | `ws_admin` |
 
 `pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
 
@@ -148,11 +148,11 @@ DBT **Home** starts with three cards: **Pipelines failing** (the last run in pro
 
 ![Home health cards](/img/platform/dbt-studio/home-cards-light.png)
 
-Concurrency pools are not available yet; see [Concurrency pools](../../workspace-settings/concurrency-pools).
+Pools are not turned on in this version; see [Concurrency pools](#pools-are-not-turned-on-in-this-version).
 
-## Concurrency pools (not available yet)
+## Pools are not turned on in this version
 
-Concurrency pools, a shared limit on how many runs of several pipelines go at once, are **not built yet** and are planned for a later release ([platform #1132](https://github.com/egret-data/platform/issues/1132)).
+Concurrency pools, a shared limit on how many runs of several pipelines go at once, are **not turned on in this version**; they are planned for a later release ([platform #1132](https://github.com/egret-data/platform/issues/1132)).
 
 Until then, **Workspace settings → Concurrency pools** says **Pools are not turned on in this version**. It shows no numbers and no **New pool**, edit or delete buttons, and pipelines run without a shared limit. The page does not show sample data.
 
@@ -172,7 +172,7 @@ The permission for managing pools is `dbt:manage`. It is defined, but there is n
 - Selectors are not counted yet: the server answers `501` for the model count.
 - Pools are not turned on in this version.
 - Steps that do not depend on each other run one at a time for now.
-- The Pipelines list and Home cards in the screenshots are shot on a mock of the API, not on a running stack. A pool shown in a row only comes from the pipeline's own file: the pool routes themselves are not available yet.
+- The Pipelines list and Home cards in the screenshots are shot on a mock of the API, not on a running stack. A pool shown in a row only comes from the pipeline's own file: pools are not turned on in this version.
 - Backfill of a production environment from two partitions up waits for approval, as a deployment does.
 
 ## Further reading
