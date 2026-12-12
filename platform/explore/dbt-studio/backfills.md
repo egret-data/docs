@@ -58,11 +58,25 @@ The backfill page shows the range, environment, release, who started it, the mod
 |---|---|
 | **Pause** | Stops starting days; days already running finish. Pausing a paused backfill changes nothing |
 | **Resume** | Starts handing out days again |
-| **Cancel remaining** | Cancels the days not started. **Keep running** in the dialog leaves it as it is. It also withdraws a backfill that waits for approval |
+| **Cancel remaining** | Asks first. Cancels the days not started; days that are running finish. **Keep running** in the dialog leaves everything as it is. It also withdraws a backfill that waits for approval. See [Cancel remaining](#cancel-remaining) for stopping the running days too |
 | **Rerun this day** | Queues one day again, also one cancelled before it started |
-| **Rerun all failed** | Queues again every failed day and says how many |
+| **Rerun all failed** | Queues again every failed day and says how many. Shown only when a day failed; off while the backfill waits for an approval |
+| **Approve**, **Reject** | Shown only while the backfill waits for an approval. See [Approve or reject](#approve-or-reject) |
 
 A **Paused** backfill counts as active: it still blocks another backfill over the same days. If the environment moves to another release, the days not started are cancelled.
+
+### Approve or reject
+
+A backfill that waits for an approval shows **Approve** and **Reject**, and a note with how many approvals it needs and how many it has. No day runs until then.
+
+- **Approve** needs `dbt:deploy`. Once the approvals needed are in, the backfill starts.
+- **Reject** asks for a **Reason** of 1 to 1000 characters; **Reject backfill** stays off until there is one. A rejected backfill runs nothing and shows **Rejected by NAME.** The person who requested it sees the reason.
+- Both buttons are off for the person who requested the backfill, because the server answers `403 self_approval` to either. The tooltip says so: **You requested this backfill, so someone else has to approve or reject it.** Without `dbt:deploy` the tooltip says **You need the dbt:deploy permission.**
+- A backfill that is no longer waiting answers `409 backfill_not_awaiting_approval`.
+
+### Cancel remaining
+
+**Cancel remaining** opens **Cancel the remaining days?** The days not started do not run. Days that are running finish. When at least one day is running, the dialog also offers **Also stop the N running days** (`include_running`); ticking it stops those days too. **Keep running** closes the dialog and changes nothing.
 
 ### Why a button is refused
 
@@ -72,6 +86,8 @@ A **Paused** backfill counts as active: it still blocks another backfill over th
 | `400` | Rerun of a day that was skipped or blocked: it has no run to repeat |
 | `409 backfill_not_active` | The backfill is finished, cancelled (also when every day was cancelled because the environment moved to another release) or rejected |
 | `409 backfill_awaiting_approval` | Pause, resume or rerun while it waits for an approval; only cancel is possible |
+| `409 backfill_not_awaiting_approval` | Approve or reject a backfill that is not waiting |
+| `403 self_approval` | Approve or reject by the person who requested the backfill. The screen locks both buttons first, and says so in words if the server still refuses |
 
 ## Errors and what the screen says
 
@@ -102,6 +118,10 @@ The screen never shows the code, only the sentence.
 - TODO screenshot: the plan step for a range with nothing to run.
 - TODO screenshot: the start error with **Back to preview**.
 - TODO screenshot: the backfill page with **Paused** and its buttons.
+- TODO screenshot: a backfill that waits for an approval, with **Approve** and **Reject**.
+- TODO screenshot: the **Reject this backfill?** dialog with a reason filled in.
+- TODO screenshot: **Approve** and **Reject** locked for the person who requested the backfill.
+- TODO screenshot: the **Cancel the remaining days?** dialog with **Also stop the N running days**.
 
 ## Further reading
 
