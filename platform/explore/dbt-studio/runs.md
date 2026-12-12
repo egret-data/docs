@@ -29,7 +29,7 @@ Filter by **Job**, **Environment** and **Status**; the server applies the filter
 ## Runs across the workspace
 
 :::warning Draft: depends on platform PR (feat/dbt-workspace-runs)
-This section describes `GET /api/ws/{workspace}/dbt/runs` as built on the branch `feat/dbt-workspace-runs` (platform #1128 tracks it). Until that PR is merged the route answers `501 not_implemented` and the page says **Runs are not available on this server yet.** The screenshots come from the Playwright mock with sample data, not from a live stack.
+This section describes `GET /api/ws/{workspace}/dbt/runs` as built on the branch `feat/dbt-workspace-runs` (its pull request is not open yet; [egret-data/platform#1128](https://github.com/egret-data/platform/issues/1128) is an issue about the data the route does not have yet, not the PR). Until that PR is merged the route answers `501 not_implemented` and the page says **Runs are not available on this server yet.** The screenshots come from the Playwright mock with sample data, not from a live stack.
 :::
 
 **Runs** in the sidebar lists the runs of every project of the workspace in one table, newest first: pipeline runs, job runs and backfills, and, if you ask for them, CI runs. It needs `dbt:run:read`.
