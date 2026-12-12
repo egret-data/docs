@@ -37,7 +37,7 @@ This section describes `GET /api/ws/{workspace}/dbt/runs` as built on the branch
 ![Runs across the workspace, light](/img/platform/dbt-studio/workspace-runs-light.png)
 ![Runs across the workspace, dark](/img/platform/dbt-studio/workspace-runs-dark.png)
 
-Each row has the **Status**, the run (a failed run shows the first failing model and a short error under its name), **Env**, **Partition**, **Release**, **Triggered by**, when it started and how long it took. A backfill is one row with its day range and `4 of 7 partitions · 1 failed`; open it to see its partitions.
+Each row has the **Status**, the run (a failed run shows the first failing model and a short error under its name), **Env**, **Partition**, **Release**, **Triggered by** (who started it: **Manual · name**, **Schedule**, **API**, **Webhook**, **Backfill**, or **Asset sales.daily_revenue** with the name of the asset that published, when an asset started it), when it started and how long it took. A backfill is one row with its day range and `4 of 7 partitions · 1 failed`; open it to see its partitions.
 
 ![A backfill opened, light](/img/platform/dbt-studio/workspace-runs-backfill-light.png)
 ![A backfill opened, dark](/img/platform/dbt-studio/workspace-runs-backfill-dark.png)
@@ -46,6 +46,7 @@ Each row has the **Status**, the run (a failed run shows the first failing model
 - **Status.** **Queued**, **Running**, **Failed**, **Succeeded**, **Cancelled** and **Timed out**. There is no *waiting* status: a run that waits for a pool or an asset is **Queued**, and asking the server for `status=waiting` is `400`. A CI run is shown with the status of its check (passed is **Succeeded**, failed or errored is **Failed**, superseded is **Cancelled**).
 - **What a row does not tell you yet.** The server does not store why a queued run waits or how far a running one is, so those two fields are always empty: a waiting run is simply **Queued** and a running one has no "4 of 14 models" line. There is no filter by model: `model` is refused with `400` because the results of a run are not indexed.
 - **CI.** CI runs are left out unless you switch on **Include CI**, which needs `dbt:cr:read`. While it is off, the page counts the CI runs the other filters would show (**1 hidden**). Without `dbt:cr:read` the switch is not shown, the CI source is reported as forbidden and no CI row is returned; the rest of the list is not refused.
+- **An empty page that is not the end.** The server looks at a limited stretch of history for each request, so a page can come back with no run while there is more to search. Then the table is replaced by "No run matched in the part the server has searched so far…" with **Load more** to keep searching. **No run matches these filters** is shown only when the page is empty and the server has nothing left to search.
 - **A source that fails.** The list is read from four sources (pipelines, jobs, backfills, CI) on their own. If one cannot be read the page still answers, shows the rows of the others and says, for example, **Backfill runs could not be loaded. The rows below are the rest.** with **Retry**; it never fails as a whole for one source.
 - **Access lists.** Reading is not narrowed by an environment's access list, as for the backfill list; the access list only limits who can request or approve.
 
