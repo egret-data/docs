@@ -44,7 +44,7 @@ Every route needs `dbt:read` and the permission in the table. The first column n
 
 The `403` message names the permission that is missing. An access-list refusal is also `403`. `approve` and `reject` answer `403 self_approval` to the person who started the backfill.
 
-Runs of a backfill are made as the person who created it, not as the person who approved it. A run made by `rerun` or `rerun-failed` is made as the person who pressed rerun; the audit entry names both (`run_as` and `backfill_created_by`). `list` and `get` need only `dbt:run:read`: no access-list check.
+Runs of a backfill are made with the permissions of the person who created it. The person who approves it does not change that. A run made by `rerun` or `rerun-failed` is made with the permissions of the person who pressed rerun (`rerun_by`), not the creator; the audit entry names both (`run_as` and `backfill_created_by`). `list` and `get` need only `dbt:run:read`: no access-list check.
 
 The `select_override` of a backfill is shown only to someone who has both `pipeline:manage` and `dbt:job:run`; for everyone else it is `null`.
 
@@ -178,7 +178,7 @@ An unknown `status`, a `limit` out of range or an `env` that is not an id is `40
 | `backfill_awaiting_approval` | 409 | Pause, resume or rerun while it waits for an approval. Only cancel works |
 | `backfill_not_active` | 409 | Pause, resume or cancel on a finished, cancelled or rejected backfill. Rerun of a day or of the failed days on a `cancelled` or `rejected` one, including a backfill whose every day was cancelled because the environment moved to another release |
 | `backfill_not_awaiting_approval` | 409 | Approve or reject a backfill that is not waiting |
-| `backfill_release_changed` | 409 | Rerun of a day or of the failed days after the environment moved to another release since the plan. Nothing is reopened and the failed days stay as they are. Plan a new backfill |
+| `backfill_release_changed` | 409 | Rerun of a day or of the failed days after the environment moved to another release since the plan. Nothing is reopened and the failed days stay as they are. Plan a new backfill. It is raised only when the rerun would reopen at least one day: when no day is reopened (for example `rerun-failed` with no failed day, or a `queued` day that already waits), there is no error and the answer is `200` |
 | `partition_running` | 409 | Rerun of a day whose run is queued or running |
 | `validation` | 400 | Rerun of a `skipped` or `blocked` day, which has no run to repeat; a missing or too long `reason` on reject |
 | `self_approval` | 403 | Approve or reject by the person who started the backfill |

@@ -128,7 +128,7 @@ The screen never shows the code, only the sentence.
 
 - `nothing_to_build` is only an answer to starting a backfill. A preview of a range where every day is skipped or blocked is `200` with **Nothing to run in this range.**
 - `max_parallel_exceeds_pool` (Max parallel is higher than the pool allows) is shown in words too. A max parallel below 1 is not refused: the server counts it as 1.
-- `backfill_release_changed` (409, rerun only): the environment moved to another release since the plan. Nothing is reopened. The screen shows the server's sentence.
+- `backfill_release_changed` (409, rerun only): the environment moved to another release since the plan. Nothing is reopened. It is only raised when the rerun would reopen at least one day. The screen shows the server's sentence.
 - `select_override_invalid` (422): the screen shows the server's sentence.
 - `range_too_large`: the server allows at most 366 days and the screen says **That range is too large.** (no number of days). The wizard stops this earlier: it says **A backfill covers at most 366 days.** and also refuses a **From** day before the pipeline's `start` (**This pipeline starts on DATE.**) and an end day after today, so the server answer is rarely seen.
 - A `403` shows the server's sentence when it has one; otherwise **You do not have permission for this.** An error the screen does not know says **Could not preview this range.** or **Could not start the backfill.**
