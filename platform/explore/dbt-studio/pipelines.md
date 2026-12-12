@@ -6,8 +6,8 @@ sidebar_position: 16
 
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
-:::warning Preview: read side only
-Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, partitions, runs, backfills and pools still answer `501 not_implemented` after their permission check. Nothing here is verified against a running pipeline.
+:::warning Preview
+Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills); pools and the workspace Runs list still answer `501 not_implemented`. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Nothing here is verified against a running pipeline.
 :::
 
 ## Permissions
@@ -18,7 +18,7 @@ Platform PR #1078 (depends on #1065) makes the read side real: list, open, valid
 | `dbt:run:read` | Read run results of a pipeline | `ws_admin`, `ws_editor` |
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
-| `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: that is decided by the environment's access list (**can approve**), as for a deployment | `ws_admin` |
+| `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
 | `dbt:manage` | Create, change and delete concurrency pools | `ws_admin` |
 
 `pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
@@ -33,6 +33,8 @@ Pausing a pipeline turns its triggers off in one environment. **Run now** and ba
 
 ## Further reading
 
+- [Backfills](./backfills)
+- [Run now and rerun](./pipeline-run-now)
 - [Runs](./runs)
 - [Releases and deployments](./releases-and-deployments)
 - [Permissions reference](../../reference/permissions)
@@ -52,5 +54,6 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 - **Which copy is read.** Only `ref=release:<n>` is supported. With `env`, the release that environment pins; without either, the newest release. A pipeline in a release the environment does not pin is `not_deployed`. A `branch:` ref is `400` for now.
 - **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps or 5 triggers). Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Selector counts need a manifest and are not read yet, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`.
 - **Not checked yet.** That a named pool or asset exists.
+- **Notify recipients.** A `notify` step by email whose `to` is not a member of the workspace gets the error `recipient_not_member` (on `params.to`). Only callers with `workspace:manage_members` get this finding; for anyone else the recipient is not checked.
 - **Counts that are zero for now.** `summary` and `last_run` in the list stay empty until runs land.
 - **Other workspaces.** A project of another workspace is `404`.
