@@ -4,7 +4,7 @@ sidebar_position: 17
 
 # Health (preview)
 
-**Health** answers one question for a dbt environment: is the data fine today? It shows what broke, whether sources are fresh, which daily partitions ran, and which models are slowest. Open it from **dbt → Health** in the sidebar. The same four summary cards also sit at the top of the dbt **Home** page.
+**Health** answers one question for a dbt environment: is the data fine today? It shows what broke, whether sources are fresh, which daily partitions ran, and which models are slowest. Open it from **dbt → Health** in the sidebar. Three of the same summary cards (Tests, Freshness and Build time) also sit on the dbt **Home** page, beside the pipeline cards.
 
 :::warning Preview: runs on sample data
 The Health endpoints answer `501 not_implemented` on the server for now, so the screen shows **Health is not available on this server yet.** The screenshots below come from the built-in mock, not from a running pipeline. Nothing here is verified against real runs.
@@ -18,11 +18,11 @@ At the top, pick the **Projects** project, the environment, and the day. The env
 
 ## Summary cards
 
-Four cards: **Pipelines**, **Tests**, **Freshness** and **Build time**. Each links to the section of the page that explains it. They refresh every minute. A project with no release shows **No dbt project yet** or an **Open Deploy** link instead of numbers.
+Four cards on the Health page: **Pipelines**, **Tests**, **Freshness** and **Build time**. On **Home** the **Pipelines** card is left out, because the pipeline cards already show it. Each links to the section of the page that explains it. They refresh every minute. A project with no release shows **No dbt project yet** or an **Open Deploy** link instead of numbers.
 
 ![The health cards on the dbt Home page](/img/platform/dbt-studio/health-home-strip.png)
 
-The strip on **Home** needs the `dbt:run:read` permission and is left out without it.
+The three cards on **Home** need the `dbt:run:read` permission and is left out without it.
 
 ## What broke
 
