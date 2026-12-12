@@ -117,18 +117,20 @@ The screen never shows the code, only the sentence.
 
 | Code | Status | Where | The screen says |
 |---|---|---|---|
-| `plan_stale` | 409 | Start | The partitions changed since the preview, so this plan is out of date. Preview again to see the new plan. A **Back to preview** link goes back |
+| `plan_stale` | 409 | Start | Partitions changed since the preview. Preview again. A **Back to preview** link goes back |
+| `plan_token_used` | 409 | Start | This preview already started a backfill. Preview again to start another. **Back to preview** |
 | `plan_expired` | 409 | Start | The preview expired. Preview again. **Back to preview** |
 | `plan_mismatch` | 422 | Start | The settings changed after the preview. Preview again. **Back to preview** |
 | `plan_token_invalid` | 422 | Start | The preview is no longer valid. Preview again. **Back to preview** |
-| `max_parallel_invalid` | 422 | Preview, start | Max parallel must be a whole number of 1 or more. |
-| `nothing_to_build` | 422 | Start only | Nothing in this range needs to be built. Choose a wider range, or rebuild every day. |
+| `nothing_to_build` | 422 | Start only | Every day in this range is already built or blocked, so no backfill was made. |
 | `backfill_overlap` | 409 | Start | Another backfill of this pipeline already covers part of that range. (a paused backfill counts) |
 | `partition_invalid` | 422 | Preview | That day is outside the range this pipeline can run. |
 | `partition_invalid` | 422 | Partition grid | The first day is after the last day, so there are no partitions to show. |
 
 - `nothing_to_build` is only an answer to starting a backfill. A preview of a range where every day is skipped or blocked is `200` with **Nothing to run in this range.**
-- `max_parallel_exceeds_pool` (Max parallel is higher than the pool allows) is shown in words too.
+- `max_parallel_exceeds_pool` (Max parallel is higher than the pool allows) is shown in words too. A max parallel below 1 is not refused: the server counts it as 1.
+- `backfill_release_changed` (409, rerun only): the environment moved to another release since the plan. Nothing is reopened. It is only raised when the rerun would reopen at least one day. The screen shows the server's sentence.
+- `select_override_invalid` (422): the screen shows the server's sentence.
 - `range_too_large`: the server allows at most 366 days and the screen says **That range is too large.** (no number of days). The wizard stops this earlier: it says **A backfill covers at most 366 days.** and also refuses a **From** day before the pipeline's `start` (**This pipeline starts on DATE.**) and an end day after today, so the server answer is rarely seen.
 - A `403` shows the server's sentence when it has one; otherwise **You do not have permission for this.** An error the screen does not know says **Could not preview this range.** or **Could not start the backfill.**
 
