@@ -52,10 +52,10 @@ The project and environment stay as saved. To watch another project, create a ne
 
 | You see | Why | What to do |
 |---|---|---|
-| **Choose what this alert watches before saving.** (beside the condition) | The alert has no condition. | Pick a kind in **When**. |
-| **The server did not accept this condition.** and the server's reason (beside the condition) | A limit outside 10 to 1000, a scope the kind cannot use, or a name the project does not know. | Fix the field named in the reason. |
+| **Choose what this alert watches before saving.** or **Choose the project and the environment this alert watches.** (beside the condition) | The alert has no condition saved, or no project and environment are picked yet. | Pick a kind in **When**. An alert saved without a condition also shows **Project** and **Environment** pickers: choose both. |
+| **The server did not accept this condition. Check what it watches, where, and the limit (10 to 1000 percent), then try again.** (beside the condition) | A limit outside 10 to 1000, a scope the kind cannot use (the scope is at most 500 characters), or a name the project does not know. | Check the scope, the project and environment, and the limit, then save again. The message clears as soon as you edit a field. |
 | **This dbt project or environment is not in this workspace any more.** | The project or environment was deleted or belongs to another workspace. | Create the alert again from the Catalog or Health page. |
-| **You need the alert:manage, dbt:read and dbt:run:read permissions to save a dbt alert.** | You are missing one of the three. | Ask a workspace admin. |
+| **You cannot save a dbt alert here. It needs permission to manage alerts and to read this workspace's dbt projects and their runs. Ask a workspace admin.** | You are missing one of the three permissions. | Ask a workspace admin. |
 
 Saving can also succeed with a **warning**. The alert is saved and each warning shows as a notice. A warning appears only for a model, tag or pipeline, when the server cannot find it in the release pinned to the environment:
 
@@ -66,4 +66,4 @@ The alert starts to fire once that name exists in a release.
 
 ## Permissions
 
-Saving a dbt alert needs `alert:manage`, `dbt:read` and `dbt:run:read`. Without `alert:manage` or `dbt:read`, **Alert me** is not shown. Without `dbt:run:read` the button is shown, but saving is refused with the sentence above.
+Saving a dbt alert needs `alert:manage`, `dbt:read` and `dbt:run:read`. Without `alert:manage` or `dbt:read`, **Alert me** is not shown. Without `dbt:run:read` the button is shown, but saving is refused with the **You cannot save a dbt alert here** sentence above.
