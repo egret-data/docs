@@ -75,6 +75,8 @@ sets the limit to 100 rows and runs it straight away. Your other tabs are untouc
 
 ## Collapse the Explorer
 
+This applies to windows 768 px wide or more. Below that the Explorer opens from the **Data** button in the toolbar, as a sheet over the editor, and there is nothing to collapse.
+
 Press the collapse icon at the right of the **Explorer** header, or use **Hide explorer** in the **…** menu or the command palette, to give the editor the full width. A narrow strip with a **Show explorer** button stays at the left. Dragging the grey bar between the Explorer and the editor resizes the panel (between 12% and 40% of the width).
 
 ## What you can see

@@ -39,7 +39,7 @@ From left to right:
 | **⌘K** | Opens the [command palette](#the-command-palette). |
 | **…** (More actions) | **Explain query**, **Download CSV** (after a successful run), **Hide explorer** / **Show explorer**, **Command palette…**, **Keyboard shortcuts**. |
 
-When the window is narrow the toolbar wraps onto a second line instead of clipping.
+When the window is narrow the toolbar wraps onto a second line instead of clipping. Below 768 px (a phone) the Explorer is not a side panel: a **Data** button at the left of the toolbar opens it as a sheet from the left edge, and **Hide explorer** / **Show explorer** are not offered, in the **…** menu or in the command palette. Inserting a table or opening a preview closes the sheet.
 
 ![The More actions menu](/img/platform/sql-datasets/sqllab-more-menu.png)
 

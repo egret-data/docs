@@ -352,6 +352,8 @@ The commit and the push are two steps. If the push fails, the dialog says the ch
 
 ### A session that failed to start
 
+When the Studio cannot be opened at all, the screen is titled **The Studio could not be opened**, shows the reason, and moves keyboard focus to it so a screen reader announces it. **Try again** (or **Reopen session** after a TLS failure) appears only when trying again can help; it is left out for a permission, not-found, disabled or not-implemented answer.
+
 The failed screen shows the server's own message in a block of fixed-width text, so a clone error can be read in full, then **Try again**. With no message it says **No reason was reported.**
 
 ![A failed session with the server's message](/img/platform/dbt-studio/session-failed-detail-light.png)
