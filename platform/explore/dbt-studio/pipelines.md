@@ -27,7 +27,7 @@ Pausing a pipeline switches its schedule triggers off in one environment (see [S
 
 ## Runs
 
-**Runs** in the DBT section of the sidebar lists the runs of every project in the workspace: pipelines, jobs and backfills, newest queued first. It shows the last 24 hours until you pick another period. This is a different screen from the **Runs** tab of one project, described in [Runs](./runs), which lists the runs of a single job.
+**Runs** in the **Operate** group of the [Pipelines app](./pipelines-app) sidebar lists the runs of every project in the workspace: pipelines, jobs and backfills, newest queued first. It shows the last 24 hours until you pick another period. This is a different screen from the **Runs** tab of one project, described in [Runs](./runs), which lists the runs of a single job.
 
 :::warning Preview
 The list is real on the server: see [Runs across the workspace](./runs#runs-across-the-workspace) for its filters, progress line and limits. The screenshots below come from the Playwright mock with sample data.
@@ -101,7 +101,7 @@ Open, check and convert are real routes on the server. The model count of a sele
 
 ## The pipeline page
 
-Open **Explore → dbt Studio → Pipelines** and pick a pipeline. The page shows:
+Open **Pipelines → Operate → Pipelines** and pick a pipeline. The page shows:
 
 - the **Environment** menu, which picks the environment you are looking at, and the release it runs (**Release**, and the **Source** it was read from);
 - **Partitions, last 30 days**, a grid with one cell per day (a pipeline without a partition says "Not partitioned.");
@@ -132,7 +132,7 @@ Two defects found by the audit in egret-data/platform#1144 are being fixed in eg
 
 ## The Pipelines list
 
-**Pipelines** in the DBT section of the sidebar lists every pipeline of every project you can see, for one environment at a time (**Production** or **Staging**; with more than one project, also a **Project** filter). Each row shows its status (OK, Failing, Running, Paused, Not deployed, Invalid file), its triggers, the last run, the last 14 days as small cells, and the pool its file names (or —); pools are not turned on, so the name has no effect. A project that cannot list shows its own error line and the others still list.
+**Pipelines** in the **Operate** group of the sidebar lists every pipeline of every project you can see, for one environment at a time (**Production** or **Staging**; with more than one project, also a **Project** filter). Each row shows its status (OK, Failing, Running, Paused, Not deployed, Invalid file), its triggers, the last run, the last 14 days as small cells, and the pool its file names (or —); pools are not turned on, so the name has no effect. A project that cannot list shows its own error line and the others still list.
 
 ![Pipelines list](/img/platform/dbt-studio/pipelines-list-light.png)
 ![Pipelines list, dark](/img/platform/dbt-studio/pipelines-list-dark.png)
