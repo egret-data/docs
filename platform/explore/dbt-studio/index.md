@@ -12,7 +12,7 @@ dbt Studio is being built in phases. This page documents what is merged on `main
 
 ![dbt Studio with a project open: file explorer, editor and Results tab](/img/platform/dbt-studio/studio.png)
 
-dbt work has its own app: see [Pipelines app](./pipelines-app) for the menu and addresses.
+dbt work has its own app: see [Pipelines app](./dbt-studio/pipelines-app) for the menu and addresses.
 
 ## How it works
 
