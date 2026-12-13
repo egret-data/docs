@@ -7,7 +7,7 @@ sidebar_position: 17
 **Health** answers one question for a dbt environment: is the data fine today? It shows what broke, whether sources are fresh, which daily partitions ran, and which models are slowest. Open it from **dbt → Health** in the sidebar. Three of the same summary cards (Tests, Freshness and Build time) also sit on the dbt **Home** page, beside the pipeline cards.
 
 :::warning Preview: part on real data
-Summary, project health and failures answer from real runs: every run records each model, test and seed result, and the last 30 days of finished runs are imported once at start. **Freshness** of sources is real too: a job step `dbt source freshness` writes `sources.json` and the run stores the result per source. The **Partitions** grid is not on the server yet (an empty grid), and model freshness is not either, and **Rerun** is off until pipelines land. The screenshots below come from the built-in mock. A server where dbt is not switched on answers `503 dbt_not_configured`.
+Summary, project health and failures answer from real runs: every run records each model, test and seed result, and the last 30 days of finished runs are imported once at start. **Freshness** of sources is real too: a job step `dbt source freshness` writes `sources.json` and the run stores the result per source. The **Partitions** grid on this page is not filled by the server yet (it always comes back empty), and a model answers freshness *not configured*, because a rule is written for sources only. **Rerun** is real: it uses the pipeline run routes (see [Run now and rerun](./pipeline-run-now#rerun)). The screenshots below come from the built-in mock. A server where dbt is not switched on answers `503 dbt_not_configured`.
 :::
 
 ![The Health page in light theme, with summary cards, failures and freshness](/img/platform/dbt-studio/health-light.png)
@@ -85,7 +85,7 @@ Build time per model with a sparkline. Build time is what dbt measured. CPU and 
 - History is kept for `history_retention_days` (default 180, see [configuration keys](../../reference/configuration-keys.md)).
 - Build time is the time dbt measured; there is no cost figure.
 - A failing model keeps its **Failing since** across runs until it passes; a skipped model does not change it.
-- Model freshness, partitions and **Rerun** are not on the server yet.
+- Model freshness is not configured (a rule is written for sources only), and the **Partitions** grid on this page is always empty for now. **Rerun** works for a failed pipeline run; a job run, a CI run or a backfill's own run is not rerun there (`409 run_not_rerunnable`).
 
 ## Further reading
 
