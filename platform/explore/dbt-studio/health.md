@@ -76,7 +76,7 @@ A row says why a pipeline is failing when its latest run in the last 7 days fail
 - The short error, when the run recorded one. It is shown as plain text on one line; hover to read it in full.
 - **Open the run**, a link to that run.
 
-A pipeline with no cells and no failed run is listed as before. A run that failed and was followed by a good run shows no message.
+A pipeline with no cells and no failed run is listed as before. A run that failed and was followed by a good run shows no message. The same holds when a single partition failed but the latest run succeeded: Health shows no last-run message for that pipeline, and the failed partition is visible only in the partition grid.
 
 ![A pipeline whose latest run failed, in Partitions and runs](/img/platform/dbt-studio/health-partitions-failed.png)
 
