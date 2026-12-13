@@ -422,7 +422,7 @@ Two `503` answers mean the problem is on the server, not in your project ([egret
 | `dbt_not_configured` | "dbt Studio is not switched on for this server. An administrator needs to configure the part that runs dbt sessions." No button. | `dbt.launcher` (sessions) or `dbt.job_executor` (job runs) is `none`. Trying again changes nothing; an administrator must [configure it](#turn-on-dbt-studio). |
 | `session_tls_failed` | "Could not make a secure connection to the dbt session. Reopen the session; if it still fails, ask an administrator to check the secure connection between Egret and the dbt session." Button **Reopen session**. | Egret could not complete the [mTLS handshake](#encrypted-traffic-to-the-pods-mtls) with the session's pod: the pod's certificate is from another CA or has expired, or the pod does not serve TLS. The session goes to `failed` with an error that starts with `session_tls_failed:` and its pod is stopped. **Reopen session** starts a new pod with a fresh certificate. The message never contains certificate details. A pod that simply stopped answering is not this error (it is `session_not_ready`). |
 
-If **Reopen session** fails again, check that every Egret replica uses the same CA (`dbt.pod.tls`; with the chart, the Secret `egret-dbt-ca`), as in the [CA rotation steps](#encrypted-traffic-to-the-pods-mtls).
+If **Reopen session** fails again, check that every Egret replica uses the same CA (`dbt.pod.tls`; with the chart, the Secret `egret-dbt-ca`), as in the [CA rotation steps](#rotate-the-ca).
 
 ![The Studio could not be opened: the secure-connection message and the Reopen session button](/img/platform/dbt-studio/reopen-session.png)
 
