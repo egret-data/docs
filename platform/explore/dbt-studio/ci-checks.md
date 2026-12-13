@@ -76,7 +76,8 @@ models:
 ```
 
 - The check runs after **Tests**, only when the build changed at least one model and there is a baseline. Otherwise it shows **Skipped** and says why (data diff is off, no baseline, the build changed no model, an earlier check did not pass). **Errored** means it could not run (for example no engine).
-- Views, new models and models with no table in production are skipped. A model with no key still gets its row counts and its added and removed columns, but no key counts.
+- Views, new models and models with no table in production are skipped, because there is no table (a view) or no earlier version of it to compare. The screen says which: `skip_reason` is `view`, `new_model` or `no_baseline_table`.
+- When every column you can compare is masked for you (or a row filter hides them all), the values cannot be compared. The model is then **skipped for you** with `skip_reason` `masked`, never shown as unchanged or as 0 changed, and the totals (`compared`, `changed`, `skipped`) count it as skipped. A change that still shows without values (other row counts, an added or removed column, a key that came or went) stays `changed`. Someone with read access to the columns sees the real result. A model with no key still gets its row counts and its added and removed columns, but no key counts.
 - `filter` is one boolean SQL expression applied to both sides. It may use only columns of the model itself, literals, comparisons, `AND`/`OR`/`NOT`, `LIKE`, `BETWEEN`, `IS NULL`, `interval` arithmetic and a few scalar functions (`coalesce`, `lower`, `upper`, `abs`, `length`, `date_trunc`, `date_add`, `year`, `month`, `day`). A subquery, another table, a quoted name, `;` or a comment makes the model skipped with an error. The filter runs as the CI run-as account, which reads unmasked data, and the counts go to reviewers. So if the filter reads a column that a mask hides from you, you get no counts at all for that model.
 - The counts are stored once, per run. **Who sees what is decided when you read them**, by your own rights on the model's published table: a column that a mask hides from you answers `null` (the UI shows **masked**), and if the model's key is masked the key counts are hidden too. A model with a row filter for you shows its row counts and schema changes only. With no read on the table you get no counts at all.
 
@@ -102,7 +103,7 @@ Under the checks list, on the **Checks** tab, the **Data diff** section shows on
 - A column that a mask hides from you shows **masked** instead of a number.
 - A model with a row filter for you shows its row counts only, with a sentence saying why: key and column counts would reveal rows you cannot see. With no read on the table you get a sentence and no counts.
 
-A model that was not compared says why: it is new, it is a view, it has no table in production yet, the table is too large, the comparison took too long, or it failed. If the check could not run, the section shows the check's own message.
+A model that was not compared says why: it is new, it is a view, every column is masked for you, it has no table in production yet, the table is too large, the comparison took too long, or it failed. If the check could not run, the section shows the check's own message.
 
 When data diff is **off** (the default), the section is one line that says how to turn it on (`checks.data_diff.enabled: true` in `egret.yml`). By default it does not block a merge, unless an admin lists `data-diff` in `required_checks`.
 
