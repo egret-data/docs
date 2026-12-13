@@ -424,7 +424,9 @@ Two `503` answers mean the problem is on the server, not in your project ([egret
 
 If **Reopen session** fails again, check that every Egret replica uses the same CA (`dbt.pod.tls`; with the chart, the Secret `egret-dbt-ca`), as in the [CA rotation steps](#encrypted-traffic-to-the-pods-mtls).
 
-<!-- TODO(frontend): screenshot of the "Reopen session" screen, light and dark, to add here. -->
+![The Studio could not be opened: the secure-connection message and the Reopen session button](/img/platform/dbt-studio/reopen-session.png)
+
+![The Reopen session screen, dark](/img/platform/dbt-studio/reopen-session-dark.png)
 
 ### Preview and compile
 
