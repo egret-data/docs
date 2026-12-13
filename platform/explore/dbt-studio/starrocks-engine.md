@@ -47,6 +47,8 @@ Safe publish moves tables between schemas with `ALTER TABLE … RENAME`, which S
 - turning the switch on answers `422 wap_unsupported_engine`;
 - a deployment into an environment that already has the switch on, adopted or not, answers `422 wap_unsupported_engine` before anything is granted or renamed.
 
+A deployment that was opened **before** the engine changed to StarRocks does not answer 422: it moves to `failed` in the `granting` phase with `wap_unsupported_engine`, before any grant is requested.
+
 Turning the switch **off** is always allowed. See [Safe publish](./safe-publish.md).
 
 ## Known limits
