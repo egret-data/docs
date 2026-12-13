@@ -5453,7 +5453,7 @@ Operation id: `list_files`. Auth: Session cookie. Forbidden (403): Missing dbt:d
 
 List dbt project files
 
-Flat listing with git status flags; the client builds the tree. The first call of a session clones the repository, so it also reports `subdirectory_not_found` and `default_branch_not_found`.
+Flat listing with git status flags; the client builds the tree. The repository is cloned when the session becomes ready, so a missing subdirectory or branch fails the session at Start (`error` names them); a call that still reaches the first clone reports `subdirectory_not_found` and `default_branch_not_found`.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
