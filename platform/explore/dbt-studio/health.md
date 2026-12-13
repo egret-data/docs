@@ -4,7 +4,7 @@ sidebar_position: 17
 
 # Health (preview)
 
-**Health** answers one question for a dbt environment: is the data fine today? It shows what broke, whether sources are fresh, which daily partitions ran, and which models are slowest. Open it from **dbt → Health** in the sidebar. Three of the same summary cards (Tests, Freshness and Build time) also sit on the dbt **Home** page, beside the pipeline cards.
+**Health** answers one question for a dbt environment: is the data fine today? It shows what broke, whether sources are fresh, which daily partitions ran, and which models are slowest. Open it from **Operate → Health** in the Pipelines app. Three of the same summary cards (Tests, Freshness and Build time) also sit on the dbt **Home** page, beside the pipeline cards.
 
 :::warning Preview: part on real data
 Summary, project health and failures answer from real runs: every run records each model, test and seed result, and the last 30 days of finished runs are imported once at start. **Freshness** of sources is real too: a job step `dbt source freshness` writes `sources.json` and the run stores the result per source. The **Partitions** grid on this page is not filled by the server yet (it always comes back empty), and a model answers freshness *not configured*, because a rule is written for sources only. **Rerun** is real: it uses the pipeline run routes (see [Run now and rerun](./pipeline-run-now#rerun)). The screenshots below come from the built-in mock. A server where dbt is not switched on answers `503 dbt_not_configured`.

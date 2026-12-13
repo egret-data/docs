@@ -4,7 +4,7 @@ sidebar_position: 18
 
 # Catalog (preview)
 
-The **Catalog** lists every model, source, seed and snapshot of the release an environment runs, and how each one is doing: last build, tests, freshness and build time. Open it from **dbt → Catalog** in the sidebar. Click a name to open the node's page.
+The **Catalog** lists every model, source, seed and snapshot of the release an environment runs, and how each one is doing: last build, tests, freshness and build time. Open it from **Operate → Assets & catalog** in the Pipelines app. Click a name to open the node's page.
 
 :::warning Preview: runs on sample data
 The Catalog routes are real on the server (platform #1136). A server where dbt is not switched on answers `503 dbt_not_configured` instead. The screenshots below come from the built-in mock, not from a real project. The routes are written from the platform code and tests, not tried against a running stack.

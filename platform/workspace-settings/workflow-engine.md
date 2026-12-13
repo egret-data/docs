@@ -12,7 +12,7 @@ The Workflows area (flows, executions, namespaces, triggers) now lives under **A
 
 Go to **Manage → Workspace settings → Advanced → Workflow engine**. The page opens on **Flows**; every Workflows page keeps its tabs and works as before, now under this path.
 
-- The sidebar no longer has a **Workflows** group. **Pipelines** in the DBT section replaces it for scheduled dbt work.
+- The sidebar no longer has a **Workflows** group. **Pipelines** (the [Pipelines app](../explore/dbt-studio/pipelines-app)) replaces it for scheduled dbt work.
 - Old addresses (`/explore/<workspace>/workflows/...`) redirect to the same page under **Advanced → Workflow engine**, keeping the query and anchor, so saved links and bookmarks still work.
 - A banner at the top says *Pipelines are managed from Data processing. Flows owned by releases are read-only here.* and links to **Pipelines**.
 
