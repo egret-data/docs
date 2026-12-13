@@ -96,7 +96,7 @@ On a narrow screen the step form moves down, under the **Triggers and partition*
 Your edits are only on this page. Closing or reloading the tab asks you first; leaving through a link in Egret does not, so copy the YAML before you go. The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a change request as usual.
 
 :::note
-Open, check, convert and the model count of a selector (`selector-preview`, see [Selector preview](#selector-preview)) are real routes on the server. The screenshots are shot on a mock of the API, with the count working; the editor has not been tried against a running server.
+Open, check and convert are real routes on the server. The model count of a selector (`selector-preview`) is real too: it counts in a stored manifest and answers `409 manifest_unavailable` while the release has none, and then the count is missing but everything else in the editor keeps working. The screenshots are shot on a mock of the API, with the count working, and the editor has not been tried against a running server.
 :::
 
 ## The pipeline page
@@ -171,6 +171,7 @@ The permission for managing pools is `dbt:manage`. It is defined, but there is n
 - The editor cannot change triggers, partition or pool: they are shown only, and changed in **Code**.
 - Selector counts are not part of validate: it does not count (see `selector_matches` above). Use [`selector-preview`](#selector-preview) to count the models of a selector.
 - Pools are not turned on in this version.
+- Selectors are counted only in a stored manifest: until the release has one, the model count answers `409 manifest_unavailable`.
 - Steps that do not depend on each other run one at a time for now.
 - The Pipelines list and Home cards in the screenshots are shot on a mock of the API, not on a running stack. A pool shown in a row only comes from the pipeline's own file: pools are not turned on in this version.
 - Backfill of a production environment from two partitions up waits for approval, as a deployment does.

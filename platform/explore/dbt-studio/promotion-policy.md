@@ -7,7 +7,7 @@ sidebar_position: 7
 The promotion policy of an environment says how a release gets into it: by itself or after a person asks, how many approvals it needs, whether it waits, and when it must not change. It belongs to the environment and is read and written by `PATCH /projects/{id}/environments/{env}/promotion-policy` (needs `dbt:policy:manage`). See [Releases & Deployments](./releases-and-deployments) for how deployments use it.
 
 :::warning Draft: depends on platform PR #1048
-Until it is merged and deployed the route answers `501`. The form shown below comes with platform PR #1049.
+The route is real; a server older than that PR answers `501`. The form shown below comes with platform PR #1049.
 :::
 
 ## Settings

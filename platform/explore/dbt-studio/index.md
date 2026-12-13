@@ -544,7 +544,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 git_clone_failed` | The first clone failed. The message is one of: `git clone failed: authentication`, `git clone failed: repository not found or not accessible`, `git clone failed: the repository host could not be reached`, or plain `git clone failed`. The session becomes `failed` and its `error` reads `git_clone_failed: <message>`. Git's own output (host, user name) is not shown | Check the credential and the repository URL in the project, then start a new session |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `409 environment_has_jobs` | The environment still has jobs | Delete or move its jobs first |
-| `501 not_implemented` | The route itself is not built yet in this build. A server where dbt is simply not switched on answers `503 dbt_not_configured` instead | |
+| `501 not_implemented` | Only `GET /dbt/runs` and the four concurrency-pool routes answer it: they are not built yet. A server where dbt is simply not switched on answers `503 dbt_not_configured` instead | |
 | `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
 
 ## The Trino list-relations override
