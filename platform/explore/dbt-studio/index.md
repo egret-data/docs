@@ -383,7 +383,7 @@ The personal schema is not a boundary beyond your own grants: if you already hav
 | `provisioning` | Waiting for the personal-schema grant to take effect |
 | `ready` | You can edit and run |
 | `stopping` / `stopped` | Being stopped, or stopped (idle, project changed, or you stopped it). Open the project to start again |
-| `failed` | The start failed, or the project cannot be opened as configured (`default_branch_not_found`, `subdirectory_not_found`); the error is shown. Fix the cause and restart the session |
+| `failed` | The start failed, or the project cannot be opened as configured (`default_branch_not_found`, `subdirectory_not_found`), or the secure connection to the pod failed (`session_tls_failed`); the error is shown. Fix the cause and restart the session |
 
 The **idle reaper** stops a session after `dbt.idle_minutes` without activity. Files you saved stay in the working copy; unsaved editor buffers are kept in your browser's local storage.
 
@@ -412,6 +412,19 @@ When the Studio cannot be opened at all, the screen is titled **The Studio could
 The failed screen shows the server's own message in a block of fixed-width text, so a clone error can be read in full, then **Try again**. With no message it says **No reason was reported.**
 
 ![A failed session with the server's message](/img/platform/dbt-studio/session-failed-detail-light.png)
+
+### Errors that say the Studio cannot work
+
+Two `503` answers mean the problem is on the server, not in your project ([egret-data/platform#1122](https://github.com/egret-data/platform/issues/1122)):
+
+| Code | What you see | What it means |
+|---|---|---|
+| `dbt_not_configured` | "dbt Studio is not switched on for this server. An administrator needs to configure the part that runs dbt sessions." No button. | `dbt.launcher` (sessions) or `dbt.job_executor` (job runs) is `none`. Trying again changes nothing; an administrator must [configure it](#turn-on-dbt-studio). |
+| `session_tls_failed` | "Could not make a secure connection to the dbt session. Reopen the session; if it still fails, ask an administrator to check the secure connection between Egret and the dbt session." Button **Reopen session**. | Egret could not complete the [mTLS handshake](#encrypted-traffic-to-the-pods-mtls) with the session's pod: the pod's certificate is from another CA or has expired, or the pod does not serve TLS. The session goes to `failed` with an error that starts with `session_tls_failed:` and its pod is stopped. **Reopen session** starts a new pod with a fresh certificate. The message never contains certificate details. A pod that simply stopped answering is not this error (it is `session_not_ready`). |
+
+If **Reopen session** fails again, check that every Egret replica uses the same CA (`dbt.pod.tls`; with the chart, the Secret `egret-dbt-ca`), as in the [CA rotation steps](#encrypted-traffic-to-the-pods-mtls).
+
+<!-- TODO(frontend): screenshot of the "Reopen session" screen, light and dark, to add here. -->
 
 ### Preview and compile
 
