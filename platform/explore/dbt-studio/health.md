@@ -7,7 +7,7 @@ sidebar_position: 17
 **Health** answers one question for a dbt environment: is the data fine today? It shows what broke, whether sources are fresh, which daily partitions ran, and which models are slowest. Open it from **dbt → Health** in the sidebar. Three of the same summary cards (Tests, Freshness and Build time) also sit on the dbt **Home** page, beside the pipeline cards.
 
 :::warning Preview: part on real data
-Summary, project health and failures answer from real runs: every run records each model, test and seed result, and the last 30 days of finished runs are imported once at start. **Freshness** of sources is real too: a job step `dbt source freshness` writes `sources.json` and the run stores the result per source. The **Partitions** grid on this page is not filled by the server yet (it always comes back empty), and a model answers freshness *not configured*, because a rule is written for sources only. **Rerun** is real: it uses the pipeline run routes (see [Run now and rerun](./pipeline-run-now#rerun)). The screenshots below come from the built-in mock. A server where dbt is not switched on answers `503 dbt_not_configured`.
+Summary, project health and failures answer from real runs: every run records each model, test and seed result, and the last 30 days of finished runs are imported once at start. **Freshness** of sources is real too: a job step `dbt source freshness` writes `sources.json` and the run stores the result per source. The **Partitions** grid shows the last 7 days of each pipeline that has a partition scheme, and a model answers freshness *not configured*, because a rule is written for sources only. **Rerun** is real: it uses the pipeline run routes (see [Run now and rerun](./pipeline-run-now#rerun)). The screenshots below come from the built-in mock. A server where dbt is not switched on answers `503 dbt_not_configured`.
 :::
 
 ![The Health page in light theme, with summary cards, failures and freshness](/img/platform/dbt-studio/health-light.png)
@@ -18,7 +18,7 @@ At the top, pick the **Projects** project, the environment, and the day. The env
 
 ## Summary cards
 
-Four cards on the Health page: **Pipelines**, **Tests**, **Freshness** and **Build time**. On **Home** the **Pipelines** card is left out, because the pipeline cards already show it. Each links to the section of the page that explains it. They refresh every minute. A project with no release shows **No dbt project yet** or an **Open Deploy** link instead of numbers.
+Four cards on the Health page: **Pipelines**, **Tests**, **Freshness** and **Build time**. On **Home** the **Pipelines** card is left out, because the pipeline cards already show it. Each links to the section of the page that explains it. The **Pipelines** card counts the pipelines in the release an environment pins, and a pipeline is *failing* by one rule everywhere (see [What counts as failing](#what-counts-as-failing)). They refresh every minute. A project with no release shows **No dbt project yet** or an **Open Deploy** link instead of numbers.
 
 ![The dbt Home page: three pipeline cards, then the Tests, Freshness and Build time cards](/img/platform/dbt-studio/health-home-strip.png)
 
@@ -62,7 +62,13 @@ When a source turns late (warn or error), one `freshness_late` item lands in the
 
 ## Partitions and runs
 
-A 7-day grid per pipeline with daily partitions. If no pipeline has partitions in the environment, the section says so.
+A 7-day grid per pipeline with daily partitions, counted in the pipeline's own time zone. A pipeline without a partition scheme has a row with no cells. If no pipeline has partitions in the environment, the section says so.
+
+### What counts as failing
+
+A pipeline is **failing** in an environment when the latest finished run of that pipeline there ended in error or timed out, **or** when any partition of the last 7 days is *failed*. A later successful run ends the first reason; a pipeline without partitions is judged by its latest run alone. A cancelled run is neither.
+
+The **Pipelines** card (*failing of total*) and the health of each project in the Home list use this same rule, so they agree. A project row is *failing* when any model or test of the day failed, a scheduled job's latest run failed, or a pipeline is failing.
 
 ## Slowest models
 
@@ -85,7 +91,7 @@ Build time per model with a sparkline. Build time is what dbt measured. CPU and 
 - History is kept for `history_retention_days` (default 180, see [configuration keys](../../reference/configuration-keys.md)).
 - Build time is the time dbt measured; there is no cost figure.
 - A failing model keeps its **Failing since** across runs until it passes; a skipped model does not change it.
-- Model freshness is not configured (a rule is written for sources only), and the **Partitions** grid on this page is always empty for now. **Rerun** works for a failed pipeline run; a job run, a CI run or a backfill's own run is not rerun there (`409 run_not_rerunnable`).
+- Model freshness is not configured (a rule is written for sources only), and a pipeline with a partition scheme but no run yet shows only *missing* cells. **Rerun** works for a failed pipeline run; a job run, a CI run or a backfill's own run is not rerun there (`409 run_not_rerunnable`).
 
 ## Further reading
 
