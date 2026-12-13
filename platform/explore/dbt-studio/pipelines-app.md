@@ -26,7 +26,7 @@ The sidebar has three groups under **Home**:
 | **Operate** | **Pipelines**, **Runs**, **Health**, **Assets & catalog** |
 | **Setup** | **Connections**, **Settings** |
 
-Each group folds. **Connections** lists databases only for members who may read datasets or run queries (`dataset:read` or `query:run`); others see a Forbidden page. The screenshot of the Connections page was taken as a member with narrow rights, so its menu shows fewer items. **Changes** shows the number of open requests. In dark mode the menu is the same.
+Each group folds. **Connections** appears only for members who hold `dataset:read` or `query:run` in the workspace (any one is enough); for everyone else the item is left out of the menu, and opening its address shows a Forbidden page. The screenshot of the Connections page was taken as a member with narrow rights, so its menu shows fewer items. **Changes** shows the number of open requests. In dark mode the menu is the same.
 
 ![The same page in dark mode](/img/platform/dbt-studio/pipelines-menu-dark.png)
 
@@ -40,7 +40,7 @@ Concurrency pools stay under **Explore → Workspace settings** for now; they ar
 
 ## Connections
 
-**Setup → Connections** lists the databases a pipeline step can use: name, type, host and status. It is read-only. **Manage connections** opens **Workspace settings → Connections**, where you add, edit or test one; the button is disabled for anyone who is not a workspace admin. A member who may only run queries sees the name and type, without host or status. The list shows databases only; engines and where each connection is used are not shown yet.
+**Setup → Connections** lists the databases a pipeline step can use: name, type, host and status. It is read-only. **Manage connections** opens **Workspace settings → Connections**, where you add, edit or test one; the button is disabled for anyone who is not a workspace admin. You need `dataset:read` or `query:run` to see this page, the same permission the databases list asks for. A member who may only run queries or read datasets (not a workspace admin) sees the name and type, without host or status. When you switch to a workspace where you hold neither, you land on the pipelines list instead of an empty Connections page. The list shows databases only; engines and where each connection is used are not shown yet.
 
 ![Connections in the Pipelines app](/img/platform/dbt-studio/pipelines-connections.png)
 
