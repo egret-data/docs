@@ -32,6 +32,10 @@ The **Merge gate** bar sits on the Overview tab of the change request. Unmet req
 
 ![The merge gate with unmet requirements](/img/platform/dbt-studio/merge-gate-unmet.png)
 
+When one or more checks have not run on the head commit, or ran on an older one, the bar has a single **Re-run checks** button next to **Merge**, the same action as on the Checks tab, however many rules it would fix. It needs `dbt:ci:run` and is not shown without it. On a project without a CI environment the click shows an explanation with a button to the CI settings (see [CI checks](./ci-checks#ci-settings)).
+
+![The merge gate with one Re-run checks button for two unmet checks](/img/platform/dbt-studio/merge-gate-rerun.png)
+
 ## Classification
 
 A change is **minor** or **model-extending**. Egret compares the head manifest with the baseline release: a public model added or removed, a grain or contract changed, or a source added makes it model-extending. When the plan has not run (no CI run yet, or `parse` has not finished), the class is **unknown** and is treated as model-extending: a change nobody could classify gets the stricter rule, two approvals by default, until the plan is ready or a person raises the class. This is on purpose, not a default that was forgotten. The `approvals` line says so ("The change is not classified yet … so the rule for model-extending changes applies"), so a change request with no plan is not left asking for two approvals without a reason.
