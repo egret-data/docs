@@ -20,7 +20,7 @@ When a change request is opened and on every new commit, Egret runs five checks 
 | **Slim build** | `dbt build --select state:modified+ --defer`, into the CI schema. Models that did not change are read from the published schema. | Yes |
 | **Tests** | The test results of the same build. | Yes |
 
-The baseline is the release active in the CI settings' defer environment (by default production). With no release there, **Slim build** is skipped, with the reason shown, unless the settings ask for a full build.
+The baseline is the release active in the CI settings' defer environment (by default production). Its manifest is compiled for that environment's catalog and schema, so the models **Slim build** does not rebuild are read from the tables the release really built. (Earlier versions compiled it for the CI schema of the first request, and a build that read an unchanged model failed with `Schema 'ci_…_0' does not exist`; such a kept manifest is detected and compiled again.) With no release there, **Slim build** is skipped, with the reason shown, unless the settings ask for a full build.
 
 A check is queued, running, passed, failed, skipped, errored or cancelled. **Failed** means dbt or a test is red; **errored** means CI could not run (pod, git, grant). Open a check to read its log.
 
@@ -162,7 +162,7 @@ Other places where CI used to give only a bare sentence now carry a code too:
 
 Refs: egret-data/platform#1147 (F-04).
 
-A build that starts and fails shows only `dbt exited with status 1` today; the build log is not shown on this screen (tracked in egret-data/platform#1147).
+A build that starts and fails names what failed: the check's summary is the first failed node and the first line of why, read from dbt's own output, for example `Failure in model stg_orders (models/stg_orders.sql): TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 3:5: Column 'no_such_col' cannot be resolved")`. dbt prints the same node twice (`Failure in model …`, then `Database Error in model …`); the second heading is skipped and the line under it is the reason. A failed test reads like `Failure in test unique_customers_id (models/schema.yml): Got 2 results, configured to fail if != 0`. The text is plain: colour codes and the time of day that dbt prints before each line are removed. It is cut at 300 characters. This holds for every check that runs dbt (**Parse**, **Slim build**, **Tests**). When the output names no node (a compile error of the project), the summary is `dbt exited with status <n>` followed by the first line of dbt's output that says `Error`. The full build log is not shown on this screen (tracked in egret-data/platform#1147).
 
 ### Audit events
 
