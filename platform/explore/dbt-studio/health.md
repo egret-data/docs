@@ -66,9 +66,11 @@ A 7-day grid per pipeline with daily partitions, counted in the pipeline's own t
 
 ### What counts as failing
 
-A pipeline is **failing** in an environment when the latest finished run of that pipeline there ended in error or timed out, **or** when any partition of the last 7 days is *failed*. A later successful run ends the first reason; a pipeline without partitions is judged by its latest run alone. A cancelled run is neither.
+A pipeline is **failing** in an environment when the latest finished run of that pipeline there ended in error or timed out **within the last 7 days**, **or** when any partition of the last 7 days is *failed*. A later successful run ends the first reason, and a failed run older than 7 that nothing re-ran no longer counts. A pipeline without partitions is judged by its latest run alone. A cancelled run is neither.
 
-The **Pipelines** card (*failing of total*) and the health of each project in the Home list use this same rule, so they agree. A project row is *failing* when any model or test of the day failed, a scheduled job's latest run failed, or a pipeline is failing.
+The **Pipelines** card (*failing of total*) and the health of each project in the Home list use this same rule, so they agree. A project row is *failing* when a model, seed or snapshot of the day failed to build, when the latest finished run of an enabled job (any age) failed, or when a pipeline is failing. It is *degraded* when only tests failed or warned, and *ok* otherwise.
+
+A partition row with no cells (a pipeline without a partition scheme) does not say why it is failing; look at its latest run in **Runs**.
 
 ## Slowest models
 
