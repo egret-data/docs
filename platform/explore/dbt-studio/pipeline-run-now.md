@@ -45,10 +45,10 @@ A rerun repeats the same environment, day and inputs. A full refresh is not inhe
 | `partition_invalid` | 422 | Run now | That day is outside the range this pipeline can run. Shown under **Day to run**, the popover stays open |
 | `partition_invalid` | 422 | Rerun | The message the server sent; the screen has no sentence of its own for it here, so an empty message gives **Could not rerun.** |
 | `kind_not_supported` | 400 | Run now, rerun | This kind of run cannot be rerun from here. |
-| `dbt_not_configured` | 503 | Run now, rerun | This server has no dbt executor set up, so this cannot run. Ask a workspace admin to configure it. |
+| `dbt_not_configured` | 503 | Run now, rerun | dbt Studio is not switched on for this server. An administrator needs to configure the part that runs dbt sessions. |
 
 :::note `dbt_not_configured` needs #1116
-A server with no executor answers `503 dbt_not_configured`; servers before platform #1116 answer `501 not_implemented`. For the `501` the screen says **This is not available on the server yet.**
+A server with no executor answers `503 dbt_not_configured`; servers before platform #1116 answer `501 not_implemented`. For the `501` Run now says **This is not available on the server yet.** and Rerun says **This part of dbt Studio is not available on this server yet.**
 :::
 
 Other answers shown as sentences: `partition_running` (That day is already running.), `pipeline_overlap_skipped` (A run is already in progress.), `confirmation_required` (Type the pipeline name to confirm.), `pipeline_not_deployed` and `invalid_vars`. A code the screen does not know gives a general sentence, never the code.
