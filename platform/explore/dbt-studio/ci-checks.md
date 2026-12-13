@@ -153,7 +153,28 @@ Egret posts a commit status per check, `egret/ci/<check>` (for example `egret/ci
 
 ## CI settings
 
-The CI environment, the defer environment, what to do without a baseline (default `skip`), build variables, the number of concurrent runs per project (default 2, 1 to 10) and the idle days (default `dbt.ci_stale_days`, 14) are the project's CI settings. A project has **no CI environment** until someone chooses one (`environment_id` is `null`). Until then CI does not run: a new commit starts nothing, and **Re-run checks** answers `409 ci_not_configured`. An empty defer environment means the project's production environment. Changing them needs `dbt:policy:manage`. There is **no screen for them yet** (tracked in egret-data/platform#1146): read and change them with `GET` and `PUT /api/ws/{workspace}/dbt/projects/{id}/ci-settings`. Until the screen exists, the toast that says "choose one in the CI settings" has nothing to open. Incremental models in an empty CI schema run as a first build, which can be slow for large tables: pass a variable that limits the data.
+Open the project, then the **CI** tab (visible with `dbt:cr:read`). The tab holds the project's CI settings:
+
+| Setting | Meaning |
+| --- | --- |
+| **CI environment** | The environment CI runs in: its engine, catalog and run-as principal decide what the checks can reach. It must belong to the project and have a run-as principal. |
+| **Defer environment** | The environment whose active release supplies the models that did not change. Leave it on **Production (default)** unless you have a reason. |
+| **When the defer environment has no release** | `skip` (default): skip the Slim build and say why. `full`: build everything, which can be slow and costly on a large project. |
+| **Build variables** | Passed to dbt as `--vars` on every CI run. Incremental models in an empty CI schema run as a first build, which can be slow for large tables: pass a variable that limits the data. |
+| **Concurrent runs** | CI runs at the same time per project, 1 to 10 (default 2). Others wait in the queue. |
+| **Idle days** | A change request idle this long loses its CI schema, 1 to 365 (default `dbt.ci_stale_days`, 14). |
+
+![The CI tab of a project, light](/img/platform/dbt-studio/ci-settings-light.png)
+![The CI tab of a project, dark](/img/platform/dbt-studio/ci-settings-dark.png)
+![The CI tab of a project, narrow screen](/img/platform/dbt-studio/ci-settings-narrow.png)
+
+A new project has **no CI environment** until someone chooses one. The tab says so. Until then CI does not run: a new commit starts nothing, and **Re-run checks** answers `409 ci_not_configured`. The Checks tab and the merge status of the change request then explain it and show an **Open CI settings** button that goes straight to the CI tab.
+
+![Re-run checks on a project without a CI environment](/img/platform/dbt-studio/ci-not-configured.png)
+
+Changing the settings needs `dbt:policy:manage`. With `dbt:cr:read` alone you see the saved values, the controls are disabled and the tab says which permission is missing. The button reads **View CI settings** and the notice names who to ask. Saving keeps what you typed if the server refuses it (for example an environment of another project) and shows the reason under the form.
+
+The same settings are available from the API: `GET` and `PUT /api/ws/{workspace}/dbt/projects/{id}/ci-settings`. `PUT` takes every field.
 
 ## Permissions
 
