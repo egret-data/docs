@@ -89,7 +89,7 @@ The flow stepper at the top of the Pipelines pages has a **Design** step when de
 
 ## The stage chip
 
-The **Pipelines** list (the Pipelines home, `/pipelines/{workspace}`) has a **Stage** column. It shows where the pipeline is in its life: **Designed** (stage `designing`), **In review**, **Deployed** or **Failing**. A pipeline with no stage shows `—`. When the pipeline has a design, the chip links to it.
+The **Pipelines** list (the Pipelines home, `/pipelines/{workspace}`) has a **Stage** column. It shows where the pipeline is in its life: **In design** (stage `designing`), **In review**, **Deployed** or **Failing**. A pipeline with no stage shows `—`. When the pipeline has a design, the chip links to it.
 
 ![The Stage column on the Pipelines list](/img/platform/dbt-studio/pipelines-stage.png)
 
