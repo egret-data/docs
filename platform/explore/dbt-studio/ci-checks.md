@@ -91,7 +91,7 @@ models:
 | `404 data_diff_not_found` | No run on this head has the check. |
 | `409 data_diff_running` | The check is still queued or running. |
 
-The [plan](./plan) carries `data_diff_summary` (`ci_run_id`, `status`, `compared`, `changed`, `skipped`) once the check has passed or errored.
+The [plan](./plan) carries `data_diff_summary` (`ci_run_id`, `status`, `compared`, `changed`, `skipped`) once the check has passed or errored. The totals in `data_diff_summary` and the `data-diff` line of a CI run (for example `0 compared, 0 changed, 1 skipped`) are counted for you after masks, so they always match the Data diff detail you see.
 
 ### Reading the result
 
