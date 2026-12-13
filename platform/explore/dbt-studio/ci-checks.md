@@ -105,6 +105,10 @@ Under the checks list, on the **Checks** tab, the **Data diff** section shows on
 
 A model that was not compared says why: it is new, it is a view, every column is masked for you, it has no table in production yet, the table is too large, the comparison took too long, or it failed. If the check could not run, the section shows the check's own message.
 
+For a model skipped because its values are masked, the screen says "Values are masked for you, so they can't be compared."
+
+![A data diff model skipped because every value is masked for the viewer](/img/platform/dbt-studio/data-diff-masked.png)
+
 When data diff is **off** (the default), the section is one line that says how to turn it on (`checks.data_diff.enabled: true` in `egret.yml`). By default it does not block a merge, unless an admin lists `data-diff` in `required_checks`.
 
 ![The Data diff section when it is off](/img/platform/dbt-studio/cr-data-diff-off.png)
