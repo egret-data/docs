@@ -90,7 +90,8 @@ On [Health](./health), a failing model, the model behind a failing test and a la
 
 ## Limits and known issues
 
-- Preview: the server routes are not implemented yet; the screens have only been exercised against the mock.
+- Preview: list, node, history, tests, lineage and source freshness answer from real runs. A model, seed or snapshot answers freshness *not configured*, because a rule is written for sources only. The screenshots come from the built-in mock.
+- A release whose manifest is not stored answers **manifest unavailable** (409). A node that is not in the selected release but has run history in the environment still opens, with its history readable; with no manifest and no history it is 404 `node_not_found`.
 - **Open in Studio** opens the project, not the node's file.
 - A test has no page of its own; it shows in the **Tests** tab of the model it guards.
 
