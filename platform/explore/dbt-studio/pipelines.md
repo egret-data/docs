@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
-Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list still answers `501 not_implemented`. Concurrency pools are not turned on in this version (see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screen below is shown on a mock for that reason; the screenshots are not from a live stack. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
+Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are not turned on in this version (the pools routes answer `501 not_implemented`; see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
 :::
 
 ## Permissions
@@ -30,7 +30,7 @@ Pausing a pipeline switches its schedule triggers off in one environment (see [S
 **Runs** in the DBT section of the sidebar lists the runs of every project in the workspace: pipelines, jobs and backfills, newest queued first. It shows the last 24 hours until you pick another period. This is a different screen from the **Runs** tab of one project, described in [Runs](./runs), which lists the runs of a single job.
 
 :::warning Preview
-The route behind this list still answers `501 not_implemented` after its `dbt:run:read` check, so on a real server the screen says "Runs are not available on this server yet." and shows no rows. The screenshots below come from the Playwright mock with sample data.
+The list is real on the server: see [Runs across the workspace](./runs#runs-across-the-workspace) for its filters, progress line and limits. The screenshots below come from the Playwright mock with sample data.
 :::
 
 ![Runs list, light](/img/platform/dbt-studio/runs-list-light.png)
@@ -52,7 +52,7 @@ At 390 px, the width of a phone, the filters stack in one column and the table s
 
 ## A pipeline run
 
-Click a pipeline run in **Runs** to open it. A job run opens the same page without the pipeline parts. **Back to runs** returns to the list with the filters you had, and **Runs** stays lit in the sidebar. The run page reads the project's run routes, which are real; the screenshots below still come from the Playwright mock with sample data, and the workspace **Runs** list that leads here still answers `501` (see above).
+Click a pipeline run in **Runs** to open it. A job run opens the same page without the pipeline parts. **Back to runs** returns to the list with the filters you had, and **Runs** stays lit in the sidebar. The run page reads the project's run routes, which are real; the screenshots below still come from the Playwright mock with sample data. The workspace **Runs** list that leads here is real too.
 
 ![A failed pipeline run, light](/img/platform/dbt-studio/run-detail-failed-light.png)
 ![A failed pipeline run, dark](/img/platform/dbt-studio/run-detail-failed-dark.png)

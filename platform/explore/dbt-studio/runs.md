@@ -26,6 +26,35 @@ On the **Jobs** tab, **Run history of …** on a job's row opens this tab alread
 
 Filter by **Job**, **Environment** and **Status**; the server applies the filters. The **Job** filter needs `dbt:job:read` and the **Environment** filter needs `dbt:environment:read`; without that permission the filter is not shown. **Load more** fetches the next page. While a run is queued or running, the list refreshes every 2 seconds.
 
+## Runs across the workspace
+
+:::warning Preview: part of the screenshots is a mock
+`GET /api/ws/{workspace}/dbt/runs` is real on the server (platform #1128). The screenshots come from the Playwright mock with sample data that follows the same contract, not from a live stack.
+:::
+
+**Runs** in the sidebar lists the runs of every project of the workspace in one table, newest first: pipeline runs, job runs and backfills, and, if you ask for them, CI runs. It needs `dbt:run:read`.
+
+![Runs across the workspace, light](/img/platform/dbt-studio/workspace-runs-light.png)
+![Runs across the workspace, dark](/img/platform/dbt-studio/workspace-runs-dark.png)
+
+Each row has the **Status**, the run (a failed run shows the first failing model and a short error under its name), **Env**, **Partition**, **Release**, **Triggered by** (who started it: **Manual · name**, **Schedule**, **API**, **Webhook**, **Backfill**, or **Asset sales.daily_revenue** with the name of the asset that published, when an asset started it), when it started and how long it took. A backfill is one row with its day range and `4 of 7 partitions · 1 failed`; open it to see its partitions.
+
+![A backfill opened, light](/img/platform/dbt-studio/workspace-runs-backfill-light.png)
+![A backfill opened, dark](/img/platform/dbt-studio/workspace-runs-backfill-dark.png)
+
+- **Filters.** **Pipeline**, **Project**, **Environment** (once a project is chosen), **Status**, **Triggered by** (**Manual**, **Schedule**, **Asset**, **Backfill**, **API**, **Webhook**) and **Period** (the last 24 hours by default, 7 days, 30 days or all time). The filters are in the page address, so a link keeps them. **Load more** fetches the next page; while a run is queued or running the list refreshes every 15 seconds.
+- **Status.** **Queued**, **Running**, **Failed**, **Succeeded**, **Cancelled** and **Timed out**. There is no *waiting* status: a run that waits for a pool or an asset is **Queued**, and asking the server for `status=waiting` is `400`. A CI run is shown with the status of its check (passed is **Succeeded**, failed or errored is **Failed**, superseded is **Cancelled**).
+- **Progress of a running run.** A running row shows a line under its name, for example `build_marts, 4 of 14 models`: the step it is in and how many models have finished. The server counts finished models from the log of the step, and it does not know the total before the step has said it, so a run can show `dbt run, 3 models` with no "of N". The line is shown only while the run is **Running**.
+- **Model.** The **Model** box shows the runs that built a model with that exact name (`fct_revenue`, not a `unique_id`). It finds a run that built the model, not only one that failed on it; for a backfill, a model built by any of its partition runs counts. CI runs are left out while a model is set. Press Enter or leave the box to apply it; **Clear filters** empties it.
+- **Why a queued run waits.** The server does not say whether a queued run waits for a pool or an asset, so a waiting run is simply **Queued** and has no reason under its name. `status=waiting` is refused with `400`.
+
+![Runs filtered by a model](/img/platform/dbt-studio/workspace-runs-model.png)
+
+- **CI.** CI runs are left out unless you switch on **Include CI**, which needs `dbt:cr:read`. While it is off, the page counts the CI runs the other filters would show (**1 hidden**). Without `dbt:cr:read` the switch is not shown. If a link asks for CI anyway (`?ci=1`), the server reports the CI source as `forbidden` and returns no CI row, and the page says **CI runs are not shown: you need the dbt:cr:read permission to see them.** The rest of the list is not refused.
+- **Paging.** A page holds up to 25 runs (the server allows 1 to 100). **Load more** asks for the next page with the cursor the server returned; there is no next page when the server returns no cursor, and a page is never empty while more runs remain.
+- **Sources.** The answer lists its sources (pipelines, jobs, backfills, and CI when it is asked for or left out) with a status. A source marked `forbidden` is CI without `dbt:cr:read`. The page also has a notice for a source marked `error`, with the rows of the others, but this server does not send that status yet: a database error fails the whole request.
+- **Access lists.** Reading is not narrowed by an environment's access list, as for the backfill list; the access list only limits who can request or approve.
+
 ## Start a run
 
 On the **Jobs** tab press the play button on a row (**Run now**). It needs `dbt:job:run`; `dbt:job:manage` alone does not show it. The run starts with the job's own steps and git ref. If the job is set to skip overlapping runs and one is still going, the new run is not started and the message says so.
