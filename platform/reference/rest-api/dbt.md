@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 151 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 152 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -134,6 +134,7 @@ This page lists 151 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/session` | `get_session` | Get dbt session |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/session` | `start_session` | Start or resume dbt session |
 | DELETE | `/api/ws/{workspace}/dbt/projects/{id}/session` | `stop_session` | Stop dbt session |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/session/build-upstream` | `build_upstream` | Build the upstream models a preview needs |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/session/compile` | `compile` | Compile a model or SQL |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/session/defer` | `session_defer` | Defer the session to an environment |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/session/file` | `read_file` | Read dbt project file |
@@ -5181,6 +5182,52 @@ Stops the pod; the working copy volume stays. Restart is stop then start.
 | 500 | Internal error |
 | 503 | `dbt_not_configured`: dbt Studio is not enabled on this server (`dbt.launcher = none`) |
 
+## POST `/api/ws/{workspace}/dbt/projects/{id}/session/build-upstream`
+
+Operation id: `build_upstream`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:develop, or the dbt module is disabled for this workspace.
+
+Build the upstream models a preview needs
+
+Starts `dbt build --select +a +b` in the caller's personal schema for the models a preview listed in `upstream_not_built` (`details.missing`). Each name is checked; the answer is the invocation, to follow like any other (`GET …/session/invocations/\{inv\}`). When it succeeds, preview again.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtBuildUpstreamRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `models` | string[] | yes | Names of models, seeds or snapshots, 1 to 50. Each is built with everything above it. |
+
+**Response 202 (application/json)**: `DbtInvocationDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `kind` | DbtInvocationKind | yes |  |
+| `argv` | string[] | yes | The dbt argv that ran, for display. |
+| `git_sha` | string, nullable | no |  |
+| `status` | DbtInvocationStatus | yes |  |
+| `started_at` | string (date-time) | yes |  |
+| `finished_at` | string (date-time), nullable | no |  |
+| `summary` | DbtInvocationSummaryDto | no |  |
+| `error` | string, nullable | no | Why the run ended in `error`, one line without paths or tracebacks (for example `stopped: the engine token expired`). `null` while running and on success or cancel. |
+| `deferred_to` | string (uuid), nullable | no | The environment this command deferred to; `null` when it did not defer. |
+
+| Status | Meaning |
+|---|---|
+| 202 | OK |
+| 400 | Invalid request: no models, more than 50, or a name that is not a model name |
+| 401 | Not authenticated |
+| 403 | Missing dbt:develop, or the dbt module is disabled for this workspace |
+| 404 | Project or session not found |
+| 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned. `session_busy`: another command is running |
+| 500 | Internal error |
+| 503 | `dbt_not_configured`: dbt Studio is not enabled on this server (`dbt.launcher = none`) |
+
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/compile`
 
 Operation id: `compile`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:develop, or the dbt module is disabled for this workspace.
@@ -6169,7 +6216,7 @@ Compiles and runs the SQL with the caller's engine identity. Upstream models mus
 | 401 | Not authenticated |
 | 403 | Missing dbt:develop, or the dbt module is disabled for this workspace |
 | 404 | Project, session or path not found |
-| 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
+| 409 | `upstream_not_built`: the engine reports a relation or schema that does not exist, and `details.missing` lists the upstream models to build (`details.build_select` is the selector; `POST …/session/build-upstream` builds them).... |
 | 500 | Internal error |
 | 503 | `dbt_not_configured`: dbt Studio is not enabled on this server (`dbt.launcher = none`) |
 

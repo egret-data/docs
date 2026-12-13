@@ -134,12 +134,33 @@ A mask or row filter cannot target a CI schema (`ci_*`, wildcards included): sav
 
 Rules saved **before** this refusal existed can still point at a CI schema or a write-audit-publish schema (`<schema>__r<n>`). They do nothing useful, because those schemas are denied to everyone. To find them, an admin with `policy:read` calls `GET /api/control-plane/perm/rules/reserved-schemas`. It lists each such rule with its catalog, schema, table, column and the reason (`ci_schema` or `wap_schema`). Delete each one with the normal rule delete; nothing is removed automatically. Every scan is recorded in the governance audit feed as `perm_rule:scan_reserved`.
 
-### When the fence cannot be put in place
+### When CI cannot run: error codes
 
-Before the build starts, CI fences its schema (the deny and the run-as grant above) and waits until the engine holds the policy. The build does not start if this fails, and the **Slim build** check says **Could not run** with the reason:
+When CI cannot run, the check (and the run's error) starts with a **code**, then what happened and a fix: `<code>: <what happened>. Fix: <what to do>`. The code is stable; the text after it is written for people.
 
-- `the CI schema could not be fenced: catalog <name> is not attached to the engine`: the engine that CI uses does not have the project's catalog attached. An administrator attaches the catalog to that engine and re-runs the checks.
-- `grant_not_effective … waiting on <no plugin has polled> of service <n>`: the policy was written but no Ranger plugin of that service has fetched it yet. CI needs an engine whose access service uses the Ranger mechanism, with its plugin running and polling. Check that the plugin is running and can reach Egret, then re-run the checks.
+Before the build starts, CI fences its schema (the deny and the run-as grant above) and waits until the engine holds the policy. If that fails the build does not start, the **Slim build** check says **Could not run**, and the text starts with one of these codes:
+
+| Code | Cause | Fix |
+| --- | --- | --- |
+| `ci_catalog_not_attached` | The CI environment's target catalog (on the demo stack, `memory`) is not attached to the engine CI uses | Attach the catalog to that engine, or set the CI environment's target catalog to one that is attached; then **Rerun CI** |
+| `ci_run_as_missing` | The CI environment's service account does not exist on the engine | Open the CI environment and save it again so Egret provisions the account; then rerun |
+| `ci_engine_not_fenceable` | The engine cannot enforce a deny on the CI schema: its access control is not Ranger, it has no access-control profile, it is an external engine, or the catalog is shared with an engine that is not Ranger | Run CI on a Ranger-enforced engine, or detach the catalog from engines that are not |
+| `ci_engine_wrong_workspace` | The engine belongs to another workspace | Point the project at a database of this workspace |
+| `grant_not_effective` | The policy was written but the engine has not loaded it in time (no Ranger plugin of the service has polled) | Check that the Ranger plugin is running and can reach Egret; then rerun |
+| `ci_schema_not_fenced` | Any other failure of the fence, with the reason in brackets | Rerun; if it repeats, ask an administrator to check the engine's access-control service and the Egret logs |
+
+Other places where CI used to give only a bare sentence now carry a code too:
+
+| Code | Where | Fix |
+| --- | --- | --- |
+| `ci_environment_missing` | The project has no environment to run CI in | Create an environment and pick it as the CI environment in the project's CI settings |
+| `ci_session_start_failed` | The CI session could not be started | Check that the dbt Studio launcher is running and has capacity; then rerun |
+| `ci_baseline_unavailable` | The baseline release's state could not be put into the CI session | Check that the defer environment still has its release; then rerun |
+| `ci_timed_out` | The run, or a step, did not finish within the CI limit of **30 minutes** | Split the change or narrow what it rebuilds; then rerun |
+| `ci_engine_unreadable` | The **Data diff** check has no engine to read from | Turn the data diff off (`checks.data_diff.enabled: false` in `egret.yml`) and ask an administrator to check that the server can query the engine |
+| `ci_manifest_unreadable` | The head or baseline manifest could not be parsed (**Data diff**) | Rerun; if it repeats, redeploy the baseline |
+
+Refs: egret-data/platform#1147 (F-04).
 
 A build that starts and fails shows only `dbt exited with status 1` today; the build log is not shown on this screen (tracked in egret-data/platform#1147).
 
