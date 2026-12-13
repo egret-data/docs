@@ -128,9 +128,9 @@ A backfill has one status:
 | `partially_failed` | Some days succeeded and some failed |
 | `failed` | Days failed and none succeeded |
 | `cancelled` | Cancelled; also the status when every day was cancelled because the environment moved to another release |
-| `rejected` | Refused by an approver; `approval.rejected_by` says who |
+| `rejected` | Refused by an approver; `approval.rejected_by` says who, `approval.reject_reason` why and `approval.rejected_at` when |
 
-`awaiting_approval`, `paused`, `cancelled` and `rejected` are decisions that are stored. The others are worked out from the days. `approval` holds `required`, `needed` and `approved`.
+`awaiting_approval`, `paused`, `cancelled` and `rejected` are decisions that are stored. The others are worked out from the days. `approval` holds `required`, `needed` and `approved`; on a rejected backfill it also holds `rejected_by`, `reject_reason` and `rejected_at` (`null` before that).
 
 A day (`partitions[]`) has one status, with `run_id`, `started_at`, `finished_at`, `duration_s` and a short `error_short`:
 

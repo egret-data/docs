@@ -89,7 +89,7 @@ A **Paused** backfill counts as active: it still blocks another backfill over th
 A backfill that waits for an approval shows **Approve** and **Reject**, and a note with how many approvals it needs and how many it has. No day runs until then.
 
 - **Approve** needs `dbt:deploy`. Once the approvals needed are in, the backfill starts.
-- **Reject** asks for a **Reason** of 1 to 1000 characters, counted after leading and trailing spaces are removed; **Reject backfill** stays off until there is one. The reason is stored with the decision. A rejected backfill runs nothing and shows **Rejected by NAME.**
+- **Reject** asks for a **Reason** of 1 to 1000 characters, counted after leading and trailing spaces are removed; **Reject backfill** stays off until there is one. The reason is stored with the decision. A rejected backfill runs nothing and shows **Rejected by NAME** with how long ago and **Reason:** followed by the text that was typed (`rejected_by`, `reject_reason`, `rejected_at` in the API). In the Runs list it is labelled **Rejected**, not **Failed**.
 - Both buttons are off for the person who requested the backfill, because the server answers `403 self_approval` to either. The tooltip says so: **You requested this backfill, so someone else has to approve or reject it.** Without `dbt:deploy` the tooltip says **You need the dbt:deploy permission.**
 - A backfill that is no longer waiting answers `409 backfill_not_awaiting_approval`.
 
