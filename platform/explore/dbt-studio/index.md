@@ -286,7 +286,7 @@ Your working copy follows the project's **branch** the next time a session opens
 
   ![The default-branch-not-found screen](/img/platform/dbt-studio/session-default-branch-not-found.png)
 
-- If the project's **Subdirectory** is not in the repository on the checked-out branch, the session also goes to `failed`, with `422 subdirectory_not_found`. Users with `dbt:manage` get an **Open project settings** link; others are told to ask someone who has that permission.
+- If the project's **Subdirectory** is not in the repository on the checked-out branch, the session also goes to `failed`, with `422 subdirectory_not_found`. This happens the first time the session reads the repository (opening a file or the file tree), not when you press Start, because the working copy is cloned on first use. The session's error names the subdirectory and the branch it looked in, for example `(subdirectory 'models', branch 'main')`; fix the project and start the session again. Users with `dbt:manage` get an **Open project settings** link; others are told to ask someone who has that permission.
 - If the session server dies when it starts, or never starts listening, the session goes to `failed` and its error ends with the last lines of the server's stderr (at most 2 KB and 5 lines). Tokens and git credentials are replaced by `***`.
 
   ![The subdirectory-not-found screen](/img/platform/dbt-studio/session-subdirectory-not-found.png)
