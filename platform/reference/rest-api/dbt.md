@@ -194,7 +194,6 @@ Projects of the workspace, newest first.
 | 401 | Not authenticated |
 | 403 | Missing dbt:read, or the dbt module is disabled for this workspace |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects`
 
@@ -248,7 +247,6 @@ A project with this name exists.
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}`
 
@@ -286,7 +284,6 @@ Get dbt project
 | 403 | Missing dbt:read, or the dbt module is disabled for this workspace |
 | 404 | Project, session or path not found |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## PATCH `/api/ws/{workspace}/dbt/projects/{id}`
 
@@ -341,7 +338,6 @@ Update dbt project
 | 409 | A project with this name already exists |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## DELETE `/api/ws/{workspace}/dbt/projects/{id}`
 
@@ -364,7 +360,6 @@ Sessions of the project are stopped first; working copies are removed.
 | 403 | Missing dbt:manage, or the dbt module is disabled for this workspace |
 | 404 | Project, session or path not found |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/environments`
 
@@ -1189,7 +1184,6 @@ State, branch and git summary of the caller's session. 404 when the caller has n
 | 403 | Missing dbt:develop, or the dbt module is disabled for this workspace |
 | 404 | The project does not exist, or the caller has no session |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session`
 
@@ -1230,7 +1224,6 @@ Idempotent: returns the caller's existing session when one is live. 422 `persona
 | 404 | Project, session or path not found |
 | 422 | `personal_schema_unsupported`: the project's engine cannot enforce a personal schema |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## DELETE `/api/ws/{workspace}/dbt/projects/{id}/session`
 
@@ -1270,7 +1263,6 @@ Stops the pod; the working copy volume stays. Restart is stop then start.
 | 403 | Missing dbt:develop, or the dbt module is disabled for this workspace |
 | 404 | Project, session or path not found |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/compile`
 
@@ -1306,7 +1298,6 @@ Compile a model or SQL
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/defer`
 
@@ -1385,7 +1376,6 @@ Read dbt project file
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## PUT `/api/ws/{workspace}/dbt/projects/{id}/session/file`
 
@@ -1426,7 +1416,6 @@ Creates the file when it does not exist. 409 `file_changed` when `base_sha256` n
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`, or `file_changed` when the file changed since `base_sha256` |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## DELETE `/api/ws/{workspace}/dbt/projects/{id}/session/file`
 
@@ -1449,7 +1438,6 @@ Delete dbt project file
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`, or the target path already exists |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/file/move`
 
@@ -1488,7 +1476,6 @@ Rename or move dbt project file
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`, or the target path already exists |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/files`
 
@@ -1522,7 +1509,6 @@ Flat listing with git status flags; the client builds the tree. The first call o
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 422 | `subdirectory_not_found` or `default_branch_not_found`: the project subdirectory or default branch is not in the repository (the session is then `failed`; fix the project and start again). Reported by the first call after a start, which... |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/format`
 
@@ -1598,7 +1584,6 @@ Create and check out a git branch
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/git/branches`
 
@@ -1629,7 +1614,6 @@ Local and remote-tracking branches.
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/git/checkout`
 
@@ -1665,7 +1649,6 @@ Check out a git branch
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`, or the checkout would overwrite uncommitted changes |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/git/commit`
 
@@ -1705,7 +1688,6 @@ Commit changes
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 422 | `protected_branch`: the current branch is the project's protected default branch |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/git/diff`
 
@@ -1737,7 +1719,6 @@ Get git diff of a file
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/git/prune`
 
@@ -1769,7 +1750,6 @@ Removes local branches already merged into the default branch and stale remote-t
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/git/pull`
 
@@ -1805,7 +1785,6 @@ Pull from the git remote
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/git/push`
 
@@ -1844,7 +1823,6 @@ Push the current branch
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 422 | `protected_branch`: the current branch is the project's protected default branch |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/git/revert`
 
@@ -1880,7 +1858,6 @@ Discard working-tree changes
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/git/status`
 
@@ -1913,7 +1890,6 @@ Get git status
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/invocations`
 
@@ -1953,7 +1929,6 @@ Newest first.
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/invocations`
 
@@ -2001,7 +1976,6 @@ argv is built server-side from an allowlist; the run is queued and returned imme
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/invocations/{invocation_id}`
 
@@ -2042,7 +2016,6 @@ Summary and per-node results.
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/invocations/{invocation_id}/cancel`
 
@@ -2080,7 +2053,6 @@ Cancel a dbt invocation
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/invocations/{invocation_id}/logs`
 
@@ -2115,7 +2087,6 @@ Stream dbt invocation logs
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/lint`
 
@@ -2186,7 +2157,6 @@ Models, sources, macros and columns for editor autocomplete.
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/session/manifest/lineage`
 
@@ -2219,7 +2189,6 @@ Nodes and edges from `manifest.json`.
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/session/preview`
 
@@ -2264,7 +2233,6 @@ Compiles and runs the SQL with the caller's engine identity. Upstream models mus
 | 404 | Project, session or path not found |
 | 409 | `session_not_ready`: the pod is starting or the personal schema is being provisioned |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/test-connection`
 
@@ -2296,5 +2264,4 @@ Clone dry-run with the project's git credential, and engine reachability as the 
 | 403 | Missing dbt:manage, or the dbt module is disabled for this workspace |
 | 404 | Project, session or path not found |
 | 500 | Internal error |
-| 501 | Declared but not implemented yet (`not_implemented`) |
 

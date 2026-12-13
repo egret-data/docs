@@ -192,7 +192,7 @@ Rerunning a day that is `queued` with no run changes nothing: it already waits f
 | Route | Success | Refusals |
 |---|---|---|
 | plan | 200 | 400, 401, 403, 404, 409, 422 |
-| create | 201 | 400, 401, 403, 404, 409, 422, 501 |
+| create | 201 | 400, 401, 403, 404, 409, 422, 503 |
 | list | 200 | 400, 401, 403, 404 |
 | get | 200 | 401, 403, 404 |
 | pause, resume | 200 | 401, 403, 404, 409 |
@@ -206,7 +206,7 @@ Rerunning a day that is `queued` with no run changes nothing: it already waits f
 
 - Backfills work on pipelines with a daily partition only.
 - Model counts and estimates in the plan are empty until the manifest is read.
-- `GET /runs` (the workspace run list) still answers `501 not_implemented`; the backfills of a project are listed with `GET /backfills`.
+- `GET /runs` (the workspace run list) is real: see [Runs across the workspace](./runs#runs-across-the-workspace). The backfills of a project are listed with `GET /backfills`.
 
 ## Further reading
 

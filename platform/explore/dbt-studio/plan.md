@@ -23,6 +23,10 @@ Open the change request and choose **Plan**.
 - **Models**: each changed model with its change, whether it is breaking, why, and how many models depend on it.
 - **Downstream models** and **Exposures**: what sits after the changed models, and the model through which it is reached.
 
+- **Data diff**: when [data diff](./ci-checks#data-diff-preview) ran, one line such as **Data diff: 2 models changed, 1 with removed rows**. Nothing is shown while data diff is off.
+
+![The Plan with the Data diff line](/img/platform/dbt-studio/cr-plan-data-diff.png)
+
 ## Breaking or not
 
 The classification uses the manifest only: removed or retyped columns, a contract, the grain, the unique key, the materialization and public models. A model that does not declare its columns is shown as **Unknown**, not guessed.

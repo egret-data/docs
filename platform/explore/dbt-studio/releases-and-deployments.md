@@ -7,7 +7,7 @@ sidebar_position: 6
 A **release** is one commit of a dbt project, frozen so it can be deployed. A **deployment** moves a release into an environment. An environment runs the release it was last deployed with, so a job in that environment always checks out the same commit until you deploy another one.
 
 :::warning Draft: depends on platform PR #1048
-The routes below are implemented in platform PR #1048, which is still a draft. Until it is merged and deployed they answer `501`. The screens shown on this page come with platform PR #1049.
+The routes below are implemented in platform PR #1048, and are real routes; a server older than that PR answers `501`. The screens shown on this page come with platform PR #1049.
 :::
 
 All routes are under `/api/ws/{workspace}/dbt`. Every one needs `dbt:read` plus the permission shown.
@@ -110,6 +110,9 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
   - `override_used`, `policy_invalid`: only for holders of `dbt:policy:manage`: a request merged in the last 7 days past an unmet gate, and a project whose `egret.yml` has errors.
 
   Each item links to the request page (`policy_invalid` to the project).
+- `freshness_late`: a source or model whose freshness is late. `status` is `warn` or `error`; the screen shows **Late (warn)** or **Late (error)**. The item links to the node's **Freshness** tab in the [Catalog](./catalog).
+
+![The Home page: a late source is a card in My work](/img/platform/dbt-studio/home-freshness-late.png)
 
 Deployments and failed runs need `dbt:release:read`; change requests need only `dbt:read`.
 

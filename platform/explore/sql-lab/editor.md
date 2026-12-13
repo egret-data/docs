@@ -39,7 +39,7 @@ From left to right:
 | **⌘K** | Opens the [command palette](#the-command-palette). |
 | **…** (More actions) | **Explain query**, **Download CSV** (after a successful run), **Hide explorer** / **Show explorer**, **Command palette…**, **Keyboard shortcuts**. |
 
-When the window is narrow the toolbar wraps onto a second line instead of clipping.
+When the window is narrow the toolbar wraps onto a second line instead of clipping. Below 768 px (a phone) the Explorer is not a side panel: a **Data** button at the left of the toolbar opens it as a sheet from the left edge, and **Hide explorer** / **Show explorer** are not offered, in the **…** menu or in the command palette. Inserting a table or opening a preview closes the sheet.
 
 ![The More actions menu](/img/platform/sql-datasets/sqllab-more-menu.png)
 
@@ -125,7 +125,7 @@ Press **⌘ K** (macOS) or **Ctrl K** to open the palette, or press the **⌘K**
 | **Format SQL** | Same as **Format**. |
 | **Save query…** | Opens the **Save query** dialog. |
 | **Save as dataset…** | Opens the **Save as dataset** dialog. |
-| **Hide explorer** / **Show explorer** | Collapses or restores the left panel. |
+| **Hide explorer** / **Show explorer** | Collapses or restores the left panel. Not in the palette below 768 px: there the **Data** button opens the Explorer as a sheet. |
 | **Go to Results**, **Go to History**, **Go to Saved** | Switches the lower panel. There is no entry for **Snippets**. |
 | **Keyboard shortcuts** | Opens the shortcut list. |
 | **Download results as CSV** | Only listed after a successful run. |

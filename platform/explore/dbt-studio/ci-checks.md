@@ -4,7 +4,7 @@ sidebar_position: 10
 
 # CI checks
 
-When a change request is opened and on every new commit, Egret runs five checks on the head commit. CI only reports: it does not block a merge.
+When a change request is opened and on every new commit, Egret runs five checks on the head commit. CI reports. By default it does not block a merge; a check blocks only when an admin lists it in `required_checks` (or the project lists it in `checks.required`).
 
 :::warning Draft: depends on platform PR #1051
 The screens come with the UI. The CI runner itself is built in a separate backend step; see the platform PR for what is available.
@@ -42,7 +42,7 @@ checks:
       needs_engine: false   # default; true hands the check an engine token
 ```
 
-- `name` is lowercase letters, digits, `_` and `-` (up to 40 characters, starting with a letter or digit) and cannot be one of the five built-in names. `run` is a shell command, up to 1000 characters. `timeout_s` is required, from 1 to 900. At most 10 custom checks.
+- `name` is lowercase letters, digits, `_` and `-` (up to 40 characters, starting with a letter or digit) and cannot be one of the built-in names (`parse`, `lint`, `impact`, `slim-build`, `tests`, `data-diff`). `run` is a shell command, up to 1000 characters. `timeout_s` is required, from 1 to 900. At most 10 custom checks.
 - `checks.required` may list a custom check. It then blocks the merge like a built-in one until it passes. A custom check that was skipped is **not** a pass.
 - The command runs in the CI job, in the checkout of the request's head commit, **after** the built-in checks and only when they all passed or were skipped for a benign reason (for example no baseline). Otherwise the custom checks show **Skipped**. It starts from an **empty environment**: nothing of the Egret server's environment (secret keys, database URLs) is passed on. The command sees a fixed `PATH` (`/usr/local/bin:/usr/bin:/bin`), `HOME` and `TMPDIR` inside the run's own directory, `LANG=C.UTF-8`, `EGRET_CI=1`, `EGRET_PROJECT_DIR` (the checkout), the variables of the CI environment (they cannot replace `PATH`, `HOME` or `TMPDIR`; names that are lower case, reserved such as `LD_PRELOAD`, or secret-like are dropped). The command must exist in the dbt image. Requests from forks still do not run.
 - **`needs_engine`** (optional, default `false`). By default a custom check gets **no engine token**: nothing is minted and `DBT_ENV_SECRET_EGRET_ENGINE_TOKEN` is not set, because the script lives in the change request's own checkout and its author can read whatever it is given. A check that must query the engine sets `needs_engine: true` in `egret.yml` (the file on the target branch, so owners review it). It then gets `DBT_ENV_SECRET_EGRET_ENGINE_TOKEN`, the CI run-as service account's token, minted for that check alone and valid for its `timeout_s` or the time the run has left, whichever is shorter. The run keeps the value it was queued with, like the command. In the log, the token is masked in its plain form and also reversed, as base64 (standard and URL-safe), hex, percent-encoded, and each dot-separated part of it; a script can still leak it in a form not listed, so give `needs_engine` only to checks you trust. Changing `needs_engine` is a change to `egret.yml` like any other.
@@ -50,6 +50,70 @@ checks:
 - The policy is read from the base branch, so a request cannot add or change a custom check for itself. A run keeps the checks (and commands) it was queued with, even if `egret.yml` changes while it runs.
 - Custom checks appear in the checks list after the five built-in ones, with their own log, and in the gate as the requirement `checks:<name>`.
 - A broken `egret.yml` is never half-applied: the last valid policy stays in force and the project's policy owners see it in their inbox as `policy_invalid`.
+
+## Data diff (preview)
+
+Data diff compares the rows a change request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. By default it does not block the merge, unless an admin lists `data-diff` in `required_checks` (or the project lists it in `checks.required`). Its status is **Passed**, **Skipped** or **Errored**, never **Failed**: a difference is information, not a failure.
+
+```yaml
+checks:
+  data_diff:
+    enabled: true        # default false
+    max_models: 20       # models compared per run, 1 to 200
+    max_rows: 50000000   # rows per table; above it a model with no filter is skipped
+    timeout_s: 600       # seconds for the whole check, 1 to 3600
+  required: [parse, tests, data-diff]   # optional: block the merge until the diff ran
+```
+
+A model can tune its own diff in `meta.egret.diff` (in the model's YAML or `config`):
+
+```yaml
+models:
+  - name: orders
+    config:
+      meta:
+        egret:
+          diff:
+            primary_key: [order_id]        # default: the model's unique_key
+            filter: "order_date >= current_date - interval '3' day"
+            exclude_columns: [updated_at]
+```
+
+- The check runs after **Tests**, only when the build changed at least one model and there is a baseline. Otherwise it shows **Skipped** and says why (data diff is off, no baseline, the build changed no model, an earlier check did not pass). **Errored** means it could not run (for example no engine).
+- Views, new models and models with no table in production are skipped. A model with no key still gets its row counts and its added and removed columns, but no key counts.
+- `filter` is one boolean SQL expression applied to both sides. It may use only columns of the model itself, literals, comparisons, `AND`/`OR`/`NOT`, `LIKE`, `BETWEEN`, `IS NULL`, `interval` arithmetic and a few scalar functions (`coalesce`, `lower`, `upper`, `abs`, `length`, `date_trunc`, `date_add`, `year`, `month`, `day`). A subquery, another table, a quoted name, `;` or a comment makes the model skipped with an error. The filter runs as the CI run-as account, which reads unmasked data, and the counts go to reviewers. So if the filter reads a column that a mask hides from you, you get no counts at all for that model.
+- The counts are stored once, per run. **Who sees what is decided when you read them**, by your own rights on the model's published table: a column that a mask hides from you answers `null` (the UI shows **masked**), and if the model's key is masked the key counts are hidden too. A model with a row filter for you shows its row counts and schema changes only. With no read on the table you get no counts at all.
+
+## Data diff API
+
+`GET /api/ws/{workspace}/dbt/projects/{project_id}/change-requests/{n}/data-diff?run=<ci_run_id>` returns the stored diff of the latest CI run on the head commit, or of `run`, which must belong to this change request. It needs `dbt:cr:read`. A project or change request of another workspace answers `404`.
+
+| Answer | Meaning |
+| --- | --- |
+| `200` | The counts, cut down as above. With no stored counts (the check was skipped or errored) `models` is empty and `status` says why. |
+| `404 data_diff_not_found` | No run on this head has the check. |
+| `409 data_diff_running` | The check is still queued or running. |
+
+The [plan](./plan) carries `data_diff_summary` (`ci_run_id`, `status`, `compared`, `changed`, `skipped`) once the check has passed or errored.
+
+### Reading the result
+
+Under the checks list, on the **Checks** tab, the **Data diff** section shows one line such as **3 compared, 2 changed, 1 skipped against r1**, then one block per model:
+
+- **Rows**: before → after, with the difference, for example `1,000 → 1,042 rows (+42 rows)`.
+- **Keys**: how many keys were added, removed, changed and unchanged, and how many appear twice after the change. The key is the model's `unique_key`, or `meta.egret.diff.primary_key`.
+- **Columns added**, **Columns removed** and type changes, and for each column how many rows changed and what share that is.
+- A column that a mask hides from you shows **masked** instead of a number.
+- A model with a row filter for you shows its row counts only, with a sentence saying why: key and column counts would reveal rows you cannot see. With no read on the table you get a sentence and no counts.
+
+A model that was not compared says why: it is new, it is a view, it has no table in production yet, the table is too large, the comparison took too long, or it failed. If the check could not run, the section shows the check's own message.
+
+When data diff is **off** (the default), the section is one line that says how to turn it on (`checks.data_diff.enabled: true` in `egret.yml`). By default it does not block a merge, unless an admin lists `data-diff` in `required_checks`.
+
+![The Data diff section when it is off](/img/platform/dbt-studio/cr-data-diff-off.png)
+
+![The Data diff check expanded, light](/img/platform/dbt-studio/cr-data-diff-light.png)
+![The Data diff check expanded, narrow screen, dark](/img/platform/dbt-studio/cr-data-diff-narrow-dark.png)
 
 ## Re-run and Cancel
 

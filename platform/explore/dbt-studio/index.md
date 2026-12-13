@@ -352,6 +352,8 @@ The commit and the push are two steps. If the push fails, the dialog says the ch
 
 ### A session that failed to start
 
+When the Studio cannot be opened at all, the screen is titled **The Studio could not be opened**, shows the reason, and moves keyboard focus to it so a screen reader announces it. **Try again** (or **Reopen session** after a TLS failure) appears only when trying again can help; it is left out for a permission, not-found, disabled or not-implemented answer, and when dbt is not switched on for the server (`dbt_not_configured`).
+
 The failed screen shows the server's own message in a block of fixed-width text, so a clone error can be read in full, then **Try again**. With no message it says **No reason was reported.**
 
 ![A failed session with the server's message](/img/platform/dbt-studio/session-failed-detail-light.png)
@@ -542,7 +544,7 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `422 git_clone_failed` | The first clone failed. The message is one of: `git clone failed: authentication`, `git clone failed: repository not found or not accessible`, `git clone failed: the repository host could not be reached`, or plain `git clone failed`. The session becomes `failed` and its `error` reads `git_clone_failed: <message>`. Git's own output (host, user name) is not shown | Check the credential and the repository URL in the project, then start a new session |
 | `422 repo_host_blocked` | The repository host is internal address space | Use a public host or ask the operator to allow-list it |
 | `409 environment_has_jobs` | The environment still has jobs | Delete or move its jobs first |
-| `501 not_implemented` | The route itself is not built yet in this build. A server where dbt is simply not switched on answers `503 dbt_not_configured` instead | |
+| `501 not_implemented` | Only the four concurrency-pool routes answer it: they are not built yet. A server where dbt is simply not switched on answers `503 dbt_not_configured` instead | |
 | `400 lint_failed`, `400 format_failed`, `409 session_busy` | Lint, Format or Fix failed or is busy | See [Lint, Format and Fix](#lint-format-and-fix) |
 
 ## The Trino list-relations override

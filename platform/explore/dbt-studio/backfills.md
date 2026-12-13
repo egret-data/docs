@@ -7,7 +7,7 @@ sidebar_position: 17
 A backfill runs a [pipeline](./pipelines) for a range of days. It is how you fill days that are missing or failed, or rebuild a range after a change. Each day (a partition) is its own run, and at most **Max parallel** days run at the same time.
 
 :::warning Draft: depends on the server side
-The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock; the dry run step on this server version has no "not known yet" line (see Limits).
+The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock.
 :::
 
 ## Permissions
@@ -42,11 +42,16 @@ The plan counts days: **to build**, **skipped** (**Skipped, already built**: the
 
 | The plan says | What it means |
 |---|---|
-| `N model runs, about … at M at a time (from the last runs)` | Models and time come from the last runs |
-| `N model runs, no estimate yet (no earlier runs)` | There is no earlier run to take a time from |
+| **The number of models and the time are not known yet.** | The plan has no model count (`models_count` is 0): the release the environment pins has no stored manifest yet, the manifest cannot answer the selector, or the pipeline selects no model |
+| `N model runs, about … at M at a time (from the last runs)` | Models and time come from the last runs. Only appears when the server sends a model count, which today is only the mock |
+| `N model runs, no estimate yet (no earlier runs)` | Same, and there is no earlier run to take a time from |
 | **Nothing to run in this range.** | Every day is skipped or blocked. **Continue** stays off |
 
 ![The dry run step for a range with nothing to run](/img/platform/dbt-studio/backfill-nothing-to-run-light.png)
+
+When the plan has no model count (`models_count` is 0: the manifest was not read, or the pipeline selects no model), the line says **The number of models and the time are not known yet.** instead of `0 model runs`. It also applies to a range with nothing to run: the screenshot of the **Nothing to run** step above, with its `N model runs` line and **Models:** list, is how the screen looks when the server sends a model count:
+
+![The dry run step when the number of models is not known yet](/img/platform/dbt-studio/backfill-not-known-yet-light.png)
 
 A plan is valid for 15 minutes and only for the person who asked. Starting a backfill needs the plan of the same request.
 
@@ -152,8 +157,7 @@ Start error with **Back to preview**, from the mock answering `409 plan_stale`:
 ## Limits and known issues
 
 - Backfills work on daily partitions only.
-- Model counts and the estimate need the manifest, which is not read yet.
-- A later release will add a line to the dry run step for when the manifest was not read (the number of models and the time are not known yet) instead of `0 model runs`. The platform `main` this page was checked against (`ee7cab2f`) does not print it: it shows `0 model runs` with no estimate. This page will change when it ships.
+- The model count comes from the manifest stored for the release the environment pins, counted with the selector of the pipeline's build, run, seed and snapshot steps (a step with no `select` is every model; a `select_override` replaces the selectors). `models_count` is the number of models, and each `model_runs_*` figure is that number times the days to build, skip or block. Until that release has a stored manifest the plan sends `models_count: 0` and the screen says the number of models and the time are not known yet. The time estimate is not filled in yet (`estimate_basis` is `none`). The plan sends no model list yet, so the dry run step does not show the **Models:** line.
 
 ## Further reading
 
