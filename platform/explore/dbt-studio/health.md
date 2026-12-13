@@ -70,9 +70,7 @@ A pipeline is **failing** in an environment when the latest finished run of that
 
 The **Pipelines** card (*failing of total*) and the health of each project in the Home list use this same rule, so they agree. A project row is *failing* when a model, seed or snapshot of the day failed to build, when the latest finished run of an enabled job (any age) failed, or when a pipeline is failing. It is *degraded* when only tests failed or warned, and *ok* otherwise.
 
-A partition row with no cells (a pipeline without a partition scheme) does not say why it is failing; look at its latest run in **Runs**.
-
-A pipeline whose latest run in the last 7 days failed also says why, next to (or instead of) its cells:
+A row says why a pipeline is failing when its latest run in the last 7 days failed, next to its cells, or instead of them for a pipeline without a partition scheme:
 
 - **Latest run failed** or **Latest run timed out**, and how long ago it finished.
 - The short error, when the run recorded one. It is shown as plain text on one line; hover to read it in full.
@@ -81,10 +79,6 @@ A pipeline whose latest run in the last 7 days failed also says why, next to (or
 A pipeline with no cells and no failed run is listed as before. A run that failed and was followed by a good run shows no message.
 
 ![A pipeline whose latest run failed, in Partitions and runs](/img/platform/dbt-studio/health-partitions-failed.png)
-
-:::note
-The server field behind this message (`last_run_failed` on each partitions row) is being added; until it is released the message does not appear. The screenshot comes from the built-in mock.
-:::
 
 ## Slowest models
 
