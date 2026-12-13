@@ -476,7 +476,7 @@ When the engine says a table or schema of an upstream model does not exist, the 
 }
 ```
 
-`details.missing` lists the models, seeds and snapshots the previewed file reads, directly or not, that live where the engine looked (ephemeral models are never listed). When the model cannot be found in the parsed project, or there is no manifest yet, the old `400 preview_failed` is answered instead.
+`details.missing` lists only the models, seeds and snapshots the previewed file reads, directly or not, that live where the engine named (ephemeral models are never listed). When the missing table is not one of them, for example the previewed model itself, the model cannot be found in the parsed project, or there is no manifest yet, the old `400 preview_failed` is answered instead, never a guess at every upstream model. A preview of a file runs the model only: the tests that `schema.yml` declares for it are not run, so they cannot fail a preview on the model's own table.
 
 `POST .../session/build-upstream` with `{"models": ["stg_orders"]}` (1 to 50 names, each a model name) starts `dbt build --select +stg_orders` in your personal schema and answers `202` with the invocation, which you follow like any other command. When it succeeds, preview again. It needs `dbt:develop`, answers `409 session_busy` while another command runs, and is audited as `dbt.build_upstream`. It builds each model and everything above it, so models that are already built are rebuilt.
 
