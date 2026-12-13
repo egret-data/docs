@@ -22,11 +22,11 @@ The sidebar has three groups under **Home**:
 
 | Group | Items |
 |---|---|
-| **Build** | **Designs** (disabled, marked *Soon*), **Develop**, **Changes** |
+| **Build** | **Designs** (disabled, marked *Soon*), **Develop**, **Changes**, **Deploy** |
 | **Operate** | **Pipelines**, **Runs**, **Health**, **Assets & catalog** |
 | **Setup** | **Connections**, **Settings** |
 
-Each group folds. **Changes** shows the number of open requests. In dark mode the menu is the same.
+Each group folds. **Connections** lists databases only for members who may read datasets or run queries (`dataset:read` or `query:run`); others see a Forbidden page. The screenshot of the Connections page was taken as a member with narrow rights, so its menu shows fewer items. **Changes** shows the number of open requests. In dark mode the menu is the same.
 
 ![The same page in dark mode](/img/platform/dbt-studio/pipelines-menu-dark.png)
 
