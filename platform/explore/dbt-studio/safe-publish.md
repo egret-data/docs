@@ -6,7 +6,7 @@ sidebar_position: 13
 
 Safe publish changes how a deployment reaches readers. Without it, a deployment builds straight into the environment's schema, so a query that runs mid-build can see half-built data. With it, the new release is **built into its own schema, audited, and only then do the views that readers query switch to it**. A failed audit leaves the current release in place.
 
-:::warning Draft: depends on platform PRs #1050, #1052 and #1053
+:::note
 This page describes the behaviour the UI and the API contract expect. What is not verified yet is listed under **TODO** at the end.
 :::
 

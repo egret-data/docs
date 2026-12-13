@@ -6,10 +6,6 @@ sidebar_position: 10
 
 When a change request is opened and on every new commit, Egret runs five checks on the head commit. CI reports. By default it does not block a merge; a check blocks only when an admin lists it in `required_checks` (or the project lists it in `checks.required`).
 
-:::warning Draft: depends on platform PR #1051
-The screens come with the UI. The CI runner itself is built in a separate backend step; see the platform PR for what is available.
-:::
-
 ![Checks of a change request, light](/img/platform/dbt-studio/ci-checks-light.png)
 ![Checks of a change request, dark](/img/platform/dbt-studio/ci-checks-dark.png)
 ![Checks of a change request, narrow screen](/img/platform/dbt-studio/ci-checks-narrow.png)
@@ -143,7 +139,7 @@ Egret posts a commit status per check, `egret/ci/<check>` (for example `egret/ci
 
 ## CI settings
 
-The CI environment (default: `dev`), the defer environment, what to do without a baseline, build variables, the number of concurrent runs per project (default 2) and the idle days (default `dbt.ci_stale_days`, 14) are the project's CI settings. Changing them needs `dbt:policy:manage`. Incremental models in an empty CI schema run as a first build, which can be slow for large tables: pass a variable that limits the data.
+The CI environment, the defer environment, what to do without a baseline (default `skip`), build variables, the number of concurrent runs per project (default 2, 1 to 10) and the idle days (default `dbt.ci_stale_days`, 14) are the project's CI settings. A project has **no CI environment** until someone chooses one (`environment_id` is `null`). Until then CI does not run: a new commit starts nothing, and **Re-run checks** answers `409 ci_not_configured`. An empty defer environment means the project's production environment. Changing them needs `dbt:policy:manage`. Incremental models in an empty CI schema run as a first build, which can be slow for large tables: pass a variable that limits the data.
 
 ## Permissions
 

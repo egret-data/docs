@@ -6,8 +6,8 @@ sidebar_position: 6
 
 A **run** is one execution of a job: its steps, their logs and the files it produced. The **Runs** tab lists the runs of a project; a run has its own page with the log of each step.
 
-:::warning Draft: depends on the server side
-The tab needs the run routes from platform PR #1021, and it sits next to the **Jobs** tab from PR #1019. Merge this page after both. The screenshots come from the Playwright mock with sample data, not from a live stack, so they are placeholders until the live check.
+:::note
+The screenshots come from the Playwright mock with sample data, not from a live stack, so they are placeholders until the live check.
 :::
 
 ## The Runs tab

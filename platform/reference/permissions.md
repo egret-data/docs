@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Permissions
 
-Egret authorizes actions with a catalog of named permissions. This page lists all 64 of them, grouped by area, with what each
+Egret authorizes actions with a catalog of named permissions. This page lists all 90 of them, grouped by area, with what each
 allows and which built-in roles hold it on a fresh install. The catalog is defined in code (`crates/egret-core/src/rbac.rs`)
 and every role's permission rows must name a key from it. The same list appears in the app under **Control Plane →
 Permissions**, with the number of roles each is granted to.
@@ -211,6 +211,18 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:job:manage` | workspace | Create, edit and delete jobs; validate a schedule (also needs `dbt:read`) | `ws_admin` |
 | `dbt:job:run` | workspace | Start and cancel a job run (also needs `dbt:read`; with `dbt.job_executor = none` a run answers `503` `dbt_not_configured`) | `ws_admin` |
 | `dbt:run:read` | workspace | List runs, read their logs and artifacts (also needs `dbt:read`) | `ws_admin`, `ws_editor` |
+| `dbt:release:read` | workspace | View dbt releases, deployments and the Home inbox (also needs `dbt:read`) | `ws_admin` |
+| `dbt:release:create` | workspace | Create a dbt release from a commit | `ws_admin` |
+| `dbt:deploy` | workspace | Promote, roll back, approve, reject and cancel dbt deployments | `ws_admin` |
+| `dbt:policy:manage` | workspace | Change promotion policy, review policy and environment access | `ws_admin` |
+| `dbt:cr:read` | workspace | View change requests, CI runs and plans | `ws_admin`, `ws_editor` |
+| `dbt:cr:create` | workspace | Open, edit, close and reopen change requests | `ws_admin`, `ws_editor` |
+| `dbt:ci:run` | workspace | Run and cancel CI for a change request | `ws_admin`, `ws_editor` |
+| `dbt:ci:preview` | workspace | Preview model data from a change request's CI schema (also needs `dbt.preview_enabled`) | `ws_admin` |
+| `dbt:review` | workspace | Approve, request changes on and comment on change requests | `ws_admin`, `ws_editor` |
+| `dbt:merge` | workspace | Merge a change request whose gate is satisfied | `ws_admin`, `ws_editor` |
+| `dbt:gate:override` | platform | Override an unmet merge gate with a recorded reason | none (only the `platform_admin` bypass) |
+| `dbt:gate:floor` | platform | Set the workspace floor of the dbt review and merge policy | none (only the `platform_admin` bypass) |
 | `pipeline:manage` | workspace | Run now, rerun, pause and resume a dbt pipeline (also needs `dbt:read`; running also needs `dbt:job:run`). Run now and rerun without a job executor (`dbt.job_executor = none`) answer `503` `dbt_not_configured` | `ws_admin` |
 | `pipeline:backfill` | workspace | Plan and run pipeline backfills, and pause, resume, cancel them (also needs `dbt:read`). Approving or rejecting one needs **can approve** on the environment's access list, not this permission. Starting a backfill without a job executor (`dbt.job_executor = none`) answers `503` `dbt_not_configured` | `ws_admin` |
 

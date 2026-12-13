@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
-Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are not turned on in this version (the pools routes answer `501 not_implemented`; see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
+The read side is real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are not turned on in this version (the pools routes answer `501 not_implemented`; see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
 :::
 
 ## Permissions
@@ -36,11 +36,11 @@ The list is real on the server: see [Runs across the workspace](./runs#runs-acro
 ![Runs list, light](/img/platform/dbt-studio/runs-list-light.png)
 ![Runs list, dark](/img/platform/dbt-studio/runs-list-dark.png)
 
-- **Status.** A run that is queued and waiting for a pool or an asset shows **Waiting**, with the reason and its place in the queue under the name. A failed run shows the model that failed and a short error.
+- **Status.** There is no *Waiting* status: a run that waits for an asset is **Queued**, with no reason under its name (see [Runs across the workspace](./runs#runs-across-the-workspace)). A failed or timed-out run shows the model that failed and a short error.
 - **Backfills.** A backfill row says how many partitions are done and how many failed. Open the arrow to see its partitions.
 - **Filters.** Model, pipeline, project, environment, status, who started it and period. **Environment** shows only when one project is in view (you picked it, or the workspace has only one) and you have `dbt:environment:read`; without that permission the filter is not shown. They are kept in the address, so you can share the link. **Clear filters** resets them.
 - **CI runs** are hidden by default. Switch on **Include CI** to see them; the switch shows how many are hidden. It appears only if you have `dbt:cr:read`. A CI row opens its change request.
-- **If one source fails,** the rows of the others stay, and a message says which source could not be loaded, with a **Retry** button.
+- **If the list cannot load,** the page says **Could not load runs.** and shows no rows. Inside an opened backfill, a partition list that cannot load says **Could not load the partitions.** with a **Retry** link.
 
 On a narrow screen the environment, release and trigger move under the run name.
 
@@ -59,7 +59,7 @@ Click a pipeline run in **Runs** to open it. A job run opens the same page witho
 
 - **A failed run opens on the error.** The banner names the model or test that failed, the first line of the dbt error, the step, the file and line, and when. If the pipeline has failed since an earlier release, it says since which one.
 - **Rerun.** **Rerun from start** and **Rerun from failed model** are described in [Run now and rerun](./pipeline-run-now#rerun); they need `pipeline:manage` and `dbt:job:run`. Without them the buttons stay on the page but are off, and the page says which permission is missing; they are also off, with the reason, when the environment has moved to another release or the results were deleted. **Rerun from failed model** is shown only when the run failed on a model or a test; for any other failure only **Rerun from start** is offered. A rerun opens as a new run that links back to this one, and shows in **Runs** when you go back.
-- **A queued run is not an error.** It says what it waits for, a pool (with its place in the queue) or an asset, and starts by itself.
+- **A queued run is not an error.** It starts by itself. The server does not say what a queued run waits for, so the page shows no reason.
 - **Steps** show each step of the pipeline and its log. The failed step opens first; a queued run opens none.
 - **Models** lists the models, seeds and tests of the run, failures first, with their time and row count. Before the run starts it says "Models appear when the run starts."
 - **Inputs** show the partition, whether it was a full refresh, the variables and the account the run ran as.
@@ -68,7 +68,7 @@ Click a pipeline run in **Runs** to open it. A job run opens the same page witho
 
 On a narrow screen the sidebar shrinks to icons and the page uses the full width.
 
-![A run waiting for a pool, on a narrow screen](/img/platform/dbt-studio/run-detail-waiting-narrow.png)
+![A queued run on a narrow screen (mock; the reason it shows is not sent by the server)](/img/platform/dbt-studio/run-detail-waiting-narrow.png)
 
 ## Edit a pipeline
 
@@ -106,7 +106,6 @@ Open **Explore → dbt Studio → Pipelines** and pick a pipeline. The page show
 - the **Environment** menu, which picks the environment you are looking at, and the release it runs (**Release**, and the **Source** it was read from);
 - **Partitions, last 30 days**, a grid with one cell per day (a pipeline without a partition says "Not partitioned.");
 - **Triggers**, with **Pause schedule** or **Resume schedule**;
-- **Pool**, the concurrency pool the pipeline names;
 - **Latest runs**, the newest runs of this pipeline in this environment;
 - the buttons **Run now**, **Backfill** and **Edit**.
 
@@ -122,14 +121,14 @@ The grid with a ready, running, queued, failed, missing and waiting day, one of 
 How to start a run, with the screen and its errors, is in [Run now and rerun](./pipeline-run-now). Backfills (the three-step dialog, the backfill page, approval, cancel) are in [Backfills](./backfills).
 
 :::note
-The screenshots on this page are shot on a mock of the API, and the page was written from the platform code, not tried against a running stack. **Pool** shows the pool's name and its slots in use and waiting for the environment you picked; managing pools (list, create, change, delete) is a separate set of routes that still answers `501 not_implemented`.
+The screenshots on this page are shot on a mock of the API, and the page was written from the platform code, not tried against a running stack. The page has no **Pool** section: pools are not turned on in this version, so the server sends no pool for a pipeline. Managing pools (list, create, change, delete) is a separate set of routes that answers `501 not_implemented`.
 :::
 
 Buttons you may not use stay visible but disabled; hover for the permission needed (`pipeline:manage`, `pipeline:backfill`, `dbt:job:run`).
 
 ## The Pipelines list
 
-**Pipelines** in the DBT section of the sidebar lists every pipeline of every project you can see, for one environment at a time (**Production** or **Staging**; with more than one project, also a **Project** filter). Each row shows its status (OK, Failing, Running, Paused, Not deployed, Invalid file), its triggers, the last run, the last 14 days as small cells, and its pool. A project that cannot list shows its own error line and the others still list.
+**Pipelines** in the DBT section of the sidebar lists every pipeline of every project you can see, for one environment at a time (**Production** or **Staging**; with more than one project, also a **Project** filter). Each row shows its status (OK, Failing, Running, Paused, Not deployed, Invalid file), its triggers, the last run, the last 14 days as small cells, and the pool its file names (or —); pools are not turned on, so the name has no effect. A project that cannot list shows its own error line and the others still list.
 
 ![Pipelines list](/img/platform/dbt-studio/pipelines-list-light.png)
 ![Pipelines list, dark](/img/platform/dbt-studio/pipelines-list-dark.png)
