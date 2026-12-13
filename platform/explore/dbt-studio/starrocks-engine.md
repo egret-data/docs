@@ -4,10 +4,10 @@ sidebar_position: 20
 
 # StarRocks as the dbt engine
 
-A dbt project can run on StarRocks instead of Trino. The engine is chosen by the query database the project is bound to; nothing else in the project changes. This page covers how Egret reaches StarRocks for dbt, and what is different from Trino.
+StarRocks support for dbt is being added. **Today a project can only be bound to a Trino connection**: binding one to a StarRocks connection is refused (`400`, "dbt Studio supports Trino, not starrocks"), and the sections below describe what the server does once that is switched on. A dbt project will run on StarRocks instead of Trino. The engine is chosen by the query database the project is bound to; nothing else in the project changes. This page covers how Egret reaches StarRocks for dbt, and what is different from Trino.
 
 :::note
-This page describes the behaviour on the `feat/dbt-starrocks-adapter` work. A login with a real JWT over TLS against a production StarRocks front end, Iceberg external catalogs and Ranger masking under a run-as token are **not verified yet**.
+Studio sessions (the editor's personal schema) stay Trino-only for now; StarRocks starts with jobs, CI, preview and data diff. A login with a real JWT over TLS against a production StarRocks front end, Iceberg external catalogs and Ranger masking under a run-as token are **not verified yet**.
 :::
 
 ## Who the engine sees
