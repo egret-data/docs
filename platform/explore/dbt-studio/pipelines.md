@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
-Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list and the editor's selector count (`selector-preview`) still answer `501 not_implemented`. Concurrency pools are not turned on in this version (see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screen below is shown on a mock for that reason; the screenshots are not from a live stack. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
+Platform PR #1078 (depends on #1065) makes the read side real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list still answers `501 not_implemented`. Concurrency pools are not turned on in this version (see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screen below is shown on a mock for that reason; the screenshots are not from a live stack. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
 :::
 
 ## Permissions
@@ -96,7 +96,7 @@ On a narrow screen the step form moves down, under the **Triggers and partition*
 Your edits are only on this page. Closing or reloading the tab asks you first; leaving through a link in Egret does not, so copy the YAML before you go. The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a change request as usual.
 
 :::note
-Open, check and convert are real routes on the server. Only the model count of a selector (`selector-preview`) still answers `501 not_implemented`; the editor then says "The server cannot count the models yet." under **Select** and **Exclude**, and everything else keeps working. The screenshots are shot on a mock of the API, with the count working, and the editor has not been tried against a running server.
+Open, check, convert and the model count of a selector (`selector-preview`, see [Selector preview](#selector-preview)) are real routes on the server. The screenshots are shot on a mock of the API, with the count working; the editor has not been tried against a running server.
 :::
 
 ## The pipeline page
@@ -169,7 +169,7 @@ The permission for managing pools is `dbt:manage`. It is defined, but there is n
 - The preview supports daily partitions only.
 - The editor does not save or open a change request yet; copy the YAML into Studio.
 - The editor cannot change triggers, partition or pool: they are shown only, and changed in **Code**.
-- Selectors are not counted yet: the server answers `501` for the model count.
+- Selector counts are not part of validate: it does not count (see `selector_matches` above). Use [`selector-preview`](#selector-preview) to count the models of a selector.
 - Pools are not turned on in this version.
 - Steps that do not depend on each other run one at a time for now.
 - The Pipelines list and Home cards in the screenshots are shot on a mock of the API, not on a running stack. A pool shown in a row only comes from the pipeline's own file: pools are not turned on in this version.
@@ -194,9 +194,10 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 | `POST /projects/{id}/pipelines/validate` | `dbt:develop` | `valid`, `errors`, `warnings` and the step graph, for a `spec` or a `yaml` (exactly one, else `400`) |
 | `POST /projects/{id}/pipelines/convert` | `dbt:develop` | YAML to spec (`has_comments` says a form edit would drop comments) or spec to YAML. YAML that does not parse is `422 yaml_syntax` with line and column |
 | `GET /projects/{id}/pipelines/step-types` | `dbt:develop` | The step types and their parameter schemas |
+| `GET /projects/{id}/pipelines/selector-preview` | `dbt:read` | How many models a dbt selector matches: see [Selector preview](#selector-preview) |
 
 - **Which copy is read.** Only `ref=release:<n>` is supported. With `env`, the release that environment pins; without either, the newest release. A pipeline in a release the environment does not pin is `not_deployed`. A `branch:` ref is `400` for now.
-- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps or 5 triggers). Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Selector counts need a manifest and are not read yet, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`.
+- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps or 5 triggers). Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Validate does not count selectors, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`; to count the models of a selector use [`selector-preview`](#selector-preview).
 - **Not checked yet.** That a named pool or asset exists.
 - **Notify recipients.** A `notify` step by email whose `to` is not a member of the workspace gets the error `recipient_not_member` (on `params.to`). Only callers with `workspace:manage_members` get this finding; for anyone else the recipient is not checked.
 - **Counts that are zero for now.** `summary` and `last_run` in the list stay empty until runs land.
@@ -283,3 +284,62 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 - **What it shows.** The step is `success` when the mail was sent and `error` when it could not be (no SMTP settings, a recipient who left the workspace after the release, a refused address). A step that did not apply shows as `cancelled`. A failed notification never changes the run's own status.
 - **Audit.** Each send is recorded as `dbt.run.notify` and each failure as `dbt.run.notify_failed`, with the pipeline and a fixed reason, `invalid_recipient` (the person is no longer a member), `smtp_unavailable` (no SMTP settings) or `send_failed`. The address and the mail server's own message are never written to the audit log or the server log.
 - **Not covered.** The pipeline-level `notify.on_failure` list is stored but does not send yet.
+
+## Selector preview
+
+:::note Preview
+Platform issue #1124. The route and the editor's count are checked against an in-memory mock of the API and by the route's own tests; the count has not been seen against a real project with a stored manifest.
+:::
+
+`GET /api/ws/{workspace}/dbt/projects/{id}/pipelines/selector-preview` counts the models, seeds and snapshots a dbt selector matches. It reads a manifest that is already stored and never compiles, so it is quick and changes nothing. It needs `dbt:read` (`ws_admin`, `ws_editor`); without it, or when dbt Studio is switched off for the workspace, the answer is `403`.
+
+| Query | Meaning |
+|---|---|
+| `select` | The dbt selector. Empty means every model. |
+| `exclude` | A selector to take away from the result. |
+| `ref` | `release:<n>` (a positive number) or `branch:<name>`. `branch:` works for the project's default branch only. |
+| `env` | An environment id. Used when `ref` is not given. |
+
+**Which manifest is read.** The `ref` if given. Else, with `env`, the release that environment pins; an environment with no pin uses the manifest of its own newest successful run. Else the project's newest release. A release's manifest is compiled lazily, so a release nobody has opened or built may have none yet.
+
+```json
+{
+  "count": 4,
+  "models": [{"unique_id": "model.shop.fct_revenue", "name": "fct_revenue", "path": "models/marts/fct_revenue.sql"}],
+  "truncated": false,
+  "source": {"ref": "release:12", "sha": "9f3c2a1d0e…"}
+}
+```
+
+`count` is every match, `models` holds the first 50 and `truncated` is true when there are more than 50. `source.ref` is `release:<n>` or `branch:<default branch>` and `source.sha` is the commit the manifest came from.
+
+**What a selector can say.** Names and globs (`stg_*`), `tag:`, `path:` and `name:`; the graph operators `+x`, `x+`, `N+x`, `x+N` (N up to 20) and `@x`; a space for union and a comma for intersection. A bare value with a `/` is read as a path. `exclude` takes the same syntax. Only letters, digits and `_ . : + @ * / ,` `-` and spaces are allowed, and nothing may start with `-`. A selector has at most 100 comma-separated parts, 50 space-separated terms and 500 characters; the limits apply to `select` and `exclude` each on its own. A bare value is a name, so a directory or package name such as `staging` matches 0 models: write `path:staging`.
+
+**Answers**
+
+| Status | Code | When |
+|---|---|---|
+| 400 | | `ref` is not `release:<n>` or `branch:<name>`, or `env` is not an id |
+| 403 | | No `dbt:read`, or dbt Studio is switched off for the workspace |
+| 404 | | The project, the release in `ref` or the environment is not in this workspace |
+| 409 | `manifest_unavailable` | There is no manifest to read: the release has none yet, a branch other than the default was asked for, an environment without a pin has no successful run with a manifest (or that run recorded no commit), the manifest is over 32 MiB or cannot be read, or it has no dependency graph and the selector uses `+` or `@`. Build or release first |
+| 422 | `selector_invalid` | The selector is malformed or over a limit, or the preview does not count it: any method other than `tag:`, `path:` and `name:` (`source:`, `config:`, `state:`, `result:`, `resource_type:`), or a bare value with a `.` (a package, a fqn or a file name) |
+
+The `422` message is the server's own and starts with `invalid selector: ` or `not supported in the preview: `. When it is about one box it names it, for example ``invalid selector: exclude has more than 50 terms``.
+
+### The count in the pipeline editor
+
+Select a dbt step in the editor (dbt build, run, test and the other dbt commands) and a line under **Select** says how many models the step matches, for example **Matches 4 models.**, with the first 6 names below it, and **+N more** when it matches more than 6. The editor asks for the newest release; it passes no `ref` or `env`. It counts again about half a second after you stop typing in **Select** or **Exclude**.
+
+![The Select box of a dbt step with its match count and the first model names](/img/platform/dbt-studio/selector-count-light.png)
+
+| The line says | Why |
+|---|---|
+| **Counting…** | The answer is on its way. |
+| **Matches 1 model.** / **Matches 4 models.** | The count. With more than 50 matches it adds *(showing the first 50)*. |
+| **There is no manifest to count against yet. Build or deploy this project first, then the count appears here.** | `409 manifest_unavailable`. |
+| The server's reason, in red under **Select** or **Exclude** | `422 selector_invalid` that names the box it refused (for example `exclude has more than 50 terms`). A reason that names neither box is shown on the count line. |
+| **The release, branch or environment this count looks at is not valid.** | `400`. |
+| **Fix the select to see the count.** / **Fix the exclude to see the count.** | The box named in the sentence has the problem; the reason is shown under that box. |
+
+The count needs `dbt:read`; for someone without it the line stays on **Counting…** and the rest of the editor works. The count is a hint: **Valid** on the page comes from the pipeline check, and the run itself decides what the selector matches.
