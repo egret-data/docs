@@ -24,13 +24,25 @@ The sidebar has three groups under **Home**:
 |---|---|
 | **Build** | **Designs** (disabled, marked *Soon*), **Develop**, **Changes** |
 | **Operate** | **Pipelines**, **Runs**, **Health**, **Assets & catalog** |
-| **Setup** | **Settings** |
+| **Setup** | **Connections**, **Settings** |
 
 Each group folds. **Changes** shows the number of open requests. In dark mode the menu is the same.
 
 ![The same page in dark mode](/img/platform/dbt-studio/pipelines-menu-dark.png)
 
 Concurrency pools stay under **Explore → Workspace settings** for now; they are not in this menu.
+
+## Home and the flow
+
+**Home** shows the flow once, as a row of steps above your work: **Design** (not available yet), **Develop**, **Changes**, **Deploy**, **Operate**. Each step is a link to its page. A step you do not have the permission for is shown as plain text, not a link.
+
+![Pipelines Home with the flow row above My work](/img/platform/dbt-studio/pipelines-home-stepper.png)
+
+## Connections
+
+**Setup → Connections** lists the databases a pipeline step can use: name, type, host and status. It is read-only. **Manage connections** opens **Workspace settings → Connections**, where you add, edit or test one; the button is disabled for anyone who is not a workspace admin. A member who may only run queries sees the name and type, without host or status. The list shows databases only; engines and where each connection is used are not shown yet.
+
+![Connections in the Pipelines app](/img/platform/dbt-studio/pipelines-connections.png)
 
 ## Addresses and old links
 
@@ -43,6 +55,7 @@ Concurrency pools stay under **Explore → Workspace settings** for now; they ar
 | A run | `/pipelines/{workspace}/runs/{project}/{run}` |
 | Changes | `/pipelines/{workspace}/changes` |
 | Health | `/pipelines/{workspace}/health` |
+| Connections | `/pipelines/{workspace}/connections` |
 | Assets & catalog | `/pipelines/{workspace}/catalog` |
 
 Old addresses `/explore/{workspace}/dbt/...` and `/explore/{workspace}/pipelines/...` redirect to the same page under `/pipelines/{workspace}`. The query string and the anchor are kept, so bookmarks and links already sent keep working.
