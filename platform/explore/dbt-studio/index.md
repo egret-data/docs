@@ -131,6 +131,12 @@ By default (`dbt.pod.tls.mode = required`) the traffic between Egret and a sessi
 
 With the chart, nothing else is needed: `helm install` creates the Secret `egret-dbt-ca` in the **release namespace** (not in `egret-dbt`) with an Ed25519 CA, and every Egret replica mounts it at `/etc/egret-dbt-ca`. `helm upgrade` keeps the same CA (the chart reads the existing Secret), and `helm uninstall` leaves it in place (`helm.sh/resource-policy: keep`). Outside the chart, set `dbt.pod.tls.mode`, `ca_cert_file` and `ca_key_file` (see the [configuration reference](../../reference/configuration-keys.md#dbt)). The CA certificate must have `basicConstraints CA:TRUE` and `keyUsage keyCertSign`, and its key must be PKCS#8 (`BEGIN PRIVATE KEY`). Egret refuses to start in `required` mode when it cannot read them.
 
+:::warning GitOps: Argo CD and `helm template`
+The chart keeps its CA by reading the existing Secret from the cluster (`lookup`). Tools that render the chart without a cluster (`helm template`, which Argo CD uses, and `helm install --dry-run`) cannot see it and render a **new random CA every time**. Applying that replaces the CA, and every running session stops working (its pod only trusts the old one). If you deploy this way, create the Secret yourself (for example with `openssl`, as in the rotation steps below, or from your secret manager) and set `dbt.pod.tls.caSecret` to its name: the chart then renders no CA at all.
+:::
+
+Upgrading a chart that did not have mTLS turns it on: running sessions have no certificate, are not adopted, and start again with one the next time they are used.
+
 :::warning Code in the dbt container can read its own pod's key
 The pod's own private key sits on a file the `dbt` container (uid 1000) can read, because the session server runs as that uid. A dbt macro or a model's Python can therefore read it. What that gives an attacker is limited to **impersonating that one session's server towards Egret** until the certificate ends (at most `certTtlHours`). It cannot sign certificates, reach other sessions, or talk to the git sidecar's credential. The CA key is never in a pod. For the rest of the pod's exposure, see the limits above.
 :::
@@ -155,11 +161,13 @@ The CA the chart creates is valid for 10 years (`caValidityDays`). Rotate it ear
    kubectl -n <release-namespace> rollout restart deploy/egret
    ```
 
-2. **Switch signing to the new CA, and keep the old one as the extra anchor.** Put the new certificate and key in `ca.crt` / `ca.key` and the old certificate in `ca-prev.crt`, then restart Egret again. New sessions get certificates from the new CA; running ones still work because the old CA is trusted.
+   **Wait at least `certTtlHours` (72 hours by default) before step 2**, or stop every session that was started before step 1. A pod started before step 1 trusts only the old CA, so once Egret presents a client certificate from the new CA it refuses it.
 
-3. **Drop the old CA.** After every session started before step 2 has stopped (wait at least `certTtlHours`, 72 hours by default, or stop them), remove `ca-prev.crt`, set `prevCa: false` and restart Egret.
+2. **Switch signing to the new CA, and keep the old one as the extra anchor.** Put the new certificate and key in `ca.crt` / `ca.key` and the old certificate in `ca-prev.crt`, then restart Egret again. New sessions get certificates from the new CA. Sessions started during step 1 keep working: their pods trust both CAs, and Egret still trusts the old one.
 
-Keep `ca-new.key` out of git and out of shared drives; delete it once it is in the Secret. A session that was started before step 2 and is still running at step 3 fails to connect: stop it and start it again.
+3. **Drop the old CA.** After every session started before step 2 has stopped (again wait at least `certTtlHours`, or stop them), remove `ca-prev.crt`, set `prevCa: false` and restart Egret.
+
+Keep `ca-new.key` out of git and out of shared drives; delete it once it is in the Secret. A session still running from before step 2 fails to connect once the old CA is gone (its certificate is signed by it), and so does one from before step 1 once step 2 is done: stop it and start it again.
 
 ### Storage and clean-up
 
