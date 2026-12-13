@@ -323,11 +323,11 @@ The personal schema is not a boundary beyond your own grants: if you already hav
 
 ## Preview when the upstream models are not built
 
-Preview reads from your personal schema. A model you have not built there yet cannot be selected from, so Preview stops and says which models are missing instead of showing a database error:
+Preview reads from your personal schema. A model you have not built there yet cannot be selected from, so Preview stops and says which model is missing instead of showing a database error. It reports one missing model per try, so with several unbuilt upstream models you repeat **Preview** then **Build upstream** until Preview returns `200` and shows the rows:
 
 ![Results tab after Preview: the models that are not built in your schema, and the Build upstream button](/img/platform/dbt-studio/build-upstream.png)
 
-**Build upstream** runs `dbt build --select +<model> …` in your personal schema for the listed models and everything above them. The Results tab shows the progress, and when the build succeeds Preview runs again by itself. If the build fails, the tab shows the reason, **Build upstream again**, and points to the Commands tab for the log:
+**Build upstream** runs `dbt build --select +<model> …` in your personal schema for the listed models and everything above them. The Results tab shows the progress, and when the build succeeds Preview runs again by itself. If the build fails, the tab shows only the exit status ("dbt exited with code 1…"), **Build upstream again**, and points to the Commands tab, where the log has the dbt error:
 
 ![The build failed: the reason and the Build upstream again button](/img/platform/dbt-studio/build-upstream-failed.png)
 
