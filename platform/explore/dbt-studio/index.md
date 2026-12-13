@@ -123,7 +123,7 @@ Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with i
 
 By default (`dbt.pod.tls.mode = required`) the traffic between Egret and a session pod is encrypted and both ends prove who they are. Without it, anything that could reach a pod's IP inside the cluster could speak to the session server, and Egret would send commands and the git handle in clear text.
 
-- Egret holds a **CA** (a certificate and its key). For every session it signs a **short-lived certificate** for that pod (valid `certTtlHours`, 72 by default) and a client certificate of its own, and puts the pod's certificate, its key and the CA certificate in the session Secret `dbt-s-<id>`.
+- Egret holds a **CA** (a certificate and its key). For every session it signs a **short-lived certificate** for that pod (valid `certTtlHours`, 72 by default) and uses a client certificate of its own (it lives twice that long and is reissued after one TTL, so it always outlives the pod certificates it was used with), and puts the pod's certificate, its key and the CA certificate in the session Secret `dbt-s-<id>`.
 - The session server (port 8080) and the git sidecar (port 8081) accept only TLS 1.3 with a client certificate signed by that CA. Egret accepts only a pod whose certificate is signed by the CA and names that session.
 - The pod receives **the CA certificate, never the CA key**. The Secret is mounted read-only at `/etc/egret-tls` with only `tls.crt`, `tls.key` and `ca.crt`, mode `0440`, group 1000 (`fsGroup`).
 - Readiness is a command that runs inside the pod (`python -m egret_dbt_server.probe`): the kubelet cannot present Egret's client certificate. The NetworkPolicy does not change.
