@@ -88,7 +88,7 @@ The flow stepper at the top of the Pipelines pages has a **Design** step when de
 | `dbt:design:write` | Create, edit, submit and comment on designs |
 | `dbt:design:approve` | Approve or request changes on designs |
 
-See [Permissions](../../reference/permissions).
+On a fresh install a migration gives each workspace role the design permission that matches what it already does in dbt Studio: `dbt:design:read` to every role with `dbt:read`, `dbt:design:write` to every role with `dbt:develop`, and `dbt:design:approve` to every role with `dbt:review`. `ws_admin` holds all three, and so does `ws_editor`. Roles you created before the upgrade are covered the same way. See [Permissions](../../reference/permissions).
 
 ## Not verified yet
 
