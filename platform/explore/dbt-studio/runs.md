@@ -52,7 +52,7 @@ Each row has the **Status**, the run (a failed run shows the first failing model
 
 - **CI.** CI runs are left out unless you switch on **Include CI**, which needs `dbt:cr:read`. While it is off, the page counts the CI runs the other filters would show (**1 hidden**). Without `dbt:cr:read` the switch is not shown. If a link asks for CI anyway (`?ci=1`), the server reports the CI source as `forbidden` and returns no CI row, and the page says **CI runs are not shown: you need the dbt:cr:read permission to see them.** The rest of the list is not refused.
 - **Paging.** A page holds up to 25 runs (the server allows 1 to 100). **Load more** asks for the next page with the cursor the server returned; there is no next page when the server returns no cursor, and a page is never empty while more runs remain.
-- **Sources.** The answer lists its sources (pipelines, jobs, backfills, and CI when it is asked for or left out) with a status. A source marked `forbidden` is CI without `dbt:cr:read`. The page also has a notice for a source marked `error`, with the rows of the others, but this server does not send that status yet: a database error fails the whole request.
+- **Sources.** The answer lists its sources (pipelines, jobs, backfills, and CI when it is asked for or left out) with a status. A source marked `forbidden` is CI without `dbt:cr:read`. A database error fails the whole request; the page does not show a partial list.
 - **Access lists.** Reading is not narrowed by an environment's access list, as for the backfill list; the access list only limits who can request or approve.
 
 ## Start a run
