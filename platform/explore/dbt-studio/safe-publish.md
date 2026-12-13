@@ -98,6 +98,7 @@ The failed step is red, with a sentence and the server's one-line detail (for an
 | --- | --- | --- |
 | `wap_macro_conflict` (422) | Turning the switch on | This project overrides `generate_schema_name`; safe publish can't be enabled. Remove the macro from the repository |
 | `wap_catalog_mismatch` (422) | Turning the switch on or deploying | The environment's catalog is not attached to the engine under that name; safe publish needs the same catalog name on every engine |
+| `wap_unsupported_engine` (422) | Turning the switch on or deploying | Safe publish is not available on StarRocks projects: StarRocks cannot move a table into another schema. See [StarRocks as the dbt engine](./starrocks-engine.md) |
 | `grant_not_effective` | A deployment that failed in Granting | The engine has not loaded the access rules for the new release yet, so the build did not start. Try again in a minute |
 | `release_data_gone` (409) | Rolling back | The data of that release was already removed (only the active release and the 2 before it are kept). Deploy it again instead |
 
