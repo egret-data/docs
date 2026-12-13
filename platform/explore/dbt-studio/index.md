@@ -459,10 +459,26 @@ If **Reopen session** fails again, check that every Egret replica uses the same 
 | Result | `columns`, `rows`, `row_count`, `truncated`, `compiled_sql`, `elapsed_ms` | `compiled_sql` |
 
 - `limit` is at most **10000** rows; larger values are refused with `400` (no `code`, only an `error` message such as `limit must be between 1 and 10000`). When more rows exist the response has `truncated: true`.
-- Preview reads the upstream relations from your personal schema or the sources the model names. If an upstream model has not been built there yet, the query fails; run `dbt build` with `select: model+` (or `+model`) first. See [Limits](#limits-and-known-issues).
+- Preview reads the upstream relations from your personal schema or the sources the model names. If an upstream model has not been built there yet, the preview answers `409 upstream_not_built` (see [Build the upstream models](#build-the-upstream-models-a-preview-needs)). See [Limits](#limits-and-known-issues).
 - Your engine token is removed from everything returned: compiled SQL, rows, errors and logs.
 - Preview and compile are **audited** but do **not** appear in the invocation history below.
 - A SQL or Jinja error answers `400 preview_failed` or `400 compile_failed` with dbt's message.
+
+#### Build the upstream models a preview needs
+
+When the engine says a table or schema of an upstream model does not exist, the preview answers `409 upstream_not_built` instead of a bare engine message. The body names the models to build:
+
+```json
+{
+  "code": "upstream_not_built",
+  "error": "upstream models are not built in your personal schema: stg_orders. Build them first (Build upstream), or defer the session to an environment",
+  "details": { "missing": ["stg_orders"], "build_select": "+stg_orders" }
+}
+```
+
+`details.missing` lists the models, seeds and snapshots the previewed file reads, directly or not, that live where the engine looked (ephemeral models are never listed). When the model cannot be found in the parsed project, or there is no manifest yet, the old `400 preview_failed` is answered instead.
+
+`POST .../session/build-upstream` with `{"models": ["stg_orders"]}` (1 to 50 names, each a model name) starts `dbt build --select +stg_orders` in your personal schema and answers `202` with the invocation, which you follow like any other command. When it succeeds, preview again. It needs `dbt:develop`, answers `409 session_busy` while another command runs, and is audited as `dbt.build_upstream`. It builds each model and everything above it, so models that are already built are rebuilt.
 
 ![Preview results with rows](/img/platform/dbt-studio/preview.png)
 
@@ -624,7 +640,8 @@ After a successful `parse`, `compile` or `build`, the lineage view shows the pro
 | `409 session_not_ready` | The session is starting, or your schema grant is still being applied | Retry in a few seconds |
 | `409 file_changed` | You saved a file that changed on disk since you opened it | Reload the file and merge |
 | `400` (no `code`) | A flag, select expression, limit (over 10000), `threads` (outside 1 to 16) or path is not allowed; `defer` is set per session, not per command | Fix the request |
-| `400 preview_failed`, `400 compile_failed` | dbt or the engine rejected the SQL | Read the message; build upstream models first if a relation is missing |
+| `409 upstream_not_built` | A preview needs upstream models that are not built in your personal schema; `details.missing` names them | Call `POST .../session/build-upstream` with those names, then preview again |
+| `400 preview_failed`, `400 compile_failed` | dbt or the engine rejected the SQL | Read the message |
 | `404 manifest_not_found` | No parsed project yet (lineage) | Run `dbt parse` or `dbt compile` |
 | `413 file_too_large` | The file or request body is over the size limit | Edit it outside Studio |
 | `422 protected_branch` | You tried to commit on the default branch | Create a branch and commit there |
