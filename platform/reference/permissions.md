@@ -221,6 +221,9 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:ci:preview` | workspace | Preview model data from a change request's CI schema (also needs `dbt.preview_enabled`) | `ws_admin` |
 | `dbt:review` | workspace | Approve, request changes on and comment on change requests | `ws_admin`, `ws_editor` |
 | `dbt:merge` | workspace | Merge a change request whose gate is satisfied | `ws_admin`, `ws_editor` |
+| `dbt:design:read` | workspace | View designs, their comments and history (also needs `dbt:read`) | `ws_admin`, `ws_editor` |
+| `dbt:design:write` | workspace | Create, edit, submit and comment on designs (also needs `dbt:design:read`) | `ws_admin`, `ws_editor` |
+| `dbt:design:approve` | workspace | Approve or request changes on designs; not on your own design or one you submitted | `ws_admin` |
 | `dbt:gate:override` | platform | Override an unmet merge gate with a recorded reason | none (only the `platform_admin` bypass) |
 | `dbt:gate:floor` | platform | Set the workspace floor of the dbt review and merge policy | none (only the `platform_admin` bypass) |
 | `pipeline:manage` | workspace | Run now, rerun, pause and resume a dbt pipeline (also needs `dbt:read`; running also needs `dbt:job:run`). Run now and rerun without a job executor (`dbt.job_executor = none`) answer `503` `dbt_not_configured` | `ws_admin` |
