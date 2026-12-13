@@ -73,7 +73,7 @@ The **Pipelines** card (*failing of total*) and the health of each project in th
 A row says why a pipeline is failing when its latest run in the last 7 days failed, next to its cells, or instead of them for a pipeline without a partition scheme:
 
 - **Latest run failed** or **Latest run timed out**, and how long ago it finished.
-- The short error, when the run recorded one. It is shown as plain text on one line; hover to read it in full. Secret values in it, such as passwords and tokens, are masked before it is shown.
+- The short error, when the run recorded one. It is shown as plain text on one line; hover to read it in full. Secret values in it, such as passwords and tokens, are masked before it is shown. Two limits: a value made of up to six digits is still shown, and an unquoted password that contains spaces is masked only up to its first space.
 - **Open the run**, a link to that run.
 
 A pipeline with no cells and no failed run is listed as before. A run that failed and was followed by a good run shows no message. The same holds when a single partition failed but the latest run succeeded: Health shows no last-run message for that pipeline, and the failed partition is visible only in the partition grid.
