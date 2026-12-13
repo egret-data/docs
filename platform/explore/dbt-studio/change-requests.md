@@ -6,9 +6,7 @@ sidebar_position: 9
 
 A change request (CR) is a pull request for a branch of a dbt project, seen from Egret. Its number is the pull request's number on the Git host, so `#N` in a squash commit message matches the CR and the release. Egret starts CI on every new commit of the branch.
 
-:::warning Draft: depends on platform PRs #1050 and #1051
-The screens come with platform PR #1051. The routes are real; a server older than that PR answers `501`. The project needs a [Git connection](./git-connection) first; without one every change request call answers that the project is not connected.
-:::
+The project needs a [Git connection](./git-connection) first; without one every change request call answers that the project is not connected.
 
 ## Create a change request
 
@@ -36,6 +34,9 @@ Once a branch has an open change request, the status bar shows a chip with its C
 Open a row. The header has the title, status, branches, **View on GitHub** (the pull request on the host) and, when you may, **Close** or **Reopen**. A merged request cannot be reopened.
 
 - **Overview** shows the CI schema and a **timeline**: opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened. If the host says the request cannot be merged, a warning says so.
+- **Files** lists the changed files with their owners and shows the diff of one file; see [Files and diff](./merge-gate#files-and-diff).
+- **Impact** compares the head manifest with the baseline release (the manifest diff).
+- **Reviews** shows the reviews and lets you give one: [Reviews](./reviews).
 - **Checks** and **Plan** have their own pages: [CI checks](./ci-checks), [Plan](./plan).
 - **Preview** appears only when you may use it: [Preview](./preview).
 

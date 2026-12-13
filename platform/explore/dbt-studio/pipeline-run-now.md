@@ -6,8 +6,8 @@ sidebar_position: 18
 
 **Run now** starts a [pipeline](./pipelines) in one environment by hand. **Rerun** repeats a pipeline run that failed or timed out. Both run the copy stamped into the release the environment pins, never the branch.
 
-:::warning Draft: depends on the server side
-Read from the routes of the `q44/7-backfill-control` stack (`adf1b1b7`) and the P4.4 UI, not from a running stack. A server without a dbt executor answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock.
+:::note
+Read from the platform routes and UI, not from a running stack. A server without a dbt executor answers `503 dbt_not_configured`. The screenshots are from the Playwright mock.
 :::
 
 ## Permissions
@@ -47,8 +47,8 @@ A rerun repeats the same environment, day and inputs. A full refresh is not inhe
 | `kind_not_supported` | 400 | Run now, rerun | This kind of run cannot be rerun from here. |
 | `dbt_not_configured` | 503 | Run now, rerun | dbt Studio is not switched on for this server. An administrator needs to configure the part that runs dbt sessions. |
 
-:::note `dbt_not_configured` needs #1116
-A server with no executor answers `503 dbt_not_configured`; servers before platform #1116 answer `501 not_implemented`. For the `501` Run now says **This is not available on the server yet.** and Rerun says **This part of dbt Studio is not available on this server yet.**
+:::note `dbt_not_configured`
+A server with no executor answers `503 dbt_not_configured`. A server older than this version answered `501 not_implemented`; for that, Run now says **This is not available on the server yet.** and Rerun says **This part of dbt Studio is not available on this server yet.**
 :::
 
 Other answers shown as sentences: `partition_running` (That day is already running.), `pipeline_overlap_skipped` (A run is already in progress.), `confirmation_required` (Type the pipeline name to confirm.), `pipeline_not_deployed` and `invalid_vars`. A code the screen does not know gives a general sentence, never the code.

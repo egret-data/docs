@@ -6,8 +6,8 @@ sidebar_position: 11
 
 The plan of a change request tells a reviewer what the change touches before it is merged: which models are added, modified or removed, which of those can break readers, what is downstream and which exposures are affected.
 
-:::warning Draft: depends on platform PR #1051
-The screens come with the UI. The plan is produced by the CI **Impact** check.
+:::note
+The plan is produced by the CI **Impact** check.
 :::
 
 ![Plan of a change request, light](/img/platform/dbt-studio/cr-plan-light.png)

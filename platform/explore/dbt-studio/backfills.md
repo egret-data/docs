@@ -6,8 +6,8 @@ sidebar_position: 17
 
 A backfill runs a [pipeline](./pipelines) for a range of days. It is how you fill days that are missing or failed, or rebuild a range after a change. Each day (a partition) is its own run, and at most **Max parallel** days run at the same time.
 
-:::warning Draft: depends on the server side
-The screens match the P4.4 UI. The server rules below are read from the backfill routes of the `q44/7-backfill-control` stack (`adf1b1b7`), not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured` (`501 not_implemented` on servers before platform #1116). The screenshots are from the Playwright mock.
+:::note
+The server rules below are read from the platform code, not from a running stack. Without a configured dbt executor, starting a backfill answers `503 dbt_not_configured`. The screenshots are from the Playwright mock.
 :::
 
 ## Permissions
@@ -26,7 +26,7 @@ Resume and rerun start runs, so they also need `dbt:job:run`; pause and cancel d
 
 1. Open a pipeline that has a daily partition. On a day that is **Missing** or **Failed** in the partition grid, press **Backfill from here**, or press **Backfill** at the top.
 2. Set **From** and **To**, then **Which days**: **Only missing and failed** or **All in range**.
-3. Optional: **Models to build (optional)** limits the models; **Max parallel** is how many days run at once (a whole number of 1 or more, and not above what the pool allows); **Full refresh** rebuilds every table from scratch.
+3. Optional: **Models to build (optional)** limits the models; **Max parallel** is how many days run at once (a whole number, at most 8); **Full refresh** rebuilds every table from scratch.
 4. Press **Preview**. Nothing runs yet.
 5. Read the plan and press **Continue**.
 6. In production, type the pipeline's name to confirm.
@@ -38,13 +38,13 @@ The server answers `201 Created` and the backfill page opens. The page polls eve
 
 ### The plan
 
-The plan counts days: **to build**, **skipped** (**Skipped, already built**: the day already succeeded on this release, only with **Only missing and failed**) and **blocked** (**Blocked, input not ready**: an upstream asset the pipeline waits for is not published; the plan names it). It also shows the pool and any warnings.
+The plan counts days: **to build**, **skipped** (**Skipped, already built**: the day already succeeded on this release, only with **Only missing and failed**) and **blocked** (**Blocked, input not ready**: an upstream asset the pipeline waits for is not published; the plan names it). It also shows any warnings.
 
 | The plan says | What it means |
 |---|---|
 | **The number of models and the time are not known yet.** | The plan has no model count (`models_count` is 0): the release the environment pins has no stored manifest yet, the manifest cannot answer the selector, or the pipeline selects no model |
-| `N model runs, about … at M at a time (from the last runs)` | Models and time come from the last runs. Only appears when the server sends a model count, which today is only the mock |
-| `N model runs, no estimate yet (no earlier runs)` | Same, and there is no earlier run to take a time from |
+| `N model runs, about … at M at a time (from the last runs)` | Models and time come from the last runs. Only appears when the server sends a time estimate; today it never does (`estimate_s` is `null`), so a plan with a model count shows the next line |
+| `N model runs, no estimate yet (no earlier runs)` | The model count comes from the manifest of the release the environment pins; the server sends no time estimate yet |
 | **Nothing to run in this range.** | Every day is skipped or blocked. **Continue** stays off |
 
 ![The dry run step for a range with nothing to run](/img/platform/dbt-studio/backfill-nothing-to-run-light.png)

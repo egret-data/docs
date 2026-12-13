@@ -6,10 +6,6 @@ sidebar_position: 14
 
 By default everyone who holds `dbt:deploy` may request, approve and roll back deployments in every environment. An environment can narrow that with an **access list**: who may request a deployment, who may approve it, and who may roll back.
 
-:::warning Draft: depends on platform PR-C (`feat/dbt-p43-env-access`)
-The routes below answer `404` until it is merged and deployed. The screens described next also need the UI change that follows it (`feat/dbt-p43-env-access-ui`).
-:::
-
 ## The Access screen
 
 On the project's **Environments** tab, the key button at the end of an environment's row opens **Deploy access: \<environment\>**. The table scrolls sideways inside its frame on narrower screens; the key button is at its right end.
@@ -74,5 +70,5 @@ For a production environment the dialog has two date fields, **Backfill days**, 
 ![A multi-partition backfill in production](/img/platform/dbt-studio/deploy-backfill.png)
 
 :::note
-There is no backfill runner yet. The rule is in place so that deployments that declare a backfill wait for approval.
+The backfill range of a deployment is only counted, to decide whether the deployment needs approval; it starts no runs. Backfilling a pipeline is separate: see [Backfills](./backfills).
 :::

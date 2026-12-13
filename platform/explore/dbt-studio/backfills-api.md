@@ -6,8 +6,8 @@ sidebar_position: 19
 
 The backfill routes let a script or another tool do what the **Backfill** wizard and the backfill page do: preview a range of days, start it, follow it, and pause, cancel, approve or rerun it. For the screens, see [Backfills](./backfills).
 
-:::warning Draft: depends on the server side
-Read from the routes of the `q44/7-backfill-control` stack (`adf1b1b7`) and its `openapi.json`, not from a running stack. `dbt_not_configured` only exists after platform #1116.
+:::note
+Read from the platform routes and `openapi.json`, not from a running stack.
 :::
 
 All routes are under `/api/ws/{workspace}/dbt/projects/{id}`, where `{id}` is the project. Bodies and answers are JSON. An error answers `{"code": "…", "message": "…"}`; the `code` is stable, the message is not.
@@ -75,7 +75,7 @@ The answer has one line per day in `partitions`:
 | `skip` | `already_built` | Only with `mode: missing`: the day already succeeded on this release |
 | `blocked` | `asset_not_ready` | Only with `mode: missing`: a `wait_asset` step needs an asset partition that is not published. `blocked_by` names the asset and the partition |
 
-It also carries `summary` (day counts and `max_parallel`), `needs_approval` (production and more than one day to build), `confirm_required` (production) and `warnings`: `prod_write` for production and `full_refresh` when set. The model counts are `0`, `estimate_s` is `null` and `estimate_basis` is `none` while the manifest is not read. `models` is empty and `pool` is `null`.
+It also carries `summary` (day counts and `max_parallel`), `needs_approval` (production and more than one day to build), `confirm_required` (production) and `warnings`: `prod_write` for production and `full_refresh` when set. `models_count` is counted in the manifest of the release the environment pins (`0` while that release has no stored manifest), and the `model_runs_*` counts are it times the days. `estimate_s` is `null` and `estimate_basis` is `none`: there is no time estimate yet. `models` is empty and `pool` is `null`.
 
 ### Plan token
 
@@ -111,7 +111,7 @@ For each of them, plan again and send the new token.
 It shares its refusals with the plan: `403`, `404 pipeline_not_found`, `409 pipeline_not_deployed` and `pipeline_invalid`, and `422 range_too_large`, `partition_invalid`, `partition_not_supported`, `select_override_invalid` and `max_parallel_exceeds_pool` (above 8). A `max_parallel` below 1 is not refused: it counts as 1.
 
 :::note `dbt_not_configured`
-When the server has no job runner, starting a backfill answers `501 not_implemented`, after the permission and range checks and before the token is read. After platform #1116 the same case answers `503 dbt_not_configured`. Code that tests for `501` here will need to test for `503` too.
+When the server has no job runner, starting a backfill answers `503 dbt_not_configured`, after the permission and range checks and before the token is read.
 :::
 
 ## Statuses
@@ -205,7 +205,7 @@ Rerunning a day that is `queued` with no run changes nothing: it already waits f
 ## Limits and known issues
 
 - Backfills work on pipelines with a daily partition only.
-- Model counts and estimates in the plan are empty until the manifest is read.
+- Model counts in the plan are `0` until the pinned release has a stored manifest. The plan has no time estimate.
 - `GET /runs` (the workspace run list) is real: see [Runs across the workspace](./runs#runs-across-the-workspace). The backfills of a project are listed with `GET /backfills`.
 
 ## Further reading

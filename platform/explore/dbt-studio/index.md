@@ -195,9 +195,11 @@ Keep `ca-new.key` out of git and out of shared drives; delete it once it is in t
 | `dbt:read` | List and open project definitions | `ws_admin`, `ws_editor` |
 | `dbt:develop` | Start and use your own session: edit files, preview, compile, run commands in your personal schema, commit and push a branch. Also lists git credential names for the picker | `ws_admin`, `ws_editor` |
 | `dbt:manage` | Create, edit and delete projects, test a connection, attach a git credential | `ws_admin` |
-| `dbt:environment:read`, `dbt:environment:manage`, `dbt:environment:set_run_as` | See, edit, and change the run-as principal of deployment environments (each also needs `dbt:read`) | `ws_admin` |
-| `dbt:job:read`, `dbt:job:manage`, `dbt:job:run`, `dbt:run:read` | See and edit jobs, start or cancel a run, read runs and logs (each also needs `dbt:read`) | `ws_admin` |
+| `dbt:environment:read`, `dbt:job:read`, `dbt:run:read` | See deployment environments, jobs, and runs with their logs (each also needs `dbt:read`) | `ws_admin`, `ws_editor` |
+| `dbt:environment:manage`, `dbt:environment:set_run_as` | Edit deployment environments and change their run-as principal (each also needs `dbt:read`) | `ws_admin` |
+| `dbt:job:manage`, `dbt:job:run` | Edit jobs, start or cancel a run (each also needs `dbt:read`) | `ws_admin` |
 
+- Releases, deployments, change requests, CI, reviews, merging and pipelines have their own permissions; the full list is in [Permissions](../../reference/permissions.md#dbt-studio).
 - `dbt:read` alone does **not** let you open a session: every `/session/...` route needs `dbt:develop`.
 - Another user's session is invisible to you: asking for it answers `404`, not `403`.
 - Attaching a git credential also needs `secret:use` in the workspace, or the platform `secret:read` (see below).
@@ -233,10 +235,6 @@ A credential is a workspace secret of type `kubernetes.io/basic-auth` (a persona
 ![Saving a credentialed project at a different host is refused, and the message names secret:use](/img/platform/dbt-studio/git-host-change-forbidden.png)
 
 #### Create or delete a credential from the project form
-
-:::warning Draft: depends on the server side
-This needs the git credential API from platform PR #1018. Until it is merged and deployed, the buttons below answer with an error.
-:::
 
 Under the **Git secret** picker, **Add git secret** creates a workspace credential without leaving the form, and **Delete \<name\>** removes the one that is selected. Both need `dbt:manage` and the bind right (`secret:use` in this workspace, or the platform `secret:read`). Without the bind right the buttons are hidden, the picker is locked and the message under it says why; the rest of the form still works.
 
@@ -327,11 +325,14 @@ A project can have **deployment environments** and **jobs** that run its dbt com
 
 `dbt:develop` is enough to defer. The manifest holds the **compiled SQL** of the production project, so it is copied into the pod of whoever defers: grant `dbt:develop` with that in mind. A manifest above **11 MiB** is refused with `400` (invalid input; no `code`) and nothing is staged.
 
-**Which runner exists.** Job runs need a job executor, set with `dbt.job_executor`. This build has **no Kubernetes job runner yet** (tracked in egret-data/platform#1034): with the default `none`, "Run now" answers `503` (`dbt_not_configured`) and a schedule creates no run. `process` runs jobs as host processes for development only and has no isolation; it needs `dbt.allow_dev_launcher = true`.
+**Which runner exists.** Job runs need a job executor, set with `dbt.job_executor`. With the default `none`, "Run now" answers `503` (`dbt_not_configured`) and a schedule creates no run. `kubernetes` runs each job run in its own pod in a separate namespace; see [Run jobs on Kubernetes](environments-and-jobs.md#run-jobs-on-kubernetes). `process` runs jobs as host processes for development only and has no isolation; it needs `dbt.allow_dev_launcher = true`.
 
 | Key | Environment variable | Default | What it does |
 |---|---|---|---|
-| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | `none` or `process` (development only). |
+| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | `none`, `kubernetes`, or `process` (development only). |
+| `dbt.job_namespace` | `EGRET_DBT__JOB_NAMESPACE` | `egret-dbt-jobs` | `kubernetes` only: the namespace job pods run in. Must differ from `dbt.pod.namespace`. |
+| `dbt.job_service_account` | `EGRET_DBT__JOB_SERVICE_ACCOUNT` | `egret-dbt-job` | `kubernetes` only: the service account of job pods; it should have no permissions. |
+| `dbt.instance_id` | `EGRET_DBT__INSTANCE_ID` | `default` | Names this installation on its job pods (and session volumes), so the clean-up deletes only its own. Required for `kubernetes`; keep it stable. |
 | `dbt.job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process` only, must not be empty: parent directory of the per-run working directories. |
 | `dbt.job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process` only, must not be empty: the program a step runs. |
 

@@ -6,10 +6,6 @@ sidebar_position: 6
 
 A **release** is one commit of a dbt project, frozen so it can be deployed. A **deployment** moves a release into an environment. An environment runs the release it was last deployed with, so a job in that environment always checks out the same commit until you deploy another one.
 
-:::warning Draft: depends on platform PR #1048
-The routes below are implemented in platform PR #1048, and are real routes; a server older than that PR answers `501`. The screens shown on this page come with platform PR #1049.
-:::
-
 All routes are under `/api/ws/{workspace}/dbt`. Every one needs `dbt:read` plus the permission shown.
 
 | Permission | Allows |
@@ -40,7 +36,7 @@ On the **Deploy** page of dbt Studio, **Create release** asks for a commit SHA.
 `GET /projects/{id}/releases` lists releases, newest first; `GET /projects/{id}/releases/{release}` opens one.
 
 :::note
-`image_digest` and `manifest_artifact_id` are always empty for now: nothing builds an image or a manifest per release yet.
+`image_digest` is always empty: nothing builds an image per release. `manifest_artifact_id` is set once the release's manifest has been compiled: right after the release is created if the project has a [CI environment](./ci-checks#ci-settings), otherwise by the first CI run that needs it. Until then it is empty.
 :::
 
 ## Deploy a release
@@ -101,8 +97,8 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
 
 `GET /inbox` returns what needs the caller's attention across the workspace:
 
-- `deployment_approval`: deployments waiting for an approval the caller is allowed to give.
-- `failed_run`: failed job runs from the last 7 days.
+- `deployment_approval`: deployments waiting for an approval the caller is allowed to give. Needs `dbt:deploy` as well.
+- `failed_run`: runs that ended `error` or timed out in the last 7 days, of jobs the caller created.
 - `change_request`: one item per change request that needs the caller, with `status`:
   - `changes_requested`, `approved`: the author's open request has an active review of that kind (changes requested wins).
   - `merge_blocked_by_host`: the Git host refused the merge, for example because of branch protection. It wins over the two above.
@@ -114,7 +110,7 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
 
 ![The Home page: a late source is a card in My work](/img/platform/dbt-studio/home-freshness-late.png)
 
-Deployments and failed runs need `dbt:release:read`; change requests need only `dbt:read`.
+Deployments and failed runs need `dbt:release:read` (deployment approvals also `dbt:deploy`); change requests need only `dbt:read`; late freshness needs `dbt:run:read`.
 
 ## Limits
 

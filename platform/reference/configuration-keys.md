@@ -295,9 +295,6 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 |---|---|---|---|
 | `launcher` | `EGRET_DBT__LAUNCHER` | `none` | `none`, `kubernetes` or `subprocess` (development only). |
 | `allow_dev_launcher` | `EGRET_DBT__ALLOW_DEV_LAUNCHER` | `false` | Required for `subprocess`. |
-| `job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | Who runs job steps: `none` or `process` (development only, needs `allow_dev_launcher`). No Kubernetes runner yet. With `none`, "Run now" answers `503` (`dbt_not_configured`) and a schedule creates no run. |
-| `job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process`: parent of the per-run directories. Must not be empty with `process`. |
-| `job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process`: the program a step runs. Must not be empty with `process`. The executor writes a `profiles.yml` with the profile `egret` (target `dev`) for each run. The engine token is passed as an environment variable, never written in the file, and an engine reached over plain `http` is used without a token because the Trino client would otherwise switch to `https`. |
 | `command` | `EGRET_DBT__COMMAND` | empty | `subprocess`: the session server command. |
 | `data_dir` | `EGRET_DBT__DATA_DIR` | `data/dbt` | `subprocess`: parent of the working copies. |
 | `idle_minutes` | `EGRET_DBT__IDLE_MINUTES` | `60` | Idle time before a session is stopped. |
@@ -306,13 +303,16 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | Session start timeout. |
 | `policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | Wait for the Ranger plugin to apply the personal-schema grant. |
 | `engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token of one dbt command; a longer command is stopped. 1 to 14400. |
-| `instance_id` | `EGRET_DBT__INSTANCE_ID` | `default` | `kubernetes`: names this installation on the working-copy PVCs (label `egret.io/dbt-instance`); the orphan clean-up removes only PVCs with its own id. Required (1 to 253 characters). Keep it stable; Helm sets `<release>-<namespace>`. |
+| `webhooks_enabled` | `EGRET_DBT__WEBHOOKS_ENABLED` | `true` | Kill switch of the git host webhook. `false` makes `/api/hooks/dbt/...` answer `404`; change requests then catch up on the 5-minute reconcile pass. See [Git connection](../explore/dbt-studio/git-connection.md). |
+| `preview_enabled` | `EGRET_DBT__PREVIEW_ENABLED` | `false` | Turns change request [Preview](../explore/dbt-studio/preview.md) on. While `false` the preview route answers `404`. |
+| `ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open change request loses its CI schema. 1 to 365. |
+| `instance_id` | `EGRET_DBT__INSTANCE_ID` | `default` | `kubernetes` (launcher or job executor): names this installation on the working-copy PVCs (label `egret.io/dbt-instance`) and on job pods; the clean-up removes only PVCs and job pods with its own id. Required (1 to 253 characters). Keep it stable; Helm sets `<release>-<namespace>`. |
 | `max_concurrent_runs_per_workspace` | `EGRET_DBT__MAX_CONCURRENT_RUNS_PER_WORKSPACE` | `4` | Job runs executing at once in one workspace; more wait as queued. 1 to 64. |
-| `job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How job runs execute: `none`, `kubernetes` (one ephemeral pod per run; needs `pod.image` and `instance_id`) or `process` (development only; needs `allow_dev_launcher`). See [Run jobs on Kubernetes](../explore/dbt-studio/environments-and-jobs.md#run-jobs-on-kubernetes). |
+| `job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How job runs execute: `none`, `kubernetes` (one ephemeral pod per run; needs `pod.image` and `instance_id`) or `process` (development only; needs `allow_dev_launcher`). With `none`, "Run now" answers `503` (`dbt_not_configured`) and a schedule creates no run. See [Run jobs on Kubernetes](../explore/dbt-studio/environments-and-jobs.md#run-jobs-on-kubernetes). |
 | `job_namespace` | `EGRET_DBT__JOB_NAMESPACE` | `egret-dbt-jobs` | `kubernetes` job executor: namespace of the job pods; must differ from `pod.namespace`. Egret may exec into pods only here (`get` and `create` on `pods/exec`). |
 | `job_service_account` | `EGRET_DBT__JOB_SERVICE_ACCOUNT` | `egret-dbt-job` | `kubernetes` job executor: the permission-less account job pods run as (no token mounted). |
-| `job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process`: parent of the per-run checkouts. |
-| `job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process`: the program a step runs. |
+| `job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process`: parent of the per-run checkouts. Must not be empty with `process`. |
+| `job_executor_command` | `EGRET_DBT__JOB_EXECUTOR_COMMAND` | `dbt` | `process`: the program a step runs. Must not be empty with `process`. The executor writes a `profiles.yml` with the profile `egret` (target `dev`) for each run. The engine token is passed as an environment variable, never written in the file, and an engine reached over plain `http` is used without a token because the Trino client would otherwise switch to `https`. |
 | `allow_dev_provisioner` | `EGRET_DBT__ALLOW_DEV_PROVISIONER` | `false` | Development only: skip the personal-schema grant. |
 
 `launcher = "kubernetes"` or `job_executor = "kubernetes"` also read `dbt.pod` (`EGRET_DBT__POD__<KEY>`: namespace (sessions only), image, pull secret, cpu and memory; the storage keys apply to sessions only); see [Run on Kubernetes](../explore/dbt-studio/index.md#run-on-kubernetes) for the Helm values.

@@ -6,7 +6,7 @@ sidebar_position: 12
 
 Preview shows the first rows of a model as the change request builds it, so a reviewer can look at the result before merging. It is **off unless you are granted** `dbt:ci:preview`: by default only `ws_admin` has it, and the **Preview** tab is hidden for everyone else.
 
-:::warning Draft: depends on platform PR #1051
+:::note
 Preview is **off by default**: the operator turns it on with `dbt.preview_enabled = true` (`EGRET_DBT__PREVIEW_ENABLED`). While it is off the route answers `404` and the **Preview** tab disappears, with no error shown.
 :::
 
