@@ -44,7 +44,7 @@ The list is real on the server: see [Runs across the workspace](./runs#runs-acro
 
 On a narrow screen the environment, release and trigger move under the run name.
 
-![Runs list on a narrow screen, with a backfill and CI runs open](/img/platform/dbt-studio/runs-list-narrow.png)
+![Runs list on a narrow screen, with a backfill open](/img/platform/dbt-studio/runs-list-narrow.png)
 
 At 390 px, the width of a phone, the filters stack in one column and the table scrolls sideways inside its own frame; the page itself does not.
 
@@ -125,6 +125,10 @@ The screenshots on this page are shot on a mock of the API, and the page was wri
 :::
 
 Buttons you may not use stay visible but disabled; hover for the permission needed (`pipeline:manage`, `pipeline:backfill`, `dbt:job:run`).
+
+:::warning Known issues on main (`ba654c46`)
+Two defects found by the audit in egret-data/platform#1144 are being fixed in egret-data/platform#1145. The **Pipelines** list, the partition grid and the Home cards call the server with the environment kind instead of its id and show **Could not load pipelines**. And **Run now**, **Backfill**, **Edit**, **Pause** and **Cancel** stay disabled for everyone, including `ws_admin`, because the page does not receive `pipeline:manage` and `pipeline:backfill`. Until then, start runs and backfills through the API ([Run now and rerun](./pipeline-run-now), [Backfills API](./backfills-api)).
+:::
 
 ## The Pipelines list
 

@@ -129,6 +129,15 @@ A mask or row filter cannot target a CI schema (`ci_*`, wildcards included): sav
 
 Rules saved **before** this refusal existed can still point at a CI schema or a write-audit-publish schema (`<schema>__r<n>`). They do nothing useful, because those schemas are denied to everyone. To find them, an admin with `policy:read` calls `GET /api/control-plane/perm/rules/reserved-schemas`. It lists each such rule with its catalog, schema, table, column and the reason (`ci_schema` or `wap_schema`). Delete each one with the normal rule delete; nothing is removed automatically. Every scan is recorded in the governance audit feed as `perm_rule:scan_reserved`.
 
+### When the fence cannot be put in place
+
+Before the build starts, CI fences its schema (the deny and the run-as grant above) and waits until the engine holds the policy. The build does not start if this fails, and the **Slim build** check says **Could not run** with the reason:
+
+- `the CI schema could not be fenced: catalog <name> is not attached to the engine`: the engine that CI uses does not have the project's catalog attached. An administrator attaches the catalog to that engine and re-runs the checks.
+- `grant_not_effective … waiting on <no plugin has polled> of service <n>`: the policy was written but no Ranger plugin of that service has fetched it yet. CI needs an engine whose access service uses the Ranger mechanism, with its plugin running and polling. Check that the plugin is running and can reach Egret, then re-run the checks.
+
+A build that starts and fails shows only `dbt exited with status 1` today; the build log is not shown on this screen (tracked in egret-data/platform#1147).
+
 ### Audit events
 
 Fencing a CI schema is written to the audit log: `dbt_ci:deny` when the deny is put in place, `dbt_ci:grant` when the run-as account is allowed, and `dbt_ci:revoke` when both are removed because the schema was dropped. Each names the exact schema.
@@ -139,7 +148,7 @@ Egret posts a commit status per check, `egret/ci/<check>` (for example `egret/ci
 
 ## CI settings
 
-The CI environment, the defer environment, what to do without a baseline (default `skip`), build variables, the number of concurrent runs per project (default 2, 1 to 10) and the idle days (default `dbt.ci_stale_days`, 14) are the project's CI settings. A project has **no CI environment** until someone chooses one (`environment_id` is `null`). Until then CI does not run: a new commit starts nothing, and **Re-run checks** answers `409 ci_not_configured`. An empty defer environment means the project's production environment. Changing them needs `dbt:policy:manage`. Incremental models in an empty CI schema run as a first build, which can be slow for large tables: pass a variable that limits the data.
+The CI environment, the defer environment, what to do without a baseline (default `skip`), build variables, the number of concurrent runs per project (default 2, 1 to 10) and the idle days (default `dbt.ci_stale_days`, 14) are the project's CI settings. A project has **no CI environment** until someone chooses one (`environment_id` is `null`). Until then CI does not run: a new commit starts nothing, and **Re-run checks** answers `409 ci_not_configured`. An empty defer environment means the project's production environment. Changing them needs `dbt:policy:manage`. There is **no screen for them yet** (tracked in egret-data/platform#1146): read and change them with `GET` and `PUT /api/ws/{workspace}/dbt/projects/{id}/ci-settings`. Until the screen exists, the toast that says "choose one in the CI settings" has nothing to open. Incremental models in an empty CI schema run as a first build, which can be slow for large tables: pass a variable that limits the data.
 
 ## Permissions
 
