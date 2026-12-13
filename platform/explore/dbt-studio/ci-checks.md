@@ -20,7 +20,7 @@ When a change request is opened and on every new commit, Egret runs five checks 
 | **Slim build** | `dbt build --select state:modified+ --defer`, into the CI schema. Models that did not change are read from the published schema. | Yes |
 | **Tests** | The test results of the same build. | Yes |
 
-The baseline is the release active in the CI settings' defer environment (by default production). With no release there, **Slim build** is skipped, with the reason shown, unless the settings ask for a full build.
+The baseline is the release active in the CI settings' defer environment (by default production). Its manifest is compiled for that environment's catalog and schema, so the models **Slim build** does not rebuild are read from the tables the release really built. (Earlier versions compiled it for the CI schema of the first request, and a build that read an unchanged model failed with `Schema 'ci_…_0' does not exist`; such a kept manifest is detected and compiled again.) With no release there, **Slim build** is skipped, with the reason shown, unless the settings ask for a full build.
 
 A check is queued, running, passed, failed, skipped, errored or cancelled. **Failed** means dbt or a test is red; **errored** means CI could not run (pod, git, grant). Open a check to read its log.
 
@@ -141,7 +141,7 @@ Before the build starts, CI fences its schema (the deny and the run-as grant abo
 - `the CI schema could not be fenced: catalog <name> is not attached to the engine`: the engine that CI uses does not have the project's catalog attached. An administrator attaches the catalog to that engine and re-runs the checks.
 - `grant_not_effective … waiting on <no plugin has polled> of service <n>`: the policy was written but no Ranger plugin of that service has fetched it yet. CI needs an engine whose access service uses the Ranger mechanism, with its plugin running and polling. Check that the plugin is running and can reach Egret, then re-run the checks.
 
-A build that starts and fails shows only `dbt exited with status 1` today; the build log is not shown on this screen (tracked in egret-data/platform#1147).
+A build that starts and fails names what failed: the check's summary is the first failed node and the first line of why, read from dbt's own output, for example `Database Error in model stg_orders (models/stg_orders.sql): Schema 'analytics_prod' does not exist` or `Failure in test unique_customers_id (models/schema.yml): Got 2 results, configured to fail if != 0`. It is cut at 300 characters. This holds for every check that runs dbt (**Parse**, **Slim build**, **Tests**). When the output names no node (a compile error of the project), the summary is `dbt exited with status <n>` followed by the first line of dbt's output that says `Error`. The full build log is not shown on this screen (tracked in egret-data/platform#1147).
 
 ### Audit events
 
