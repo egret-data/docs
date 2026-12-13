@@ -63,6 +63,12 @@ A production backfill that builds more than one day waits for an approval (**Thi
 
 ![The Confirm step in production: type the pipeline name, Request backfill](/img/platform/dbt-studio/backfill-confirm-light.png)
 
+## The backfill page
+
+The header shows the range, environment, the **release** by name (hover for its id), who started it and the mode. The progress line counts partitions; on a cancelled backfill it also says how many days were **cancelled**.
+
+![A backfill waiting for approval, with the release name in the header](/img/platform/dbt-studio/backfill-release-label-light.png)
+
 ## Manage a running backfill
 
 The backfill page shows the range, environment, release, who started it, the mode, the progress and one cell per day.

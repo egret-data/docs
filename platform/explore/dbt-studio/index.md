@@ -213,6 +213,8 @@ Keep `ca-new.key` out of git and out of shared drives; delete it once it is in t
 4. Press **Test connection**. It does a dry-run clone with the credential and checks the engine.
 5. Save the project.
 
+Until the form is complete, **Create** stays off and the text beside it says what is missing ("Fill in: Name, Repository URL…").
+
 ![New dbt project form with the Test connection result](/img/platform/dbt-studio/project-form.png)
 
 ### The git credential
@@ -298,8 +300,11 @@ A project can have **deployment environments** and **jobs** that run its dbt com
 - An **environment** is `staging` or `production`. A project has at most one `production`. Each environment has a target catalog and schema and its own environment variables. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD` (any case), the names `TOKEN`, `SECRET` and `PASSWORD`, and names starting with `DBT_ENV_SECRET_` are refused: use a workspace secret. A name must be upper-case letters, digits and `_`, start with a letter and be at most 64 characters, and must not be one that changes how the runner, dbt, git, Python or TLS behaves: `PATH`, `HOME`, `SHELL`, `ENV`, `BASH_ENV`, `IFS`, `TMPDIR`, `NODE_OPTIONS`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `DBT_PROFILES_DIR`, `DBT_TARGET_PATH`, `DBT_PROJECT_DIR`, `DBT_LOG_PATH`, names starting with `LD_`, `DYLD_`, `PYTHON`, `GIT_`, `SSL_` or `EGRET_`, and names ending in `_PROXY`. A refused name answers `400`. An environment holds at most 50 variables; a value is at most 1024 bytes and cannot contain a line break or a NUL character.
 - A **job** belongs to one environment and holds an allow-listed list of steps, a schedule (a five-field cron and an IANA time zone, at least five minutes apart), a timeout, what to do when a run overlaps, and optional defer-to and notification settings. **Validate schedule** shows the next run times before you save.
 - **Run as:** each environment runs as one service principal Egret creates for it, `svc_dbt_<workspace>_<environment>`, with no groups. Choosing a different principal needs `dbt:environment:set_run_as` and is audited as its own event. Only principals Egret manages for this workspace can be chosen.
+- The **target catalog** is the engine catalog the environment builds models into; the **target schema** is the schema inside it, unless a model sets its own. Both are required. The form keeps **Create** in view when the dialog is taller than the window.
 - Deleting an environment that still has jobs is refused with `409 environment_has_jobs`.
 - Every create, change and delete is written to the audit log.
+
+![The Environments tab; the sidebar shows Sources and Destinations with a Soon badge](/img/platform/dbt-studio/environments-soon-badge-light.png)
 
 
 ### Runs
@@ -676,6 +681,9 @@ Egret skips the file and writes a warning to the session log (the run itself sti
 - A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
 - A deferral state is the `manifest.json` of the newest successful run of a production environment. Manifests above 11 MiB cannot be staged into a session.
 - `subprocess` is for development; use `kubernetes` in production.
+- **Sources** and **Destinations** in the sidebar are not available yet: they carry a **Soon** badge and a tooltip.
+- When the server cannot be reached (offline, proxy), lists say "Could not reach the server. Check your connection and try again." The projects list and Health add a **Retry** button.
+- A model run for which the adapter does not know the row count shows **—**, not `-1`.
 
 ## Further reading
 
