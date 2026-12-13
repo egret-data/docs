@@ -69,6 +69,9 @@ Egret speaks plain HTTP; terminate TLS in front of it.
   front end has TLS.
 - [ ] **Do not set `EGRET_ENGINE_TLS_INSECURE`** (`1`, `true`, `yes`). It turns off certificate verification when Egret
   connects to engines.
+- [ ] **Keep mTLS to the dbt session pods on** (`dbt.pod.tls.mode: required`, the chart default) when dbt Studio runs on
+  Kubernetes. Turn it off only when a service mesh already encrypts that namespace. Guard the CA Secret (`egret-dbt-ca`) like
+  any signing key and know the limits: [Encrypted traffic to the pods](../explore/dbt-studio/index.md#encrypted-traffic-to-the-pods-mtls).
 
 ## 4. Network exposure
 

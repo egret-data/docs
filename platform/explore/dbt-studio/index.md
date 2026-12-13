@@ -88,6 +88,11 @@ dbt:
 | `dbt.pod.pvcSize` | `dbt.pod.pvc_size` | `5Gi` | Size of each working-copy PVC. |
 | `dbt.pod.knownHostsConfigMap` | `dbt.pod.known_hosts_configmap` | none | Existing ConfigMap with a `known_hosts` key, mounted for ssh git remotes. Without it ssh remotes are refused; https remotes work. |
 | `dbt.pod.idleMinutes`, `removedUserSweepMinutes`, `startTimeoutSecs`, `engineTokenTtlS` | `dbt.idle_minutes`, `removed_user_sweep_minutes`, `start_timeout_secs`, `engine_token_ttl_s` | `60`, `10`, `120`, `3600` | As in the table above. |
+| `dbt.pod.tls.mode` | `dbt.pod.tls.mode` | `required` | `required`: Egret and the session pods talk over mutual TLS (see [Encrypted traffic to the pods](#encrypted-traffic-to-the-pods-mtls)). `off`: plain http, as before. |
+| `dbt.pod.tls.caSecret` | `dbt.pod.tls.ca_cert_file`, `ca_key_file` | empty | Name of your own Secret with `ca.crt` and `ca.key`. Empty: the chart creates `egret-dbt-ca` itself. |
+| `dbt.pod.tls.certTtlHours` | `dbt.pod.tls.cert_ttl_hours` | `72` | Lifetime of a pod certificate, 2 to 720 hours. |
+| `dbt.pod.tls.caValidityDays` | none (chart only) | `3650` | Validity of the CA the chart generates. |
+| `dbt.pod.tls.prevCa` | `dbt.pod.tls.ca_prev_cert_file` | `false` | Also mount `ca-prev.crt` as a second trusted CA. Used only while you rotate the CA. |
 
 ### Network isolation
 
@@ -113,6 +118,48 @@ The engine namespace needs an ingress rule that admits pods labelled `app: egret
 :::warning NetworkPolicy must be enforced
 Isolation exists only if the cluster's CNI enforces NetworkPolicy. `kind` with its default CNI does not. Test on a CNI that does before relying on it.
 :::
+
+### Encrypted traffic to the pods (mTLS)
+
+By default (`dbt.pod.tls.mode = required`) the traffic between Egret and a session pod is encrypted and both ends prove who they are. Without it, anything that could reach a pod's IP inside the cluster could speak to the session server, and Egret would send commands and the git handle in clear text.
+
+- Egret holds a **CA** (a certificate and its key). For every session it signs a **short-lived certificate** for that pod (valid `certTtlHours`, 72 by default) and a client certificate of its own, and puts the pod's certificate, its key and the CA certificate in the session Secret `dbt-s-<id>`.
+- The session server (port 8080) and the git sidecar (port 8081) accept only TLS 1.3 with a client certificate signed by that CA. Egret accepts only a pod whose certificate is signed by the CA and names that session.
+- The pod receives **the CA certificate, never the CA key**. The Secret is mounted read-only at `/etc/egret-tls` with only `tls.crt`, `tls.key` and `ca.crt`, mode `0440`, group 1000 (`fsGroup`).
+- Readiness is a command that runs inside the pod (`python -m egret_dbt_server.probe`): the kubelet cannot present Egret's client certificate. The NetworkPolicy does not change.
+- Egret refuses to adopt a pod that has no certificate when `required` is on, and it stops a session whose certificate ends within an hour; start it again to get a new one.
+
+With the chart, nothing else is needed: `helm install` creates the Secret `egret-dbt-ca` in the **release namespace** (not in `egret-dbt`) with an Ed25519 CA, and every Egret replica mounts it at `/etc/egret-dbt-ca`. `helm upgrade` keeps the same CA (the chart reads the existing Secret), and `helm uninstall` leaves it in place (`helm.sh/resource-policy: keep`). Outside the chart, set `dbt.pod.tls.mode`, `ca_cert_file` and `ca_key_file` (see the [configuration reference](../../reference/configuration-keys.md#dbt)). The CA certificate must have `basicConstraints CA:TRUE` and `keyUsage keyCertSign`, and its key must be PKCS#8 (`BEGIN PRIVATE KEY`). Egret refuses to start in `required` mode when it cannot read them.
+
+:::warning Code in the dbt container can read its own pod's key
+The pod's own private key sits on a file the `dbt` container (uid 1000) can read, because the session server runs as that uid. A dbt macro or a model's Python can therefore read it. What that gives an attacker is limited to **impersonating that one session's server towards Egret** until the certificate ends (at most `certTtlHours`). It cannot sign certificates, reach other sessions, or talk to the git sidecar's credential. The CA key is never in a pod. For the rest of the pod's exposure, see the limits above.
+:::
+
+:::note Service mesh
+If a service mesh (Istio, Linkerd) already encrypts and authenticates pod-to-pod traffic in the `egret-dbt` namespace, set `dbt.pod.tls.mode: off`. Two layers of TLS on the same ports only get in each other's way. With `off`, the chart creates no CA and mounts nothing.
+:::
+
+#### Rotate the CA
+
+The CA the chart creates is valid for 10 years (`caValidityDays`). Rotate it early if its key may have leaked, or before it expires. A running session keeps the certificate it was given until it stops, so rotate in three steps and never remove the old CA while a session still depends on it. Rotation works on the Secret named by `dbt.pod.tls.caSecret`, or on `egret-dbt-ca` when you left it empty.
+
+1. **Add the new CA as a second trust anchor.** Make a new CA, put its certificate in the Secret as `ca-prev.crt`, set `dbt.pod.tls.prevCa: true` and restart Egret (Egret reads the files at start). The signing CA is still the old one; every Egret replica and every new pod now trusts both.
+
+   ```sh
+   openssl genpkey -algorithm ed25519 -out ca-new.key
+   openssl req -x509 -new -key ca-new.key -days 3650 -subj "/CN=egret-dbt-ca" \
+     -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign" -out ca-new.crt
+   kubectl -n <release-namespace> patch secret egret-dbt-ca --type merge \
+     -p "{\"data\":{\"ca-prev.crt\":\"$(base64 -w0 ca-new.crt)\"}}"
+   helm upgrade <release> ... --reuse-values --set dbt.pod.tls.prevCa=true
+   kubectl -n <release-namespace> rollout restart deploy/egret
+   ```
+
+2. **Switch signing to the new CA, and keep the old one as the extra anchor.** Put the new certificate and key in `ca.crt` / `ca.key` and the old certificate in `ca-prev.crt`, then restart Egret again. New sessions get certificates from the new CA; running ones still work because the old CA is trusted.
+
+3. **Drop the old CA.** After every session started before step 2 has stopped (wait at least `certTtlHours`, 72 hours by default, or stop them), remove `ca-prev.crt`, set `prevCa: false` and restart Egret.
+
+Keep `ca-new.key` out of git and out of shared drives; delete it once it is in the Secret. A session that was started before step 2 and is still running at step 3 fails to connect: stop it and start it again.
 
 ### Storage and clean-up
 

@@ -328,6 +328,11 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `pod.storage_class` | `EGRET_DBT__POD__STORAGE_CLASS` | unset | StorageClass of the working-copy PVC (cluster default when unset). |
 | `pod.pvc_size` | `EGRET_DBT__POD__PVC_SIZE` | `5Gi` | Size of each working-copy PVC. Kept when the pod stops; deleted with its project. |
 | `pod.known_hosts_configmap` | `EGRET_DBT__POD__KNOWN_HOSTS_CONFIGMAP` | unset | ConfigMap with a `known_hosts` key, for ssh git remotes. |
+| `pod.tls.mode` | `EGRET_DBT__POD__TLS__MODE` | `off` | `off`, `auto` or `required`. mTLS between Egret and the session pods. `required` needs `ca_cert_file` and `ca_key_file`; `auto` is for the subprocess launcher and is refused with `kubernetes`. The Helm chart sets `required`. See [Encrypted traffic to the pods](../explore/dbt-studio/index.md#encrypted-traffic-to-the-pods-mtls). |
+| `pod.tls.ca_cert_file` | `EGRET_DBT__POD__TLS__CA_CERT_FILE` | empty | PEM CA certificate (`CA:TRUE`, `keyCertSign`). Required with `required`. |
+| `pod.tls.ca_key_file` | `EGRET_DBT__POD__TLS__CA_KEY_FILE` | empty | PKCS#8 PEM key of that CA. Required with `required`. Never copied into a pod. |
+| `pod.tls.ca_prev_cert_file` | `EGRET_DBT__POD__TLS__CA_PREV_CERT_FILE` | empty | A second trusted CA certificate, only while you [rotate the CA](../explore/dbt-studio/index.md#rotate-the-ca). |
+| `pod.tls.cert_ttl_hours` | `EGRET_DBT__POD__TLS__CERT_TTL_HOURS` | `72` | Lifetime of a pod certificate, 2 to 720. A session whose certificate ends within an hour is stopped. |
 
 ## apps
 
