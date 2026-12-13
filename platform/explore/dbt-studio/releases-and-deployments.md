@@ -41,7 +41,7 @@ On the **Deploy** page of dbt Studio, **Create release** asks for a commit SHA.
 
 ## Deploy a release
 
-The **Deploy** page lists every environment with the release it runs, its latest deployment and its policy, then the releases and the deployments. An environment with no release shows **Running HEAD**.
+The **Deploy** page lists every environment with the release it runs, its latest deployment and its policy, then the releases and the deployments. An environment with no release shows **Running HEAD**, with a note that no release is pinned and runs use the latest commit of the branch.
 
 ![The Deploy page, light](/img/platform/dbt-studio/deploy-page-light.png)
 ![The Deploy page, dark](/img/platform/dbt-studio/deploy-page-dark.png)
