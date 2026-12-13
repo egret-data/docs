@@ -44,10 +44,17 @@ Buttons that you may not use are hidden; the server checks the same rules.
 | **Request changes** | in review | changes requested | an approver; **a reason is required** (`design_reason_required`, 422) |
 | **Reopen** | approved | draft | an editor |
 | **Delete** | draft, changes requested | gone | an editor; refused with `design_in_use` while a change request links it |
+| **Export** | any | unchanged | anyone who can read designs |
 
 An **editor** is the author, an owner of the design or a holder of `dbt:manage`, who also has `dbt:design:write`. An **approver** has `dbt:design:approve` and is neither the author nor the person who submitted the current version: approving your own design answers `design_self_approval` (403). Reopening an approved design shows, before you confirm, the open change requests whose gate becomes unmet.
 
 Comments are open in every state with `dbt:design:write`. The **History** tab lists every event and version.
+
+### Export
+
+**Export** downloads the design as `docs/designs/<name>.md`: the front matter followed by the body. Commit the file in Studio to keep the design next to the code. Export changes nothing on the server and is shown in every state.
+
+![The Export button on an approved design](/img/platform/dbt-studio/design-export.png)
 
 ### Edit conflicts
 
@@ -80,6 +87,14 @@ Reopening an approved design makes the gate unmet again at once, because the gat
 
 The flow stepper at the top of the Pipelines pages has a **Design** step when designs are available. It links to the Designs page.
 
+## The stage chip
+
+The **Pipelines** list (the Pipelines home, `/pipelines/{workspace}`) has a **Stage** column. It shows where the pipeline is in its life: **Designed** (stage `designing`), **In review**, **Deployed** or **Failing**. A pipeline with no stage shows `—`. When the pipeline has a design, the chip links to it.
+
+![The Stage column on the Pipelines list](/img/platform/dbt-studio/pipelines-stage.png)
+
+The Stage chip and the **Status** column are separate: a failing pipeline can show **Failing** in both.
+
 ## Permissions
 
 | Permission | Allows |
@@ -94,4 +109,4 @@ On a fresh install a migration gives each workspace role the design permission t
 
 - The screenshots come from the UI on a mocked API (the same mock the end-to-end tests use), not from a real backend.
 - The gate bar with a `link_design` or `open_design` button has no screenshot.
-- The `stage` chip, export to a file, and the owner, deadline and pipelines pickers are not in the UI yet.
+- The owner, deadline and pipelines pickers are not in the UI yet.
