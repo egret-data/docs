@@ -321,6 +321,20 @@ Personal schemas are enforced only on engines managed through Ranger. For an eng
 
 The personal schema is not a boundary beyond your own grants: if you already have write rights on a shared schema, a dbt model can write there too.
 
+## Preview when the upstream models are not built
+
+Preview reads from your personal schema. A model you have not built there yet cannot be selected from, so Preview stops and says which models are missing instead of showing a database error:
+
+![Results tab after Preview: the models that are not built in your schema, and the Build upstream button](/img/platform/dbt-studio/build-upstream.png)
+
+**Build upstream** runs `dbt build --select +<model> …` in your personal schema for the listed models and everything above them. The Results tab shows the progress, and when the build succeeds Preview runs again by itself. If the build fails, the tab shows the reason, **Build upstream again**, and points to the Commands tab for the log:
+
+![The build failed: the reason and the Build upstream again button](/img/platform/dbt-studio/build-upstream-failed.png)
+
+The button needs the `dbt:develop` permission, the same one Preview needs. Without it, the button is disabled and says so.
+
+API: Preview answers `409 upstream_not_built` with `details.missing` and `details.build_select`; `POST /api/ws/{workspace}/dbt/projects/{id}/session/build-upstream` with `{"models": [...]}` (1 to 50 names) starts the build and answers `202` with the invocation.
+
 ## The session lifecycle
 
 | State | Meaning |
