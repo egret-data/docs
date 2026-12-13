@@ -20,9 +20,9 @@ At the top, pick the **Projects** project, the environment, and the day. The env
 
 Four cards: **Pipelines**, **Tests**, **Freshness** and **Build time**. Each links to the section of the page that explains it. They refresh every minute. A project with no release shows **No dbt project yet** or an **Open Deploy** link instead of numbers.
 
-![The health cards on the dbt Home page](/img/platform/dbt-studio/health-home-strip.png)
+![The dbt Home page: three pipeline cards, then the Tests, Freshness and Build time cards](/img/platform/dbt-studio/health-home-strip.png)
 
-The strip on **Home** needs the `dbt:run:read` permission and is left out without it.
+The strip on **Home** shows these cards next to the pipeline cards. It needs the `dbt:run:read` permission and is left out without it.
 
 ## What broke
 
@@ -50,7 +50,7 @@ A 7-day grid per pipeline with daily partitions. If no pipeline has partitions i
 
 Build time per model with a sparkline. Build time is what dbt measured. CPU and bytes scanned are not measured.
 
-![The Health page at a narrow width in dark theme](/img/platform/dbt-studio/health-dark.png)
+![The Health page in dark theme](/img/platform/dbt-studio/health-dark.png)
 
 ## Permissions
 
