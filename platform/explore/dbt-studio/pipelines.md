@@ -93,6 +93,40 @@ On a narrow screen the step form moves down, under the **Triggers and partition*
 
 ![The editor on a narrow screen](/img/platform/dbt-studio/editor-design-narrow.png)
 
+### Steps of other kinds
+
+**Add step** and the **Command** box of a step list every step type, grouped by kind: dbt, SQL, HTTP, Wait, Script, Notify and Asset. A type the server cannot run yet is shown in its group with the reason under its name ("Not available on this server yet") and cannot be picked; it is not hidden. The groups come from the step types list, so a server that does not send it shows the eight older types.
+
+![The step types, grouped by kind; the types that do not run yet say why](/img/platform/dbt-studio/step-kinds-picker-light.png)
+![The step types, grouped by kind, dark](/img/platform/dbt-studio/step-kinds-picker-dark.png)
+
+Each step in the list and each step of a run carries a small badge with its kind (an icon and the name, such as SQL or HTTP).
+
+The form of a SQL, HTTP, wait or script step is drawn from the type's `params_schema`, so it shows the fields the server describes, required ones first and the time limit last:
+
+- **Time limit (seconds)** (`timeout_s`) starts at the type's default: 300 for SQL (at most 3600), 60 for HTTP (600), 3600 for waits (172800, which is 48 hours) and 600 for a container script (3600). The box tells you the default and the maximum. A number above the maximum is not accepted: the box says "At most 3600 seconds (1 h)." and the step keeps the last good value.
+- **Lists and maps** (commands, headers, environment, accepted status codes) are typed one entry per line: `Name: value` for headers, `NAME=value` for the environment, numbers separated by commas for status codes.
+- A choice with fixed values (the HTTP method, **Fetch** of a SQL step) is a drop-down.
+
+![A SQL step whose time limit is above the maximum](/img/platform/dbt-studio/step-kinds-sql-limit-light.png)
+![A SQL step whose time limit is above the maximum, dark](/img/platform/dbt-studio/step-kinds-sql-limit-dark.png)
+
+On a narrow screen the form is under the step list, like the others.
+
+![A SQL step on a narrow screen](/img/platform/dbt-studio/step-kinds-sql-narrow.png)
+
+The check names a problem of these steps in words, at the field it is about and in the list under the editor. A missing `timeout_s` is "Set a time limit in seconds." A step type the server cannot run is "This kind of step cannot run on this server yet. Pick another type, or ask an administrator." under **Command**. The codes that the server reserves for later (`connection_unknown`, `connection_not_permitted`, `host_not_allowed`, `script_disabled`, `image_not_allowed`) also have a sentence each, for the field they point at (the connection, the address, the image).
+
+![Problems of steps that cannot run yet, with the type list open](/img/platform/dbt-studio/step-kinds-problems-light.png)
+![Problems of steps that cannot run yet, dark](/img/platform/dbt-studio/step-kinds-problems-dark.png)
+
+On a run's page, a step of these kinds shows its kind next to its status, and **Attempt N** when it was tried more than once (a step tried once shows nothing). **Run now**, the rerun buttons and a backfill that meet `409 engine_runtime_required` say that the pipeline has steps that run only on the Workflows engine and that the environment does not use it yet, and that the switch is in the environment's settings.
+
+![A run with a SQL, an HTTP and a wait step; the HTTP step took three attempts](/img/platform/dbt-studio/step-kinds-run-light.png)
+![A run with a SQL, an HTTP and a wait step, dark](/img/platform/dbt-studio/step-kinds-run-dark.png)
+
+These screens are shot on a mock of the API in which the six types are enabled (or not, where the picture says so); no server runs them yet, so none of this has been tried against a running stack.
+
 Your edits are only on this page. Closing or reloading the tab asks you first; leaving through a link in Egret does not, so copy the YAML before you go. The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a change request as usual.
 
 :::note
@@ -312,6 +346,8 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 - **Not covered.** The pipeline-level `notify.on_failure` list is stored but does not send yet.
 
 ## Step kinds that are not dbt (coming soon)
+
+The editor already draws them; see [Steps of other kinds](#steps-of-other-kinds).
 
 Six more step types are declared so that files and clients can rely on the names. **None of them runs yet.** A file that uses one is refused with `kind_not_supported` when it is checked and when a run starts, and the step types list shows them as not enabled.
 
