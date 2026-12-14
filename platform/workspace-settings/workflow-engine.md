@@ -2,19 +2,24 @@
 sidebar_position: 9
 ---
 
-# Workflow engine
+# Legacy workflows
 
-The Workflows area (flows, executions, namespaces, triggers) now lives under **Advanced** in Workspace settings. DBT pipelines are the main way to schedule data work; the workflow engine stays for multi-step jobs that are not dbt.
+The legacy workflow pages (flows, executions, namespaces, triggers) live under **Pipelines** in Workspace settings. Pipelines are the main way to schedule data work; legacy workflows remain for multi-step jobs that are not pipelines.
 
-![Workflow engine under Advanced](/img/platform/workspace-settings/workflow-engine-light.png)
+![Legacy workflows under Pipelines](/img/platform/workspace-settings/workflow-engine-light.png)
 
 ## Open it
 
-Go to **Manage → Workspace settings → Advanced → Workflow engine**. The page opens on **Flows**; every Workflows page keeps its tabs and works as before, now under this path.
+Go to **Manage → Workspace settings → Pipelines → Legacy workflows**. The page opens on **Flows**; every legacy workflows page keeps its tabs and works as before, now under this path.
 
-- The sidebar no longer has a **Workflows** group. **Pipelines** (the [Pipelines app](../explore/dbt-studio/pipelines-app)) replaces it for scheduled dbt work.
-- Old addresses (`/explore/<workspace>/workflows/...`) redirect to the same page under **Advanced → Workflow engine**, keeping the query and anchor, so saved links and bookmarks still work.
+- The sidebar no longer has a **Workflows** group. **Pipelines** (the [Pipelines app](../explore/dbt-studio/pipelines-app)) replaces it for scheduled work.
 - A banner at the top says *Pipelines are managed from Data processing. Flows owned by releases are read-only here.* and links to **Pipelines**.
+
+## Addresses
+
+The legacy workflows pages live under `/explore/{workspace}/settings/pipelines/legacy-workflows` (for example `/explore/{workspace}/settings/pipelines/legacy-workflows/flows`).
+
+Old addresses under `/explore/{workspace}/settings/advanced/workflow-engine/...` and `/explore/{workspace}/workflows/...` redirect to the same page under `/explore/{workspace}/settings/pipelines/legacy-workflows/...`. The rest of the path, the query string and the anchor are kept, so saved links and bookmarks still work.
 
 ## Permissions
 
