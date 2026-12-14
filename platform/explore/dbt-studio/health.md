@@ -73,7 +73,12 @@ The **Pipelines** card (*failing of total*) and the health of each project in th
 A row says why a pipeline is failing when its latest run in the last 7 days failed, next to its cells, or instead of them for a pipeline without a partition scheme:
 
 - **Latest run failed** or **Latest run timed out**, and how long ago it finished.
-- The short error, when the run recorded one. It is shown as plain text on one line; hover to read it in full. Secret values in it, such as passwords and tokens, are masked before it is shown. Two limits: after a short label such as `pw`, `pass` or `session_id` (also written with spaces around `=` or `:`), a value made of up to six digits is still shown (dbt prints `PASS=3`), and an unquoted password that contains spaces is masked only up to its first space.
+- The short error, when the run recorded one. It is shown as plain text on one line; hover to read it in full. Secret values in it, such as passwords and tokens, are masked before it is shown.The masking works on the text alone, so it has limits:
+
+  - After a short label such as `pw`, `pass` or `session_id` (also written with spaces around `=` or `:`), a value of up to six digits is still shown, because dbt prints counts like `PASS=3`. From seven digits it is masked (`session_id=1234567890` shows `session_id=***`).
+  - An unquoted password with a space (`password=hunter two`, or `hunter\ two`) is masked together with the next word, unless that word is part of an ordinary message (`failed`, `expired`, `and`) or a `key=value`. A password with a space in quotes is always masked to the closing quote.
+  - A `Basic` credential is recognised by the shape of base64 (`Basic Zm9v`, `Basic dXNlcjpwYXNz`). A plain word or name after `Basic` (`Basic OAuth`, `Basic McDonald`) is kept. Unpadded base64 made of letters only, with a length that is not a multiple of 4, can be shown.
+  - Labels are read as ASCII: a full-width spelling such as `ＰＷ=` or a look-alike letter is not recognised. In an ODBC string a password that contains a comma (`Pwd=a,b`) is masked as one value, but a value split by spaces is not.
 - **Open the run**, a link to that run.
 
 A pipeline with no cells and no failed run is listed as before. A run that failed and was followed by a good run shows no message. The same holds when a single partition failed but the latest run succeeded: Health shows no last-run message for that pipeline, and the failed partition is visible only in the partition grid.
