@@ -400,7 +400,7 @@ Runs one SQL statement on a connection of the workspace.
 |---|---|
 | `connection` | Name of a connection of the workspace. Trino and StarRocks connections are supported. |
 | `catalog` | The catalog the statement runs in (letters, digits, `_` or `-`). |
-| `sql` | One statement, at most 20000 bytes. One closing `;` is fine; another `;` inside is `param_invalid`. |
+| `sql` | One statement, at most 20000 bytes. One closing `;` is fine; any other `;` is `param_invalid`, **even inside a string literal** (`select 'a;b'`): egret does not parse SQL, so write the text another way (`chr(59)`, or split the work into two steps). |
 | `timeout_s` | Required. 1 to 3600 (the default and maximum are in `params_schema`). |
 
 - **Who runs it.** The environment's run-as principal, never the author of the file. The statement runs where that principal has access.
@@ -408,6 +408,7 @@ Runs one SQL statement on a connection of the workspace.
 - **The statement must be idempotent.** A step is not retried by default, but a rerun or a retry sends the same text again, so write it so that running it twice is safe (`CREATE TABLE IF NOT EXISTS`, a `DELETE` with a `WHERE` that matches the same rows, `INSERT OVERWRITE`).
 - **No variables.** The text is sent as written. `{{ … }}` and `{% … %}` are refused with `param_invalid`; nothing from the run is substituted into it.
 - **Cancel does not stop the statement.** Cancelling the run, or a timeout, ends the step in egret; a statement the engine already started may keep running there.
+- **Engine errors.** A failed statement shows the engine's first line (at most 300 characters). Where the engine echoes the statement, or a line of it, that copy is replaced with `<sql>` before the reason is stored. A table or column name the engine names on its own stays, so a reason can still tell you what to fix.
 - **Nothing is kept from the result.** The step's `outputs` holds a short hash of the statement and the elapsed time, no rows and no SQL. The audit event `dbt.pipeline.step.sql` holds the step id, type and status only, and the run log shows `sql.query <connection>`, not the text.
 
 ## Selector preview
