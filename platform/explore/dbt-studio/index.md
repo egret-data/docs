@@ -219,6 +219,15 @@ Until the form is complete, **Create** stays off and the text beside it says wha
 
 ![New dbt project form with the Test connection result](/img/platform/dbt-studio/project-form.png)
 
+### Engine and adapter capabilities in the API
+
+Project responses (`GET`, `POST` and `PATCH` on `/api/ws/{workspace}/dbt/projects`) include `engine_kind`: `trino` or `starrocks`, read from the project's bound engine connection. `POST /api/ws/{workspace}/dbt/projects/{id}/test-connection` also returns:
+
+- `adapter_ready`: `true` for a Trino project; `false` for StarRocks until StarRocks project binding is switched on.
+- `capabilities`: `personal_schema` (`true` only on a Trino connection with a Ranger profile, same as `personal_schema_supported`), `write_audit_publish` (`true` on Trino only), and `data_diff` and `preview` (`true` on both engines).
+
+The field descriptions are in the [dbt REST API reference](../../reference/rest-api/dbt).
+
 ### The git credential
 
 A credential is a workspace secret of type `kubernetes.io/basic-auth` (a personal access token) or `kubernetes.io/ssh-auth` (a deploy key). Public repositories need none.

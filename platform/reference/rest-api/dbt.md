@@ -660,7 +660,8 @@ Projects of the workspace, newest first.
 | `default_branch` | string | yes | Protected branch: commits and pushes on it are refused (422 `protected_branch`). |
 | `subdirectory` | string | yes | Project root inside the repository; empty means the repository root. |
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
-| `engine_database_id` | string (uuid) | yes | Registered engine connection (Trino) the project runs against. |
+| `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -709,7 +710,8 @@ A project with this name exists.
 | `default_branch` | string | yes | Protected branch: commits and pushes on it are refused (422 `protected_branch`). |
 | `subdirectory` | string | yes | Project root inside the repository; empty means the repository root. |
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
-| `engine_database_id` | string (uuid) | yes | Registered engine connection (Trino) the project runs against. |
+| `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -749,7 +751,8 @@ Get dbt project
 | `default_branch` | string | yes | Protected branch: commits and pushes on it are refused (422 `protected_branch`). |
 | `subdirectory` | string | yes | Project root inside the repository; empty means the repository root. |
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
-| `engine_database_id` | string (uuid) | yes | Registered engine connection (Trino) the project runs against. |
+| `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -800,7 +803,8 @@ Update dbt project
 | `default_branch` | string | yes | Protected branch: commits and pushes on it are refused (422 `protected_branch`). |
 | `subdirectory` | string | yes | Project root inside the repository; empty means the repository root. |
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
-| `engine_database_id` | string (uuid) | yes | Registered engine connection (Trino) the project runs against. |
+| `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -6241,7 +6245,12 @@ Clone dry-run with the project's git credential, and engine reachability as the 
 | `git` | DbtProbeResult | yes | Clone dry-run (`git ls-remote`) with the project's credential. |
 | `remote_default_branch` | string, nullable | no | Remote default branch, when the git probe succeeded. |
 | `engine` | DbtProbeResult | yes | Engine reachable with the caller's own engine identity. |
-| `personal_schema_supported` | boolean | yes | The engine profile can enforce a personal schema (`write, create, manage`); false on OPA, embedded-catalog and iceberg-rest profiles, where a session start answers 422 `personal_schema_unsupported`. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of the project's connection: `trino` or `starrocks`. |
+| `adapter_ready` | boolean | yes | The dbt adapter for this engine can be bound to projects yet. True for Trino; false for StarRocks until StarRocks project binding is switched on in `check_engine`. |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile. |
+| `personal_schema_supported` | boolean | yes | The engine profile can enforce a personal schema (`write, create, manage`); false on OPA, embedded-catalog and iceberg-rest profiles, and on StarRocks, where a session start answers 422 `personal_schema_unsupported`. |
+
+`DbtAdapterCapabilities` carries four booleans: `personal_schema` (Trino with a Ranger profile only, matching `personal_schema_supported`), `write_audit_publish` (Trino only; refused on StarRocks with 422 `wap_unsupported_engine`), and `data_diff` and `preview` (both engines).
 
 | Status | Meaning |
 |---|---|
