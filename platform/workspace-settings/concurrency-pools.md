@@ -4,25 +4,39 @@ sidebar_position: 8
 
 # Concurrency pools
 
-:::warning Not turned on in this version
-Concurrency pools are **not turned on in this version**; they are planned for a later release ([platform #1132](https://github.com/egret-data/platform/issues/1132)). Nothing on this page can be done today. It describes what the screen is for and what you see until pools are turned on.
-:::
+A pool caps how many runs of the pipelines that use it go at once, for example to keep several pipelines from writing to the same lake or warehouse together. A pipeline names its pool in its file (`pool: <name>`). Runs beyond the cap are not refused: they wait their turn and show as **Waiting**.
 
-A pool is meant to cap how many runs of the pipelines that use it go at once, for example to keep several pipelines from writing to the same lake or warehouse together. A pipeline names its pool in its file. Until pools exist, pipelines run without a shared limit.
+**Manage → Workspace settings → Concurrency pools** lists the pools of the workspace. You need `dbt:read` to see it; changing pools needs `dbt:manage`.
 
-## What you see today
+## Create a pool
 
-**Manage → Workspace settings → Pipelines → Concurrency pools** opens (you need `dbt:read`; the item is hidden without it). The page has its title and description, and in place of the list it says **Pools are not turned on in this version**. There are no pool rows, no slot numbers, no **New pool** button and no way to create, change or delete a pool.
+1. Press **New pool**.
+2. Give it a **Name**: lower case letters, digits and `_`, starting with a letter, 41 characters at most. The name cannot be changed later.
+3. Set **Production slots** and **Staging slots**, each from 1 to 256. The two environment types are counted separately: a staging run never takes a production slot.
+4. Optionally add a description and save.
 
-The page shows no sample data. The screenshots are under [Pipelines](../explore/dbt-studio/pipelines#pools-are-not-turned-on-in-this-version).
+A name already used in the workspace is refused with `pool_exists` (409). Slots outside 1 to 256 are refused with `slots_invalid` (422).
+
+## How slots work
+
+- A run takes a slot when it starts and gives it back when it ends in any way: succeeded, failed, cancelled or timed out.
+- When every slot of its environment type is taken, the run is **Waiting** and has a place in the queue. Waiting runs are served in the order they arrived, per environment type.
+- A run whose pipeline names no pool, or a pool that does not exist, is not held back.
+- Opening a pool shows who **holds** slots (numbered in the order the slots were taken) and who is in the **queue** (numbered by place in line), with how long each has waited.
+
+## Change a pool
+
+You can change the description and the number of slots. Raising slots lets waiting runs start at once. Lowering slots below what is in use never stops a running run: the runs that hold slots finish, and no waiting run starts until fewer slots are in use than the new number.
+
+## Delete a pool
+
+A pool can be deleted only when no pipeline of a pinned release names it. Otherwise the server answers `pool_in_use` (409) with the list of pipelines; change those pipelines first. A deleted pool that does not exist answers `pool_not_found` (404).
 
 The list of pools, with slots in use, runs waiting and the pipelines that use each:
 
 ![Concurrency pools list, light theme](/img/platform/dbt-studio/pools-light.png)
 
 ## A pool's page
-
-The screens below are built and tested against the agreed API; the server still answers `501` until pools are turned on, so you cannot see them on a real workspace yet.
 
 Click a pool's name in the list to open it. The page shows, for **Production** and **Staging**, how many slots the pool has, how many are in use and how many runs wait. Under that:
 
@@ -52,17 +66,19 @@ A run held back by a pool has the status **Waiting** and says which pool and pla
 
 | Action | Permission |
 |---|---|
-| See the page | `dbt:read` |
-| Create, change, delete a pool (when pools exist) | `dbt:manage` |
+| See the page and open a pool | `dbt:read` |
+| Create, change, delete a pool | `dbt:manage` |
 
-`dbt:manage` is defined for managing pools, but there is nothing to manage yet. Today it is what lets someone create, change and delete dbt projects and attach a git credential to one.
+Creating, changing and deleting a pool is audited as `dbt.pool.create`, `dbt.pool.update` and `dbt.pool.delete`. Pools belong to one workspace: another workspace never sees them.
 
 ## Limits and known issues
 
-- Pools are not turned on in this version: the page shows only that message.
-- A pool named in a pipeline file is not checked, and does not limit anything.
+- A pool named in a pipeline file that does not exist is not refused when the file is saved; its runs just run without a limit.
+- A run that waits for a slot while a Workflows engine run is `running` shows **Waiting** here; its stored status stays as the engine reports it.
+- A run at the head of a queue that cannot start for another reason (for example the workspace is at its run cap) holds back the runs behind it.
 
 ## Further reading
 
+- [Runs across the workspace](../explore/dbt-studio/runs#runs-across-the-workspace)
 - [Pipelines](../explore/dbt-studio/pipelines)
 - [Permissions reference](../reference/permissions)
