@@ -311,6 +311,24 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 - **Audit.** Each send is recorded as `dbt.run.notify` and each failure as `dbt.run.notify_failed`, with the pipeline and a fixed reason, `invalid_recipient` (the person is no longer a member), `smtp_unavailable` (no SMTP settings) or `send_failed`. The address and the mail server's own message are never written to the audit log or the server log.
 - **Not covered.** The pipeline-level `notify.on_failure` list is stored but does not send yet.
 
+## Step kinds that are not dbt (coming soon)
+
+Six more step types are declared so that files and clients can rely on the names. **None of them runs yet.** A file that uses one is refused with `kind_not_supported` when it is checked and when a run starts, and the step types list shows them as not enabled.
+
+| Type | Kind | What it will do |
+| --- | --- | --- |
+| `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. |
+| `http.request` | `http` | Calls an allowed host. |
+| `wait.time` | `wait` | Waits for a fixed time. |
+| `wait.sql` | `wait` | Waits until a query returns a row. |
+| `wait.http` | `wait` | Waits until a call answers as expected. |
+| `script.container` | `script` | Runs an allowed image, with no network unless granted. Needs the `pipeline:script` permission. |
+
+- **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. Each type has a default and a maximum, which `GET .../pipelines/step-types` returns in `params_schema`.
+- **They need the engine runtime.** These steps run only in an environment with `engine_runtime` turned on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). Starting a run that has one in an environment where it is off is `409 engine_runtime_required`.
+- **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
+- **New finding codes.** `kind_not_supported`, `timeout_required`, `connection_unknown`, `connection_not_permitted`, `host_not_allowed`, `script_disabled` and `image_not_allowed` are reserved for these types; `engine_runtime_required` is the 409 above. Only `kind_not_supported` and `timeout_required` can be returned today.
+
 ## Selector preview
 
 :::note Preview
