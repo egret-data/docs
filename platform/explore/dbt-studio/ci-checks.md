@@ -142,7 +142,7 @@ Before the build starts, CI fences its schema (the deny and the run-as grant abo
 
 | Code | Cause | Fix |
 | --- | --- | --- |
-| `ci_catalog_not_attached` | The CI environment's target catalog (on the demo stack, `memory`) is not attached to the engine CI uses | Attach the catalog to that engine, or set the CI environment's target catalog to one that is attached; then **Rerun CI** |
+| `ci_catalog_not_attached` | The CI environment's target catalog (on the demo stack, `memory`) is not attached to the engine CI uses | Attach the catalog to that engine, or set the CI environment's target catalog to one that is attached; then **Re-run checks** |
 | `ci_run_as_missing` | The CI environment's service account does not exist on the engine | Open the CI environment and save it again so Egret provisions the account; then rerun |
 | `ci_engine_not_fenceable` | The engine cannot enforce a deny on the CI schema: its access control is not Ranger, it has no access-control profile, it is an external engine, or the catalog is shared with an engine that is not Ranger | Run CI on a Ranger-enforced engine, or detach the catalog from engines that are not |
 | `ci_engine_wrong_workspace` | The engine belongs to another workspace | Point the project at a database of this workspace |
