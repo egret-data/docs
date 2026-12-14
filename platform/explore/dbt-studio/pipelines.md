@@ -16,7 +16,7 @@ The read side is real: list, open, validate, convert and step types. Run now, re
 |---|---|---|
 | `dbt:read` | Read pipelines and pools. Every dbt permission below also needs it | `ws_admin`, `ws_editor` |
 | `dbt:run:read` | Read the workspace **Runs** list, a pipeline's partitions, backfills and run results (each also needs `dbt:read`). CI runs inside the list also need `dbt:cr:read`; without it they are left out, not refused | `ws_admin`, `ws_editor` |
-| `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
+| `dbt:develop` | Validate a pipeline file and convert it between the form and YAML. With `workflow:read` also: the [report of your workflows](#move-your-workflows-to-pipelines) and exporting one as a draft | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
 | `pipeline:script` | Write or release a pipeline file that has a `script.container` step. Without it the file is refused with `script_disabled` when it is checked and when it is released | `ws_admin` |
@@ -486,6 +486,45 @@ steps:
 - **Result.** The step's outputs are `exit_code`, `lines` and `log_tail` (the last lines, at most 4 KiB). A non-zero exit fails the step with the exit code and the last line.
 - **Cancel and timeout.** Cancelling the run, or the step's timeout, stops and removes the container.
 - **Limit.** If the server dies while a container runs, nothing removes it: the workflow sweeper only looks at containers of workflow runs. Remove it by hand (`docker ps` shows the run id in its name).
+
+## Move your workflows to pipelines
+
+The report lists the workflows people wrote in the workspace and says, for each, whether it can become a pipeline. A workflow that can is exported as a **draft** `pipelines/<name>.yml`; one that cannot is listed with the reasons. Egret's own hidden schedule flows and trashed workflows are not listed.
+
+- **Read-only.** Nothing is stored. The workflow is not changed, disabled or deleted, and no trigger is added: the draft carries only the workflow's own schedules. To use it, commit the file to the project and deploy it like any pipeline (`pipeline:manage`).
+- **Who.** `GET /api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows` (the report) and `POST .../pipelines/legacy-flows/{flow}/export` need **both** `dbt:develop` and `workflow:read`: the draft shows the workflow's source. A secret appears only as the reference `{{ secret('NAME') }}`, never its value. Each export is audited as `dbt.pipeline.legacy_flow_export` (ids and names, never the source). The project only says where the draft will live; the report is of the whole workspace.
+- **One reason is enough.** A workflow maps only if everything in it has an equivalent, otherwise the draft would silently drop behaviour. A not-mappable export answers `mappable: false` with every reason and no draft.
+- **The draft is a start.** Steps run one after another in the order of the tasks. `errors` and `warnings` are what **Validate** says about the draft. An `egret.sql` task has no `catalog`, so the draft leaves it empty and Validate reports `param_invalid` until you pick one.
+
+| Workflow | Pipeline |
+|---|---|
+| `egret.sql` (`fetchType: NONE`, plain SQL) | `sql.query`; `database` becomes the connection name |
+| `flow.Sleep` | `wait.time` (`timeout_s` = duration + 60 s) |
+| `http.Request` (GET, POST, PUT, PATCH, DELETE) | `http.request`; `uri` is `url`, `contentType` a `Content-Type` header |
+| `scripts.shell.Commands` / `egret.container` | `script.container` |
+| `dbt.cli.DbtCLI` (`dbt build`, `run`, `test`, `seed`, `snapshot`, `source freshness` with `--select`/`--exclude`) | the matching `dbt.*` step |
+| `Schedule` trigger (`cron`, `timezone`) | `schedule` trigger (a disabled one is left out, with a note) |
+| `allowFailure: true` | `on_failure: continue` |
+| `timeout` | `timeout_s` |
+| `disabled: true` task | left out, with a note |
+
+| Reason `code` | Meaning |
+|---|---|
+| `source_invalid` | Not valid YAML, or not a flow |
+| `flow_property_unsupported` | A flow key with no equivalent: `inputs`, `outputs`, `concurrency`, `sla`, `pluginDefaults`, … |
+| `error_handlers_unsupported` | `errors`, `finally` or `afterExecution`. Use `on_failure` on a step |
+| `trigger_unsupported` | A trigger that is not a schedule (webhook, flow, polling) |
+| `trigger_option_unsupported` | A schedule option with no field (`backfill`, `recoverMissedSchedules`, …) |
+| `task_type_unsupported` | A task type with no step type (`Log`, `Return`, `Fail`, Python scripts, Data API, reports, other plugins) |
+| `flowable_unsupported` | `Parallel`, `If`, `Switch`, `Dag`, loops, `Subflow`, `Pause`, … Steps run one after another only |
+| `property_unsupported` | A task key with no equivalent (`runIf`, `taskRunner`, `options`, …) |
+| `retry_unsupported` | `retry:` on a task. Pipeline steps have no retries |
+| `template_unsupported` | `{{ }}` in SQL, a URL, a command or an `env` value, or anything but a whole `{{ secret('NAME') }}` in an HTTP header or body |
+| `value_unsupported` | A value the step does not accept: a method, a duration (ISO 8601, at least one second, a wait of at most 48 hours), a missing image, a dbt option other than `--select`/`--exclude` |
+| `sql_rows_unsupported` | `egret.sql` keeps rows (`fetchType` other than `NONE`); `sql.query` keeps none |
+| `connection_unknown` | The `database` is no connection of the workspace |
+
+The report lists at most 1000 workflows, newest first, and says when it cut the list (`truncated`).
 
 ## Selector preview
 
