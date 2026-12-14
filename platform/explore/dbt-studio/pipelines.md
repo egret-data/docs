@@ -313,13 +313,13 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 
 ## Step kinds that are not dbt
 
-Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. `http.request` and `wait.time` run; the others are declared so that files and clients can rely on the names, and a file that uses one is refused with `kind_not_supported` when it is checked and when a run starts.
+Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. `http.request`, `wait.time` and `sql.query` run; the others are declared so that files and clients can rely on the names, and a file that uses one is refused with `kind_not_supported` when it is checked and when a run starts.
 
 | Type | Kind | What it does | Runs |
 | --- | --- | --- | --- |
 | `http.request` | `http` | Sends one request to a public host. | Yes |
 | `wait.time` | `wait` | Waits for a fixed time, or until a time of day. | Yes |
-| `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. | Not yet |
+| `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. | Yes |
 | `wait.sql` | `wait` | Waits until a query returns a row. | Not yet |
 | `wait.http` | `wait` | Waits until a call answers as expected. | Not yet |
 | `script.container` | `script` | Runs an allowed image, with no network unless granted. Needs the `pipeline:script` permission. | Not yet |
@@ -380,7 +380,35 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 :::
 
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
+- **Finding codes.** `kind_not_supported` (the type does not run yet), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` (`http.request`), and `connection_unknown` and `connection_not_permitted` (`sql.query`) are returned today. `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
+
+### `sql.query`
+
+Runs one SQL statement on a connection of the workspace.
+
+```yaml
+- id: purge_old
+  type: sql.query
+  params:
+    connection: warehouse
+    catalog: hive
+    sql: DELETE FROM sales.orders WHERE day < DATE '2020-01-01'
+    timeout_s: 300
+```
+
+| Param | Meaning |
+|---|---|
+| `connection` | Name of a connection of the workspace. Trino and StarRocks connections are supported. |
+| `catalog` | The catalog the statement runs in (letters, digits, `_` or `-`). |
+| `sql` | One statement, at most 20000 bytes. One closing `;` is fine; another `;` inside is `param_invalid`. |
+| `timeout_s` | Required. 1 to 3600 (the default and maximum are in `params_schema`). |
+
+- **Who runs it.** The environment's run-as principal, never the author of the file. The statement runs where that principal has access.
+- **Who may use it.** The step needs the engine runtime (see above). When a file is checked or a release is created, the user doing it must hold `query:run` on the workspace; without it each `sql.query` step is `connection_not_permitted`. A name that is no connection of the workspace is `connection_unknown`.
+- **The statement must be idempotent.** A step is not retried by default, but a rerun or a retry sends the same text again, so write it so that running it twice is safe (`CREATE TABLE IF NOT EXISTS`, a `DELETE` with a `WHERE` that matches the same rows, `INSERT OVERWRITE`).
+- **No variables.** The text is sent as written. `{{ … }}` and `{% … %}` are refused with `param_invalid`; nothing from the run is substituted into it.
+- **Cancel does not stop the statement.** Cancelling the run, or a timeout, ends the step in egret; a statement the engine already started may keep running there.
+- **Nothing is kept from the result.** The step's `outputs` holds a short hash of the statement and the elapsed time, no rows and no SQL. The audit event `dbt.pipeline.step.sql` holds the step id, type and status only, and the run log shows `sql.query <connection>`, not the text.
 
 ## Selector preview
 
