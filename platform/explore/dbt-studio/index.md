@@ -223,8 +223,8 @@ Until the form is complete, **Create** stays off and the text beside it says wha
 
 Project responses (`GET`, `POST` and `PATCH` on `/api/ws/{workspace}/dbt/projects`) include `engine_kind`: `trino` or `starrocks`, read from the project's bound engine connection. `POST /api/ws/{workspace}/dbt/projects/{id}/test-connection` also returns:
 
-- `adapter_ready`: `true` for a Trino project; `false` for StarRocks until StarRocks project binding is switched on.
-- `capabilities`: `personal_schema` (`true` only on a Trino connection with a Ranger profile, same as `personal_schema_supported`), `write_audit_publish` (`true` on Trino only), and `data_diff` and `preview` (`true` on both engines).
+- `adapter_ready`: `true` for a Trino project; `false` for StarRocks until StarRocks projects can be created.
+- `capabilities`: `personal_schema` (`true` only on a Trino connection with a Ranger profile, same as `personal_schema_supported`), `write_audit_publish` (`true` on Trino only), and `data_diff` and `preview` (`true` on both engines). These flags describe the adapter's SQL paths and are only usable once `adapter_ready` is `true` for the project.
 
 The field descriptions are in the [dbt REST API reference](../../reference/rest-api/dbt.md).
 

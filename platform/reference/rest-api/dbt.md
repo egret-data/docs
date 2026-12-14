@@ -6246,11 +6246,11 @@ Clone dry-run with the project's git credential, and engine reachability as the 
 | `remote_default_branch` | string, nullable | no | Remote default branch, when the git probe succeeded. |
 | `engine` | DbtProbeResult | yes | Engine reachable with the caller's own engine identity. |
 | `engine_kind` | DbtEngineKind | yes | Engine family of the project's connection: `trino` or `starrocks`. |
-| `adapter_ready` | boolean | yes | The dbt adapter for this engine can be bound to projects yet. True for Trino; false for StarRocks until StarRocks project binding is switched on in `check_engine`. |
-| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile. |
-| `personal_schema_supported` | boolean | yes | The engine profile can enforce a personal schema (`write, create, manage`); false on OPA, embedded-catalog and iceberg-rest profiles, and on StarRocks, where a session start answers 422 `personal_schema_unsupported`. |
+| `adapter_ready` | boolean | yes | The dbt adapter for this engine can be bound to projects yet. True for Trino; false for StarRocks until StarRocks projects can be created. |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile. These flags describe the engine's SQL paths and are only usable when `adapter_ready` is true. |
+| `personal_schema_supported` | boolean | yes | The engine profile can enforce a personal schema (`write, create, manage`); false on OPA, embedded-catalog and iceberg-rest profiles, and on StarRocks, where a session start answers 422 `personal_schema_unsupported`. Kept for compatibility; equals `capabilities.personal_schema`. |
 
-`DbtAdapterCapabilities` carries four booleans: `personal_schema` (Trino with a Ranger profile only, matching `personal_schema_supported`), `write_audit_publish` (Trino only; refused on StarRocks with 422 `wap_unsupported_engine`), and `data_diff` and `preview` (both engines).
+`DbtAdapterCapabilities` carries four booleans: `personal_schema` (Trino with a Ranger profile only, matching `personal_schema_supported`), `write_audit_publish` (Trino only; refused on StarRocks with 422 `wap_unsupported_engine`), and `data_diff` and `preview` (both engines). These capabilities only apply once `adapter_ready` is `true` for the project.
 
 | Status | Meaning |
 |---|---|
