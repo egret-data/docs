@@ -30,7 +30,7 @@ Click a pool's name in the list to open it. The page shows, for **Production** a
 - **Queue** lists the runs waiting for a slot, in the order they will get one, with the pipeline, environment, place and how long each has waited.
 - **Used by** links to the pipelines that name the pool.
 
-A pool that does not exist shows "pool not found"; you need `dbt:read` to open the page.
+A pool that does not exist says **This pool does not exist**; you need `dbt:read` to open the page.
 
 On a server where dbt is not switched on (`503 dbt_not_configured`), the list and a pool's page both say "dbt is not switched on for this server" and ask an administrator to configure the part that runs dbt sessions; they show no numbers and no buttons.
 
