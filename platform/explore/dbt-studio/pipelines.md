@@ -417,7 +417,7 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 :::
 
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `param_invalid` (a parameter is missing or not valid), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
+- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
 
 ## Selector preview
 
