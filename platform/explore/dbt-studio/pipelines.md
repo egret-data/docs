@@ -19,9 +19,10 @@ The read side is real: list, open, validate, convert and step types. Run now, re
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
+| `pipeline:script` | Write or release a pipeline file that has a `script.container` step. Without it the file is refused with `script_disabled` when it is checked and when it is released | `ws_admin` |
 | `dbt:manage` | Create, change and delete dbt projects, and attach a git credential or a git host connection to one. It is also the permission defined for managing concurrency pools, but pools are not turned on in this version | `ws_admin` |
 
-`pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
+`pipeline:manage`, `pipeline:backfill` and `pipeline:script` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
 
 Pausing a pipeline switches its schedule triggers off in one environment (see [Schedules](#schedules)). **Run now** and backfills still work while it is paused. Every permission change and every run, pause, backfill decision is written to the audit log.
 
@@ -313,7 +314,7 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 
 ## Step kinds that are not dbt
 
-Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. `http.request`, `wait.time` and `sql.query` run; the others are declared so that files and clients can rely on the names, and a file that uses one is refused with `kind_not_supported` when it is checked and when a run starts.
+Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. All of them run. On a server without a container runner `script.container` is shown as not enabled, and a file that uses it is refused with `script_disabled`.
 
 | Type | Kind | What it does | Runs |
 | --- | --- | --- | --- |
@@ -322,7 +323,7 @@ Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of t
 | `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. | Yes |
 | `wait.sql` | `wait` | Waits until a query returns a row with a true first cell. Needs `query:run`. | Yes |
 | `wait.http` | `wait` | Waits until a URL answers as expected. | Yes |
-| `script.container` | `script` | Runs an allowed image, with no network unless granted. Needs the `pipeline:script` permission. | Not yet |
+| `script.container` | `script` | Runs a container of an allowed image with no network. Needs the `pipeline:script` permission. See [The `script.container` step](#the-scriptcontainer-step). | Yes |
 
 - **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time`. `GET .../pipelines/step-types` returns them in `params_schema`.
 - **They need the engine runtime.** These steps run only in an environment with `engine_runtime` turned on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). Starting a run that has one in an environment where it is off is `409 engine_runtime_required`.
@@ -380,7 +381,7 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 :::
 
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `kind_not_supported` (the type does not run yet), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` also for `wait.http`, and `connection_unknown` and `connection_not_permitted` (`sql.query`, `wait.sql`) are returned today. `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
+- **Finding codes.** `kind_not_supported` (the type does not run yet), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` also for `wait.http`, and `connection_unknown` and `connection_not_permitted` (`sql.query`, `wait.sql`) are returned today. `script_disabled` and `image_not_allowed` are returned for `script.container`; `engine_runtime_required` is the 409 above.
 
 ### `sql.query`
 
@@ -457,6 +458,32 @@ steps:
 :::note v1 limit
 A sensor holds a worker for its whole wait (up to 48 hours), like `wait.time`. Rescheduling a sensor instead of holding it is planned.
 :::
+
+## The `script.container` step
+
+A `script.container` step runs shell commands in a container and succeeds when the commands exit with 0.
+
+```yaml
+steps:
+  - id: load
+    type: script.container
+    timeout_s: 900
+    params:
+      image: python:3.12-slim
+      commands:
+        - python load.py
+      env:
+        API_TOKEN: "{{ secret('load_token') }}"
+```
+
+- **`image`** (required, no template), **`commands`** (1 to 50 lines, 64 KiB in all) and **`env`** (up to 32 names, 8 KiB a value). `timeout_s` is 600 by default and 3600 at most.
+- **Who may write it.** The author needs `pipeline:script` (`ws_admin` only). A file without it is `script_disabled`, both in the editor check and in a release.
+- **Where it runs.** The workspace feature `workflow_containers` must be on and the image must match the allowlist `workflow.plugin_configurations` (`allowed-images`; empty allows no image). Otherwise the file is `script_disabled` or `image_not_allowed`. The check is made again when the step starts.
+- **No network.** The container starts with `--network none` and is always deleted when it ends. Only the Docker runner can enforce this. On Kubernetes the step is refused rather than run with network.
+- **No credentials by default.** The container gets neither the environment's warehouse credential nor the run-as principal's token. The only secrets it sees are `secret('name')` calls the author wrote in `env`, which need `workflow:use_secrets` (otherwise `secret_not_permitted`). Secret values are masked in the log tail kept with the step.
+- **Result.** The step's outputs are `exit_code`, `lines` and `log_tail` (the last lines, at most 4 KiB). A non-zero exit fails the step with the exit code and the last line.
+- **Cancel and timeout.** Cancelling the run, or the step's timeout, stops and removes the container.
+- **Limit.** If the server dies while a container runs, nothing removes it: the workflow sweeper only looks at containers of workflow runs. Remove it by hand (`docker ps` shows the run id in its name).
 
 ## Selector preview
 

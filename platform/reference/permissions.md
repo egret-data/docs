@@ -227,6 +227,7 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:gate:override` | platform | Override an unmet merge gate with a recorded reason | none (only the `platform_admin` bypass) |
 | `dbt:gate:floor` | platform | Set the workspace floor of the dbt review and merge policy | none (only the `platform_admin` bypass) |
 | `pipeline:manage` | workspace | Run now, rerun, pause and resume a dbt pipeline (also needs `dbt:read`; running also needs `dbt:job:run`). Run now and rerun without a job executor (`dbt.job_executor = none`) answer `503` `dbt_not_configured` | `ws_admin` |
+| `pipeline:script` | workspace | Write or release a dbt pipeline file that has a `script.container` step (also needs `dbt:develop`). The step also needs the `workflow_containers` feature and an allowed image | `ws_admin` |
 | `pipeline:backfill` | workspace | Plan and run pipeline backfills, and pause, resume, cancel them (also needs `dbt:read`). Approving or rejecting one needs **can approve** on the environment's access list, not this permission. Starting a backfill without a job executor (`dbt.job_executor = none`) answers `503` `dbt_not_configured` | `ws_admin` |
 
 ### Alerts & Reports
