@@ -16,6 +16,10 @@ A pool is meant to cap how many runs of the pipelines that use it go at once, fo
 
 The page shows no sample data. The screenshots are under [Pipelines](../explore/dbt-studio/pipelines#pools-are-not-turned-on-in-this-version).
 
+The list of pools, with slots in use, runs waiting and the pipelines that use each:
+
+![Concurrency pools list, light theme](/img/platform/dbt-studio/pools-light.png)
+
 ## A pool's page
 
 The screens below are built and tested against the agreed API; the server still answers `501` until pools are turned on, so you cannot see them on a real workspace yet.
@@ -29,6 +33,8 @@ Click a pool's name in the list to open it. The page shows, for **Production** a
 A pool that does not exist shows "pool not found"; you need `dbt:read` to open the page.
 
 On a server where dbt is not switched on (`503 dbt_not_configured`), the list and a pool's page both say "dbt is not switched on for this server" and ask an administrator to configure the part that runs dbt sessions; they show no numbers and no buttons.
+
+![Pools on a server where dbt is not switched on, light theme](/img/platform/dbt-studio/pools-not-configured-light.png)
 
 ![Pool page, light theme](/img/platform/dbt-studio/pool-detail-light.png)
 ![Pool page, dark theme](/img/platform/dbt-studio/pool-detail-dark.png)
