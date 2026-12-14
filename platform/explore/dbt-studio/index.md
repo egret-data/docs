@@ -226,7 +226,7 @@ Project responses (`GET`, `POST` and `PATCH` on `/api/ws/{workspace}/dbt/project
 - `adapter_ready`: `true` for a Trino project; `false` for StarRocks until StarRocks project binding is switched on.
 - `capabilities`: `personal_schema` (`true` only on a Trino connection with a Ranger profile, same as `personal_schema_supported`), `write_audit_publish` (`true` on Trino only), and `data_diff` and `preview` (`true` on both engines).
 
-The field descriptions are in the [dbt REST API reference](../../reference/rest-api/dbt).
+The field descriptions are in the [dbt REST API reference](../../reference/rest-api/dbt.md).
 
 ### The git credential
 
