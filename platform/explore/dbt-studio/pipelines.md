@@ -320,8 +320,8 @@ Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of t
 | `http.request` | `http` | Sends one request to a public host. | Yes |
 | `wait.time` | `wait` | Waits for a fixed time, or until a time of day. | Yes |
 | `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. | Yes |
-| `wait.sql` | `wait` | Waits until a query returns a row. | Not yet |
-| `wait.http` | `wait` | Waits until a call answers as expected. | Not yet |
+| `wait.sql` | `wait` | Waits until a query returns a row with a true first cell. Needs `query:run`. | Yes |
+| `wait.http` | `wait` | Waits until a URL answers as expected. | Yes |
 | `script.container` | `script` | Runs an allowed image, with no network unless granted. Needs the `pipeline:script` permission. | Not yet |
 
 - **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time`. `GET .../pipelines/step-types` returns them in `params_schema`.
@@ -380,7 +380,7 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 :::
 
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `kind_not_supported` (the type does not run yet), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` (`http.request`), and `connection_unknown` and `connection_not_permitted` (`sql.query`) are returned today. `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
+- **Finding codes.** `kind_not_supported` (the type does not run yet), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` also for `wait.http`, and `connection_unknown` and `connection_not_permitted` (`sql.query`, `wait.sql`) are returned today. `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
 
 ### `sql.query`
 
@@ -410,6 +410,53 @@ Runs one SQL statement on a connection of the workspace.
 - **Cancel does not stop the statement.** Cancelling the run, or a timeout, ends the step in egret; a statement the engine already started may keep running there.
 - **Engine errors.** A failed statement shows the engine's first line (at most 300 characters). Where the engine echoes the statement, or a line of it, that copy is replaced with `<sql>` before the reason is stored. A table or column name the engine names on its own stays, so a reason can still tell you what to fix.
 - **Nothing is kept from the result.** The step's `outputs` holds a short hash of the statement and the elapsed time, no rows and no SQL. The audit event `dbt.pipeline.step.sql` holds the step id, type and status only, and the run log shows `sql.query <connection>`, not the text.
+
+### `wait.sql` and `wait.http`
+
+Sensors. They ask the same question every `interval_s` seconds until the answer is yes, and end as `timed_out` when `timeout_s` runs out first. Cancelling the run stops them at once.
+
+```yaml
+steps:
+  - id: landed
+    type: wait.sql
+    params:
+      connection: warehouse
+      catalog: hive
+      sql: SELECT count(*) > 0 FROM raw.orders WHERE day = current_date
+      interval_s: 60
+      timeout_s: 7200
+  - id: partner_ready
+    type: wait.http
+    after: [landed]
+    params:
+      url: https://api.example.com/status
+      headers:
+        Authorization: "Bearer {{ secret('partner_token') }}"
+      expect: [200]
+      json_path: data.state
+      json_equals: ready
+      interval_s: 120
+      timeout_s: 86400
+```
+
+| Param | Applies to | Meaning |
+| --- | --- | --- |
+| `connection`, `catalog`, `sql` | `wait.sql` | As in [`sql.query`](#sqlquery): one statement, sent as written, no `{{ }}`. |
+| `url`, `headers` | `wait.http` | As in [`http.request`](#httprequest). The call is always a `GET`. |
+| `expect` | `wait.http` | Statuses that count as yes. Default: any `2xx`. |
+| `json_path` | `wait.http` | Names and `[n]` indexes joined by dots (`data.items[0].state`, an optional `$.` in front), at most 200 characters, read from a JSON body of at most 256 KiB. |
+| `json_equals` | `wait.http` | A text, number, boolean or null the value at `json_path` must equal. Without it the value must exist and be true as defined below. |
+| `interval_s` | both | Required, 30 to 86400, and not longer than `timeout_s` (otherwise `param_invalid`). |
+| `timeout_s` | both | Required, up to 172800 (48 hours). The step's own limit, inside the run's. |
+
+- **What counts as yes.** `wait.sql`: the first cell of the first row is true, which means it is not null, `false`, `0`, an empty text, `"0"` or `"false"`. No row is no. `wait.http`: the status is in `expect` and, if `json_path` is given, the body matches.
+- **Failed probes.** A probe that cannot be answered (the engine or the host is down, a bad body) is tried again at the next interval. Three in a row fail the step with the last reason. A refused host or a missing connection fails it at once.
+- **Same rules as the steps they reuse.** `wait.sql` runs as the run-as principal, needs `query:run` of whoever validates or releases the file, and has the findings `connection_unknown` and `connection_not_permitted`. `wait.http` goes through the egress guard (`host_not_allowed`), and `secret('NAME')` in a header needs `workflow:use_secrets` (`secret_not_permitted`).
+- **Nothing is kept.** `outputs` is `{polls, waited_s}`; no rows, body or SQL. Each attempt is audited as `dbt.pipeline.step.wait` with the step, its type and its status.
+
+:::note v1 limit
+A sensor holds a worker for its whole wait (up to 48 hours), like `wait.time`. Rescheduling a sensor instead of holding it is planned.
+:::
 
 ## Selector preview
 
