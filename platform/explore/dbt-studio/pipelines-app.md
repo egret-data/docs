@@ -30,7 +30,7 @@ Each group folds. **Connections** appears only for members who hold `dataset:rea
 
 ![The same page in dark mode](/img/platform/dbt-studio/pipelines-menu-dark.png)
 
-Concurrency pools stay under **Explore → Workspace settings** for now; they are not in this menu.
+Concurrency pools stay under **Explore → Workspace settings → Pipelines** for now; they are not in this menu.
 
 ## Home and the flow
 

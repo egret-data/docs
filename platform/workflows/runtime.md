@@ -90,7 +90,7 @@ The host runs **runnable** plugin tasks only. The packaged plugins are the seven
 | `workflow:manage` | Create, edit, version, run and delete flows, restore them from the trash or delete them permanently; pause, resume, restart, replay and kill executions, change the state of an execution or a task run, edit an execution's labels, delete an ended execution, and delete log lines; edit namespace files and KV; switch triggers and start backfills. Granted to workspace editors and admins. |
 | `workflow:use_secrets` | Save or publish a flow that calls `secret()`. Granted to workspace admins only. |
 
-`workflow:read` is not enough for any action. A person with only read access sees read-only editors and disabled buttons with the reason beside them. The **Advanced → Workflow engine** section of Workspace settings needs `workflow:manage`: without it the item is hidden, and opened by its address it says *The workflow engine needs the workflow:manage permission.* Inside it, Flows, Executions, Namespaces and Triggers show *You don't have access to this page.* with *Workflows need the workflow:read permission in this workspace.*
+`workflow:read` is not enough for any action. A person with only read access sees read-only editors and disabled buttons with the reason beside them. The **Pipelines → Legacy workflows** section of Workspace settings needs `workflow:manage`: without it the item is hidden, and opened by its address it says *The workflow engine needs the workflow:manage permission.* Inside it, Flows, Executions, Namespaces and Triggers show *You don't have access to this page.* with *Workflows need the workflow:read permission in this workspace.*
 
 ## Limits and known issues
 
