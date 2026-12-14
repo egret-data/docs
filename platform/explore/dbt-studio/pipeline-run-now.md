@@ -38,12 +38,27 @@ On a failed or timed-out run, **Rerun from failed model** keeps the models that 
 
 A rerun repeats the same environment, day and inputs. A full refresh is not inherited. Through the API, a rerun with full refresh on production is refused (`confirmation_required`), because the rerun request has no field for the pipeline name. The screen only sends where to start (`from`), so you cannot hit this from the UI; use **Run now** with the name typed.
 
+## Variables in step parameters
+
+Text parameters of a step (for example the `sql` of a SQL step or the `url` of an HTTP step) can hold variables written `{{ name }}`. They are filled in when the run is planned, from the run's day:
+
+| Variable | Value |
+|---|---|
+| `{{ ds }}`, `{{ partition }}` | The partition day, `YYYY-MM-DD` |
+| `{{ logical_date }}` | The day the run stands for |
+| `{{ data_interval_start }}`, `{{ data_interval_end }}` | The start and the end of the run's data interval |
+| `{{ params.<name> }}` | An input of the pipeline given when the run starts |
+| `{{ outputs.<step>.<key> }}` | An output of an earlier step. Validate accepts it, but a run refuses it for now: steps do not have outputs yet |
+
+The partition day also reaches every dbt step as a dbt variable, `var('egret_partition')` by default. A pipeline can rename it with `partition_var` in its `partition` block (lowercase letters, digits and `_`; it cannot be the name of an input). A template that is not closed or names an unknown variable is `param_invalid` at the path `steps[i].params.<key>`.
+
 ## Errors and what the screen says
 
 | Code | Status | Where | The screen says |
 |---|---|---|---|
 | `partition_invalid` | 422 | Run now | That day is outside the range this pipeline can run. Shown under **Day to run**, the popover stays open |
 | `partition_invalid` | 422 | Rerun | The message the server sent; the screen has no sentence of its own for it here, so an empty message gives **Could not rerun.** |
+| `param_invalid` | 422 | Run now | The message the server sent: a text param of a step has a template that cannot be filled in for this run (for example a variable that does not exist). Fix the step in the editor, where the same problem is marked at the field. |
 | `kind_not_supported` | 400 | Run now, rerun | This kind of run cannot be rerun from here. |
 | `dbt_not_configured` | 503 | Run now, rerun | dbt Studio is not switched on for this server. An administrator needs to configure the part that runs dbt sessions. |
 

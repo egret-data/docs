@@ -30,8 +30,13 @@ To create or edit one you need `dbt:environment:manage`. Press **+ Environment**
 - **Git ref**: a branch, tag or commit. Empty means the project's default branch.
 - **Target catalog / Target schema** and **dbt version**.
 - **Environment variables**: name and value rows. Names ending in `_TOKEN`, `_SECRET` or `_PASSWORD`, and names starting with `EGRET_`, are refused, because variables are stored and shown in plain text. Keep secrets in workspace secrets.
+- **Secrets**: rows of a variable name and a workspace secret picked from a list. A run reads the secret as `DBT_ENV_SECRET_<NAME>` (for example `DBT_ENV_SECRET_WAREHOUSE_PASS`). Names are capital letters, digits and `_`, up to 64 characters, without the `DBT_ENV_SECRET_` prefix; an environment holds at most 20. Only the secret's *name* is stored with the environment: the form never shows or asks for a value, the value is hidden in run logs and errors, it is not written to the audit log, and CI runs get none. Binding a secret needs the `secret:use` permission in the workspace. Without it the form says "You need the secret:use permission in this workspace to attach secrets to an environment." If a secret no longer exists, the line of that variable is marked "There is no secret called … in this workspace. Choose another."
 - **Run as**: the service principal the environment's jobs run as. By default it is `svc_dbt_<workspace>_<environment>`, and creating the environment also creates it as a workspace service account (provider `service`) whose engine username is exactly that name. It starts with no rights. Changing it needs the separate `dbt:environment:set_run_as` permission; without it the field is shown read-only, and only principals Egret manages can be chosen.
 - If a run is refused by the engine ("access denied"), its error names the run-as principal and quotes the engine's own line (for example `Cannot create schema default.analytics`), so you know which right to grant. A principal name that is already used by another account is refused with `409`; deleting an environment keeps its service account. An environment created before the account existed gets it at its first run (with no rights); until then it is not listed.
+
+![The Secrets rows of the environment form, light](/img/platform/dbt-studio/environment-secrets-light.png)
+
+![A secret that does not exist, marked on its line, light](/img/platform/dbt-studio/environment-secret-not-found-light.png)
 
 ![The environment form with the link to Grants, light](/img/platform/dbt-studio/environment-grant-link-light.png)
 ![The environment form with the link to Grants, dark](/img/platform/dbt-studio/environment-grant-link-dark.png)

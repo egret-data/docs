@@ -251,7 +251,7 @@ The last column is what a fresh install grants; your roles may differ.
   data-lake credentials. Grant them as you would grant access to the lake.
 - `workflow:use_secrets` is separate from `workflow:manage` on purpose: a flow's author decides where a secret's value goes
   (into a query, into a connection URL), so saving a flow that calls `secret()` is its own permission.
-- `secret:use` is a **bind right, not a read right**: it lets you attach a secret that belongs to *this workspace* to an object (today, the git credential of a dbt project) and never returns the value. Only the workspace's own secrets can be bound, never a platform (global) secret. It is seeded for `ws_admin` only; custom roles get it only if you add it. dbt also still accepts the platform `secret:read` as a fallback, so a custom role that already holds it keeps working.
+- `secret:use` is a **bind right, not a read right**: it lets you attach a secret that belongs to *this workspace* to an object (a dbt project's git credential, and the `secret_env` of a dbt deployment environment: without it `403 secret_bind_forbidden`) and never returns the value. Only the workspace's own secrets can be bound, never a platform (global) secret. It is seeded for `ws_admin` only; custom roles get it only if you add it. dbt also still accepts the platform `secret:read` as a fallback, so a custom role that already holds it keeps working.
 - `data_api_endpoint:invoke` is meant to be held **object-scoped** by a service account (one grant per endpoint), not
   workspace-wide by a person.
 - A 403 from the REST API names the missing permission, for example *Missing dataset:manage permission*. The
