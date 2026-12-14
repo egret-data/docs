@@ -28,6 +28,8 @@ Click a pool's name in the list to open it. The page shows, for **Production** a
 
 A pool that does not exist shows "pool not found"; you need `dbt:read` to open the page.
 
+On a server where dbt is not switched on (`503 dbt_not_configured`), the list and a pool's page both say "dbt is not switched on for this server" and ask an administrator to configure the part that runs dbt sessions; they show no numbers and no buttons.
+
 ![Pool page, light theme](/img/platform/dbt-studio/pool-detail-light.png)
 ![Pool page, dark theme](/img/platform/dbt-studio/pool-detail-dark.png)
 
