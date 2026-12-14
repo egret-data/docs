@@ -22,7 +22,7 @@ The sidebar has three groups under **Home**:
 
 | Group | Items |
 |---|---|
-| **Build** | **Designs** (disabled, marked *Soon*), **Develop**, **Changes**, **Deploy** |
+| **Build** | [**Designs**](./designs) (disabled, marked *Soon*, until the server offers designs), **Develop**, **Changes**, **Deploy** |
 | **Operate** | **Pipelines**, **Runs**, **Health**, **Assets & catalog** |
 | **Setup** | **Connections**, **Settings** |
 

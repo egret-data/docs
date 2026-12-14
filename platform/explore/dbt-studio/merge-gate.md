@@ -24,7 +24,7 @@ The gate shows each requirement as `met`, `unmet`, `pending`, `blocked` or `skip
 | `approvals` | Enough counted approvals (1; 2 for a model-extending change) |
 | `no_changes_requested` | No counted request for changes |
 | `owners:<path>`, `owners:project_owners` | An owner of a changed path (or a project owner) approved |
-| `design_record` | A design record changed, when the design gate is on |
+| `design_record` | When the design gate is on: a design record changed (`require: changed`), or the change request links an **approved** [design](./designs) (`require: approved`) |
 | `host_protection` | The host did not refuse the last merge attempt of this head |
 | `policy_valid` | `egret.yml` is valid; `blocked` when the last file was not accepted |
 
@@ -109,7 +109,7 @@ design_gate:
   enabled: false
   path: "docs/designs/**"
   status: approved
-  require: changed
+  require: changed   # or: approved (needs a linked, approved design)
 ```
 
 - Unknown keys and values that are not supported yet (`allow_self_approval: true`, `dismiss_stale: false`, `design_gate.require: exists`, custom checks) make the file invalid, with the line and column.

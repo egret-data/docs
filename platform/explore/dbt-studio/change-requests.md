@@ -35,6 +35,7 @@ Open a row. The header has the title, status, branches, **View on GitHub** (the 
 
 - **Overview** shows the CI schema and a **timeline**: opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened. If the host says the request cannot be merged, a warning says so.
 - **Files** lists the changed files with their owners and shows the diff of one file; see [Files and diff](./merge-gate#files-and-diff).
+- The **Design** card links the design this change implements: [Designs](./designs#the-design-card-on-a-change-request).
 - **Impact** compares the head manifest with the baseline release (the manifest diff).
 - **Reviews** shows the reviews and lets you give one: [Reviews](./reviews).
 - **Checks** and **Plan** have their own pages: [CI checks](./ci-checks), [Plan](./plan).
