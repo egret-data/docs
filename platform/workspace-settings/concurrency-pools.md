@@ -16,6 +16,30 @@ A pool is meant to cap how many runs of the pipelines that use it go at once, fo
 
 The page shows no sample data. The screenshots are under [Pipelines](../explore/dbt-studio/pipelines#pools-are-not-turned-on-in-this-version).
 
+## A pool's page
+
+The screens below are built and tested against the agreed API; the server still answers `501` until pools are turned on, so you cannot see them on a real workspace yet.
+
+Click a pool's name in the list to open it. The page shows, for **Production** and **Staging**, how many slots the pool has, how many are in use and how many runs wait. Under that:
+
+- **Holding a slot** lists the runs that hold a slot now: run (a link to the run), pipeline, environment, the order in which they took a slot, and since when.
+- **Queue** lists the runs waiting for a slot, in the order they will get one, with the pipeline, environment, place and how long each has waited.
+- **Used by** links to the pipelines that name the pool.
+
+A pool that does not exist shows "pool not found"; you need `dbt:read` to open the page.
+
+![Pool page, light theme](/img/platform/dbt-studio/pool-detail-light.png)
+![Pool page, dark theme](/img/platform/dbt-studio/pool-detail-dark.png)
+
+## Slots and errors
+
+A pool has 1 to 256 slots per environment type. The form refuses anything else, and the server answers `slots_invalid`. Other errors: `pool_exists` (the name is taken) and `pool_in_use`, which lists the pipelines that still use the pool; change those first, then delete. Without `dbt:manage` the **New pool**, edit and delete buttons stay visible but disabled, with the reason.
+
+A run held back by a pool has the status **Waiting** and says which pool and place it holds; see [Runs](../explore/dbt-studio/runs).
+
+![A run waiting for a pool, light theme](/img/platform/dbt-studio/run-waiting-light.png)
+![A run waiting for a pool, dark theme](/img/platform/dbt-studio/run-waiting-dark.png)
+
 ## Permissions
 
 | Action | Permission |
