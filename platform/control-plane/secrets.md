@@ -95,6 +95,8 @@ A secret is a platform-wide object. Rotating it changes the credential for every
 - In a **catalog** (JDBC, Elasticsearch): **Password secret**.
 - In a **database connection** of a workspace: the **Secret** selector (see [Connections](../workspace-settings/databases.md)).
 
+While the secret list is loading, or when loading it fails, the picker shows the selected secret as *Selected secret: \<name\> (\<id\>)*, or *Selected secret: \<id\>* when its name is not known yet. Once the list loads, a secret that has been deleted or is a **System** secret cannot stay selected: the picker shows *This secret no longer exists — pick another* and clears the selection, and you must pick another secret before the form can be saved.
+
 ## Limits and known issues
 
 - Values cannot be read back, only replaced.
