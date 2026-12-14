@@ -328,6 +328,8 @@ Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of t
 - **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time`. `GET .../pipelines/step-types` returns them in `params_schema`.
 - **They need the engine runtime.** These steps run only in an environment with `engine_runtime` turned on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). Starting a run that has one in an environment where it is off is `409 engine_runtime_required`.
 - **They run as the environment's run-as principal**, not as whoever wrote the file, and each attempt is a row in the run's steps with its `kind`, `attempts` and `outputs`. `outputs` is at most 64 KiB and never holds a response body or rows.
+- **Failure reasons are short.** The reason of a failed step is one line of at most 1000 characters; a longer engine message is cut with `…`.
+- **Validate warns about the runtime.** A file with one of these steps gets the warning `engine_runtime_required` on each such step when no environment of the project has `engine_runtime` turned on. It is a warning, not an error, because the switch is per environment and may be turned on later; starting the run is still `409 engine_runtime_required` where it is off.
 - **Failing softly.** Set `on_failure: continue` on the step to go on with the next steps when it fails. The step still shows as failed.
 
 ### `http.request`
