@@ -273,6 +273,24 @@ A `schedule` trigger starts the pipeline by itself. For each environment that pi
 - **Who it is.** A scheduled run has no user. It shows as triggered by `schedule` and, like the job schedules, is not written to the audit log; pause and resume are.
 - **Same name as a job.** If the environment pins a pipeline with the same name as a scheduled job, the pipeline replaces the job's schedule: the job's flow is switched off and a fire already on its way is skipped. The job is not changed and can still be run by hand.
 
+## Run scheduled pipelines on the Workflows engine
+
+Each environment has an `engine_runtime` setting. **Off** (the default) means scheduled runs behave as described above: the job runner executes the whole pipeline. **On** means a scheduled run is driven by the Workflows engine: the hidden flow starts the run, runs the steps one after another in a single dbt session, and then settles the run, so the engine's own timeout and kill apply to each step.
+
+- **Turn it on or off.** In the web app, open **Environments** on the project and use the switch **Run scheduled pipelines on the Workflows engine** under the environment's name. It needs `dbt:environment:manage`; without it the row shows the current state as text and has no switch. A toast confirms the change was saved; it does not start anything at once. Over the API: `PATCH /api/ws/{workspace}/dbt/projects/{id}/environments/{env}` with `{"engine_runtime": true}` (or `false`). A change is audited: the `dbt_environment:update` entry lists `engine_runtime` under `changed`. The environment's hidden flows follow within the reconciler's period (about five minutes), the same as a schedule change. The current value is `engine_runtime` on the environment.
+- **Turning it off** returns the environment to the previous behaviour for the next scheduled run. A run already started finishes the way it started.
+- **What you see.** The run is in the pipeline's runs like any other, with its steps and their logs. If a step fails, the run shows that step's error; if the step timed out, the run ends `timed_out`. Killing the flow's execution cancels the running step and the run ends `cancelled`. A step marked `on_failure: continue` that fails is not the run's error: the run shows the first failure of a step that stops the pipeline. Cancelling the run from the API or the Runs page also stops a step that is still starting (no command is started and the pod is removed); the flow's execution is not killed by this yet, so it can show as failed while the run is `cancelled`.
+- **A safety net.** If an execution ends without settling its run (a worker died, or a kill arrived while the run was being settled), Egret settles the run itself about 30 seconds later, and records `dbt.run.swept` in the audit log.
+
+![The Workflows engine switch on the Environments tab](/img/platform/dbt-studio/engine-runtime-switch.png)
+
+Not supported through the engine yet, so these still use the job runner whatever the setting is:
+
+- **Run now** and **backfills**, and runs started for an **asset**.
+- **`on_overlap: queue`**: a scheduled run through the engine starts at once, so it does not queue behind a running one. `skip` works as before.
+- Steps that run in parallel (`after`): the steps run in the order written.
+- Retries of a step.
+
 ## Assets
 
 A step can publish assets with `publish_assets`. An asset name is one or more parts joined by dots; each part starts with a lowercase letter and holds only lowercase letters, digits and `_`, and the whole name is at most 128 characters (`sales.daily_revenue`). Anything else is `name_invalid`. When a run succeeds, each asset its steps published is recorded for that environment and partition (an unpartitioned pipeline publishes the asset without a partition). A failed, timed-out or cancelled run publishes nothing.
