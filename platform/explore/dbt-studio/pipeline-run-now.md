@@ -40,7 +40,7 @@ A rerun repeats the same environment, day and inputs. A full refresh is not inhe
 
 ## Variables in step parameters
 
-Text parameters of a step (for example the `sql` of a SQL step or the `url` of an HTTP step) can hold variables written `{{ name }}`. They are filled in when the run is planned, from the run's day:
+Text parameters of a step can hold variables written `{{ name }}`: the `select` and `exclude` of a dbt step, the `asset` of a wait on an asset, and the `message` of a notification. They are filled in when the run is planned, from the run's day:
 
 | Variable | Value |
 |---|---|
@@ -50,7 +50,11 @@ Text parameters of a step (for example the `sql` of a SQL step or the `url` of a
 | `{{ params.<name> }}` | An input of the pipeline given when the run starts |
 | `{{ outputs.<step>.<key> }}` | An output of an earlier step. Validate accepts it, but a run refuses it for now: steps do not have outputs yet |
 
-The partition day also reaches every dbt step as a dbt variable, `var('egret_partition')` by default. A pipeline can rename it with `partition_var` in its `partition` block (lowercase letters, digits and `_`; it cannot be the name of an input). A template that is not closed or names an unknown variable is `param_invalid` at the path `steps[i].params.<key>`.
+The partition day also reaches every dbt step as a dbt variable, `var('egret_partition')` by default. A pipeline can rename it with `partition_var` in its `partition` block (lowercase letters, digits and `_`; it cannot be the name of an input). The value of `select` and `exclude` is checked after it is filled in: it must be a single selector (letters, digits and `_ . : + @ * / ,`, up to 500 characters, not starting with `-`). A value such as `tag:a --full-refresh` is refused with `param_invalid` at that parameter, so an input can never add a flag to a dbt command. A template that is not closed or names an unknown variable is `param_invalid` at the path `steps[i].params.<key>`.
+
+### Secrets of the environment
+
+An environment can attach workspace secrets (see [Environments and jobs](./environments-and-jobs)); a run reads them as `DBT_ENV_SECRET_<NAME>`. In the run's log lines and error messages the value is replaced with `***` when it appears as one piece of text on one line. That is all the scrubbing there is: a value printed over several lines, encoded (base64, for example) or written to an artifact is **not** scrubbed. If a secret was deleted after the environment was saved, the run fails when it starts. A freshness run gets no secrets.
 
 ## Errors and what the screen says
 
