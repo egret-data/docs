@@ -346,25 +346,78 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 - **Audit.** Each send is recorded as `dbt.run.notify` and each failure as `dbt.run.notify_failed`, with the pipeline and a fixed reason, `invalid_recipient` (the person is no longer a member), `smtp_unavailable` (no SMTP settings) or `send_failed`. The address and the mail server's own message are never written to the audit log or the server log.
 - **Not covered.** The pipeline-level `notify.on_failure` list is stored but does not send yet.
 
-## Step kinds that are not dbt (coming soon)
+## Step kinds that are not dbt
 
 The editor already draws them; see [Steps of other kinds](#steps-of-other-kinds).
 
-Six more step types are declared so that files and clients can rely on the names. **None of them runs yet.** A file that uses one is refused with `kind_not_supported` when it is checked and when a run starts, and the step types list shows them as not enabled.
+Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. `http.request` and `wait.time` run; the others are declared so that files and clients can rely on the names, and a file that uses one is refused with `kind_not_supported` when it is checked and when a run starts.
 
-| Type | Kind | What it will do |
-| --- | --- | --- |
-| `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. |
-| `http.request` | `http` | Calls an allowed host. |
-| `wait.time` | `wait` | Waits for a fixed time. |
-| `wait.sql` | `wait` | Waits until a query returns a row. |
-| `wait.http` | `wait` | Waits until a call answers as expected. |
-| `script.container` | `script` | Runs an allowed image, with no network unless granted. Needs the `pipeline:script` permission. |
+| Type | Kind | What it does | Runs |
+| --- | --- | --- | --- |
+| `http.request` | `http` | Sends one request to a public host. | Yes |
+| `wait.time` | `wait` | Waits for a fixed time, or until a time of day. | Yes |
+| `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. | Not yet |
+| `wait.sql` | `wait` | Waits until a query returns a row. | Not yet |
+| `wait.http` | `wait` | Waits until a call answers as expected. | Not yet |
+| `script.container` | `script` | Runs an allowed image, with no network unless granted. Needs the `pipeline:script` permission. | Not yet |
 
-- **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. Each type has a default and a maximum, which `GET .../pipelines/step-types` returns in `params_schema`.
+- **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time`. `GET .../pipelines/step-types` returns them in `params_schema`.
 - **They need the engine runtime.** These steps run only in an environment with `engine_runtime` turned on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). Starting a run that has one in an environment where it is off is `409 engine_runtime_required`.
+- **They run as the environment's run-as principal**, not as whoever wrote the file, and each attempt is a row in the run's steps with its `kind`, `attempts` and `outputs`. `outputs` is at most 64 KiB and never holds a response body or rows.
+- **Failing softly.** Set `on_failure: continue` on the step to go on with the next steps when it fails. The step still shows as failed.
+
+### `http.request`
+
+```yaml
+steps:
+  - id: ping
+    type: http.request
+    params:
+      method: POST
+      url: https://hooks.example.com/pipeline-done
+      headers:
+        Authorization: "Bearer {{ secret('hook_token') }}"
+      body: '{"pipeline": "nightly"}'
+      expect: [200, 202]
+      timeout_s: 30
+```
+
+| Parameter | Meaning |
+| --- | --- |
+| `method` | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. |
+| `url` | An `http` or `https` URL. It cannot hold a template or a secret. |
+| `headers` | Text values, at most 32. `Host`, `Content-Length` and `Proxy-*` cannot be set. |
+| `body` | Text, at most 256 KiB. |
+| `expect` | The status codes that count as success. Default: any `2xx`. |
+| `timeout_s` | Required, 1 to 600. The whole call, redirects included. |
+
+- **Only public hosts.** The request goes through the same egress guard as webhooks: the host must resolve to public addresses (or be on the operator's allowlist, `automation.webhook_allow_hosts`), the vetted address is the one dialled, no proxy is used, and every redirect is checked again (at most 5). A refused host fails the step with a reason starting `host_not_allowed`, and the file is checked for it too (`host_not_allowed`) when its host is written out.
+- **Redirects and secrets.** A redirect is followed at most 5 times. When it leads to **another origin** (another scheme, host or port), the next request carries **no body and none of the headers you set**, whatever they are called; only a redirect to the same origin keeps them. This holds even for a `307` or `308`, which otherwise repeat the method and body. Do not rely on a redirect to deliver a body or a header to another host: call the final URL directly. A `secret()` is rendered into the request you send to the host you wrote, so write only a host you trust with it.
+- **Secrets.** `{{ secret('NAME') }}` in a header value or in the body is replaced by the value of the workspace secret `NAME`. It is not allowed in the URL, and no other template is evaluated. Whoever validates or releases the file needs the `workflow:use_secrets` permission, otherwise the finding is `secret_not_permitted`. **The check is made again when the step runs**: the person who made the release, the person who promoted it to the environment (if any) and the environment's run-as service account (the one listed under Service accounts) must all still hold `workflow:use_secrets` in the workspace at that moment. A right taken back after the release, a deleted author, or a run-as account of another workspace stops the run. The step then fails with a reason starting `secret_not_permitted`, no secret is read and nothing is sent. Give the right to the run-as account before you run a pipeline that calls `secret()`. A missing secret fails the step and names the secret, never its value. The value is not written to `outputs`, to the failure reason, to the audit log or to a log.
+- **What is kept.** `outputs` is `{status, duration_ms}`. The response body and headers are not read or stored. A status outside `expect` fails the step with `unexpected status <code>`.
+- **Retries run the request again.** Make the endpoint idempotent, or leave the step without retries.
+- **Audit.** Each attempt is recorded as `dbt.pipeline.step.http` with the step, its type and its status; the URL, headers and body are not.
+
+### `wait.time`
+
+```yaml
+steps:
+  - id: settle
+    type: wait.time
+    params:
+      until: "06:30"
+      timezone: Asia/Ho_Chi_Minh
+      timeout_s: 86400
+```
+
+Give exactly one of `duration_s` (whole seconds, at least 1) and `until` (`HH:MM`, the next time that clock shows in `timezone`, default `UTC`). A `duration_s` longer than `timeout_s` is refused when the file is checked (`param_invalid`); an `until` whose next occurrence is farther than `timeout_s` ends as `timed_out`. Cancelling the run ends the wait at once.
+
+:::note v1 limit
+The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wait instead of holding it is planned.
+:::
+
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **New finding codes.** `kind_not_supported`, `timeout_required`, `connection_unknown`, `connection_not_permitted`, `host_not_allowed`, `script_disabled` and `image_not_allowed` are reserved for these types; `engine_runtime_required` is the 409 above. Only `kind_not_supported` and `timeout_required` can be returned today.
+- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
 
 ## Selector preview
 
