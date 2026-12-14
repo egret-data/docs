@@ -106,7 +106,8 @@ The form of a SQL, HTTP, wait or script step is drawn from the type's `params_sc
 
 - **Time limit (seconds)** (`timeout_s`) starts at the type's default: 300 for SQL (at most 3600), 60 for HTTP (600), 3600 for waits (172800, which is 48 hours) and 600 for a container script (3600). The box tells you the default and the maximum. A number above the maximum is not accepted: the box says "At most 3600 seconds (1 h)." and the step keeps the last good value.
 - **Lists and maps** (commands, headers, environment, accepted status codes) are typed one entry per line: `Name: value` for headers, `NAME=value` for the environment, numbers separated by commas for status codes.
-- A choice with fixed values (the HTTP method, **Fetch** of a SQL step) is a drop-down.
+- A choice with fixed values (the HTTP method) is a drop-down.
+- A SQL step has **Connection**, **Catalog** (letters, digits, `_` or `-`), **SQL** and the time limit. The statement is sent as written: `{{ }}` is refused and nothing is substituted into it. Write it so that a retry can run it again; cancelling the run does not stop a statement already on the engine. No rows are kept.
 
 ![A SQL step whose time limit is above the maximum](/img/platform/dbt-studio/step-kinds-sql-limit-light.png)
 ![A SQL step whose time limit is above the maximum, dark](/img/platform/dbt-studio/step-kinds-sql-limit-dark.png)
