@@ -192,7 +192,7 @@ Pools are not turned on in this version; see [Concurrency pools](../../workspace
 
 Concurrency pools, a shared limit on how many runs of several pipelines go at once, are **not turned on in this version**; they are planned for a later release ([platform #1132](https://github.com/egret-data/platform/issues/1132)).
 
-Until then, **Workspace settings → Concurrency pools** says **Pools are not turned on in this version**. It shows no numbers and no **New pool**, edit or delete buttons, and pipelines run without a shared limit. The page does not show sample data.
+Until then, **Workspace settings → Pipelines → Concurrency pools** says **Pools are not turned on in this version**. It shows no numbers and no **New pool**, edit or delete buttons, and pipelines run without a shared limit. The page does not show sample data.
 
 ![Concurrency pools page saying pools are not turned on, light theme](/img/platform/dbt-studio/pools-not-enabled-light.png)
 

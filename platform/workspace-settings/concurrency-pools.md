@@ -12,7 +12,7 @@ A pool is meant to cap how many runs of the pipelines that use it go at once, fo
 
 ## What you see today
 
-**Manage → Workspace settings → Concurrency pools** opens (you need `dbt:read`; the item is hidden without it). The page has its title and description, and in place of the list it says **Pools are not turned on in this version**. There are no pool rows, no slot numbers, no **New pool** button and no way to create, change or delete a pool.
+**Manage → Workspace settings → Pipelines → Concurrency pools** opens (you need `dbt:read`; the item is hidden without it). The page has its title and description, and in place of the list it says **Pools are not turned on in this version**. There are no pool rows, no slot numbers, no **New pool** button and no way to create, change or delete a pool.
 
 The page shows no sample data. The screenshots are under [Pipelines](../explore/dbt-studio/pipelines#pools-are-not-turned-on-in-this-version).
 
