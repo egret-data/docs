@@ -52,7 +52,7 @@ Text parameters of a step can hold variables written `{{ name }}`: the `select` 
 
 The partition day also reaches every dbt step as a dbt variable, `var('egret_partition')` by default. A pipeline can rename it with `partition_var` in its `partition` block (lowercase letters, digits and `_`; it cannot be the name of an input). The value of `select` and `exclude` is checked after it is filled in: it must be a single selector (letters, digits and `_ . : + @ * / ,`, up to 500 characters, not starting with `-`). A value such as `tag:a --full-refresh` is refused with `param_invalid` at that parameter, so an input can never add a flag to a dbt command. A template that is not closed or names an unknown variable is `param_invalid` at the path `steps[i].params.<key>`.
 
-A value given to an input cannot contain `{{`: a run that would put one into a parameter is refused with `param_invalid`. `{{ secret('NAME') }}` is not a variable: it is left as written in the file, and the step that supports it (an HTTP step's headers and body) opens it when it runs. Only a call written in the pipeline file is opened, never one that came in as an input.
+A value given to an input (or a default, or a partition value) cannot contain `{` or `}`: a run that would put one into a parameter is refused with `param_invalid`, so two inputs side by side cannot join into a call. `{{ secret('NAME') }}` is not a variable: it is left as written in the file, and the step that supports it (an HTTP step's headers and body) opens it when it runs. Only a call written in the pipeline file is opened, never one that came in as an input.
 
 ### Secrets of the environment
 
