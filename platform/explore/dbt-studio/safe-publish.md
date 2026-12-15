@@ -22,6 +22,8 @@ Open the project, then **Environments**. Each row has a **Safe publish** column 
 
 The switch calls `PUT /environments/{env}/wap` and needs `dbt:policy:manage`. Without that permission you see the state but no switch.
 
+On a **StarRocks** project the switch is disabled and the reason is shown under it: "Write-audit-publish (safe publish) is not available on StarRocks projects: StarRocks cannot move a table into another schema." The API still answers `422 wap_unsupported_engine` if the switch is called directly. See [StarRocks as the dbt engine](./starrocks-engine).
+
 ![Safe publish on the Environments tab, light](/img/platform/dbt-studio/safe-publish-toggle-light.png)
 ![Safe publish on the Environments tab, dark](/img/platform/dbt-studio/safe-publish-toggle-dark.png)
 ![Safe publish on the Environments tab, narrow](/img/platform/dbt-studio/safe-publish-toggle-narrow.png)
