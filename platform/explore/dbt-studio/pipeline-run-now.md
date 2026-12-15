@@ -38,12 +38,33 @@ On a failed or timed-out run, **Rerun from failed model** keeps the models that 
 
 A rerun repeats the same environment, day and inputs. A full refresh is not inherited. Through the API, a rerun with full refresh on production is refused (`confirmation_required`), because the rerun request has no field for the pipeline name. The screen only sends where to start (`from`), so you cannot hit this from the UI; use **Run now** with the name typed.
 
+## Variables in step parameters
+
+Text parameters of a step can hold variables written `{{ name }}`: the `select` and `exclude` of a dbt step, the `asset` of a wait on an asset, and the `message` of a notification. They are filled in when the run is planned, from the run's day:
+
+| Variable | Value |
+|---|---|
+| `{{ ds }}`, `{{ partition }}` | The partition day, `YYYY-MM-DD` |
+| `{{ logical_date }}` | The day the run stands for |
+| `{{ data_interval_start }}`, `{{ data_interval_end }}` | The start and the end of the run's data interval |
+| `{{ params.<name> }}` | An input of the pipeline given when the run starts |
+| `{{ outputs.<step>.<key> }}` | An output of an earlier step. Validate accepts it, but a run refuses it for now: steps do not have outputs yet |
+
+The partition day also reaches every dbt step as a dbt variable, `var('egret_partition')` by default. A pipeline can rename it with `partition_var` in its `partition` block (lowercase letters, digits and `_`; it cannot be the name of an input). The value of `select` and `exclude` is checked after it is filled in: it must be a single selector (letters, digits and `_ . : + @ * / ,`, up to 500 characters, not starting with `-`). A value such as `tag:a --full-refresh` is refused with `param_invalid` at that parameter, so an input can never add a flag to a dbt command. A template that is not closed or names an unknown variable is `param_invalid` at the path `steps[i].params.<key>`.
+
+A value given to an input (or a default, or a partition value) cannot contain `{` or `}`: a run that would put one into a parameter is refused with `param_invalid`, so two inputs side by side cannot join into a call. `{{ secret('NAME') }}` is not a variable: it is left as written in the file, and the step that supports it (an HTTP step's headers and body) opens it when it runs. Only a call written in the pipeline file is opened, never one that came in as an input.
+
+### Secrets of the environment
+
+An environment can attach workspace secrets (see [Environments and jobs](./environments-and-jobs)); a run reads them as `DBT_ENV_SECRET_<NAME>`. In the run's log lines and error messages the value is replaced with `***` when it appears as one piece of text on one line. That is all the scrubbing there is: a value printed over several lines, encoded (base64, for example) or written to an artifact is **not** scrubbed. If a secret was deleted after the environment was saved, the run fails when it starts. A freshness run gets no secrets.
+
 ## Errors and what the screen says
 
 | Code | Status | Where | The screen says |
 |---|---|---|---|
 | `partition_invalid` | 422 | Run now | That day is outside the range this pipeline can run. Shown under **Day to run**, the popover stays open |
 | `partition_invalid` | 422 | Rerun | The message the server sent; the screen has no sentence of its own for it here, so an empty message gives **Could not rerun.** |
+| `param_invalid` | 422 | Run now | The message the server sent: a text param of a step has a template that cannot be filled in for this run (for example a variable that does not exist). Fix the step in the editor, where the same problem is marked at the field. |
 | `kind_not_supported` | 400 | Run now, rerun | This kind of run cannot be rerun from here. |
 | `dbt_not_configured` | 503 | Run now, rerun | dbt Studio is not switched on for this server. An administrator needs to configure the part that runs dbt sessions. |
 
