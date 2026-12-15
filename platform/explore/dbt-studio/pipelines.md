@@ -500,7 +500,7 @@ A `wait.object` step checks one object (HEAD) or a prefix (a listing of at most 
 
 #### Storage permissions for `wait.object`
 
-Storage connections are global, and a workspace may probe only a connection bound to one of its own warehouses (`catalog.warehouses.workspace_id` → `storage_conn_id`). A connection of another workspace, or one no warehouse of this workspace uses, is `location_unknown`.
+Storage connections are global, and a workspace may probe only a connection bound to one of its own warehouses. A connection of another workspace, or one no warehouse of this workspace uses, is `location_unknown`.
 
 The permission is **platform-scope `storage:read`**, not a workspace role:
 
