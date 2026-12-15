@@ -33,7 +33,7 @@ The `deadline_missed` kind watches one pipeline in one environment: *this pipeli
 { "finish_by": "06:00", "timezone": "Asia/Bangkok" }
 ```
 
-`finish_by` is a local wall-clock time from `00:01` to `23:59` (two digits each, `HH:MM`); `timezone` is an IANA time zone such as `Asia/Bangkok`. In the dialog the quiet period starts at **4 hours** for this kind; the API has no default for it, so send `grace_period_s` explicitly when you create or update the alert through the API. An incident starts when the deadline is reached in that time zone.
+`finish_by` is a local wall-clock time from `00:01` to `23:59` (two digits each, `HH:MM`); `timezone` is an IANA time zone such as `Asia/Bangkok`. The quiet period defaults to **4 hours** (`grace_period_s` 14400), in the dialog and in the API when you leave it out. An incident starts when the deadline is reached in that time zone.
 
 The alert fires when all of these hold:
 

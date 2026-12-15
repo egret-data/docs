@@ -21,7 +21,7 @@ It reads only what dbt already recorded (runs, node state, source freshness). It
 
 - The value of the alert is the number of open incidents. The default condition is "more than 0".
 - `threshold_pct` is only for `build_time_above` and must be between 10 and 1000. Build time is summed per UTC day. With no earlier days to compare, the alert does not fire.
-- `deadline` is only for `deadline_missed` and has `finish_by` (`HH:MM`, from `00:01` to `23:59`) and `timezone` (an IANA zone such as `Asia/Bangkok`). The kind only allows a `pipeline` scope; the dialog adds **Finish by** and **Time zone** fields and hides the threshold. A pipeline that is paused, a day with no schedule trigger firing before the deadline (or with an unreadable cron or time zone), and backfill runs do not count; a success that finishes late resolves the incident, with the summary `resolved: pipeline(s) past their deadline`. In the dialog the quiet period starts at 4 hours for this kind; the API has no default for it, so send `grace_period_s` explicitly when you create or update the alert through the API. DST gaps move the local time one hour forward.
+- `deadline` is only for `deadline_missed` and has `finish_by` (`HH:MM`, from `00:01` to `23:59`) and `timezone` (an IANA zone such as `Asia/Bangkok`). The kind only allows a `pipeline` scope; the dialog adds **Finish by** and **Time zone** fields and hides the threshold. A pipeline that is paused, a day with no schedule trigger firing before the deadline (or with an unreadable cron or time zone), and backfill runs do not count; a success that finishes late resolves the incident, with the summary `resolved: pipeline(s) past their deadline`. The quiet period defaults to 4 hours (`grace_period_s` 14400), in the dialog and in the API when you leave it out. DST gaps move the local time one hour forward.
 - A node, tag or pipeline that is not in the release the environment runs does not block saving. The response lists it in `warnings`, and the alert simply finds nothing until it exists.
 
 ![The New dbt alert dialog with "A pipeline misses its deadline" selected, showing the Finish by and Time zone fields](/img/platform/dbt-studio/dbt-alert-deadline-light.png)
@@ -35,7 +35,7 @@ The dialog starts with these values:
 | Setting | Default in the dialog |
 | --- | --- |
 | Schedule | every 5 minutes (`*/5 * * * *`) when left empty |
-| Quiet period (`grace_period_s`) | 14400 s (4 hours) in the dialog; the API has no default for it |
+| Quiet period (`grace_period_s`) | 14400 s (4 hours), in the dialog and when the API body leaves it out |
 | Send "resolved" | on |
 
 An alert of this type takes no SQL, database, chart or dashboard.
