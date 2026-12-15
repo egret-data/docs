@@ -34,6 +34,41 @@ This page lists 21 endpoints (OpenAPI tag `alerts`). It is generated from `opena
 | DELETE | `/api/ws/{workspace}/notifications/smtp` | `smtp_delete` | Remove the email (SMTP) notification settings |
 | POST | `/api/ws/{workspace}/notifications/smtp/test` | `smtp_test` | Send a test email |
 
+## dbt alert condition
+
+A `dbt_alert` schedule carries `dbt_condition` (`DbtAlertCondition`): `kind`, `project_id`, `environment_id`, `scope`, optional `threshold_pct`, optional `deadline`, and `send_resolved`. The kinds are `node_failed`, `freshness_error`, `freshness_warn`, `pipeline_failed`, `build_time_above` and `deadline_missed`.
+
+`deadline` is only for `deadline_missed`, and `deadline_missed` only watches one `pipeline` (`scope: { "kind": "pipeline", "value": "daily_sales" }`). `DbtAlertDeadline` has two required fields:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `finish_by` | string | yes | Local wall-clock time, `HH:MM`, from `00:01` to `23:59` (two digits each). |
+| `timezone` | string | yes | IANA time zone, for example `Asia/Bangkok`. |
+
+Example condition:
+
+```json
+{
+  "kind": "deadline_missed",
+  "project_id": "…",
+  "environment_id": "…",
+  "scope": { "kind": "pipeline", "value": "daily_sales" },
+  "deadline": { "finish_by": "06:00", "timezone": "Asia/Bangkok" },
+  "send_resolved": true
+}
+```
+
+The condition is validated on create and update. A refusal is 422 `dbt_condition_invalid` with one of these messages, verbatim:
+
+| Case | Message |
+|---|---|
+| `deadline_missed` with a scope other than `pipeline` | `scope project does not fit this kind of alert` (lowercased kind) |
+| `deadline_missed` without `deadline` | `deadline is required for deadline_missed` |
+| `deadline` on any other kind | `deadline is only for deadline_missed` |
+| `finish_by` not `HH:MM` (two digits each), hour > 23, minute > 59, or `00:00` | `deadline.finish_by must be a time from 00:01 to 23:59 (HH:MM)` |
+| `timezone` not parsed by `chrono_tz::Tz` | `deadline.timezone is not a known time zone` |
+| `threshold_pct` on `deadline_missed` | `threshold_pct is only for build_time_above` |
+
 ## GET `/api/render/payload`
 
 Operation id: `render_payload`. Auth: Session cookie.
@@ -188,6 +223,8 @@ Create an alert
 | 200 | Created |
 | 400 | Invalid body |
 | 409 | Name already used by a schedule of this type |
+
+A successful create returns **200** with the created `ScheduleDetailDto` (not `201`).
 
 ## GET `/api/ws/{workspace}/alerts/{id}`
 

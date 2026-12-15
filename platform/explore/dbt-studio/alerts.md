@@ -4,7 +4,7 @@ sidebar_position: 19
 
 # dbt alerts
 
-A **dbt alert** watches one dbt environment and sends a message when something breaks: a node fails, a source is late, a pipeline fails, or today's build is slower than usual. It is an ordinary alert of the **Alerts** page with the type `dbt_alert`, so it shares schedules, recipients, the run log and the quiet period with the other alert types.
+A **dbt alert** watches one dbt environment and sends a message when something breaks: a node fails, a source is late, a pipeline fails, a pipeline misses its deadline, or today's build is slower than usual. It is an ordinary alert of the **Alerts** page with the type `dbt_alert`, so it shares schedules, recipients, the run log and the quiet period with the other alert types.
 
 It reads only what dbt already recorded (runs, node state, source freshness). It never starts a run.
 
@@ -17,10 +17,16 @@ It reads only what dbt already recorded (runs, node state, source freshness). It
 | `freshness_warn` | a source is past its `warn_after` but not its `error_after` | project, node, tag |
 | `pipeline_failed` | the newest run of a pipeline had a failed step | project, pipeline |
 | `build_time_above` | today's build time is above the median of the previous 14 days by more than `threshold_pct` | project |
+| `deadline_missed` | today's run of a pipeline has not succeeded (without a backfill) by the configured local deadline | pipeline |
 
 - The value of the alert is the number of open incidents. The default condition is "more than 0".
 - `threshold_pct` is only for `build_time_above` and must be between 10 and 1000. Build time is summed per UTC day. With no earlier days to compare, the alert does not fire.
+- `deadline` is only for `deadline_missed` and has `finish_by` (`HH:MM`, from `00:01` to `23:59`) and `timezone` (an IANA zone such as `Asia/Bangkok`). The kind only allows a `pipeline` scope; the dialog adds **Finish by** and **Time zone** fields and hides the threshold. A pipeline that is paused, a day with no schedule trigger firing before the deadline (or with an unreadable cron or time zone), and backfill runs do not count; a success that finishes late resolves the incident. The quiet period defaults to 4 hours. DST gaps move the local time one hour forward.
 - A node, tag or pipeline that is not in the release the environment runs does not block saving. The response lists it in `warnings`, and the alert simply finds nothing until it exists.
+
+![The New dbt alert dialog with "A pipeline misses its deadline" selected, showing the Finish by and Time zone fields](/img/platform/dbt-studio/dbt-alert-deadline-light.png)
+
+*Screenshot captured from the Playwright mock API (not a live backend).*
 
 ## Defaults
 
@@ -51,7 +57,7 @@ The permissions of the alert's owner are checked again on **every run**. If the 
 | --- | --- | --- |
 | 404 | `project_not_found` | the project or environment is not in this workspace |
 | 422 | `dbt_condition_required` | a `dbt_alert` without a condition |
-| 422 | `dbt_condition_invalid` | an unknown scope for the kind, a bad `threshold_pct`, or a condition on another alert type |
+| 422 | `dbt_condition_invalid` | an unknown scope for the kind, a bad `threshold_pct`, a missing or bad `deadline` (`finish_by`/`timezone`), or a condition on another alert type; exact messages are in the [Alerts and reports API](../../reference/rest-api/alerts.md#dbt-alert-condition) |
 
 ## Further reading
 
