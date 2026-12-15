@@ -6,7 +6,7 @@ sidebar_position: 8
 
 A pool caps how many runs of the pipelines that use it go at once, for example to keep several pipelines from writing to the same lake or warehouse together. A pipeline names its pool in its file (`pool: <name>`). Runs beyond the cap are not refused: they wait their turn and show as **Waiting**.
 
-**Manage → Workspace settings → Concurrency pools** lists the pools of the workspace. You need `dbt:read` to see it; changing pools needs `dbt:manage`.
+**Manage → Workspace settings → Concurrency pools** lists the pools of the workspace. You need `dbt:read` to see the pools and their numbers (slots, in use, waiting); changing pools needs `dbt:manage`. Which runs hold a slot and which wait names runs, so it needs `dbt:run:read` as well, the permission the runs list asks for.
 
 ## Create a pool
 
@@ -22,7 +22,7 @@ A name already used in the workspace is refused with `pool_exists` (409). Slots 
 - A run takes a slot when it starts and gives it back when it ends in any way: succeeded, failed, cancelled or timed out.
 - When every slot of its environment type is taken, the run is **Waiting** and has a place in the queue. Waiting runs are served in the order they arrived, per environment type.
 - A run whose pipeline names no pool, or a pool that does not exist, is not held back.
-- Opening a pool shows who **holds** slots (numbered in the order the slots were taken) and who is in the **queue** (numbered by place in line), with how long each has waited.
+- Opening a pool shows, to people with `dbt:run:read`, who **holds** slots (numbered in the order the slots were taken) and who is in the **queue** (numbered by place in line), with how long each has waited.
 
 ## Change a pool
 
@@ -30,7 +30,9 @@ You can change the description and the number of slots. Raising slots lets waiti
 
 ## Delete a pool
 
-A pool can be deleted only when no pipeline of a pinned release names it. Otherwise the server answers `pool_in_use` (409) with the list of pipelines; change those pipelines first. A deleted pool that does not exist answers `pool_not_found` (404).
+A pool can be deleted only when no pipeline of a pinned release names it. Otherwise the server answers `pool_in_use` (409) with the list of pipelines; change those pipelines first. A pool that does not exist answers `pool_not_found` (404).
+
+Deleting a pool never stops a run. A run that holds a slot keeps running and loses its slot (it no longer counts against anything). A run that is waiting for the pool stops waiting and starts at the next scheduler tick, without a limit, because a pool that does not exist holds nothing back.
 
 The list of pools, with slots in use, runs waiting and the pipelines that use each:
 
@@ -38,7 +40,7 @@ The list of pools, with slots in use, runs waiting and the pipelines that use ea
 
 ## A pool's page
 
-Click a pool's name in the list to open it. The page shows, for **Production** and **Staging**, how many slots the pool has, how many are in use and how many runs wait. Under that:
+Click a pool's name in the list to open it. The page shows, for **Production** and **Staging**, how many slots the pool has, how many are in use and how many runs wait. With `dbt:read` alone that is all: the page says that the run lists need `dbt:run:read`, and the server leaves `holders` and `queue` out of its answer. With `dbt:run:read` too, under that:
 
 - **Holding a slot** lists the runs that hold a slot now: run (a link to the run), pipeline, environment, the order in which they took a slot, and since when.
 - **Queue** lists the runs waiting for a slot, in the order they will get one, with the pipeline, environment, place and how long each has waited.
@@ -66,7 +68,8 @@ A run held back by a pool has the status **Waiting** and says which pool and pla
 
 | Action | Permission |
 |---|---|
-| See the page and open a pool | `dbt:read` |
+| See the pools, their slots and counts, and open a pool | `dbt:read` |
+| See which runs hold a slot and which wait | `dbt:read` and `dbt:run:read` |
 | Create, change, delete a pool | `dbt:manage` |
 
 Creating, changing and deleting a pool is audited as `dbt.pool.create`, `dbt.pool.update` and `dbt.pool.delete`. Pools belong to one workspace: another workspace never sees them.

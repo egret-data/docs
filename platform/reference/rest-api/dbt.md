@@ -628,7 +628,7 @@ Operation id: `get_pool`. Auth: Session cookie. Forbidden (403): Missing dbt:rea
 
 Get a pool
 
-The pool with the runs that hold its slots and the runs queued for it, in queue order.
+The pool with its slots, the runs in use and the runs waiting (counts). Needs `dbt:read`. `holders` (the runs that hold its slots) and `queue` (the runs waiting, in queue order) name runs, so they are sent only to a caller who also has `dbt:run:read`, like `GET /dbt/runs`; without it they are absent and only the counts are returned.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -647,8 +647,8 @@ The pool with the runs that hold its slots and the runs queued for it, in queue 
 | `waiting` | DbtPoolSlots | yes | Runs waiting for a slot of this pool (status `waiting`). |
 | `pipelines` | DbtPoolPipelineRef[] | yes | From the releases the environments pin. |
 | `updated_at` | string (date-time) | yes |  |
-| `holders` | DbtPoolQueueItem[] | yes | Runs holding a slot now (`used`), oldest first. |
-| `queue` | DbtPoolQueueItem[] | yes | Runs waiting for a slot, in queue order. |
+| `holders` | DbtPoolQueueItem[] | no | Runs holding a slot now (`used`), oldest first. Left out unless the caller also has `dbt:run:read`. |
+| `queue` | DbtPoolQueueItem[] | no | Runs waiting for a slot, in queue order. Left out unless the caller also has `dbt:run:read`. |
 
 | Status | Meaning |
 |---|---|
