@@ -400,11 +400,11 @@ Runs one SQL statement on a connection of the workspace.
 |---|---|
 | `connection` | Name of a connection of the workspace. Trino and StarRocks connections are supported. |
 | `catalog` | The catalog the statement runs in (letters, digits, `_` or `-`). |
-| `sql` | One statement, at most 20000 bytes. One closing `;` is fine; any other `;` is `param_invalid`, **even inside a string literal** (`select 'a;b'`): egret does not parse SQL, so write the text another way (`chr(59)`, or split the work into two steps). |
+| `sql` | One statement, at most 20000 bytes. One closing `;` is fine; any other `;` is `param_invalid`, **even inside a string literal** (`select 'a;b'`) **or a comment** (`-- a;b`): egret does not parse SQL, so write the text another way (`chr(59)`, or split the work into two steps). |
 | `timeout_s` | Required. 1 to 3600 (the default and maximum are in `params_schema`). |
 
 - **Who runs it.** The environment's run-as principal, never the author of the file. The statement runs where that principal has access.
-- **Who may use it.** The step needs the engine runtime (see above). When a file is checked or a release is created, the user doing it must hold `query:run` on the workspace; without it each `sql.query` step is `connection_not_permitted`. A name that is no connection of the workspace is `connection_unknown`.
+- **Who may use it.** The step needs the engine runtime (see above). When a file is checked or a release is created, the user doing it must hold `query:run` on the workspace; without it each `sql.query` step is `connection_not_permitted`. A name that is no connection of the workspace is `connection_unknown`. `connection` is a name as written: `{{ }}` in it is `param_invalid` ("templating is not supported"), not `connection_unknown`.
 - **The statement must be idempotent.** A step is not retried by default, but a rerun or a retry sends the same text again, so write it so that running it twice is safe (`CREATE TABLE IF NOT EXISTS`, a `DELETE` with a `WHERE` that matches the same rows, `INSERT OVERWRITE`).
 - **No variables.** The text is sent as written. `{{ … }}` and `{% … %}` are refused with `param_invalid`; nothing from the run is substituted into it.
 - **Cancel does not stop the statement.** Cancelling the run, or a timeout, ends the step in egret; a statement the engine already started may keep running there.
