@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
-The read side is real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are not turned on in this version (the pools routes answer `501 not_implemented`; see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
+The read side is real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are described in [Concurrency pools](../../workspace-settings/concurrency-pools). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
 :::
 
 ## Permissions
@@ -19,7 +19,7 @@ The read side is real: list, open, validate, convert and step types. Run now, re
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
-| `dbt:manage` | Create, change and delete dbt projects, and attach a git credential or a git host connection to one. It is also the permission defined for managing concurrency pools, but pools are not turned on in this version | `ws_admin` |
+| `dbt:manage` | Create, change and delete dbt projects, and attach a git credential or a git host connection to one. It also creates, changes and deletes concurrency pools. | `ws_admin` |
 
 `pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
 
@@ -36,7 +36,7 @@ The list is real on the server: see [Runs across the workspace](./runs#runs-acro
 ![Runs list, light](/img/platform/dbt-studio/runs-list-light.png)
 ![Runs list, dark](/img/platform/dbt-studio/runs-list-dark.png)
 
-- **Status.** There is no *Waiting* status: a run that waits for an asset is **Queued**, with no reason under its name (see [Runs across the workspace](./runs#runs-across-the-workspace)). A failed or timed-out run shows the model that failed and a short error.
+- **Status.** A run that waits for a pool or an asset is **Waiting**, with the reason under its name (see [Runs across the workspace](./runs#runs-across-the-workspace)). A failed or timed-out run shows the model that failed and a short error.
 - **Backfills.** A backfill row says how many partitions are done and how many failed. Open the arrow to see its partitions.
 - **Filters.** Model, pipeline, project, environment, status, who started it and period. **Environment** shows only when one project is in view (you picked it, or the workspace has only one) and you have `dbt:environment:read`; without that permission the filter is not shown. They are kept in the address, so you can share the link. **Clear filters** resets them.
 - **CI runs** are hidden by default. Switch on **Include CI** to see them; the switch shows how many are hidden. It appears only if you have `dbt:cr:read`. A CI row opens its change request.
@@ -159,7 +159,7 @@ The grid with a ready, running, queued, failed, missing and waiting day, one of 
 How to start a run, with the screen and its errors, is in [Run now and rerun](./pipeline-run-now). Backfills (the three-step dialog, the backfill page, approval, cancel) are in [Backfills](./backfills).
 
 :::note
-The screenshots on this page are shot on a mock of the API, and the page was written from the platform code, not tried against a running stack. The page has no **Pool** section: pools are not turned on in this version, so the server sends no pool for a pipeline. Managing pools (list, create, change, delete) is a separate set of routes that answers `501 not_implemented`.
+The screenshots on this page are shot on a mock of the API, and the page was written from the platform code, not tried against a running stack. The page has no **Pool** section yet. Pools are managed in [Concurrency pools](../../workspace-settings/concurrency-pools).
 :::
 
 Buttons you may not use stay visible but disabled; hover for the permission needed (`pipeline:manage`, `pipeline:backfill`, `dbt:job:run`).
@@ -170,7 +170,7 @@ Two defects found by the audit in egret-data/platform#1144 are being fixed in eg
 
 ## The Pipelines list
 
-**Pipelines** in the **Operate** group of the sidebar lists every pipeline of every project you can see, for one environment at a time (**Production** or **Staging**; with more than one project, also a **Project** filter). Each row shows its status (OK, Failing, Running, Paused, Not deployed, Invalid file), its triggers, the last run, the last 14 days as small cells, and the pool its file names (or —); pools are not turned on, so the name has no effect. A project that cannot list shows its own error line and the others still list.
+**Pipelines** in the **Operate** group of the sidebar lists every pipeline of every project you can see, for one environment at a time (**Production** or **Staging**; with more than one project, also a **Project** filter). Each row shows its status (OK, Failing, Running, Paused, Not deployed, Invalid file), its triggers, the last run, the last 14 days as small cells, and the pool its file names (or —); a name that is not a pool in the workspace has no effect. A project that cannot list shows its own error line and the others still list.
 
 ![Pipelines list](/img/platform/dbt-studio/pipelines-list-light.png)
 ![Pipelines list, dark](/img/platform/dbt-studio/pipelines-list-dark.png)
@@ -189,21 +189,11 @@ DBT **Home** starts with three cards: **Pipelines failing** (the last run in pro
 
 ![Home health cards](/img/platform/dbt-studio/home-cards-light.png)
 
-Pools are not turned on in this version; see [Concurrency pools](../../workspace-settings/concurrency-pools).
+A pipeline names its concurrency pool in its file; see [Concurrency pools](../../workspace-settings/concurrency-pools).
 
-## Pools are not turned on in this version
+## Pools
 
-Concurrency pools, a shared limit on how many runs of several pipelines go at once, are **not turned on in this version**; they are planned for a later release ([platform #1132](https://github.com/egret-data/platform/issues/1132)).
-
-Until then, **Workspace settings → Pipelines → Concurrency pools** says **Pools are not turned on in this version**. It shows no numbers and no **New pool**, edit or delete buttons, and pipelines run without a shared limit. The page does not show sample data.
-
-![Concurrency pools page saying pools are not turned on, light theme](/img/platform/dbt-studio/pools-not-enabled-light.png)
-
-On a narrow screen and in the dark theme the same message is shown:
-
-![Concurrency pools page saying pools are not turned on, dark theme, narrow screen](/img/platform/dbt-studio/pools-not-enabled-dark-narrow.png)
-
-The permission for managing pools is `dbt:manage`. It is defined, but there is nothing to manage until pools exist. Today `dbt:manage` is what lets someone create, change and delete dbt projects and attach a git credential to one.
+Pools cap how many runs of several pipelines go at once, and a run that finds its pool full is **Waiting**. See [Concurrency pools](../../workspace-settings/concurrency-pools) for creating pools, slots and queues. `dbt:manage` creates, changes and deletes pools (and dbt projects).
 
 ## Limits and known issues
 
@@ -211,10 +201,10 @@ The permission for managing pools is `dbt:manage`. It is defined, but there is n
 - The editor does not save or open a change request yet; copy the YAML into Studio.
 - The editor cannot change triggers, partition or pool: they are shown only, and changed in **Code**.
 - Selector counts are not part of validate: it does not count (see `selector_matches` above). Use [`selector-preview`](#selector-preview) to count the models of a selector.
-- Pools are not turned on in this version.
+- A pool named in a pipeline file is not checked when the file is saved.
 - Selectors are counted only in a stored manifest: until the release has one, the model count answers `409 manifest_unavailable`.
 - Steps that do not depend on each other run one at a time for now.
-- The Pipelines list and Home cards in the screenshots are shot on a mock of the API, not on a running stack. A pool shown in a row only comes from the pipeline's own file: pools are not turned on in this version.
+- The Pipelines list and Home cards in the screenshots are shot on a mock of the API, not on a running stack. A pool shown in a row only comes from the pipeline's own file: the pool limit is not shown by the mock.
 - Backfill of a production environment from two partitions up waits for approval, as a deployment does.
 
 ## Further reading
