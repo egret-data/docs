@@ -1,0 +1,190 @@
+---
+sidebar_position: 21
+---
+
+# Move from Airflow + Cosmos
+
+This guide is for a data engineer moving a dbt project that runs on Airflow with Cosmos onto Egret. You replace each Cosmos DAG with a pipeline file, keep developing and reviewing the dbt project in dbt Studio, and run schedules, backfills and alerts from Egret.
+
+After the move, one Airflow DAG is one Egret pipeline. The project comes from Git, models build as the environment's service account, and each run shows its steps, logs, models and artifacts in Egret. Some Airflow features do not map yet; the [concept mapping](#concept-mapping) marks them **Not yet** with the gap and a temporary option. A dbt-only DAG can move today. A DAG with SQL or Python operators, sensors, retries, pools or a deadline alert needs the workaround in the table, or stays in Airflow until the gap closes.
+
+There is no automatic Cosmos converter (gap G0). You write the pipeline file by hand from the mapping below and validate it in the editor.
+
+## Concept mapping
+
+Every row has one status: **Available** means the feature exists on platform `main` or in the pages linked under **Where**; **Not yet** names the gap and what to do until it lands.
+
+The G0 to G16 labels are gap codes for differences from Airflow + Cosmos that Egret tracks; the [Not yet supported](#not-yet-supported) table lists them all.
+
+| Airflow + Cosmos | In Egret | Status | Where / gap and temporary option |
+|---|---|---|---|
+| `DbtDag`, dbt-only `DbtTaskGroup` | One pipeline file, `pipelines/<name>.yml`, with `dbt.*` steps | Available | [Pipelines](./pipelines#edit-a-pipeline) |
+| `DbtTaskGroup` inside a larger DAG with non-dbt operators | Only `http.request` and `wait.time` non-dbt steps run in a pipeline | Not yet | G1. `sql.query`, `wait.sql`, `wait.http` and `script.container` are declared but refused with `kind_not_supported`; see [Step kinds that are not dbt](./pipelines#step-kinds-that-are-not-dbt). Temporary: call the Egret pipeline from Airflow through Run now while the non-dbt tasks stay in Airflow, or split the dbt part into its own pipeline. |
+| Parallel tasks and dynamic task mapping (`.expand()`, `>>` fan-out) | `after` orders steps, but steps run one at a time | Not yet | G10. `after` works for dependencies; parallel layers and mapping do not run in parallel yet. Temporary: split independent work into separate pipelines, or set `--threads` (1 to 16) in a job command; see [Environments and jobs](./environments-and-jobs#jobs). |
+| `ProjectConfig` (repo path, branch, subdirectory) | A dbt project binds a Git repository, default branch, optional subdirectory, engine and development catalog | Available | [Create a project](./index.md#create-a-project) |
+| `ProfileConfig` connection/profile on Trino | Project engine plus environment target catalog and schema; credentials live in Egret engine/catalog/database secrets; jobs run as the environment's service account | Available | [Create a project](./index.md#create-a-project), [Environments and jobs](./environments-and-jobs#give-the-run-as-account-access-to-data), [Secrets](../../control-plane/secrets) |
+| `ProfileConfig` on StarRocks or another adapter, and dbt version choice | Projects support Trino and dbt 1.10 only | Not yet | G7 ([#1127](https://github.com/egret-data/platform/issues/1127)). Binding a project to StarRocks is refused today; see [StarRocks as the dbt engine](./starrocks-engine). Temporary: keep projects on other adapters in Airflow. |
+| `ProfileConfig` `env_var()` secrets | Environment variables are plain, non-secret values; names ending in `_TOKEN`, `_SECRET`, `_PASSWORD` or starting with `DBT_ENV_SECRET_` are refused | Not yet | G16. Use Egret's engine, catalog and database secrets for credentials, and environment variables only for non-secret settings. A pipeline `http.request` step can read a workspace secret with `{{ secret('NAME') }}` in headers or body (not in the URL), on an environment with **Run scheduled pipelines on the Workflows engine** on; see [Pipelines](./pipelines#step-kinds-that-are-not-dbt). |
+| `RenderConfig.select` / `exclude`, selectors | `params.select` and `params.exclude` on dbt steps, with the same dbt selector syntax; `dbt.build` or `dbt.run` plus `dbt.test` | Available | [Pipelines](./pipelines#edit-a-pipeline), [Selector preview](./pipelines#selector-preview) |
+| `TestBehavior` | Run tests inside `dbt.build`, or as a separate `dbt.test` step with `after` | Available | [Pipelines](./pipelines#edit-a-pipeline) |
+| `operator_args.vars` | Pipeline `inputs` (string, int or bool with optional default) passed to Run now, plus the partition key as `egret_partition`; each dbt step gets one `--vars` argument | Available | [Pipelines](./pipelines#running-a-pipeline-now), [Run now and rerun](./pipeline-run-now#run-now) |
+| `operator_args.full_refresh` | **Full refresh** is chosen when a run or backfill starts; `full_refresh: true` in the file is refused; production Run now asks you to type the pipeline name | Available | [Run now and rerun](./pipeline-run-now#run-now), [Backfills](./backfills#start-a-backfill) |
+| Run-context Jinja variables (`{{ ds }}`, `{{ data_interval_start }}`, `{{ params.x }}`) and templated params | Only declared `inputs`, request `vars` and `egret_partition` are passed to dbt | Not yet | G16. Temporary: declare a pipeline input for each runtime value and read `var('egret_partition')` or `var('input_name')` in models; no data-interval macros or templated step params. |
+| DAG `schedule` (cron and time zone) | Pipeline `triggers` with `kind: schedule`, five-field `cron` and IANA `timezone`; up to five triggers; **Pause schedule** / **Resume schedule** | Available | [Pipelines](./pipelines#schedules), [The pipeline page](./pipelines#partitions-pause-and-resume) |
+| Timetables, business-day calendars, hourly or monthly partitions | Daily partitions only; no calendar or holiday rules | Not yet | G9. Temporary: use a five-field cron for the schedule and daily partitions; a non-daily partition or business-day calendar needs an external trigger/workaround. |
+| Airflow Datasets / Assets from dbt (`outlets`) | `publish_assets` on a step, an `asset` trigger on a partitioned pipeline, and a `wait_asset` step | Available | [Pipelines](./pipelines#assets) |
+| Assets emitted by non-dbt tasks or REST, and AND/OR asset conditions | Only dbt pipeline runs publish assets; an asset trigger waits on one asset name | Not yet | G2. Temporary: publish the asset from a dbt step that runs after the work, and use one asset trigger or `wait_asset` per dependency. |
+| Pools, slots, `priority_weight` | No shared pool limit | Not yet | G6 ([#1132](https://github.com/egret-data/platform/issues/1132)); the pools routes answer `501` and [Concurrency pools](../../workspace-settings/concurrency-pools) says it is not turned on. Temporary: use `on_overlap: skip` per pipeline and **Max parallel** on a backfill; there is no cross-pipeline slot limit. |
+| Retries, `retry_delay`, exponential backoff | No automatic step retries | Not yet | G4. Temporary: rerun the run with **Rerun from failed model** (`dbt retry`) or **Rerun from start**; see [Run now and rerun](./pipeline-run-now#rerun). |
+| SLA / deadline alerts | No deadline alert; only `node_failed`, `pipeline_failed`, freshness and `build_time_above` alerts | Not yet | G5. Temporary: use a `pipeline_failed` alert and check the run in **Runs**; there is no "must finish by 06:00" alert. |
+| Sensors (SQL, S3/file, HTTP, external task) | `wait_asset` on a dbt asset and a fixed `wait.time`; `wait.sql` and `wait.http` are not available | Not yet | G3. Temporary: use `wait_asset` between dbt pipelines or schedule the pipeline after its upstream; keep a SQL/file/HTTP sensor outside Egret until G3. |
+| `DbtRunOperationOperator` | No `run-operation` step; jobs refuse a `run-operation` step | Not yet | G8. Temporary: run grants or maintenance by hand outside scheduled Egret runs (for example SQL in SQL Lab) until G8. |
+| Email callbacks and notifiers | A `notify` step with `channel: email`, `to`, `message` and `when: failure` or `always` | Available | [Pipelines](./pipelines#notifications). The recipient must be a member of the workspace. |
+| Slack / webhook callbacks on a pipeline step | A `notify` step with a channel other than `email` is refused with `kind_not_supported` | Not yet | G12. Temporary: create a dbt alert of kind `pipeline_failed` and send it to email, Slack or a webhook recipient; see [dbt alerts](./alerts#what-it-can-watch). |
+| Backfill (`airflow dags backfill`) | Backfill wizard and API: plan, only missing/failed or all days, **Max parallel** up to 8, approval for production ranges over one day, pause, resume, cancel, rerun failed days | Available | [Backfills](./backfills#start-a-backfill), [Backfills API](./backfills-api). Daily partitions only (G9). |
+| Grid view and task logs | Workspace **Runs** list, run page with step logs, per-model results, logs and downloadable artifacts; **Rerun from failed model** | Available | [Pipelines](./pipelines#runs), [Runs](./runs#runs-across-the-workspace) |
+| Models × runs grid and per-model retry or clear | Results of one run are listed per model, but there is no models × runs grid or single-model clear | Not yet | G11. Temporary: use **View results** and **Rerun from failed model** on the run page. |
+| OpenLineage events and artifact export to S3 | No OpenLineage emission and no push to an external bucket; artifacts stay in Egret and can be downloaded | Not yet | G13. Temporary: download `manifest.json`, `run_results.json`, `catalog.json` and `sources.json` from **Artifacts** on the run page; see [Runs](./runs). |
+| Iceberg table maintenance | No first-class maintenance job | Not yet | G14. Temporary: run maintenance SQL outside scheduled pipelines until SQL steps or `run-operation` (G1, G8) are available. |
+
+## Move a project
+
+### 1. Prepare the dbt repository
+
+1. Keep the dbt models, macros, seeds, tests and `dbt_project.yml` in your Git repository. Egret writes the profile for the environment; remove connection secrets and `profiles.yml` credentials from the repository.
+2. Make the project work on Trino with dbt 1.10. Check tags, paths and other selectors used by Cosmos `RenderConfig`; they must resolve against the project's manifest.
+3. Decide where the project lives. A project can set a **Subdirectory**, but pipeline files are always read from `pipelines/<name>.yml` at the repository root (up to 200 files, 64 KB each), not from the dbt project subdirectory.
+4. Add `pipelines/<name>.yml` on a branch, commit it in dbt Studio, open a change request and merge it through the usual reviews and merge gate. Keep the Airflow DAG files in the repository until the cutover is complete.
+
+### 2. Create secrets, the project and an environment
+
+1. Create the secrets the project needs. An engine, catalog or database credential belongs in **Control Plane → Infrastructure → Secrets**. A private Git repository needs a workspace Git credential: in the project form, use **Add git secret** (token or deploy key), or pick an existing one. A workflow `http.request` step can read a workspace secret by name with `{{ secret('NAME') }}`; the release author, approver and environment run-as account need `workflow:use_secrets`.
+2. Open the **Pipelines** app and press **+ Project**. Enter the repository URL, default branch, optional **Subdirectory**, the Trino engine and the development catalog, attach the Git credential if the repository is private, press **Test connection**, then save. See [Create a project](./index.md#create-a-project).
+3. Open the project's **Environments** tab and press **+ Environment**. Set the name, type (**staging** or **production**), Git ref, target catalog, target schema, dbt version `1.10`, and non-secret environment variables. The environment's **Run as** service account is created for you; grant it **Read**, **Write**, **Create** and **Build** on the target schema in **Governance → Grants** (or with the **Grant access** link on the environment form). Do not give it **Manage**. See [Environments and jobs](./environments-and-jobs#give-the-run-as-account-access-to-data).
+4. Create a release from the commit on the default branch that contains the pipeline file, and deploy it to the environment. A pipeline runs the copy stamped into the release the environment pins, never the branch. See [Releases and deployments](./releases-and-deployments#create-a-release) and [Deploy a release](./releases-and-deployments#deploy-a-release).
+
+### 3. Write the pipeline for one DAG
+
+One Airflow DAG becomes one `pipelines/<name>.yml` file. A dbt step runs the matching dbt command; chain steps with `after`; choose models with `select` and `exclude`; publish results with `publish_assets`; notify by email with a `notify` step. The file below is a full example matching the pipeline schema:
+
+```yaml
+name: daily_sales
+description: Daily sales pipeline moved from the Airflow DAG daily_sales
+partition:
+  kind: daily
+  timezone: Asia/Ho_Chi_Minh
+  start: 2026-01-01
+triggers:
+  - kind: schedule
+    cron: "0 2 * * *"
+    timezone: Asia/Ho_Chi_Minh
+inputs:
+  - name: region
+    type: string
+    default: all
+on_overlap: skip
+steps:
+  - id: seeds
+    type: dbt.seed
+    params:
+      select: tag:seed
+  - id: staging
+    type: dbt.build
+    after: [seeds]
+    params:
+      select: tag:staging
+  - id: marts
+    type: dbt.build
+    after: [staging]
+    params:
+      select: tag:marts
+      exclude: tag:legacy
+    publish_assets:
+      - mart.daily_sales
+  - id: freshness
+    type: dbt.source_freshness
+    after: [marts]
+    params:
+      select: source:raw_orders
+  - id: notify_failed
+    type: notify
+    after: [freshness]
+    params:
+      channel: email
+      to: data-team@example.com
+      when: failure
+      message: "The daily_sales pipeline failed. Open the run page in Egret."
+```
+
+- The email `notify` recipient must be a member of the workspace; an address that belongs to nobody in the workspace is reported as `recipient_not_member` on `params.to` by validate and the release, and the pipeline cannot run. See [Notifications](./pipelines#notifications).
+- The pipeline `name` must match the file name. A partitioned pipeline receives a day at Run now or from its schedule; every dbt step except `source freshness` gets `var('egret_partition')` as the partition key.
+- `inputs` are the Airflow runtime parameters: declare their type and optional default, then set them in **Run now**. Read them in models with `var('region')`. Do not put secrets in inputs; values are visible to admins in the run detail and may appear in dbt logs.
+- `full_refresh` is not written in the file. Choose **Full refresh** when starting a run or backfill; in production you must type the pipeline name to confirm.
+- A pipeline that should start when another finishes publishing an asset needs a daily `partition` and `triggers: [{kind: asset, asset: <name>}]`. A step that must wait for another pipeline's asset uses a `wait_asset` step with `asset`, `timeout_s` and `partition: same` or `previous`; see [Assets](./pipelines#assets).
+- `triggers` accepts up to five schedule and asset triggers. A schedule runs today's partition in the pipeline's time zone. **Pause schedule** stops triggers in one environment; **Run now** and backfills ignore the pause.
+- Steps that depend on each other still run one at a time. Write dependencies in `after` so the order is right.
+
+### 4. Run now and compare the results
+
+1. Open **Pipelines → Operate → Pipelines**, pick the pipeline and the environment, and press **Run now**. Choose the day to run and the inputs; use **Full refresh** only when you mean to rebuild every table. In production, a full refresh asks you to type the pipeline name.
+2. Follow the run on its run page: each step has its own log, the **Models** section lists model and test results, and **Artifacts** lets you download `manifest.json`, `run_results.json`, `catalog.json` and `sources.json`. **View results** shows one row per node; **View docs** opens the project docs. If a model fails, use **Rerun from failed model** to run `dbt retry` on the remaining models.
+3. Compare the Egret run with the Airflow run: row counts and checksums for the tables the DAG writes, test results, and the published asset. Check **Operate → Health** for failures, freshness and slow models, and **Operate → Assets & catalog** for the release's model status.
+4. Test one backfill range with **Backfill**: preview the plan, start it, and check skipped and blocked days. In production a backfill covering more than one day waits for approval from someone else; see [Backfills](./backfills#start-a-backfill).
+
+Run the Airflow DAG and the Egret pipeline side by side for as many days as your team needs before switching off Airflow.
+
+### 5. Turn off the Airflow DAG
+
+Pause the Airflow DAG schedule first and leave the DAG and its files in place for the rollback window. When the Egret pipeline has the same results for the agreed number of days, disable or delete the Airflow DAG schedule and remove its deployment if no other DAG uses it. To roll back, pause the Egret pipeline schedule and re-enable the Airflow DAG; the Egret pipeline and Airflow DAG should not both build the same tables at the same time.
+
+## Checklist before turning off Airflow
+
+- [ ] Every Airflow DAG has an equivalent `pipelines/<name>.yml` merged, released and deployed to its environment.
+- [ ] Every schedule's cron expression, time zone and partition start date are checked, including daylight-saving changes.
+- [ ] Every `select` / `exclude` matches the intended models; the selector count in the pipeline editor agrees with Cosmos, and dbt tests run.
+- [ ] Every Cosmos runtime parameter is a typed pipeline `input` with a default, and models use `egret_partition` where they used a run date. Any remaining `{{ ds }}` or `env_var()` secret dependency is listed as a G16 blocker.
+- [ ] The engine and dbt version are supported (Trino, dbt 1.10), credentials are stored in Egret secrets, and environment variables hold no secrets.
+- [ ] The environment's run-as service account has Read, Write, Create and Build on its target schema (plus Read on source schemas), and the first run built the target schema.
+- [ ] Every asset producer has `publish_assets` and every consumer uses an `asset` trigger or `wait_asset`; sensors or non-dbt publishers have an agreed workaround.
+- [ ] At least one production backfill range was previewed and run, and the approval flow is understood.
+- [ ] Failure alerts are in place: a `pipeline_failed` dbt alert (email, Slack or webhook) and/or an email `notify` step, with workspace SMTP configured and `notify` recipients who are workspace members.
+- [ ] Gaps that affect this project (G3, G4, G5, G6, G8, G9, G10, G11, G12, G13, G14, G16) are accepted with a written manual procedure, or those parts stay in Airflow.
+- [ ] Side-by-side runs match on row counts, checksums and test results for the agreed number of days; **Health** shows no failing pipeline or failed partition.
+- [ ] The Airflow DAG is paused and kept for rollback; no other DAG, sensor or report still calls it; credentials that only Airflow used are rotated or removed.
+
+## Not yet supported
+
+These parts of Airflow + Cosmos are not on platform `main` yet. The mapping table above gives the temporary option for each.
+
+| Gap | What is not supported | What to do now |
+|---|---|---|
+| G0 | Automatic Cosmos DAG conversion | Write pipelines by hand with this guide |
+| G1 | Non-dbt SQL and script steps inside a pipeline; larger DAGs with arbitrary operators | Only `http.request` and `wait.time` run; keep other tasks in Airflow or call the Egret pipeline by API |
+| G2 | Assets from non-dbt tasks or the REST API, AND/OR asset conditions | Publish from a dbt step and use one asset per trigger |
+| G3 | SQL, file, HTTP and external-task sensors | `wait_asset` for dbt assets; keep other sensors outside Egret |
+| G4 | Automatic step retries | Rerun manually, or **Rerun from failed model** |
+| G5 | Deadline (SLA) alerts | Use a `pipeline_failed` alert and check runs |
+| G6 | Pools and shared concurrency slots | `on_overlap: skip` per pipeline and backfill **Max parallel** |
+| G7 | StarRocks and other adapters, dbt version choice | Stay on Trino with dbt 1.10 |
+| G8 | `dbt run-operation` | Run grants and maintenance by hand outside scheduled runs |
+| G9 | Calendars, timetables, hourly or monthly partitions | Daily partitions and cron only |
+| G10 | Parallel steps and dynamic task mapping | Split into separate pipelines, or set `--threads` in a job command |
+| G11 | Models × runs grid and single-model clear | Use **View results** and **Rerun from failed model** |
+| G12 | Slack and webhook `notify` steps | Use a `pipeline_failed` dbt alert with a Slack or webhook destination |
+| G13 | OpenLineage events and artifact export to an external bucket | Download artifacts from the run page |
+| G14 | Iceberg table maintenance as a feature | Run maintenance SQL outside scheduled pipelines |
+| G16 | Run-context Jinja variables, templated params and secret environment variables | Use typed pipeline inputs, `egret_partition`, and Egret engine/catalog/database secrets |
+
+## Further reading
+
+- [Pipelines](./pipelines)
+- [Run now and rerun](./pipeline-run-now)
+- [Backfills](./backfills)
+- [Runs](./runs)
+- [dbt alerts](./alerts)
+- [Environments and jobs](./environments-and-jobs)
+- [Releases and deployments](./releases-and-deployments)
+- [Concurrency pools](../../workspace-settings/concurrency-pools)
+- [Secrets](../../control-plane/secrets)
+
+Written from the platform code and tests, not checked against a running stack.
