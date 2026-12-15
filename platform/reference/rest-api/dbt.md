@@ -2869,6 +2869,7 @@ List dbt environments
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -2911,6 +2912,7 @@ Create dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string, nullable | no | Defaults to the project's dbt version. |
 | `env_vars` | object, nullable | no | Names matching `*_TOKEN`, `*_SECRET`, `*_PASSWORD` (any case) or starting with `EGRET_` are refused (400): secrets are not environment variables. |
+| `secret_env` | object, nullable | no | Variable name (`^[A-Z][A-Z0-9_]{0,63}$`, without the `DBT_ENV_SECRET_` prefix) to the name of an existing workspace secret; at most 20. Needs `secret:use`: without it `403 secret_bind_forbidden`. A secret that does not exist in the workspace is `422 secret_not_found`; `details.variables` lists the variables concerned. |
 | `run_as` | DbtRunAs | no |  |
 
 **Response 201 (application/json)**: `DbtEnvironmentDto`
@@ -2927,6 +2929,7 @@ Create dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -2976,6 +2979,7 @@ Get dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3020,6 +3024,7 @@ Update dbt environment
 | `target_schema` | string, nullable | no |  |
 | `dbt_version` | string, nullable | no |  |
 | `env_vars` | object, nullable | no |  |
+| `secret_env` | object, nullable | no | Replaces the whole map, like `env_vars`; `{}` clears it. Same rules and errors as on create. While the environment has secrets attached, every update of it (not only of `secret_env`) needs `secret:use`: without it `403 secret_bind_forbidden`. |
 | `run_as` | DbtRunAs | no |  |
 
 **Response 200 (application/json)**: `DbtEnvironmentDto`
@@ -3036,6 +3041,7 @@ Update dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3426,6 +3432,7 @@ Replaces the policy. `allow_self_approval: true` is refused (400).
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3515,6 +3522,7 @@ With WAP on, a deployment builds into `&lt;schema>__r&lt;release number>` and pu
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
+| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
