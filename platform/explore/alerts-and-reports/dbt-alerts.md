@@ -33,7 +33,7 @@ The `deadline_missed` kind watches one pipeline in one environment: *this pipeli
 { "finish_by": "06:00", "timezone": "Asia/Bangkok" }
 ```
 
-`finish_by` is a local wall-clock time from `00:01` to `23:59` (two digits each, `HH:MM`); `timezone` is an IANA time zone such as `Asia/Bangkok`. The quiet period defaults to **4 hours** for this kind, and an incident starts when the deadline is reached in that time zone.
+`finish_by` is a local wall-clock time from `00:01` to `23:59` (two digits each, `HH:MM`); `timezone` is an IANA time zone such as `Asia/Bangkok`. In the dialog the quiet period starts at **4 hours** for this kind; the API has no default for it, so send `grace_period_s` explicitly when you create or update the alert through the API. An incident starts when the deadline is reached in that time zone.
 
 The alert fires when all of these hold:
 
@@ -43,9 +43,9 @@ The alert fires when all of these hold:
 
 There is one incident per pipeline and local day. Its title is `pipeline <pipeline> did not finish by <finish_by> (<timezone>) on <day>`, and it links to the project's **Runs** page.
 
-A success that finishes after the deadline resolves the incident automatically; the *resolved* message then reads as "finished late". A paused pipeline, a day with no schedule trigger firing before the deadline, or an unreadable cron/time zone therefore never fires. Around daylight saving time, if a local time falls in a spring-forward gap, the same local time one hour later is used.
+A success that finishes after the deadline resolves the incident automatically; the resolved message's summary is `resolved: pipeline(s) past their deadline` (title `[<environment>] resolved: pipeline(s) past their deadline`). A paused pipeline, a day with no schedule trigger firing before the deadline, or an unreadable cron/time zone therefore never fires. Around daylight saving time, if a local time falls in a spring-forward gap, the same local time one hour later is used.
 
-The server refuses an unfit condition with 422 `dbt_condition_invalid`; the exact messages are in the [Alerts and reports API](../../reference/rest-api/alerts.md#dbt-alert-condition).
+The server refuses an unfit condition with 422 `dbt_condition_invalid`; the exact messages are in [dbt alert condition](../dbt-studio/alerts.md#dbt-alert-condition).
 
 ## Find it in the list
 
