@@ -68,7 +68,7 @@ With the flag set, the JWT of the run-as account is sent to a server whose ident
 
 ### Data diff on StarRocks
 
-StarRocks compares `ARRAY`, `MAP`, `STRUCT` and `JSON` columns with `<=>`; only **`BITMAP`**, **`HLL`** and **`PERCENTILE`** (aggregate states) cannot be compared. Those columns are left out of the key diff and stay in the model's column list with no changed-row count: the Data diff screen shows **not compared** instead of a count, so they are never shown as unchanged. A key column of one of those types skips the model (`skip_reason: error`) with the log line `the key column has a type the diff cannot compare`.
+StarRocks compares `ARRAY`, `MAP`, `STRUCT` and `JSON` columns with `<=>`; only **`BITMAP`**, **`HLL`** and **`PERCENTILE`** (aggregate states) cannot be compared. Those columns are left out of the key diff and stay in the model's column list with no changed-row count: the Data diff screen shows **not compared** instead of a count, so they are never shown as unchanged. A model with no usable key (no `unique_key` or `primary_key`, or the key is missing from either table) is not compared column by column either: it keeps its row counts and its added, removed and retyped columns, and every column shows **not compared**. A key column of one of those types skips the model (`skip_reason: error`) with the log line `the key column has a type the diff cannot compare`.
 
 Trino keeps its own list unchanged: complex types (`ARRAY`, `MAP`, `ROW`, `JSON`, `STRUCT`, `VARIANT`) are left out of the column diff.
 
