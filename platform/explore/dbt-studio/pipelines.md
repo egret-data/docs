@@ -516,6 +516,9 @@ The probe is read only: one `head` or one `list` of at most two keys, and never 
 
 `wait.object` is in the **Wait** group with the label **Wait for a file**, and its step summary is `<location> / <key>`. The form offers **Storage location** as a picker of the platform's storage connections (connections not attached to one of this workspace's warehouses are refused at validation; free text when the list cannot be read, and a stored name that is no longer listed is kept and flagged), **Object key or prefix (ends with /)**, optional **Minimum size (bytes)** (hidden for a prefix key), **Check every (seconds)**, **Time limit (seconds)** and the **Skip the rest if this times out** checkbox. The same `soft_fail` checkbox is on `wait.sql`, `wait.http` and `wait_asset`.
 
+![The wait.object form with the soft_fail checkbox, light](/img/platform/dbt-studio/wait-object-light.png)
+![The wait.object form with the soft_fail checkbox, dark](/img/platform/dbt-studio/wait-object-dark.png)
+
 ## Selector preview
 
 :::note Preview
