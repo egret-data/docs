@@ -491,7 +491,8 @@ There is no migration and no API change.
   prepared before the policy changed. Iceberg metadata tables that hold none of the base table's rows (`history`,
   `refs`, `metadata_log_entries`, `properties`) can be read under a policy; every other type is refused.
 - **Changed refusal:** `FILES()` with the person's own credentials no longer needs the OPERATE privilege on SYSTEM (a
-  credential counts only under its exact property name). A statement that names a broker always needs it.
+  credential counts only under its exact property name). A statement that names a broker always needs it; HDFS and
+  local paths always need it.
 - **Existing engines keep their image**, including those on `4.1.7-egret.4`, which Egret still recognises and does not
   flag. Move each one with `PUT /api/control-plane/engines/{id}` as described under *Egret's patched StarRocks image*
   on **Engines and Ranger**; its pods restart, and the metadata of a StarRocks front end cannot be downgraded. An engine

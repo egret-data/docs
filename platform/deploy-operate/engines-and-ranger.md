@@ -71,7 +71,7 @@ end jars rebuilt with the fixes; it ships the official Ranger plugin. `4.2.0-egr
 `4.1.7-egret.3` left the last two open and `4.1.7-egret.1` fixed only the first two. On `4.1.7-egret.4`, `FILES()` needs the OPERATE
 privilege on SYSTEM, and so do loads, exports, `SELECT ... INTO OUTFILE` and `ENGINE = file` tables unless they carry
 keys of their own for an object store (error 5214). On `4.2.0-egret.2`, `FILES()` with the person's own credentials no longer
-needs OPERATE on SYSTEM (a credential counts only under its exact property name), and a statement that names a broker always does; creating a materialized view over a table where a mask or row filter
+needs OPERATE on SYSTEM (a credential counts only under its exact property name), and a statement that names a broker always does; HDFS and local paths always need OPERATE; creating a materialized view over a table where a mask or row filter
 applies to the creator is refused, and so is `EXPLAIN COSTS` over such a table (error 5213; the other `EXPLAIN` levels
 still work). The source, the patches and the security test every
 image passes before it is published are at [github.com/egret-data/egret-starrocks](https://github.com/egret-data/egret-starrocks).
