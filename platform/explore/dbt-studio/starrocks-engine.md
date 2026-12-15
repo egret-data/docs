@@ -4,11 +4,37 @@ sidebar_position: 20
 
 # StarRocks as the dbt engine
 
-StarRocks support for dbt is being added. **Today a project can only be bound to a Trino connection**: binding one to a StarRocks connection is refused (`400`, "dbt Studio supports Trino, not starrocks"), and the sections below describe what the server does once that is switched on. A dbt project will run on StarRocks instead of Trino. The engine is chosen by the query database the project is bound to; nothing else in the project changes. This page covers how Egret reaches StarRocks for dbt, and what is different from Trino.
+A dbt project can run on **StarRocks** instead of Trino. The engine is chosen by the query database the project is bound to in **Engine**; nothing else in the project changes. On a StarRocks project, **CI** (slim build, tests, data diff), **model preview** and **data diff** are available. **Studio sessions** and **safe publish (write–audit–publish)** are not available yet. This page covers how Egret reaches StarRocks for dbt, and what is different from Trino.
 
 :::note
-Studio sessions (the editor's personal schema) stay Trino-only for now; StarRocks starts with jobs, CI, preview and data diff. A login with a real JWT over TLS against a production StarRocks front end, Iceberg external catalogs and Ranger masking under a run-as token are **not verified yet**.
+StarRocks 4.1+ is supported (measured on 4.1.6). A login with a real JWT over TLS against a production StarRocks front end, Iceberg external catalogs and Ranger masking under a run-as token are not verified for every path yet.
 :::
+
+## Binding a project to StarRocks
+
+The **Engine** picker on the project form lists **Trino** and **StarRocks** connections only; connections of other engines are left out, with the note "Only Trino and StarRocks connections can be bound to a dbt project."
+
+- A **Trino** connection must be Ranger-managed so its profile can enforce a personal schema.
+- A **StarRocks** connection binds with any profile.
+- Any other engine is refused when the project is saved: `400` with `engine_database_id: dbt supports Trino and StarRocks, not <kind>`, shown inline in the form.
+
+Selecting a StarRocks connection shows the limits on the form, and saving a project onto StarRocks shows the same reasons on the project page:
+
+- Studio sessions: "This engine cannot give you a personal schema. Choose a Trino engine that Ranger controls."
+- Write-audit-publish: "Write-audit-publish (safe publish) is not available on StarRocks projects: StarRocks cannot move a table into another schema."
+
+![New dbt project form with a StarRocks connection selected, light](/img/platform/dbt-studio/starrocks-project-form-light.png)
+![New dbt project form with a StarRocks connection selected, dark](/img/platform/dbt-studio/starrocks-project-form-dark.png)
+
+On a StarRocks project the **Open Studio** button is hidden and the project page says "Studio sessions are not available for this project's engine… CI, preview and data diff are still available." Opening `/studio` directly shows **Studio is not available for this project** and creates no session. The session route itself answers `422 personal_schema_unsupported` ("this engine cannot enforce a personal schema; dbt sessions need a Ranger-compiled profile").
+
+![A StarRocks project page with no Open Studio button and the reason shown, light](/img/platform/dbt-studio/starrocks-project-light.png)
+![A StarRocks project page with no Open Studio button and the reason shown, dark](/img/platform/dbt-studio/starrocks-project-dark.png)
+
+Turning **Safe publish** on or changing a project's engine to StarRocks while an environment has safe publish on answers `422 wap_unsupported_engine`. In the UI the switch is disabled and the same reason sits under it, and the form shows the error inline:
+
+![The Environments tab on a StarRocks project: Safe publish disabled with the reason, light](/img/platform/dbt-studio/starrocks-wap-disabled-light.png)
+![The Environments tab on a StarRocks project: Safe publish disabled with the reason, dark](/img/platform/dbt-studio/starrocks-wap-disabled-dark.png)
 
 ## Who the engine sees
 
@@ -20,7 +46,7 @@ Studio sessions (the editor's personal schema) stay Trino-only for now; StarRock
 
 The JWT is sent as the login password, so the connection is **always TLS**. If the connection registers a certificate (`tls_cert`), it is pinned as the only trust root; otherwise the system roots are used. A server that cannot be verified is not connected to.
 
-A connection that says `verify: false` is **refused**. For a demo stack whose front end has a self-signed certificate nobody pinned, the operator can set this on the Egret server:
+A connection that says `verify: false` is **refused** ("the StarRocks connection says verify: false; pin its certificate, or set EGRET_DBT_STARROCKS_ALLOW_INSECURE_TLS=1 on a demo stack"). For a demo stack whose front end has a self-signed certificate nobody pinned, the operator can set this on the Egret server:
 
 ```bash
 EGRET_DBT_STARROCKS_ALLOW_INSECURE_TLS=1
@@ -35,16 +61,25 @@ With the flag set, the JWT of the run-as account is sent to a server whose ident
 | Area | On StarRocks |
 | --- | --- |
 | Schema | A StarRocks **database**. The catalog is selected with `SET CATALOG` |
-| CI schema cleanup | Tables, views and materialized views are dropped one by one, then the database. External (Iceberg) databases cannot be dropped while they hold tables, so they are emptied first |
-| Preview and data diff | SQL is quoted with backticks. Same row limits as Trino |
-| Time limits | An engine statement started by Egret stops after **120 seconds**; a model **preview** after **30 seconds**. The server itself ends the statement (`query_timeout`), not only the caller |
-| Safe publish (write–audit–publish) | **Not available.** See below |
+| CI schema cleanup | One login lists tables and materialized views, drops them by kind, then drops the database. The drop phase has **120 seconds plus 1 second per 20 statements**, at most **600 seconds**. A schema with more than 100,000 tables is refused, not dropped half. External (Iceberg) databases cannot be dropped while they hold tables, so they are emptied first |
+| Preview and data diff | SQL is quoted with backticks. Same row limits as Trino. Preview stops after **30 seconds** (`504 preview_timeout`); a data diff read gets what is left of the check's time limit, at most **3600 seconds** |
+| Safe publish (write–audit–publish) | **Not available.** The toggle is disabled in the UI, and the API answers `422 wap_unsupported_engine`. See below |
+| Studio sessions | **Not available.** **Open Studio** is hidden and `/studio` shows the reason; the session route answers `422 personal_schema_unsupported` |
+
+### Data diff on StarRocks
+
+StarRocks compares `ARRAY`, `MAP`, `STRUCT` and `JSON` columns with `<=>`; only **`BITMAP`**, **`HLL`** and **`PERCENTILE`** (aggregate states) cannot be compared. Those columns are left out of the key diff and stay in the model's column list with no changed-row count: the Data diff screen shows **not compared** instead of a count, so they are never shown as unchanged. A model with no usable key (no `unique_key` or `primary_key`, or the key is missing from either table) is not compared column by column either: it keeps its row counts and its added, removed and retyped columns, and every column shows **not compared**. A key column of one of those types skips the model (`skip_reason: error`) with the log line `the key column has a type the diff cannot compare`.
+
+Trino keeps its own list unchanged: complex types (`ARRAY`, `MAP`, `ROW`, `JSON`, `STRUCT`, `VARIANT`) are left out of the column diff.
+
+![Data diff of a StarRocks project with an aggregate column shown as not compared, light](/img/platform/dbt-studio/starrocks-data-diff-light.png)
+![Data diff of a StarRocks project with an aggregate column shown as not compared, dark](/img/platform/dbt-studio/starrocks-data-diff-dark.png)
 
 ### Safe publish is refused
 
 Safe publish moves tables between schemas with `ALTER TABLE … RENAME`, which StarRocks only does inside one database. On a project whose engine is StarRocks:
 
-- turning the switch on answers `422 wap_unsupported_engine`;
+- the Safe publish switch is disabled with the reason above; turning it on through the API answers `422 wap_unsupported_engine`;
 - a deployment into an environment that already has the switch on, adopted or not, answers `422 wap_unsupported_engine` before anything is granted or renamed.
 
 A deployment that was opened **before** the engine changed to StarRocks does not answer 422: it moves to `failed` in the `granting` phase with `wap_unsupported_engine`, before any grant is requested.
@@ -53,6 +88,7 @@ Turning the switch **off** is always allowed. See [Safe publish](./safe-publish.
 
 ## Known limits
 
+- The StarRocks SQL gate refuses any SQL that contains a `#` followed by a denied word (the gate treats `#` as possible code, since StarRocks 4.2.0 does not read it as a comment), and an optimizer hint `/*+ … */` (not inside a string literal); a preview or data diff statement is refused with a 400 instead of reaching StarRocks.
 - A `;` inside a string literal, quoted identifier or SQL comment is part of that token and is accepted (for example `select 'a;b'`). In a `--` comment the `;` is accepted only when the dashes are followed by whitespace (`-- a;b`); `--a;b` is refused. A `;` outside them starts a second statement and is refused, because StarRocks would run both; a single trailing `;` is allowed.
 - An integer above 9,223,372,036,854,775,807 (`BIGINT UNSIGNED`) is read as an unsigned number. Above 2^53 a browser can no longer show it exactly, so compare such values in SQL, not in the preview.
 - dbt is pinned to `dbt-starrocks` 1.12.3 in the dbt image.

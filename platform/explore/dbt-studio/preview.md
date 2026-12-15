@@ -49,7 +49,9 @@ Every message except the permission one has a **Try again** button that runs the
 
 ## Which scheme the engine is reached on
 
-Preview reads the engine with the database's own `http_scheme` option (`http` or `https`). A database that sets none is reached over **`https`** on purpose: the read carries a service-account token, so Egret does not fall back to plain `http`. To preview against an engine that only serves `http`, set `http_scheme` to `http` on the database.
+This section is for **Trino** projects. Preview reads the engine with the database's own `http_scheme` option (`http` or `https`). A database that sets none is reached over **`https`** on purpose: the read carries a service-account token, so Egret does not fall back to plain `http`. To preview against an engine that only serves `http`, set `http_scheme` to `http` on the database.
+
+On a **StarRocks** project preview uses the StarRocks connection's host and MySQL port with a short-lived JWT of the CI run-as account over TLS. A connection that says `verify: false` is refused unless the operator sets `EGRET_DBT_STARROCKS_ALLOW_INSECURE_TLS=1` on a demo stack. The same row, column, cell and 30-second limits apply. See [StarRocks as the dbt engine](./starrocks-engine).
 
 ## Permissions
 
