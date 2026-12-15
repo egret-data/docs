@@ -52,6 +52,8 @@ On a server where dbt is not switched on (`503 dbt_not_configured`), the list an
 
 ![Pools on a server where dbt is not switched on, light theme](/img/platform/dbt-studio/pools-not-configured-light.png)
 
+![Pool page with dbt:read only: the counts and a note that the run lists need dbt:run:read](/img/platform/dbt-studio/pool-detail-no-run-read-light.png)
+
 ![Pool page, light theme](/img/platform/dbt-studio/pool-detail-light.png)
 ![Pool page, dark theme](/img/platform/dbt-studio/pool-detail-dark.png)
 
