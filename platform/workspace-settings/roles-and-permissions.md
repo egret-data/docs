@@ -25,7 +25,7 @@ Each role is a row with its name, a **built-in** label for the three platform de
 
 | Role | Permissions | Intended for |
 |---|---|---|
-| `ws_admin` | 25 | Administering the workspace, including members, connections and settings. |
+| `ws_admin` | 52 | Administering the workspace, including members, connections and settings. |
 | `ws_editor` | 17 | Building and editing content. |
 | `ws_viewer` | 7 | Reading content. |
 
