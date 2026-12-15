@@ -609,7 +609,7 @@ Needs `dbt:manage`. Audited as `dbt.pool.create`. `slots` is 1 to 256 for each t
 | `description` | string, nullable | no |  |
 | `slots` | DbtPoolSlots | yes | 1 to 256 for each type; outside it is `slots_invalid`. |
 | `used` | DbtPoolSlots | yes | Runs holding a slot now. |
-| `waiting` | DbtPoolSlots | yes | Runs `queued` because of this pool. |
+| `waiting` | DbtPoolSlots | yes | Runs waiting for a slot of this pool (status `waiting`). |
 | `pipelines` | DbtPoolPipelineRef[] | yes | From the releases the environments pin. |
 | `updated_at` | string (date-time) | yes |  |
 
@@ -644,7 +644,7 @@ The pool with the runs that hold its slots and the runs queued for it, in queue 
 | `description` | string, nullable | no |  |
 | `slots` | DbtPoolSlots | yes | 1 to 256 for each type; outside it is `slots_invalid`. |
 | `used` | DbtPoolSlots | yes | Runs holding a slot now. |
-| `waiting` | DbtPoolSlots | yes | Runs `queued` because of this pool. |
+| `waiting` | DbtPoolSlots | yes | Runs waiting for a slot of this pool (status `waiting`). |
 | `pipelines` | DbtPoolPipelineRef[] | yes | From the releases the environments pin. |
 | `updated_at` | string (date-time) | yes |  |
 | `holders` | DbtPoolQueueItem[] | yes | Runs holding a slot now (`used`), oldest first. |
@@ -687,7 +687,7 @@ Needs `dbt:manage`. Lowering slots below the runs in use is allowed: they finish
 | `description` | string, nullable | no |  |
 | `slots` | DbtPoolSlots | yes | 1 to 256 for each type; outside it is `slots_invalid`. |
 | `used` | DbtPoolSlots | yes | Runs holding a slot now. |
-| `waiting` | DbtPoolSlots | yes | Runs `queued` because of this pool. |
+| `waiting` | DbtPoolSlots | yes | Runs waiting for a slot of this pool (status `waiting`). |
 | `pipelines` | DbtPoolPipelineRef[] | yes | From the releases the environments pin. |
 | `updated_at` | string (date-time) | yes |  |
 
