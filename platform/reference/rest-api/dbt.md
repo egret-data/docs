@@ -662,6 +662,7 @@ Projects of the workspace, newest first.
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
 | `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
 | `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile: `personal_schema` (Studio sessions), `write_audit_publish` (safe publish), `data_diff` (CI data diff) and `preview` (model preview), each a boolean. A missing or non-boolean flag fails closed in the web app. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -712,6 +713,7 @@ A project with this name exists.
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
 | `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
 | `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile: `personal_schema` (Studio sessions), `write_audit_publish` (safe publish), `data_diff` (CI data diff) and `preview` (model preview), each a boolean. A missing or non-boolean flag fails closed in the web app. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -753,6 +755,7 @@ Get dbt project
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
 | `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
 | `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile: `personal_schema` (Studio sessions), `write_audit_publish` (safe publish), `data_diff` (CI data diff) and `preview` (model preview), each a boolean. A missing or non-boolean flag fails closed in the web app. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -805,6 +808,7 @@ Update dbt project
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
 | `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
 | `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile: `personal_schema` (Studio sessions), `write_audit_publish` (safe publish), `data_diff` (CI data diff) and `preview` (model preview), each a boolean. A missing or non-boolean flag fails closed in the web app. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -6254,7 +6258,7 @@ Clone dry-run with the project's git credential, and engine reachability as the 
 | `remote_default_branch` | string, nullable | no | Remote default branch, when the git probe succeeded. |
 | `engine` | DbtProbeResult | yes | Engine reachable with the caller's own engine identity. |
 | `engine_kind` | DbtEngineKind | yes | Engine family of the project's connection: `trino` or `starrocks`. |
-| `adapter_ready` | boolean | yes | The dbt adapter for this engine can be bound to projects yet. True for Trino; false for StarRocks until StarRocks projects can be created. |
+| `adapter_ready` | boolean | yes | The dbt adapter for this engine can be bound to projects yet. True for Trino and StarRocks. |
 | `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile. These flags describe the engine's SQL paths and are only usable when `adapter_ready` is true. |
 | `personal_schema_supported` | boolean | yes | The engine profile can enforce a personal schema (`write, create, manage`); false on OPA, embedded-catalog and iceberg-rest profiles, and on StarRocks, where a session start answers 422 `personal_schema_unsupported`. Kept for compatibility; equals `capabilities.personal_schema`. |
 

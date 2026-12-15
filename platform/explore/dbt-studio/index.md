@@ -229,7 +229,7 @@ Project responses (`GET`, `POST` and `PATCH` on `/api/ws/{workspace}/dbt/project
 - `adapter_ready`: `true` for Trino and StarRocks projects.
 - `capabilities`: `personal_schema` (`true` only on a Trino connection with a Ranger profile, same as `personal_schema_supported`), `write_audit_publish` (`true` on Trino only), and `data_diff` and `preview` (`true` on both engines). These flags describe the adapter's SQL paths and are only usable once `adapter_ready` is `true` for the project.
 
-On a project whose capabilities say `personal_schema: false`, the web app hides **Open Studio** and `/studio` shows the reason; when `write_audit_publish: false`, the Safe publish switch is disabled with the reason under it. Without capabilities flags, the project's `engine_kind` is used; an old server that sends neither keeps the previous behaviour.
+On a project whose capabilities say `personal_schema: false`, the web app hides **Open Studio** and `/studio` shows the reason; when `write_audit_publish: false`, the Safe publish switch is disabled with the reason under it; when `preview: false`, the Preview tab is hidden; when `data_diff: false`, the data diff panel and the plan's data diff line are hidden. Without `capabilities` the web app fails closed: the Studio is hidden, Safe publish is disabled, preview and data diff are hidden, and the project form makes no claim about the adapter's limits. The web app never falls back to `engine_kind` to guess capabilities, so an old server that sends no `capabilities` gets that closed state.
 
 The field descriptions are in the [dbt REST API reference](../../reference/rest-api/dbt.md).
 
