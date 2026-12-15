@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Permissions
 
-Egret authorizes actions with a catalog of named permissions. This page lists all 90 of them, grouped by area, with what each
+Egret authorizes actions with a catalog of named permissions. This page lists all 91 of them, grouped by area, with what each
 allows and which built-in roles hold it on a fresh install. The catalog is defined in code (`crates/egret-core/src/rbac.rs`)
 and every role's permission rows must name a key from it. The same list appears in the app under **Control Plane →
 Permissions**, with the number of roles each is granted to.
@@ -36,7 +36,7 @@ Permissions**, with the number of roles each is granted to.
 |---|---|---|---|
 | `platform_admin` | platform | Full platform control | Everything, through the bypass above |
 | `data_steward` | platform | Manage catalog, policy, databases | 16 |
-| `ws_admin` | workspace | Manage workspace members and resources | 25 |
+| `ws_admin` | workspace | Manage workspace members and resources | 26 |
 | `ws_editor` | workspace | Create and edit workspace content | 17 |
 | `ws_viewer` | workspace | View workspace content | 7 |
 | `data_api_invoker` | workspace | Call one published Data API endpoint. Granted object-scoped to a service account, never assigned as a workspace membership | 1 |
@@ -228,6 +228,7 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:gate:floor` | platform | Set the workspace floor of the dbt review and merge policy | none (only the `platform_admin` bypass) |
 | `pipeline:manage` | workspace | Run now, rerun, pause and resume a dbt pipeline (also needs `dbt:read`; running also needs `dbt:job:run`). Run now and rerun without a job executor (`dbt.job_executor = none`) answer `503` `dbt_not_configured` | `ws_admin` |
 | `pipeline:backfill` | workspace | Plan and run pipeline backfills, and pause, resume, cancel them (also needs `dbt:read`). Approving or rejecting one needs **can approve** on the environment's access list, not this permission. Starting a backfill without a job executor (`dbt.job_executor = none`) answers `503` `dbt_not_configured` | `ws_admin` |
+| `pipeline:run_operation` | workspace | Write, validate and release pipelines with `dbt.run_operation` steps, which run a macro listed in `run_operations` in `egret.yml` (also needs `dbt:develop`) | `ws_admin` |
 
 ### Alerts & Reports
 

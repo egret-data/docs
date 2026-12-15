@@ -4,7 +4,7 @@ sidebar_position: 16
 
 # Pipelines (preview)
 
-A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
+A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands including a run-operation macro, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
 The read side is real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are not turned on in this version (the pools routes answer `501 not_implemented`; see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
@@ -19,9 +19,10 @@ The read side is real: list, open, validate, convert and step types. Run now, re
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
+| `pipeline:run_operation` | Write, validate and release pipelines with `dbt.run_operation` steps. It is needed only to create or edit such a file; running one saved by someone else does not need it | `ws_admin` |
 | `dbt:manage` | Create, change and delete dbt projects, and attach a git credential or a git host connection to one. It is also the permission defined for managing concurrency pools, but pools are not turned on in this version | `ws_admin` |
 
-`pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
+`pipeline:manage`, `pipeline:backfill` and `pipeline:run_operation` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**. Creating or editing a file with a `dbt.run_operation` step is audited as `pipeline.save` with the macro name, never the argument values.
 
 Pausing a pipeline switches its schedule triggers off in one environment (see [Schedules](#schedules)). **Run now** and backfills still work while it is paused. Every permission change and every run, pause, backfill decision is written to the audit log.
 
@@ -76,7 +77,7 @@ There are two ways in. On a pipeline's page, **Edit** opens the editor. On the p
 
 ![The pipeline editor, Design tab](/img/platform/dbt-studio/editor-design-light.png)
 
-- **Design** lists the steps in order. Steps that do not wait for each other sit in one row, and the rows follow the order the pipeline runs (a step with nothing ticked in **Runs after** is in the first row). For now steps still run one at a time, also those in one row. Pick a step to change it on the right: its name, its command, and the fields that command needs. A dbt step has **Select** and **Exclude**, and says how many models the selector matches ("Matches 4 models"). A wait step has the **Asset** and how many minutes to wait (from 1 to 2880, which is 48 hours). An empty **Asset** is a problem: "Choose the asset to wait for." A notify step has the **Channel**. **Runs after** ticks the steps this one waits for. **Add step** adds one (up to 30; at 30 the page says so), **Remove step** deletes it. If you change a step to a command that cannot keep what you filled in, the page asks first. Switching between dbt commands keeps **Select** and **Exclude**.
+- **Design** lists the steps in order. Steps that do not wait for each other sit in one row, and the rows follow the order the pipeline runs (a step with nothing ticked in **Runs after** is in the first row). For now steps still run one at a time, also those in one row. Pick a step to change it on the right: its name, its command, and the fields that command needs. A dbt step has **Select** and **Exclude**, and says how many models the selector matches ("Matches 4 models"). A `dbt.run_operation` step has **Macro** and **Args** instead (described below); without `pipeline:run_operation` its command is not offered in **Add step** or **Command**, though an existing step stays readable. A wait step has the **Asset** and how many minutes to wait (from 1 to 2880, which is 48 hours). An empty **Asset** is a problem: "Choose the asset to wait for." A notify step has the **Channel**. **Runs after** ticks the steps this one waits for. **Add step** adds one (up to 30; at 30 the page says so), **Remove step** deletes it. If you change a step to a command that cannot keep what you filled in, the page asks first. Switching between dbt commands keeps **Select** and **Exclude**.
 - **Triggers and partition** shows the schedule, the asset trigger, the partition, the dbt variable that carries the partition day (`var('egret_partition')` unless the pipeline sets `partition_var`) and the pool. This card is read-only: change them in **Code**.
 - **Variables you can use in text fields** opens under the step form of every step kind (dbt `select` and `exclude`, `asset` of a wait, `message` of a notification, and the text fields of the other kinds). It lists `{{ ds }}`, `{{ partition }}`, `{{ logical_date }}`, `{{ data_interval_start }}`, `{{ data_interval_end }}`, `{{ params.<name> }}` and `{{ outputs.<step>.<key> }}` (see [Variables in step parameters](./pipeline-run-now#variables-in-step-parameters)). A template the server refuses (`param_invalid`) is shown in red under its own field, and in the problems list.
 - **Code** shows the YAML. Edit it and go back to Design: the form reads your change. If the YAML has a syntax error you stay in Code and the page says so. If the server cannot read it for another reason, the page says that instead and you also stay in Code. Going from Design to Code works the same way: if the form cannot be turned into code, you stay in Design and are told.
@@ -239,7 +240,7 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 | `GET /projects/{id}/pipelines/selector-preview` | `dbt:read` | How many models a dbt selector matches: see [Selector preview](#selector-preview) |
 
 - **Which copy is read.** Only `ref=release:<n>` is supported. With `env`, the release that environment pins; without either, the newest release. A pipeline in a release the environment does not pin is `not_deployed`. A `branch:` ref is `400` for now.
-- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps or 5 triggers). Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Validate does not count selectors, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`; to count the models of a selector use [`selector-preview`](#selector-preview).
+- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps, 5 triggers or a `dbt.run_operation` limit), `macro_not_allowed` (a `dbt.run_operation` macro not in `run_operations` of `egret.yml`, at `params.macro`), and `param_invalid` for a bad `dbt.run_operation` macro or arg. Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Validate does not count selectors, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`; to count the models of a selector use [`selector-preview`](#selector-preview).
 - **Not checked yet.** That a named pool or asset exists.
 - **Notify recipients.** A `notify` step by email whose `to` is not a member of the workspace gets the error `recipient_not_member` (on `params.to`). Only callers with `workspace:manage_members` get this finding; for anyone else the recipient is not checked.
 - **Counts that are zero for now.** `summary` and `last_run` in the list stay empty until runs land.
@@ -385,6 +386,99 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 - **What it shows.** The step is `success` when the mail was sent and `error` when it could not be (no SMTP settings, a recipient who left the workspace after the release, a refused address). A step that did not apply shows as `cancelled`. A failed notification never changes the run's own status.
 - **Audit.** Each send is recorded as `dbt.run.notify` and each failure as `dbt.run.notify_failed`, with the pipeline and a fixed reason, `invalid_recipient` (the person is no longer a member), `smtp_unavailable` (no SMTP settings) or `send_failed`. The address and the mail server's own message are never written to the audit log or the server log.
 - **Not covered.** The pipeline-level `notify.on_failure` list is stored but does not send yet.
+
+## `dbt.run_operation`
+
+A `dbt.run_operation` step runs a macro from the project in the dbt job pod, as `dbt run-operation <macro> --args <json>`. It runs like `dbt.run`: in the dbt job pod, including on a pipeline whose other steps run on the Workflows engine, and it needs no `engine_runtime`. It does not take **Select**, **Exclude** or a time limit; its `params` are only `macro` and `args`.
+
+```yaml
+- id: iceberg_maintenance
+  type: dbt.run_operation
+  params:
+    macro: iceberg_maintenance
+    args:
+      retention_days: 7
+      tables: [orders, customers]
+      dry_run: false
+      day: "{{ partition }}"
+```
+
+**Params**
+
+| Field | Rule |
+|---|---|
+| `macro` | Required string matching `^[a-z_][a-z0-9_]{0,63}$`: lowercase letters, digits and `_`, with no `.` (no package prefix), `-`, space, uppercase or template. It must be listed in `run_operations` in `egret.yml`. |
+| `args` | Optional object, default `{}`. At most 32 keys; each key matches `^[A-Za-z_][A-Za-z0-9_]{0,63}$`. |
+| An arg value | A string of at most 1024 characters, a 64-bit integer, a boolean, or an array of at most 100 of those. A float, `null`, a nested object and a list inside a list are refused. |
+| String values | After templates are rendered, no `{` or `}`, no control character. A leading `-` is allowed: the value is inside JSON, never a bare argument. String values may use the same `{{ ... }}` templates as other step fields. |
+| `secret()` | Refused anywhere in `macro` or `args`. |
+| Whole `args` | At most 16 KiB after encoding. |
+| Other keys | Refused, including `select`, `exclude` and `timeout_s`. |
+
+The command is `run-operation <macro> --args <json>`, or `run-operation <macro>` when there are no args. The JSON is compact, with sorted keys and every whitespace or control character escaped, so it is one argv element and never passes through a shell or through YAML or Jinja written by a person. The run's own variables (`--vars`) still reach dbt as for other dbt steps.
+
+**Limits**
+
+| What | Limit |
+|---|---|
+| Macro name | 1 to 64 characters, matching `^[a-z_][a-z0-9_]{0,63}$` |
+| `args` keys | 32 |
+| An arg string | 1024 characters after rendering |
+| An arg list | 100 items |
+| Encoded `args` | 16 KiB |
+| `run_operations` in `egret.yml` | 100 entries, each a valid macro name, no duplicates and no empty entry |
+
+**Allowlist in `egret.yml`**
+
+The project lists the macros a pipeline may call under `run_operations` in `egret.yml`:
+
+```yaml
+run_operations:
+  - iceberg_maintenance
+  - rebuild_branch_orders
+```
+
+- `run_operations` is read from `egret.yml` at the project root **at the base commit**. The file is a protected path, so adding a macro goes through a change request and the merge gate; a pipeline file cannot add to the list. An absent key is an empty list, and every `dbt.run_operation` is refused. An invalid entry makes the whole file invalid, and the last valid policy and its list stay in force.
+- The allowlist is checked **three times**: when a pipeline is validated or saved, when a run is planned (Run now, schedule, backfill), and again by the runner right before the pod step starts. A macro allowed in another project or workspace does not count. A macro removed from `egret.yml` after a run was planned fails that step with `macro_not_allowed` without starting the pod command.
+- A macro is listed by its bare name; a package prefix such as `pkg.macro` is not allowed, and neither is a wildcard.
+
+**In the editor**
+
+**dbt run-operation** appears in **Add step** and **Command** only for someone with `pipeline:run_operation`; an existing step stays readable without it. **Macro** is a text box with the macros of `run_operations` as suggestions. Free text is allowed; when a valid macro is not in `run_operations`, the form shows the yellow note `macro is not listed in run_operations of egret.yml` before saving (validate reports the same as the error code `macro_not_allowed`). **Args** is a list of rows: a name, a type (**Text**, **Integer**, **Boolean** or **List**) and a value. A list is one item per line; a boolean is picked as `true` or `false`. **Add arg** adds a row (up to 32) and the bin removes it. A value the form cannot draw (a nested object, a float, `null` or a list in a list) stays as it is, shown as its JSON, with "The form cannot draw this value. Change it in Code." The field messages are the server's words. An empty **Args** means the macro runs with its defaults.
+
+![The form of a dbt.run_operation step with typed args and a macro not listed in egret.yml, light](/img/platform/dbt-studio/pipeline-run-operation-light.png)
+![The form of a dbt.run_operation step with typed args and a macro not listed in egret.yml, dark](/img/platform/dbt-studio/pipeline-run-operation-dark.png)
+
+*Screenshots captured from the Playwright mock API (not a live backend); the macro shown is not in the mock policy's `run_operations`.*
+
+**When it runs**
+
+Run now, schedule and backfill plan it as a pod step; a backfill can pass a partition variable in a string arg. A refused plan makes no run. When the macro itself fails, the step ends failed with dbt's exit message, `outputs` is empty (the macro's output is only in the pod log) and `on_failure` works as for other steps. A cancelled run does not run the step.
+
+**Errors and audit**
+
+Validation and save report these issues (a create or edit needs `pipeline:run_operation` in addition to `dbt:develop`; without it validate returns `permission_denied` in the same shape as `pipeline:script`):
+
+| When | Path | Code | Message |
+|---|---|---|---|
+| `macro` missing or not a string | `params.macro` | `param_invalid` | `macro is required` |
+| `macro` does not match the name rule | `params.macro` | `param_invalid` | `macro must be a plain macro name: lowercase letters, digits and _ (no package prefix)` |
+| `macro` is not in `run_operations` | `params.macro` | `macro_not_allowed` | `macro is not listed in run_operations of egret.yml` |
+| An unknown key | `params.<k>` | `param_invalid` | `<k> is not a parameter of dbt.run_operation` |
+| `args` is not an object | `params.args` | `param_invalid` | `args must be an object` |
+| More than 32 keys | `params.args` | `param_invalid` | `args has at most 32 keys` |
+| A bad key | `params.args` | `param_invalid` | `an args name must be letters, digits and _` |
+| A bad value type | `params.args.<k>` | `param_invalid` | `an args value must be a string, an integer, a boolean or a list of those` |
+| `{` or `}` in a string | `params.args.<k>` | `param_invalid` | `an args value cannot hold { or }` |
+| A control character in a string | `params.args.<k>` | `param_invalid` | `an args value cannot hold a control character` |
+| A string over 1024 characters | `params.args.<k>` | `param_invalid` | `an args string is at most 1024 characters` |
+| `secret()` in `macro` or an arg | `params.macro` or `params.args.<k>` | `param_invalid` | `secret() cannot be used in a run_operation` |
+| `args` over 16 KiB | `params.args` | `param_invalid` | `args are over 16 KiB` |
+
+- **A macro not allowed when a run starts.** Run now and backfill refuse the plan with `422 macro_not_allowed` and make no run. A run already planned fails the step with `macro_not_allowed` before starting the pod command; `on_failure` applies as for any step. A run does not need `pipeline:run_operation` from its caller when the file was saved by someone who had it: the permission is on authoring, as for `pipeline:script`.
+- **Audit.** Creating or editing a pipeline file with this step is audited as `pipeline.save`, with the macro name and never the argument values.
+- **Never in a log or an error.** Error messages name the field and the rule, never the value. Logs and errors carry the macro name and arg **names**, not values. `secret()` is refused in both `macro` and `args`, so no secret can reach the arguments. The pod log is dbt's own. The macro regex is checked in Rust and again by the pod, and the arguments are one typed JSON argv element, never a shell word.
+- **Scope.** The allowlist is the one of the run's own project in the run's workspace; a macro allowed in another workspace's project is not allowed here.
 
 ## Step kinds that are not dbt
 

@@ -110,8 +110,12 @@ design_gate:
   path: "docs/designs/**"
   status: approved
   require: changed   # or: approved (needs a linked, approved design)
+run_operations:
+  - iceberg_maintenance
+  - rebuild_branch_orders
 ```
 
+- **`run_operations`** lists the project macros that a [pipeline](./pipelines) step `dbt.run_operation` may call; see [Pipelines](./pipelines). At most 100 entries, each matching `^[a-z_][a-z0-9_]{0,63}$`, with no duplicates and no empty entry; absent or empty means every `dbt.run_operation` is refused. An invalid entry makes the whole file invalid, and the last valid policy and its list stay in force. The list is read from the base commit, like the rest of the policy, so a change request cannot allow its own macro before it is merged. A macro allowed in another project or workspace does not count.
 - Unknown keys and values that are not supported yet (`allow_self_approval: true`, `dismiss_stale: false`, `design_gate.require: exists`, custom checks) make the file invalid, with the line and column.
 - A file that is invalid (or over 64 KiB) never loosens anything: the last valid policy stays and `policy_valid` is `blocked`. `GET .../policy` lists the errors.
 - With no `egret.yml`, the defaults above apply.
