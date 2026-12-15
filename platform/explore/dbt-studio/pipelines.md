@@ -389,7 +389,7 @@ steps:
 | --- | --- |
 | `method` | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. |
 | `url` | An `http` or `https` URL. The scheme, host and port are written out in the file; a variable such as `{{ params.id }}` or `{{ ds }}` is allowed in the path and the query only. It cannot hold a secret. |
-| `headers` | Text values, at most 32. `Host`, `Content-Length` and `Proxy-*` cannot be set. |
+| `headers` | Text values, at most 32. A header takes no variable, only `{{ secret('NAME') }}`. `Host`, `Content-Length` and `Proxy-*` cannot be set. |
 | `body` | Text, at most 256 KiB. |
 | `expect` | The status codes that count as success. Default: any `2xx`. |
 | `timeout_s` | Required, 1 to 600. The whole call, redirects included. |
@@ -420,7 +420,7 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 :::
 
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
+- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
 
 ## Selector preview
 
