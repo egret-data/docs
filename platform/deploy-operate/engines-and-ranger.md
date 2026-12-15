@@ -30,11 +30,12 @@ jar out of each.
 | StarRocks | `starrocks/fe-ubuntu:4.1.6` | 2.9.0 |
 | StarRocks | `ghcr.io/egret-data/egret-starrocks-fe:4.1.7-egret.1` (Egret's patched 4.1.7, first fixes; superseded) | 2.9.0 |
 | StarRocks | `ghcr.io/egret-data/egret-starrocks-fe:4.1.7-egret.3` (Egret's patched 4.1.7; superseded) | 2.9.0 |
-| StarRocks | `ghcr.io/egret-data/egret-starrocks-fe:4.1.7-egret.4` (Egret's patched 4.1.7) | 2.9.0 |
+| StarRocks | `ghcr.io/egret-data/egret-starrocks-fe:4.1.7-egret.4` (Egret's patched 4.1.7; superseded) | 2.9.0 |
+| StarRocks | `ghcr.io/egret-data/egret-starrocks-fe:4.2.0-egret.2` (Egret's patched 4.2.0) | 2.9.0 |
 
 Plugin 2.5.0 cannot present the engine credential the policy service requires (see [Authentication of the plugin](#authentication-of-the-plugin)), so Egret refuses to create an engine on `trinodb/trino:470` or update one onto it (400), and refuses to register an external engine that declares a plugin older than 2.8.0. An existing Trino 470 engine must move to Trino 483.
 
-New provisioned engines default to **Trino 483** and **StarRocks 4.1.7** on Egret's patched front end image (the compute nodes run the official `starrocks/cn-ubuntu:4.1.7`), pinned by digest. `GET
+New provisioned engines default to **Trino 483** and **StarRocks 4.2.0** on Egret's patched front end image (the compute nodes run the official `starrocks/cn-ubuntu:4.2.0`), pinned by digest. `GET
 /api/control-plane/engines/modelled-ranger-plugins` lists the modelled pairs: Trino 2.5.0 and 2.8.0, StarRocks 2.8.0 and
 2.9.0. An engine on a floating tag (`latest`, `4.1-latest`) or a rebuilt image is reported as **not modelled**: policies
 still compile and the plugin still enforces them, but **Explain** and policy migrations refuse until you pin the image. The
@@ -66,17 +67,18 @@ The official StarRocks images have holes that no policy Egret compiles can close
   the identity of the engine's nodes, so anyone can write query results to any bucket that identity reaches (KI-351).
 
 `ghcr.io/egret-data/egret-starrocks-fe` is the official `starrocks/fe-ubuntu` image of the same release with two front
-end jars rebuilt with the fixes; it ships the official Ranger plugin. `4.1.7-egret.4` fixes all of the above;
-`4.1.7-egret.3` left the last two open and `4.1.7-egret.1` fixed only the first two. On it, `FILES()` needs the OPERATE
+end jars rebuilt with the fixes; it ships the official Ranger plugin. `4.2.0-egret.2` and `4.1.7-egret.4` fix all of the above;
+`4.1.7-egret.3` left the last two open and `4.1.7-egret.1` fixed only the first two. On `4.1.7-egret.4`, `FILES()` needs the OPERATE
 privilege on SYSTEM, and so do loads, exports, `SELECT ... INTO OUTFILE` and `ENGINE = file` tables unless they carry
-keys of their own for an object store (error 5214); creating a materialized view over a table where a mask or row filter
+keys of their own for an object store (error 5214). On `4.2.0-egret.2`, `FILES()` with the person's own credentials no longer
+needs OPERATE on SYSTEM (a credential counts only under its exact property name), and a statement that names a broker always does; creating a materialized view over a table where a mask or row filter
 applies to the creator is refused, and so is `EXPLAIN COSTS` over such a table (error 5213; the other `EXPLAIN` levels
 still work). The source, the patches and the security test every
 image passes before it is published are at [github.com/egret-data/egret-starrocks](https://github.com/egret-data/egret-starrocks).
 New provisioned engines use it. To move an existing engine onto it, update the engine's `feImage` to
-`ghcr.io/egret-data/egret-starrocks-fe:4.1.7-egret.4@sha256:55ec35ecf6df85320557f017e0c3c16056d82a258cf4a4e79a80a6565ac6fdc5`
-and its `cnImage` to `starrocks/cn-ubuntu:4.1.7@sha256:39f7320127c9924abb1f1ce0ba0583ab11989cbe5bd1bb6274ada6f89ba5740d`
-(the pods restart; from 4.1.4 or 4.1.6 this is an upgrade; an engine on `4.1.7-egret.1` or `4.1.7-egret.3` moves the same way). Run an external StarRocks engine on the same image.
+`ghcr.io/egret-data/egret-starrocks-fe:4.2.0-egret.2@sha256:1da8d8050182401e5a7475305c6293f4305dc4d0108938f9352a4eb723863bcb`
+and its `cnImage` to `starrocks/cn-ubuntu:4.2.0@sha256:fa70a1bf1ffaf017e71a5e1587050ffb40c2efb5c4f6a76321e653070c96a08a`
+(the pods restart; from 4.1.4 or 4.1.6 this is an upgrade; an engine on `4.1.7-egret.1`, `4.1.7-egret.3` or `4.1.7-egret.4` moves the same way; StarRocks metadata cannot be downgraded, so never move an engine back to an older release). Run an external StarRocks engine on the same image.
 
 ## Connect an engine
 
