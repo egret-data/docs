@@ -61,8 +61,12 @@ Click a pipeline run in **Runs** to open it. A job run opens the same page witho
 - **Rerun.** **Rerun from start** and **Rerun from failed model** are described in [Run now and rerun](./pipeline-run-now#rerun); they need `pipeline:manage` and `dbt:job:run`. Without them the buttons stay on the page but are off, and the page says which permission is missing; they are also off, with the reason, when the environment has moved to another release or the results were deleted. **Rerun from failed model** is shown only when the run failed on a model or a test; for any other failure only **Rerun from start** is offered. A rerun opens as a new run that links back to this one, and shows in **Runs** when you go back.
 - **A queued run is not an error.** It starts by itself. The server does not say what a queued run waits for, so the page shows no reason.
 - **Steps** show each step of the pipeline and its log. The failed step opens first; a queued run opens none.
+- **Skipped steps.** A wait step that times out with `soft_fail: true` ends **Skipped** instead of **Timed out**, and every step after it in its `after` chain ends **Skipped** too. The run itself is not failed: if the remaining steps succeed it ends **Success**. The **Steps** heading says how many steps were skipped ("2 steps skipped"). Skipped is a step status only; the run status and the **Runs** status filter have no **Skipped** value.
 - **Models** lists the models, seeds and tests of the run, failures first, with their time and row count. Before the run starts it says "Models appear when the run starts."
 - **Inputs** show the partition, whether it was a full refresh, the variables and the account the run ran as.
+
+![A successful run with two skipped steps, light](/img/platform/dbt-studio/run-skipped-light.png)
+![A successful run with two skipped steps, dark](/img/platform/dbt-studio/run-skipped-dark.png)
 
 ![Model results, inputs and artifacts of a run](/img/platform/dbt-studio/run-detail-models-light.png)
 
@@ -390,21 +394,23 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 
 The editor already draws them; see [Steps of other kinds](#steps-of-other-kinds).
 
-Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. `http.request` and `wait.time` run; the others are declared so that files and clients can rely on the names, and a file that uses one is refused with `kind_not_supported` when it is checked and when a run starts.
+Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. `http.request`, `wait.time` and `wait.object` run; the others are declared so that files and clients can rely on the names, and a file that uses one is refused with `kind_not_supported` when it is checked and when a run starts.
 
 | Type | Kind | What it does | Runs |
 | --- | --- | --- | --- |
 | `http.request` | `http` | Sends one request to a public host. | Yes |
 | `wait.time` | `wait` | Waits for a fixed time, or until a time of day. | Yes |
+| `wait.object` | `wait` | Waits until an object, or any object under a prefix, exists in a storage connection of the workspace. Needs `engine_runtime` and `storage_access`; see [`wait.object`](#waitobject). | Yes |
 | `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. | Not yet |
 | `wait.sql` | `wait` | Waits until a query returns a row. | Not yet |
 | `wait.http` | `wait` | Waits until a call answers as expected. | Not yet |
 | `script.container` | `script` | Runs an allowed image, with no network unless granted. Needs the `pipeline:script` permission. | Not yet |
 
-- **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time`. `GET .../pipelines/step-types` returns them in `params_schema`.
+- **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time` and `wait.object`. `GET .../pipelines/step-types` returns them in `params_schema`.
 - **They need the engine runtime.** These steps run only in an environment with `engine_runtime` turned on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). Starting a run that has one in an environment where it is off is `409 engine_runtime_required`.
 - **They run as the environment's run-as principal**, not as whoever wrote the file, and each attempt is a row in the run's steps with its `kind`, `attempts` and `outputs`. `outputs` is at most 64 KiB and never holds a response body or rows.
 - **Failing softly.** Set `on_failure: continue` on the step to go on with the next steps when it fails. The step still shows as failed.
+- **Skipping on a timeout (`soft_fail`).** The four wait sensors (`wait.sql`, `wait.http`, `wait.object` and `wait_asset`) take `soft_fail: true` (optional boolean, default `false`). On a **timeout only**, the step ends `skipped` with reason `wait_timed_out`, and every step that has it in its `after` chain also ends `skipped` (reason `upstream_skipped`). A step that does not depend on it runs as usual. The run is not failed: if the other steps succeed it ends `success`. A skipped `publish_assets` is not published, and a `notify` with `when: success` still sends. A probe that fails for another reason stays an `error`; a cancel is `cancelled`, never `skipped`; a timeout caused by the run's own budget (not `timeout_s`) ends `timed_out` even with `soft_fail`. With retries, `soft_fail` applies to the last attempt only. `soft_fail` must be a boolean; any other value is `param_invalid` with `soft_fail is true or false`.
 
 ### `http.request`
 
@@ -456,8 +462,60 @@ Give exactly one of `duration_s` (whole seconds, at least 1) and `until` (`HH:MM
 The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wait instead of holding it is planned.
 :::
 
+### `wait.object`
+
+```yaml
+steps:
+  - id: landing_ready
+    type: wait.object
+    params:
+      location: raw-landing
+      key: "orders/{{ ds }}/_SUCCESS"
+      interval_s: 60
+      timeout_s: 14400
+      soft_fail: true
+  - id: build
+    type: dbt.build
+    after: [landing_ready]
+```
+
+A `wait.object` step checks one object (HEAD) or a prefix (a listing of at most two keys) in a storage connection of the workspace. It is the Egret step for Airflow's `S3KeySensor` / file sensor: `poke_interval` maps to `interval_s`, `timeout` to `timeout_s`, and `soft_fail` to `soft_fail`.
+
+| Parameter | Meaning |
+| --- | --- |
+| `location` | Required. The `name` of a storage connection of the workspace: 1–128 characters, written as it is (no `{{ }}` variable or secret). See [Storage permissions](#storage-permissions-for-waitobject). |
+| `key` | Required. Object key relative to the connection's Key prefix, at most 1024 characters. A key ending in `/` is a prefix and is done when at least one object lies under it. May hold run variables such as `{{ ds }}`; never `secret()`. |
+| `min_size_bytes` | Optional, 1 to 1099511627776 (1 TiB). Objects only: done when the object is at least this large. Refused when `key` ends in `/`. Default: any size, including 0. |
+| `interval_s` | Required, 30 to 86400, at most `timeout_s`. Seconds between two probes. |
+| `timeout_s` | Required, 1 to 172800 (48 hours). The step's own wait budget. |
+| `soft_fail` | Optional boolean, default `false`. When the wait times out, skip this step and the steps after it instead of failing the run. |
+
+- **Done.** The step succeeds when the object exists and is at least `min_size_bytes` (when given), or when a key ending in `/` has any object under it (`head` for one object, `list` with at most two keys for a prefix). `outputs` is `{polls, waited_s}` only; no key, bucket, endpoint, size or listing is kept.
+- **Key rules.** The key goes through the same rules as the Storage browser, relative to the connection's Key prefix: no `.` or `..` segment, no empty segment (a leading `/` or `//`), no backslash and no control character, including after percent-decoding. The rules are checked with each `{{ … }}` replaced by `x` before plan time, after rendering at plan time, and again on each probe. A key in a prefix the platform keeps for its own data (stored query results, Data App sources, workflow files) is refused with `location_not_permitted`.
+- **Time limit.** Three numbers bound a wait: the step's `timeout_s`, what is left of the run's budget, and 60 seconds for one probe; the smallest wins, and the last probe is not started after the deadline. `interval_s` is cut to what is left, so the last sleep does not overshoot. When `timeout_s` passes the step ends `timed_out` (reason none), or with `soft_fail: true` it ends `skipped` with reason `wait_timed_out` and `outputs` `{soft_failed: true, polls, waited_s}`. Cancelling the run stops the wait at once and ends the step `cancelled`.
+- **Errors.** A store failure that may pass (unreachable, 5xx) is tried three times in a row and then ends the step `error` with `storage_unavailable`. These end the step at once with `error`: `location_unknown` (the connection was deleted, renamed, or is not bound to a warehouse of this workspace), `location_not_permitted` (the run-as account may no longer read storage, or the key is in a platform system prefix), and `key_invalid` (the rendered key breaks the key rules). Nothing the store says (bucket, endpoint, key text, error text) leaves the probe or appears in the step error, outputs, log or audit.
+- **Checking and release.** `validate` and `release` report `location_unknown` (`no storage connection of this workspace has this name` at `params.location`), `location_not_permitted` (`you may not read this workspace's storage` at `params.location`, or `this key is in a prefix the platform keeps for its own data` at `params.key`), and `key_invalid` (`key is a plain object key: no .. or empty segment, no backslash` at `params.key`). A missing or malformed parameter is `param_invalid`; a key over 1024 characters is `limit_exceeded` (`key is at most 1024 characters`).
+- **Time zone and DST.** `{{ ds }}` in `key` is the partition day in the pipeline's partition time zone, the same value a `dbt.build` step gets. The key is rendered once when the run is planned and does not change mid-wait, even past midnight; on a 23-hour or 25-hour DST day the day is still the date of the partition.
+- **One probe at a time.** A waiting step never has more than one probe in flight.
+
+#### Storage permissions for `wait.object`
+
+Storage connections are global, and a workspace may probe only a connection bound to one of its own warehouses (`catalog.warehouses.workspace_id` → `storage_conn_id`). A connection of another workspace, or one no warehouse of this workspace uses, is `location_unknown`.
+
+The permission is **platform-scope `storage:read`**, not a workspace role:
+
+- At **validate and release**, the person doing it must hold `storage:read`; otherwise the finding is `location_not_permitted` at `params.location`.
+- At **run time**, the environment's run-as service account (a workspace service account of this workspace) must hold platform `storage:read`, for example through the platform role `data_steward` (or `platform_admin`). Workspace roles such as `ws_admin` and `ws_editor` do **not** include `storage:read`, so giving the service account `ws_admin` is not enough. The check runs again on every probe: a right taken back stops a running wait with `location_not_permitted`.
+- A pipeline's service account is never a platform admin, so the platform's own prefixes in the platform bucket are never probeable by `wait.object`.
+
+The probe is read only: one `head` or one `list` of at most two keys, and never `get` or a write. Each attempt is recorded with the existing `dbt.pipeline.step.wait` audit entry carrying the step, its type and its status.
+
+#### `wait.object` in the pipeline editor
+
+`wait.object` is in the **Wait** group with the label **Wait for a file**, and its step summary is `<location> / <key>`. The form offers **Storage location** as a picker of the workspace's storage connections (free text when the list cannot be read, and a stored name that is no longer listed is kept and flagged), **Object key or prefix (ends with /)**, optional **Minimum size (bytes)** (hidden for a prefix key), **Check every (seconds)**, **Time limit (seconds)** and the **Skip the rest if this times out** checkbox. The same `soft_fail` checkbox is on `wait.sql`, `wait.http` and `wait_asset`.
+
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every param that is a list or an object, such as `commands` and `env` of `script.container`: a variable is filled in only in a text value of the step itself, and inside a list or an object only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
+- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every param that is a list or an object, such as `commands` and `env` of `script.container`: a variable is filled in only in a text value of the step itself, and inside a list or an object only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above. For `wait.object`, `validate` and `release` also report `location_unknown`, `location_not_permitted` and `key_invalid`; see [`wait.object`](#waitobject).
 
 ## Selector preview
 
