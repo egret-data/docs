@@ -19,9 +19,10 @@ The read side is real: list, open, validate, convert and step types. Run now, re
 | `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
+| `pipeline:script` | Write or release a pipeline file that has a `script.container` step. Without it the file is refused with `script_disabled` when it is checked and when it is released | `ws_admin` |
 | `dbt:manage` | Create, change and delete dbt projects, and attach a git credential or a git host connection to one. It also creates, changes and deletes concurrency pools. | `ws_admin` |
 
-`pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
+`pipeline:manage`, `pipeline:backfill` and `pipeline:script` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
 
 Pausing a pipeline switches its schedule triggers off in one environment (see [Schedules](#schedules)). **Run now** and backfills still work while it is paused. Every permission change and every run, pause, backfill decision is written to the audit log.
 
@@ -380,16 +381,16 @@ A `notify` step tells someone by email how the run ended: `params: {channel: ema
 
 The editor already draws them; see [Steps of other kinds](#steps-of-other-kinds).
 
-Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. `http.request`, `wait.time` and `sql.query` run; the others are declared so that files and clients can rely on the names, and a file that uses one is refused with `kind_not_supported` when it is checked and when a run starts.
+Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. All of them run. On a server without a container runner `script.container` is shown as not enabled, and a file that uses it is refused with `script_disabled`.
 
 | Type | Kind | What it does | Runs |
 | --- | --- | --- | --- |
 | `http.request` | `http` | Sends one request to a public host. | Yes |
 | `wait.time` | `wait` | Waits for a fixed time, or until a time of day. | Yes |
 | `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. | Yes |
-| `wait.sql` | `wait` | Waits until a query returns a row. | Not yet |
-| `wait.http` | `wait` | Waits until a call answers as expected. | Not yet |
-| `script.container` | `script` | Runs an allowed image, with no network unless granted. Needs the `pipeline:script` permission. | Not yet |
+| `wait.sql` | `wait` | Waits until a query returns a row with a true first cell. Needs `query:run`. | Yes |
+| `wait.http` | `wait` | Waits until a URL answers as expected. | Yes |
+| `script.container` | `script` | Runs a container of an allowed image with no network. Needs the `pipeline:script` permission. See [The `script.container` step](#the-scriptcontainer-step). | Yes |
 
 - **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time`. `GET .../pipelines/step-types` returns them in `params_schema`.
 - **They need the engine runtime.** These steps run only in an environment with `engine_runtime` turned on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). Starting a run that has one in an environment where it is off is `409 engine_runtime_required`.
@@ -447,7 +448,7 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 :::
 
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `kind_not_supported` (the type does not run yet), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`; `connection_unknown` and `connection_not_permitted` for `sql.query`; `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet. `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every param that is a list or an object, such as `commands` and `env` of `script.container`: a variable is filled in only in a text value of the step itself, and inside a list or an object only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query. `engine_runtime_required` is the 409 above.
+- **Finding codes.** `kind_not_supported` (a step type that does not run), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` (`http.request` and `wait.http`), and `connection_unknown` and `connection_not_permitted` (`sql.query` and `wait.sql`); `script_disabled` and `image_not_allowed` are returned for `script.container`; `engine_runtime_required` is the 409 above. `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every param that is a list or an object, such as `commands` and `env` of `script.container`: a variable is filled in only in a text value of the step itself, and inside a list or an object only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query.
 
 ### `sql.query`
 
@@ -477,6 +478,80 @@ Runs one SQL statement on a connection of the workspace.
 - **Cancel does not stop the statement.** Cancelling the run, or a timeout, ends the step in egret; a statement the engine already started may keep running there.
 - **Engine errors.** A failed statement shows the engine's first line (at most 300 characters). Where the engine echoes the statement, or a line of it, that copy is replaced with `<sql>` before the reason is stored. A table or column name the engine names on its own stays, so a reason can still tell you what to fix.
 - **Nothing is kept from the result.** The step's `outputs` holds a short hash of the statement and the elapsed time, no rows and no SQL. The audit event `dbt.pipeline.step.sql` holds the step id, type and status only, and the run log shows `sql.query <connection>`, not the text.
+
+### `wait.sql` and `wait.http`
+
+Sensors. They ask the same question every `interval_s` seconds until the answer is yes, and end as `timed_out` when `timeout_s` runs out first. Cancelling the run stops them at once.
+
+```yaml
+steps:
+  - id: landed
+    type: wait.sql
+    params:
+      connection: warehouse
+      catalog: hive
+      sql: SELECT count(*) > 0 FROM raw.orders WHERE day = current_date
+      interval_s: 60
+      timeout_s: 7200
+  - id: partner_ready
+    type: wait.http
+    after: [landed]
+    params:
+      url: https://api.example.com/status
+      headers:
+        Authorization: "Bearer {{ secret('partner_token') }}"
+      expect: [200]
+      json_path: data.state
+      json_equals: ready
+      interval_s: 120
+      timeout_s: 86400
+```
+
+| Param | Applies to | Meaning |
+| --- | --- | --- |
+| `connection`, `catalog`, `sql` | `wait.sql` | As in [`sql.query`](#sqlquery): one statement, sent as written, no `{{ }}`. |
+| `url`, `headers` | `wait.http` | As in [`http.request`](#httprequest). The call is always a `GET`. |
+| `expect` | `wait.http` | Statuses that count as yes. Default: any `2xx`. |
+| `json_path` | `wait.http` | Names and `[n]` indexes joined by dots (`data.items[0].state`, an optional `$.` in front), at most 200 characters, read from a JSON body of at most 256 KiB. |
+| `json_equals` | `wait.http` | A text, number, boolean or null the value at `json_path` must equal. Without it the value must exist and be true as defined below. |
+| `interval_s` | both | Required, 30 to 86400, and not longer than `timeout_s` (otherwise `param_invalid`). |
+| `timeout_s` | both | Required, up to 172800 (48 hours). The step's own limit, inside the run's. |
+
+- **What counts as yes.** `wait.sql`: the first cell of the first row is true, which means it is not null, `false`, `0`, an empty text, `"0"` or `"false"`. No row is no. `wait.http`: the status is in `expect` and, if `json_path` is given, the body matches.
+- **Failed probes.** A probe that cannot be answered (the engine or the host is down, a bad body) is tried again at the next interval. Three in a row fail the step with the last reason. A refused host or a missing connection fails it at once.
+- **Same rules as the steps they reuse.** `wait.sql` runs as the run-as principal, needs `query:run` of whoever validates or releases the file, and has the findings `connection_unknown` and `connection_not_permitted`. `wait.http` goes through the egress guard (`host_not_allowed`), and `secret('NAME')` in a header needs `workflow:use_secrets` (`secret_not_permitted`).
+- **Nothing is kept.** `outputs` is `{polls, waited_s}`; no rows, body or SQL. Each attempt is audited as `dbt.pipeline.step.wait` with the step, its type and its status.
+
+:::note v1 limit
+A sensor holds a worker for its whole wait (up to 48 hours), like `wait.time`. Rescheduling a sensor instead of holding it is planned.
+:::
+
+## The `script.container` step
+
+A `script.container` step runs shell commands in a container and succeeds when the commands exit with 0.
+
+```yaml
+steps:
+  - id: load
+    type: script.container
+    timeout_s: 900
+    params:
+      image: python:3.12-slim
+      commands:
+        - python load.py
+      env:
+        API_TOKEN: "{{ secret('load_token') }}"
+```
+
+- **`image`** (required, no template), **`commands`** (1 to 50 lines, 64 KiB in all) and **`env`** (up to 32 names, 8 KiB a value). `timeout_s` is 600 by default and 3600 at most.
+- **Variables.** A line of `commands` and a value of `env` may use the run's variables (`{{ ds }}`, `{{ params.day }}`, see above). Nothing deeper is rendered, and neither is `image` or any other key: a variable there is `template_not_rendered_here` (or, for `image`, `param_invalid`). A value pasted into a command must be one shell word: only ASCII letters, digits and `_ . : + @ / = , % -`, not empty, and **not starting with `-`** (so a value can never be read as an option, such as `--config=/x`); any other value (a space, a quote, `;`, `$`, `*`, `?`, `~`, `&`, `(`, a newline, a letter outside ASCII such as `é`) refuses the run with `param_invalid` before the container starts. A value may hold `..` or `/`: it is not checked as a path, so a command that uses it as a file name must check it itself. Values in `env` are not shell text, so they may hold any character except `{` and `}`. `secret('name')` is opened in `env` only: in a line of `commands` it is refused with `param_invalid` when the pipeline is checked (put the secret in `env` and read it from the environment in the command).
+- **Who may write it.** The author needs `pipeline:script` (`ws_admin` only). A file without it is `script_disabled`, both in the editor check and in a release.
+- **Where it runs.** The workspace feature `workflow_containers` must be on and the image must match the allowlist `workflow.plugin_configurations` (`allowed-images`; empty allows no image). Otherwise the file is `script_disabled` or `image_not_allowed`. The check is made again when the step starts.
+- **No network.** The container starts with `--network none` and is always deleted when it ends. Only the Docker runner can enforce this. On Kubernetes the step is refused rather than run with network.
+- **No credentials by default.** The container gets neither the environment's warehouse credential nor the run-as principal's token. The only secrets it sees are `secret('name')` calls the author wrote in `env`, which need `workflow:use_secrets` (otherwise `secret_not_permitted`). Secret values are masked in the log tail kept with the step.
+- **Result.** The step's outputs are `exit_code`, `lines` and `log_tail` (the last lines, at most 4 KiB). A non-zero exit fails the step with the exit code and the last line.
+- **Cancel and timeout.** Cancelling the run, or the step's timeout, stops and removes the container.
+- **Limit.** If the server dies while a container runs, nothing removes it: the workflow sweeper only looks at containers of workflow runs. Remove it by hand (`docker ps` shows the run id in its name).
 
 ## Selector preview
 

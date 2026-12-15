@@ -16,12 +16,12 @@ You need **role:read** to open the page; creating, editing and deleting need the
 |---|---|---|
 | `platform_admin` | Platform | Administration of the whole platform. |
 | `data_steward` | Platform | Governance work: create and edit policies (`policy:*`), manage classification tags, certify datasets and dashboards, and read engines, catalogs, storage, users, groups and roles. |
-| `ws_admin` | Workspace | The widest workspace role (25 permissions), including managing members. |
+| `ws_admin` | Workspace | The widest workspace role (52 permissions), including managing members. |
 | `ws_editor` | Workspace | Builds and edits content (17 permissions). |
 | `ws_viewer` | Workspace | Reads content (7 read permissions). |
 | `data_api_invoker` | Workspace | One permission: call published Data API endpoints. |
 
-Built-in roles are labelled **built-in**. The permission counts on the demo instance are `data_steward` 16, `ws_admin` 25, `ws_editor` 17 and `ws_viewer` 7.
+Built-in roles are labelled **built-in**. The permission counts on the demo instance are `data_steward` 16, `ws_admin` 52, `ws_editor` 17 and `ws_viewer` 7.
 
 ## The role list
 
