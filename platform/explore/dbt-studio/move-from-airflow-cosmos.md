@@ -14,11 +14,13 @@ There is no automatic Cosmos converter (gap G0). You write the pipeline file by 
 
 Every row has one status: **Available** means the feature exists on platform `main` or in the pages linked under **Where**; **Not yet** names the gap and what to do until it lands.
 
+The G0 to G16 labels are gap codes for differences from Airflow + Cosmos that Egret tracks; the [Not yet supported](#not-yet-supported) table lists them all.
+
 | Airflow + Cosmos | In Egret | Status | Where / gap and temporary option |
 |---|---|---|---|
 | `DbtDag`, dbt-only `DbtTaskGroup` | One pipeline file, `pipelines/<name>.yml`, with `dbt.*` steps | Available | [Pipelines](./pipelines#edit-a-pipeline) |
 | `DbtTaskGroup` inside a larger DAG with non-dbt operators | Only `http.request` and `wait.time` non-dbt steps run in a pipeline | Not yet | G1. `sql.query`, `wait.sql`, `wait.http` and `script.container` are declared but refused with `kind_not_supported`; see [Step kinds that are not dbt](./pipelines#step-kinds-that-are-not-dbt). Temporary: call the Egret pipeline from Airflow through Run now while the non-dbt tasks stay in Airflow, or split the dbt part into its own pipeline. |
-| Parallel tasks and dynamic task mapping (`.expand()`, `>>` fan-out) | `after` orders steps, but steps run one at a time | Not yet | G10. `after` works for dependencies; parallel layers and mapping do not run in parallel yet. Temporary: split independent work into separate pipelines, or use dbt `--threads` inside `dbt build`. |
+| Parallel tasks and dynamic task mapping (`.expand()`, `>>` fan-out) | `after` orders steps, but steps run one at a time | Not yet | G10. `after` works for dependencies; parallel layers and mapping do not run in parallel yet. Temporary: split independent work into separate pipelines, or set `--threads` (1 to 16) in a job command; see [Environments and jobs](./environments-and-jobs#jobs). |
 | `ProjectConfig` (repo path, branch, subdirectory) | A dbt project binds a Git repository, default branch, optional subdirectory, engine and development catalog | Available | [Create a project](./index.md#create-a-project) |
 | `ProfileConfig` connection/profile on Trino | Project engine plus environment target catalog and schema; credentials live in Egret engine/catalog/database secrets; jobs run as the environment's service account | Available | [Create a project](./index.md#create-a-project), [Environments and jobs](./environments-and-jobs#give-the-run-as-account-access-to-data), [Secrets](../../control-plane/secrets) |
 | `ProfileConfig` on StarRocks or another adapter, and dbt version choice | Projects support Trino and dbt 1.10 only | Not yet | G7 ([#1127](https://github.com/egret-data/platform/issues/1127)). Binding a project to StarRocks is refused today; see [StarRocks as the dbt engine](./starrocks-engine). Temporary: keep projects on other adapters in Airflow. |
@@ -114,6 +116,7 @@ steps:
       message: "The daily_sales pipeline failed. Open the run page in Egret."
 ```
 
+- The email `notify` recipient must be a member of the workspace; an address that belongs to nobody in the workspace is reported as `recipient_not_member` on `params.to` by validate and the release, and the pipeline cannot run. See [Notifications](./pipelines#notifications).
 - The pipeline `name` must match the file name. A partitioned pipeline receives a day at Run now or from its schedule; every dbt step except `source freshness` gets `var('egret_partition')` as the partition key.
 - `inputs` are the Airflow runtime parameters: declare their type and optional default, then set them in **Run now**. Read them in models with `var('region')`. Do not put secrets in inputs; values are visible to admins in the run detail and may appear in dbt logs.
 - `full_refresh` is not written in the file. Choose **Full refresh** when starting a run or backfill; in production you must type the pipeline name to confirm.
@@ -165,7 +168,7 @@ These parts of Airflow + Cosmos are not on platform `main` yet. The mapping tabl
 | G7 | StarRocks and other adapters, dbt version choice | Stay on Trino with dbt 1.10 |
 | G8 | `dbt run-operation` | Run grants and maintenance by hand outside scheduled runs |
 | G9 | Calendars, timetables, hourly or monthly partitions | Daily partitions and cron only |
-| G10 | Parallel steps and dynamic task mapping | Split pipelines or use dbt threads |
+| G10 | Parallel steps and dynamic task mapping | Split into separate pipelines, or set `--threads` in a job command |
 | G11 | Models × runs grid and single-model clear | Use **View results** and **Rerun from failed model** |
 | G12 | Slack and webhook `notify` steps | Use a `pipeline_failed` dbt alert with a Slack or webhook destination |
 | G13 | OpenLineage events and artifact export to an external bucket | Download artifacts from the run page |
@@ -183,3 +186,5 @@ These parts of Airflow + Cosmos are not on platform `main` yet. The mapping tabl
 - [Releases and deployments](./releases-and-deployments)
 - [Concurrency pools](../../workspace-settings/concurrency-pools)
 - [Secrets](../../control-plane/secrets)
+
+Written from the platform code and tests, not checked against a running stack.
