@@ -36,7 +36,7 @@ Permissions**, with the number of roles each is granted to.
 |---|---|---|---|
 | `platform_admin` | platform | Full platform control | Everything, through the bypass above |
 | `data_steward` | platform | Manage catalog, policy, databases | 16 |
-| `ws_admin` | workspace | Manage workspace members and resources | 26 |
+| `ws_admin` | workspace | Manage workspace members and resources | 53 |
 | `ws_editor` | workspace | Create and edit workspace content | 17 |
 | `ws_viewer` | workspace | View workspace content | 7 |
 | `data_api_invoker` | workspace | Call one published Data API endpoint. Granted object-scoped to a service account, never assigned as a workspace membership | 1 |
