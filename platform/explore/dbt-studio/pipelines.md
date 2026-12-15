@@ -7,7 +7,7 @@ sidebar_position: 16
 A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
-The read side is real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are not turned on in this version (the pools routes answer `501 not_implemented`; see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
+The read side is real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email, Slack or webhook run on platform main (`ee7cab2f`). The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are not turned on in this version (the pools routes answer `501 not_implemented`; see [Concurrency pools](../../workspace-settings/concurrency-pools)). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
 :::
 
 ## Permissions
@@ -76,7 +76,7 @@ There are two ways in. On a pipeline's page, **Edit** opens the editor. On the p
 
 ![The pipeline editor, Design tab](/img/platform/dbt-studio/editor-design-light.png)
 
-- **Design** lists the steps in order. Steps that do not wait for each other sit in one row, and the rows follow the order the pipeline runs (a step with nothing ticked in **Runs after** is in the first row). For now steps still run one at a time, also those in one row. Pick a step to change it on the right: its name, its command, and the fields that command needs. A dbt step has **Select** and **Exclude**, and says how many models the selector matches ("Matches 4 models"). A wait step has the **Asset** and how many minutes to wait (from 1 to 2880, which is 48 hours). An empty **Asset** is a problem: "Choose the asset to wait for." A notify step has the **Channel**. **Runs after** ticks the steps this one waits for. **Add step** adds one (up to 30; at 30 the page says so), **Remove step** deletes it. If you change a step to a command that cannot keep what you filled in, the page asks first. Switching between dbt commands keeps **Select** and **Exclude**.
+- **Design** lists the steps in order. Steps that do not wait for each other sit in one row, and the rows follow the order the pipeline runs (a step with nothing ticked in **Runs after** is in the first row). For now steps still run one at a time, also those in one row. Pick a step to change it on the right: its name, its command, and the fields that command needs. A dbt step has **Select** and **Exclude**, and says how many models the selector matches ("Matches 4 models"). A wait step has the **Asset** and how many minutes to wait (from 1 to 2880, which is 48 hours). An empty **Asset** is a problem: "Choose the asset to wait for." A notify step has **Channel** (Email, Slack, Webhook). Email shows **To**; Slack shows **Slack channel** (placeholder `#data-alerts`); Webhook shows **URL** (placeholder `https://hooks.example.com/…`) and **Signing secret** (None or a workspace secret name, or a text box for the name when the secret list cannot be read). Every notify step has **When** (On failure, On success, Always; default On failure) and **Message** (up to 2000 characters, with a counter). Changing **Channel** drops the old channel's `to`, `url` and `secret` and keeps `message` and `when`. A problem or warning on a param is shown under its field. **Runs after** ticks the steps this one waits for. **Add step** adds one (up to 30; at 30 the page says so), **Remove step** deletes it. If you change a step to a command that cannot keep what you filled in, the page asks first. Switching between dbt commands keeps **Select** and **Exclude**.
 - **Triggers and partition** shows the schedule, the asset trigger, the partition, the dbt variable that carries the partition day (`var('egret_partition')` unless the pipeline sets `partition_var`) and the pool. This card is read-only: change them in **Code**.
 - **Variables you can use in text fields** opens under the step form of every step kind (dbt `select` and `exclude`, `asset` of a wait, `message` of a notification, and the text fields of the other kinds). It lists `{{ ds }}`, `{{ partition }}`, `{{ logical_date }}`, `{{ data_interval_start }}`, `{{ data_interval_end }}`, `{{ params.<name> }}` and `{{ outputs.<step>.<key> }}` (see [Variables in step parameters](./pipeline-run-now#variables-in-step-parameters)). A template the server refuses (`param_invalid`) is shown in red under its own field, and in the problems list.
 - **Code** shows the YAML. Edit it and go back to Design: the form reads your change. If the YAML has a syntax error you stay in Code and the page says so. If the server cannot read it for another reason, the page says that instead and you also stay in Code. Going from Design to Code works the same way: if the form cannot be turned into code, you stay in Design and are told.
@@ -249,7 +249,7 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 
 How to start a run by hand, the screen, the errors and the rerun are in [Run now and rerun](./pipeline-run-now). What follows is only what the API adds.
 
-`POST /projects/{id}/environments/{env}/pipelines/{name}/runs` needs `pipeline:manage` and `dbt:job:run` and answers `202` with the run (`kind: pipeline`, `status: queued`). On a server with no job executor it answers `503 dbt_not_configured`, after the checks. A `notify` step on a channel other than `email` is refused with `400 kind_not_supported`; `wait_asset` and email `notify` steps run.
+`POST /projects/{id}/environments/{env}/pipelines/{name}/runs` needs `pipeline:manage` and `dbt:job:run` and answers `202` with the run (`kind: pipeline`, `status: queued`). On a server with no job executor it answers `503 dbt_not_configured`, after the checks. Only an unknown `channel` on a `notify` step is refused with `400 kind_not_supported`; `wait_asset` and `notify` steps on email, Slack or webhook run.
 
 - **How it runs.** The steps run one at a time in dependency order, each as the dbt command of its type (`dbt.build` with `select: tag:daily` runs `dbt build --select tag:daily`). `full_refresh` adds `--full-refresh` to build, run, seed and snapshot steps.
 - **Overlap.** A run with a partition is stopped only by another queued or running run of the *same* partition (`partition_running`); different partitions can run together and `on_overlap` does not apply to them. `on_overlap: skip` applies to runs without a partition.
@@ -377,14 +377,140 @@ A step can publish assets with `publish_assets`. An asset name is one or more pa
 
 ## Notifications
 
-A `notify` step tells someone by email how the run ended: `params: {channel: email, to, message, when}`. Email is the only channel that sends. A step with another `channel` is refused when a run starts (`400 kind_not_supported`).
+A `notify` step tells a person or a service how the run ended. Its `params` object chooses one channel: `email`, `slack` or `webhook`.
+
+| Key | Email | Slack | Webhook | Rule |
+|---|---|---|---|---|
+| `channel` | `"email"` | `"slack"` | `"webhook"` | required, exactly one of the three |
+| `to` | required | required | refused | email: address or member user id (unchanged); Slack: `#name` or channel id |
+| `url` | refused | refused | required | `https://…`, at most 2048 characters, no user name or password, no `{{` |
+| `secret` | refused | refused | optional | name of a workspace secret that signs the body; 1 to 128 characters, no whitespace or `{ } ' "` |
+| `message` | optional | optional | optional | at most 2000 characters; templates as today; no `secret()` |
+| `when` | optional | optional | optional | `failure` (default) or `success` or `always` |
+
+A key from another channel is refused: `url` or `secret` on email or Slack, and `to` on a webhook, are `param_invalid`. Switching the channel in the editor removes the old channel's `to`, `url` and `secret`; `message` and `when` are kept.
+
+```yaml
+steps:
+  - id: build
+    type: dbt.build
+  - id: tell_slack
+    type: notify
+    after: [build]
+    params:
+      channel: slack
+      to: "#data-alerts"
+      message: "daily_sales for {{ ds }}"
+      when: failure
+  - id: tell_pager
+    type: notify
+    after: [build]
+    params:
+      channel: webhook
+      url: https://hooks.example.com/egret/daily
+      secret: PAGER_SIGNING_KEY
+      when: always
+```
+
+The same step as JSON in `DbtPipelineStepDto.params`:
+
+```json
+{ "channel": "webhook", "url": "https://hooks.example.com/egret/daily",
+  "secret": "PAGER_SIGNING_KEY", "when": "always" }
+```
+
+The editor with a Slack step and with a webhook step selected, in light and dark themes (screenshots captured from the Playwright mock API, not a live backend):
+
+![The notify form for a Slack step, light](/img/platform/dbt-studio/pipeline-notify-slack-light.png)
+![The notify form for a Slack step, dark](/img/platform/dbt-studio/pipeline-notify-slack-dark.png)
+![The notify form for a webhook step, light](/img/platform/dbt-studio/pipeline-notify-webhook-light.png)
+![The notify form for a webhook step, dark](/img/platform/dbt-studio/pipeline-notify-webhook-dark.png)
+
+*Screenshots captured from the Playwright mock API (not a live backend).*
+
+:::warning
+The webhook URL is stored in the pipeline file in git. Do not put a URL that is itself a credential there, such as a Slack incoming webhook URL or a Teams or Discord webhook URL, or a URL with a token in its path or query: anyone who can read the repository can read it. Use `channel: slack` for Slack through the workspace app, and sign a webhook with a `secret` name instead.
+:::
+
+### Email
 
 - **`to`** is the email address of a member of this workspace (any letter case), or that member's user id. An address that belongs to nobody with a role in this workspace is refused when the file is checked: the validate endpoint and the release both report `recipient_not_member` at `params.to`, and a pipeline with that finding cannot run (`pipeline_invalid`). A user of another workspace is never reachable. A domain allowlist for outside addresses is not available yet. The mail goes out through the workspace's SMTP settings, the same ones alerts use.
-- **Limits.** At most 5 `notify` steps and 10 distinct recipients per pipeline, and a `message` of at most 2000 characters; over any of them is `limit_exceeded`. A person named by several steps (in any letter case) gets one mail per run, and their other steps show as `success`.
-- **When it sends.** A notify step does not wait for its place in the file: it is settled once, when the run ends. `when: failure` (the default) sends if the run ended in `error` or `timed_out`, `when: always` also on `success`. A cancelled run tells nobody. Because a run stops at its first failed step, this is what lets a notify step report a failure.
-- **What it shows.** The step is `success` when the mail was sent and `error` when it could not be (no SMTP settings, a recipient who left the workspace after the release, a refused address). A step that did not apply shows as `cancelled`. A failed notification never changes the run's own status.
-- **Audit.** Each send is recorded as `dbt.run.notify` and each failure as `dbt.run.notify_failed`, with the pipeline and a fixed reason, `invalid_recipient` (the person is no longer a member), `smtp_unavailable` (no SMTP settings) or `send_failed`. The address and the mail server's own message are never written to the audit log or the server log.
-- **Not covered.** The pipeline-level `notify.on_failure` list is stored but does not send yet.
+- One mail per address per run (any letter case): a person named by several steps gets one mail, and their other steps show as `success`.
+
+### Slack
+
+- A Slack step posts through the **workspace Slack app** configured in **Workspace settings → Workspace → Notifications** (see [Notifications](../../workspace-settings/notifications)), to the fixed Slack endpoint. The file names only a channel; a legacy per-recipient Slack token on an alert schedule is never used by a pipeline.
+- **`to`** is a channel name such as `#data-alerts` (the `#` is optional; lowercase letters, digits, `.`, `_` and `-`, up to 80 characters) or a channel id such as `C0123456789`. The bot must be in the channel.
+- The Slack text is the email body: `dbt pipeline: <name>`, `status: <status>`, `run: <run id>`, then the message line when there is one and `error: …` when the run failed. One message goes out per channel per run (case-insensitive); a later step naming the same channel is `success` without sending again.
+- If the workspace has no Slack app yet, validate returns a **warning** `slack_not_configured` on `steps[i].params.to`: `this workspace has no Slack app yet; the step will fail until an administrator sets one up`. It is a warning, not an error: an administrator may set the app up later; until then the run ends the step with `slack_unavailable`. The warning is on validate only, not at release.
+
+### Webhook
+
+- **`url`** must be `https://`, at most 2048 characters, with no user name or password, and no `{{`. The request uses the egress guard: public addresses or the operator's allowlist (`automation.webhook_allow_hosts`), pinned addresses, no proxy, **no redirects**, and a 10 s timeout. A host the guard refuses is the validation error `host_not_allowed` on `params.url` (`the host is not allowed: …`) and the run code `host_not_allowed` (the guard runs again at send time).
+- **`secret`** is optional and holds the **name** of a workspace secret, never its value. When set, the request carries `X-Egret-Signature`: the hex HMAC-SHA256 of the exact body bytes, using the secret's value. The author needs `workflow:use_secrets` at validate and release, and the permission is checked again when the step sends. Without it, validation and the release report `secret_not_permitted` on `params.secret` (`calling secret() needs workflow:use_secrets`), and the run ends the step with `secret_not_permitted` before reading the secret. A name that is not in the workspace fails the run with `secret_not_found`.
+- **The body** is a fixed JSON object with exactly these seven fields (the names are a contract for receivers):
+
+```json
+{
+  "event": "dbt.pipeline.finished",
+  "pipeline": "daily_sales",
+  "step": "tell_pager",
+  "run_id": "6f3c…",
+  "status": "success",
+  "message": "daily_sales for 2026-12-15",
+  "error": null
+}
+```
+
+`status` is `success`, `error` or `timed_out`. `message` is the rendered message or `null`; `error` is the run's one-line error (already scrubbed, as in email) or `null`. The header is `Content-Type: application/json`.
+
+To verify `X-Egret-Signature` on the receiver side, compute the HMAC over the raw request body, not over parsed JSON:
+
+```python
+import hashlib, hmac
+
+expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+if not hmac.compare_digest(expected, request.headers.get("X-Egret-Signature", "")):
+    return "bad signature", 401
+```
+
+- One message goes out per exact URL per run; a later step naming the same URL is `success` without sending again. A receiver answering anything but 2xx (3xx included, because redirects are not followed) fails the step with `webhook_status`; anything else, including the 20 s `NOTIFY_TIMEOUT`, is `send_failed`.
+
+### When it sends
+
+A notify step does not wait for its place in the file: it is settled once, when the run ends. `when: failure` (the default) sends if the run ended in `error` or `timed_out`, `when: success` sends only when the run ended in `success`, and `when: always` sends on all three. A cancelled run tells nobody. Because a run stops at its first failed step, this is what lets a notify step report a failure. A notification never changes the run's own status.
+
+### Limits and what it shows
+
+- At most 5 `notify` steps and 10 distinct email recipients per pipeline, and a `message` of at most 2000 characters; over any of them is `limit_exceeded`. A `to`, `url` or `secret` containing `{{` is `param_invalid` (`write where the message goes as it is: no variable or secret here`); a `message` with a `secret()` call is `param_invalid` (`a notify message cannot hold a secret`).
+- The step is `success` when the message was sent and `error` when it could not be; a step that did not apply shows as `cancelled`. A failed notification never changes the run's own status.
+
+| Code (`job_run_steps.error`) | When |
+|---|---|
+| `invalid_recipient` | email: the person is no longer a member |
+| `smtp_unavailable` | email: no SMTP settings |
+| `slack_unavailable` | no workspace Slack app, or its token cannot be read |
+| `slack_rejected` | Slack answered non-2xx or `{"ok": false}` |
+| `host_not_allowed` | the egress guard refused the webhook host at send time |
+| `webhook_status` | the receiver answered anything but 2xx (3xx included) |
+| `secret_not_permitted` | the sender lacks `workflow:use_secrets`, or no access checker is wired |
+| `secret_not_found` | the named secret is not in the workspace |
+| `send_failed` | anything else, including the 20 s `NOTIFY_TIMEOUT` |
+
+### Audit and what is never logged
+
+Each send is recorded as `dbt.run.notify` and each failure as `dbt.run.notify_failed`, with the pipeline, the channel as `kind`, and the status or fixed error code. The server log records `tracing::warn!(run, kind, error = <code>)`.
+
+Never written to the audit log, the server log, a step error or a stored parameter:
+
+- the webhook URL (its path or query may be a credential) and the Slack channel;
+- the secret's value: `job_run_steps.params` holds the secret **name** only, and a `Debug` print of the destination redacts the signing key;
+- the Slack token: only the workspace Slack configuration resolves it, and only the Slack transport uses it;
+- the Slack API's error text, the receiver's response body and reqwest's error text: they are mapped to the fixed codes above and never stored.
+
+### Not covered
+
+- The pipeline-level `notify.on_failure` list is stored but does not send yet.
 
 ## Step kinds that are not dbt
 
@@ -457,7 +583,7 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 :::
 
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every param that is a list or an object, such as `commands` and `env` of `script.container`: a variable is filled in only in a text value of the step itself, and inside a list or an object only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
+- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request`, `wait.time` and a `notify` webhook. `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every param that is a list or an object, such as `commands` and `env` of `script.container`: a variable is filled in only in a text value of the step itself, and inside a list or an object only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
 
 ## Selector preview
 

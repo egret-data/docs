@@ -4,7 +4,7 @@ sidebar_position: 7
 
 # Notifications
 
-**Workspace settings → Workspace → Notifications** sets how the workspace sends alerts and reports: the SMTP relay and from-address for email, and one Slack bot for Slack messages. Every workspace has its own settings, so two teams never share an identity or a sending reputation.
+**Workspace settings → Workspace → Notifications** sets how the workspace sends alerts and reports, and pipeline Slack notifications: the SMTP relay and from-address for email, and one Slack bot for Slack messages. Every workspace has its own settings, so two teams never share an identity or a sending reputation.
 
 ![The Notifications page with SMTP settings for the demo mail catcher and the Slack section](/img/platform/admin/ws-notifications.png)
 
@@ -39,7 +39,7 @@ When settings exist a **Remove** button deletes them (*Settings removed.*), afte
 
 ## Slack
 
-*One bot app for the workspace. A schedule's Slack destination names a channel; the credential lives here.*
+*One bot app for the workspace. A schedule's Slack destination names a channel; the credential lives here.* Pipeline `notify` steps with `channel: slack` post through this same workspace Slack app; a pipeline never uses a per-recipient Slack token from an alert schedule.
 
 | Field | Meaning |
 |---|---|
