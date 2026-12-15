@@ -329,7 +329,44 @@ Not supported through the engine yet, so these still use the job runner whatever
 
 - **`on_overlap: queue`**: a scheduled run through the engine starts at once, so it does not queue behind a running one. `skip` works as before.
 - Steps that run in parallel (`after`): the steps run in the order written.
-- Retries of a step.
+
+## Retry a step
+
+A failed step can wait and try again. Set `retry` on the pipeline as the default for every step, or on a step to replace that default:
+
+```yaml
+retry:                 # pipeline default, optional
+  attempts: 2
+  delay_s: 60
+steps:
+  - id: build
+    type: dbt.build
+    retry:             # replaces the pipeline default for this step
+      attempts: 3
+      delay_s: 30
+      backoff: exponential
+      max_delay_s: 600
+  - id: notify_team
+    type: notify
+    retry: { attempts: 0 }   # this step never retries
+```
+
+| Key | Type | Default | Bounds | Meaning |
+| --- | --- | --- | --- | --- |
+| `attempts` | integer | (required) | 0..=5 | Retries **after** the first try. 0 means no retry. |
+| `delay_s` | integer | 60 | 1..=3600 | Wait before the first retry. |
+| `backoff` | `constant` \| `exponential` | `constant` | – | `exponential` doubles the wait each time. |
+| `max_delay_s` | integer | none | `delay_s`..=86400 | Cap on the wait. Only with `exponential`, where it is required. |
+
+Unknown keys inside `retry` are refused. A step's own `retry` replaces the pipeline default whole, so `attempts: 0` turns retry off for that step. Retry works for every step type, and a dbt step reruns its whole command when it retries (so a failed model is built again; `dbt retry` that reruns only failed and skipped nodes is not here yet). A step with `on_failure: continue` retries first, and later steps continue after its last attempt fails.
+
+**Retries need the Workflows engine.** The environment's **Run scheduled pipelines on the Workflows engine** switch must be on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). With the switch off, the old job runner ignores `retry` and a failed step still fails the run.
+
+In the pipeline editor, the step form has a **Retry** group for every step type: **Retries** (0–5; empty means use the pipeline default), **Wait (seconds)**, **Grow wait** (sets `backoff: exponential`), and **Longest wait (seconds)** when **Grow wait** is ticked. The pipeline-level default is set in YAML only, like `on_overlap`.
+
+![The Retry group in the pipeline step form, light](/img/platform/dbt-studio/pipeline-step-retry-light.png)
+
+On a run's page, a step that was tried more than once shows **Attempt N** next to its status; see [Steps of other kinds](#steps-of-other-kinds).
 
 ## Assets
 
