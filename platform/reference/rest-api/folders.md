@@ -8,6 +8,8 @@ description: REST endpoints in the folders group.
 
 Generic per-kind folders (charts / dashboards / datasets).
 
+Folder names are trimmed and must be unique within a workspace and kind, ignoring case. The same rule applies to every kind that uses these folders. When you upgrade to a release with this rule, existing folders whose names differ only by case are renamed: the oldest keeps its name and the others get ` (2)`, ` (3)` and so on, skipping names already taken. Names that differ only by leading or trailing spaces are not merged.
+
 This page lists 4 endpoints (OpenAPI tag `folders`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
