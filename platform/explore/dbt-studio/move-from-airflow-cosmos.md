@@ -125,6 +125,49 @@ steps:
 - `triggers` accepts up to five schedule and asset triggers. A schedule runs today's partition in the pipeline's time zone. **Pause schedule** stops triggers in one environment; **Run now** and backfills ignore the pause.
 - Steps that depend on each other still run one at a time. Write dependencies in `after` so the order is right.
 
+#### Assets from systems outside Egret (G2, coming in R1.5)
+
+An Airflow Dataset that an ingest job or another team's system produces becomes an **external asset**. You declare it once per project, the outside system publishes a partition of it through the API, and pipelines wait for it or start from it like any other asset. The name must start with `ext.` and use lower-case letters, digits, `_` and `.` (for example `ext.sales_raw`). Declare the asset before anything publishes it: a publish to a name that is not declared answers `404 asset_unknown`.
+
+Declare it (needs `dbt:manage`):
+
+```bash
+curl -X POST "$EGRET/api/ws/$WS/dbt/projects/$PROJECT/external-assets" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name": "ext.sales_raw", "description": "Daily sales extract from the ingest job"}'
+```
+
+Publish a partition from the outside system (needs `dbt:asset:publish`, held by `ws_admin` and `ws_editor`; give it to a service account with a role grant). Publishing the same partition again is safe: it answers `202` again and starts nothing new.
+
+```bash
+curl -X POST "$EGRET/api/ws/$WS/dbt/projects/$PROJECT/environments/$ENV/assets/ext.sales_raw/publish" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"partition_key": "2026-12-16"}'
+# 202 {"asset": "ext.sales_raw", "partition_key": "2026-12-16", "published_at": "…", "started_runs": []}
+```
+
+Use it in `pipelines/<name>.yml` as a single asset, or combine several assets with `all` (Airflow `schedule=[a, b]`) and `any` (Airflow `DatasetAny`):
+
+```yaml
+steps:
+  - id: wait_inputs
+    type: wait_asset
+    params:
+      timeout_s: 7200
+      condition:
+        all:
+          - asset: marts.orders          # published by a dbt step
+          - any:
+              - asset: ext.sales_raw     # external
+              - asset: ext.sales_backfill
+triggers:
+  - kind: asset
+    condition:
+      any: [{asset: ext.sales_raw}, {asset: ext.sales_backfill}]
+```
+
+An asset trigger with a condition starts the pipeline once per partition, the first time the condition is true. The publish history of an asset is `GET .../environments/{env}/assets/{name}/partitions`.
+
 ### 4. Run now and compare the results
 
 1. Open **Pipelines → Operate → Pipelines**, pick the pipeline and the environment, and press **Run now**. Choose the day to run and the inputs; use **Full refresh** only when you mean to rebuild every table. In production, a full refresh asks you to type the pipeline name.
