@@ -4,7 +4,11 @@ sidebar_position: 6
 
 # Flow control tasks
 
-Flow control tasks decide which other tasks run, in what order, how often and when to wait. Each one holds a list of child tasks. This page shows every flowable task the engine runs, with YAML you can paste into the [flow editor](./editor.md) and run. All examples use the namespace `docs.demo`; change it to a namespace you own.
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
+Flow control tasks decide which other tasks run, in what order, how often and when to wait. Each one holds a list of child tasks. This page shows every flowable task the engine runs, with YAML you can read in the read-only [flow editor](./editor.md) for existing flows. All examples use the namespace `docs.demo`; change it to a namespace you own.
 
 | Task | Use it to |
 |---|---|
@@ -330,7 +334,7 @@ A `retry:` on an `AllowFailure` block is supported. Like any flowable, the block
   pauseDuration: PT5S
 ```
 
-Without `pauseDuration` it waits until someone resumes it: open the execution and press **Resume**. With `pauseDuration` it resumes on its own after that time; in testing a 5-second pause went `PAUSED`, `RESTARTED`, `RUNNING`, `SUCCESS` without help.
+Without `pauseDuration` it waits until someone resumes it through the API (the **Resume** button is disabled: legacy workflows are read-only). With `pauseDuration` it resumes on its own after that time; in testing a 5-second pause went `PAUSED`, `RESTARTED`, `RUNNING`, `SUCCESS` without help.
 
 ![A paused execution with the Resume, Replay and Kill buttons](/img/platform/workflows/execution-paused.png)
 
@@ -368,7 +372,7 @@ When the execution resumes, the `Pause` run ends `SUCCESS` and has two outputs:
 
 A `Pause` that ends on its `pauseDuration` or `timeout` is not resumed by anyone, so it gets no `onResume` or `resumed` outputs. Only a resume by hand writes them.
 
-To resume with inputs from the page or the API, see [Resume with inputs](../executions/actions.md#a-pause-with-onresume).
+To resume with inputs through the API, see [Resume with inputs](../executions/actions.md#onresume-inputs).
 
 On a flow that has an `egret.sql` task, only the flow's creator can resume a `Pause` that declares `onResume`.
 

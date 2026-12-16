@@ -4,6 +4,10 @@ sidebar_position: 10
 
 # Script task runners
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 A [script task](./task-catalogue.md#7-script-tasks) runs its commands in a container. The
 `taskRunner` property on the task says where that container runs. This page lists the runners
 egret has, the runner properties it honours, and the ones it refuses and why.

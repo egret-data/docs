@@ -4,13 +4,17 @@ sidebar_position: 3
 
 # KV store
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 The KV store holds small named values that flows share: a counter, the time of the last run, an email address, a threshold. Each namespace has its own store. Flows read a value with `kv('key')` or the `Get` task, and write it with `Set`. You can also edit the keys by hand on the **KV** tab of a namespace.
 
 ![The KV tab listing five keys with their type, description, last modified time and expiration](/img/platform/workflows/namespace-kv.png)
 
 ## Open the KV tab
 
-Go to **Workflows → Namespaces**, open a namespace and choose **KV**. The table lists the namespace's live keys:
+Go to **Manage → Workspace settings → Pipelines → Legacy workflows**, then open **Namespaces**, a namespace and **KV**. The table lists the namespace's live keys:
 
 | Column | Meaning |
 |---|---|
@@ -22,37 +26,24 @@ Go to **Workflows → Namespaces**, open a namespace and choose **KV**. The tabl
 
 **Filter keys** (*Key contains…*) narrows the table. The line above the table counts the keys, for example *5 keys*. A key that has expired no longer appears.
 
-## Add a key
+## Add a key (disabled in the UI)
 
-1. Press **Add a key**.
-2. Fill in the drawer:
+The **Add a key** button is disabled with *Legacy workflows are read-only. Build new jobs as pipelines.*, and the create drawer cannot be opened from the page. Creating keys is API-only; reading keys stays available.
 
-   | Field | What it does |
-   |---|---|
-   | **Key** | Letters, digits, dots, dashes and underscores, starting with a letter or a digit, at most 350 characters. |
-   | **Type** | The value type. The **Value** control changes with it: a switch (`true` or `false`) for `BOOLEAN`, a text box with an ISO-8601 hint (`PT1H30M`) for `DURATION`, a text area for the rest. |
-   | **Value** | The value. For `STRING` it is *Any text.* |
-   | **Description** | Optional text. |
-   | **Expiration** | **Never**, **5 minutes**, **1 hour**, **1 day**, **7 days**, **30 days** or **Custom TTL**, an ISO-8601 duration such as `PT12H`. The key expires that long after it is saved. |
-
-3. Press **Save**. A toast says *Saved the key “support_email”.*
-
-![The Add a key drawer](/img/platform/workflows/namespace-kv-add.png)
-
-## Edit, copy and delete
+## View, copy and delete
 
 Each row has a menu (**⋯**):
 
 | Action | What it does |
 |---|---|
-| **View value** | Shows the stored value with its description, revision number and expiry. |
-| **Copy expression** | Copies `{{ kv('key') }}` so you can paste it into a flow. |
-| **Edit** | Opens the drawer for the key. When you leave the **Expiration** alone it offers *Keep the current expiration*. |
-| **Delete** | Deletes the key after a confirmation. |
+| **View value** | Shows the stored value with its description, revision number and expiry. Still enabled. |
+| **Copy expression** | Copies `{{ kv('key') }}` so you can paste it into a flow. Still enabled. |
+| **Edit** | Disabled: legacy workflows are read-only. |
+| **Delete** | Disabled: legacy workflows are read-only. |
 
-Select rows with the check boxes to enable **Delete selected**. Edit and delete need `workflow:manage`; reading needs `workflow:read`.
+There are no row check boxes in the read-only UI, and **Delete selected** is disabled. Reading needs `workflow:read`; the write API routes still need `workflow:manage`.
 
-Every save writes a new **revision**; the earlier values stay until the key is purged. Deleting a key hides it; writing it again continues the revision numbers.
+Every write through the API writes a new **revision**; earlier values stay until the key is purged. Deleting a key hides it; writing it again continues the revision numbers.
 
 ## Inherited keys
 

@@ -4,13 +4,17 @@ sidebar_position: 1
 
 # Executions
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 An execution is one run of a flow. The **Executions** page lists every run in the workspace, newest first, so you can see what is running, what failed and what started it.
 
 ![The Executions page with the state summary and the list of runs](/img/platform/workflows/executions-list.png)
 
 ## Find an execution
 
-Go to **Workflows → Executions**. The list refreshes itself every few seconds while it is open; the header shows *Updated 2 s ago* and a **Refresh** button forces a reload.
+Go to **Manage → Workspace settings → Pipelines → Legacy workflows**, then open **Executions**. The page is at `/explore/{workspace}/settings/pipelines/legacy-workflows/executions`. The list refreshes itself every few seconds while it is open; the header shows *Updated 2 s ago* and a **Refresh** button forces a reload.
 
 | Control | What it does |
 |---|---|
@@ -38,7 +42,7 @@ The **Trigger** column says how the run began:
 
 | Value | Started by |
 |---|---|
-| **API** | **Run** on the flow's page, or the API. |
+| **API** | The API (there is no **Run** button). |
 | **Schedule** | A `Schedule` trigger, including each tick of a [backfill](../triggers/backfill.md). |
 | **Webhook** | A `Webhook` trigger. |
 | **Flow trigger** | A `Flow` trigger after another flow ended. |
@@ -90,12 +94,12 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json"
 
 ## Act on many executions
 
-Tick the checkbox at the start of a row to select it; the box in the header selects the whole page. A **bulk-action toolbar** appears above the list with the ten actions: **Restart**, **Replay**, **Change status**, **Kill**, **Pause**, **Resume**, **Edit labels**, **Delete**, **Unqueue** and **Force run**. **Unqueue** and **Force run** are enabled only when every selected execution is `QUEUED`. An action is enabled only when every selected execution is eligible for it; otherwise it is greyed out. Each needs `workflow:manage`.
+Tick the checkbox at the start of a row to select it; the box in the header selects the whole page. A **bulk-action toolbar** appears above the list with the ten actions: **Restart**, **Replay**, **Change status**, **Kill**, **Pause**, **Resume**, **Edit labels**, **Delete**, **Unqueue** and **Force run**. Legacy workflows are read-only, so only **Kill** and **Unqueue** are enabled; the other actions stay listed, disabled with the read-only reason. **Unqueue** is enabled only when every selected execution is `QUEUED`. Each needs `workflow:manage`.
 
 <!-- TODO: screenshot -->
 
 - **Select all matching the current filter.** When you select a whole page and more executions match the filter, the toolbar offers to select all of them. Choosing it switches the action to the by-query variant: it acts on every execution the filter matches, not only the ones on screen.
-- **Confirmation.** **Delete** and **Kill** ask first, in a dialog that shows how many executions they will affect.
+- **Confirmation.** **Kill** and **Unqueue** ask first, in a dialog that shows how many executions they will affect.
 - **All or nothing.** If any selected execution cannot take the action, nothing is changed. The dialog lists each rejected id with the reason and says *Nothing was changed*. Remove those rows, or narrow the filter, and try again.
 - **At most 1000 executions** per action. A larger selection is refused.
 
@@ -109,11 +113,11 @@ See [Bulk actions](./actions.md#bulk-actions) for each action and the API.
 
 ## Open an execution
 
-Press an execution's id. The [execution page](./detail.md) has tabs for **Overview**, **Topology**, **Gantt**, **Logs** and **Outputs**, and the [actions](./actions.md) **Pause**, **Resume**, **Restart**, **Replay**, **Kill**, **Change status**, **Edit labels** and **Delete**.
+Press an execution's id. The [execution page](./detail.md) has tabs for **Overview**, **Topology**, **Gantt**, **Logs** and **Outputs**. Legacy workflows are read-only: among the [run actions](./actions.md), only **Kill** is enabled (and **Unqueue** for a queued execution); **Pause**, **Resume**, **Restart**, **Change status**, **Replay**, **Edit labels** and **Delete** are disabled with the read-only reason.
 
 ## Start an execution
 
-There is no **New execution** button here. Start a run from a flow's page with **Run** ([Flows](../flows/index.md)), from a [trigger](../triggers/index.md), or from the API:
+There is no **New execution** button here, and no **Run** button on a flow's page. Start a run from a [trigger](../triggers/index.md) or from the API:
 
 ```bash
 curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json" \
@@ -126,15 +130,15 @@ The answer is the new execution, in the `RUNNING` state. With the worker off it 
 
 - **A frozen copy of the flow's YAML and of the inputs.** A replay uses them by default (you can pick the flow's current version or a published one instead).
 - **Task runs**, each with its state, attempts, timing and outputs.
-- **Log lines**, kept for `workflow.log_retention_days` (30 by default). You can [download or delete](./detail.md#download-and-delete-logs) them earlier.
+- **Log lines**, kept for `workflow.log_retention_days` (30 by default). You can [download](./detail.md#download-and-delete-logs) them earlier; deleting logs is disabled in the UI.
 - **Files** created by tasks, kept for `workflow.storage_retention_days` (30 by default).
 
 When the files or logs have been removed, the **Logs** and **Outputs** tabs say so instead of showing an empty list.
 
 ## Limits and known issues
 
-- [Bulk actions](./actions.md#bulk-actions) apply to at most 1000 executions at a time and are all or nothing.
-- **Restart** runs the failed tasks again in the same execution, or in a new one on another version of the flow; **Replay** starts a new execution from the beginning or from a task you pick, on the version you pick, with the same inputs or new ones. See [Run actions](./actions.md).
+- [Bulk actions](./actions.md#bulk-actions) apply to at most 1000 executions at a time and are all or nothing. In the UI only **Kill** and **Unqueue** are enabled; the API still accepts the other actions with `workflow:manage`.
+- **Restart** and **Replay** are disabled in the UI; their API routes still work. See [Run actions](./actions.md).
 - The list polls every few seconds. Only the execution page and its logs stream live; see [Follow an execution live](./detail.md#follow-an-execution-live).
 - An execution can stay in **Running** longer than its tasks need when another execution's long task holds the worker; see [Runtime and operations](../runtime.md#limits-and-known-issues).
 

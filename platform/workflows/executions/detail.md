@@ -4,6 +4,10 @@ sidebar_position: 2
 
 # Execution details
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 Open an execution to see what happened in a run: its inputs, the tasks that ran and how long each took, every log line, and each task's outputs. The page has a header that stays in place and six tabs.
 
 ![The Overview tab of a successful execution, with Change status, Replay, Edit labels and Delete in the header](/img/platform/workflows/execution-overview.png)
@@ -19,11 +23,11 @@ Open an execution to see what happened in a run: its inputs, the tasks that ran 
 | **Duration** | The run time. While the execution runs it says *so far* and keeps counting, with a progress estimate based on the flow's average duration (see [Progress estimate](#progress-estimate)). |
 | **Trigger** | What started it: **API**, **Schedule**, **Webhook**, **Flow trigger**, **Subflow**, **Loop iteration**, **Retry** or **Replay**. |
 | **Replayed from** | Appears on a replay, with the id of the original; a replay carries the label `system.replay: true`. A child execution shows its parent instead. |
-| Buttons | **Pause**, **Resume**, **Restart**, **Change status**, **Replay** and **Kill**, each only when it applies. **Edit labels** and **Delete** are always listed and are disabled, with the reason printed under the buttons, until the execution has ended. An **Actions for *task*** menu on each row of the **Task runs** table offers **Change state** (sets one task run's state), **Replay from this task** and **Delete logs** (deletes that task run's log lines). See [Run actions](./actions.md). |
+| Buttons | **Pause**, **Resume**, **Restart**, **Change status**, **Replay**, **Kill**, **Edit labels**, **Delete** and **Unqueue**, each only when it applies. Legacy workflows are read-only: only **Kill** and **Unqueue** are enabled; the other actions are disabled with the read-only reason printed once under the buttons. There is no task-run row menu. See [Run actions](./actions.md). |
 
-While an execution is not finished, the page follows it live (see [Follow an execution live](#follow-an-execution-live)) and stops when the execution ends. Until then the header offers only the actions that apply to an unfinished execution (**Pause** and **Kill** while it runs, and **Resume**, **Restart** and **Kill** when it is paused); **Replay** and **Change status** appear once the execution has finished, as **Kill** disappears. **Edit labels** and **Delete** stay in the header all the time and are disabled until then; on a running execution the reasons *Labels can be edited once the execution has ended and its afterExecution tasks have finished* and *The execution is still running, or its afterExecution tasks are. Kill it first, then delete it* are printed under the buttons.
+While an execution is not finished, the page follows it live (see [Follow an execution live](#follow-an-execution-live)) and stops when the execution ends. The header shows the actions that apply to the execution's state, all disabled with the read-only reason except **Kill**; **Unqueue** is shown for a queued execution. **Change status** and **Replay** appear once the execution has finished. **Edit labels** and **Delete** stay in the header all the time and are disabled with the read-only reason.
 
-![A running execution: Pause and Kill are active, Edit labels and Delete are disabled with their reasons printed below, and the Duration counts up](/img/platform/workflows/execution-running.png)
+![A running execution: the read-only banner and the execution header, with Kill the only action that stops it](/img/platform/workflows/execution-running.png)
 
 In the topology of a running execution, a task that has not started yet is labelled *Not started* (on the graph, the collapsed card, the list view, and the note when you select it: *export has not started yet in this execution.*). On a finished execution, a task with no run is labelled *Not run*, as for a branch that was not taken.
 
@@ -33,9 +37,9 @@ The **Overview** tab is the summary. Its sections:
 
 - **Inputs**: a table of the input names and values the execution started with. An input the caller left out and the flow filled from `defaults:` is not listed. *No inputs* appears when none were sent.
 - **Trigger**: the trigger that started the run. For a schedule it names the trigger id, a **Backfill** badge if a backfill started it, and a table of the trigger's variables (`date`, `next`, `previous`). A run started by hand says *No trigger started this execution, so it has no trigger variables.*
-- **Labels**: the flow's labels plus any added by the trigger, a backfill or a `Labels` task, or the list you saved with **Edit labels** (see [Edit the labels of an execution](./actions.md#edit-the-labels-of-an-execution)).
+- **Labels**: the flow's labels plus any added by the trigger, a backfill or a `Labels` task. **Edit labels** is disabled in the UI; the API route still accepts `workflow:manage` (see [Edit the labels of an execution](./actions.md#edit-the-labels-of-an-execution)).
 - **Child executions**: executions this one started, with **Started by** (**Loop iteration**, **Subflow** or **Flow trigger**), the iteration number and value, the state and the start time. Select a row to open the child.
-- **Task runs**: each task with its **Value** (the loop value for a task inside a loop), **State** and **Duration**, and an **Actions for *task*** menu. On a finished execution it offers **Change state** and **Replay from this task**; **Delete logs** is offered on any execution, running included.
+- **Task runs**: each task with its **Value** (the loop value for a task inside a loop), **State** and **Duration**. The task-run actions menu is gone.
 
 ![A loop's execution lists one child execution per value](/img/platform/workflows/execution-children.png)
 
@@ -79,7 +83,7 @@ The **Logs** tab lists every log line the execution wrote, grouped by task run (
 | **Task run** | Show one run of a task, for example one iteration or attempt. |
 | **Collapse all** / **Expand all** | Fold or open every group. |
 | **Download** | Saves the lines the **Level**, **Task** and **Task run** filters select as a file. See [Download and delete logs](#download-and-delete-logs). |
-| **⋯** (**More log actions**) | Opens a menu with **Delete logs**. Shown with the `workflow:manage` permission. |
+| **⋯** (**More log actions**) | Removed: the log actions menu and **Delete logs** are disabled in the UI. |
 
 While the execution runs, new lines appear as they are written. If you scroll up the page stops following and a **Jump to latest** button appears. A finished execution whose lines were removed after the retention period says so instead of showing an empty list.
 
@@ -140,24 +144,9 @@ curl -b cookies.txt -OJ \
   "http://egret.localtest.me:8080/api/ws/default/workflows/executions/$EXECUTION_ID/logs/download?min_level=WARN"
 ```
 
-### Delete logs
+### Delete logs (disabled in the UI)
 
-Use this to remove log lines that hold something you must not keep. It needs `workflow:manage`, and it works on a running execution too.
-
-1. Open the **⋯** menu above the lines and choose **Delete logs**, or open the **Actions for *task*** menu on a row of the **Task runs** table on the **Overview** tab and choose **Delete logs**.
-2. In the dialog **Delete these logs?**, press **Delete logs**.
-
-![The Logs tab with the ⋯ menu open and its Delete logs item](/img/platform/workflows/execution-logs-menu.png)
-
-![The Delete these logs? dialog on the unfiltered Logs tab](/img/platform/workflows/execution-delete-logs-dialog.png)
-
-The dialog says what it deletes: *Deletes every log line of this execution* and then each filter that is set, for example *at WARN and above*, *of task extract* or *of run #1*. It adds *Lines written after this stay. This cannot be undone.* From the menu in the toolbar it follows the current **Level**, **Task** and **Task run** filters. From a task run's row it deletes all the lines of that task run, every attempt included, and the dialog says *Deletes the logs of* the task and run number. A toast says *Deleted the logs* (or *Deleted the logs of* the task run), and the tab reads the lines again.
-
-Things to know:
-
-- **Lines written after the delete stay.** On a running execution the tasks keep logging.
-- **Only log lines are deleted.** The execution, its task runs and outputs are not touched.
-- **No effect on a flow's other executions.** There is no delete of the logs of a whole flow.
+Legacy workflows are read-only, so the **Delete logs** menu and dialog are gone from the page. The API route below still accepts `workflow:manage` and works on a running execution too.
 
 The API route is `DELETE /api/ws/{workspace}/workflows/executions/{id}/logs`. It answers `204`. The optional filters, all combined, are `task_id`, `task_run_id`, `attempt` (counted from 0) and `min_level` (that level and above). With none, every line of the execution is deleted.
 
@@ -165,6 +154,12 @@ The API route is `DELETE /api/ws/{workspace}/workflows/executions/{id}/logs`. It
 curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
   -X DELETE "http://egret.localtest.me:8080/api/ws/default/workflows/executions/$EXECUTION_ID/logs?min_level=DEBUG"
 ```
+
+Things to know:
+
+- **Lines written after the delete stay.** On a running execution the tasks keep logging.
+- **Only log lines are deleted.** The execution, its task runs and outputs are not touched.
+- **No effect on a flow's other executions.** There is no delete of the logs of a whole flow.
 
 ## Outputs
 
@@ -184,7 +179,7 @@ The **Metrics** tab lists the numbers the execution's tasks recorded — one row
 - Tasks inside a `Loop` have task runs in the child executions, not in the parent. Open a child to see them.
 - Flow `outputs:` are not shown in the UI; read them from the execution API.
 - The log **Download** is capped at 100 000 lines, can miss the last 2 seconds of a running execution, and saves an error answer as the file. See [Download](#download).
-- **Delete logs** works on the current filters or on one task run; the **Attempt** filter exists only in the API.
+- **Delete logs** is disabled in the UI; the API works on the current filters or on one task run, and the **Attempt** filter exists only in the API.
 
 ## Further reading
 

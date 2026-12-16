@@ -40,7 +40,7 @@ A rerun repeats the same environment, day and inputs. A full refresh is not inhe
 
 ## Variables in step parameters
 
-Text parameters of a step can hold variables written `{{ name }}`: the `select` and `exclude` of a dbt step, the `asset` of a wait on an asset, and the `message` of a notification. They are filled in when the run is planned, from the run's day:
+Text parameters of a step can hold variables written `{{ name }}`: the `select` and `exclude` of a dbt step, the `asset` of a wait on an asset, and the `message` of a notification. They are filled in when the run is planned, from the run's day. In the `sql` of `sql.query` and `wait.sql` a variable is accepted only where a value goes: it becomes a prepared-statement parameter bound apart from the text, never pasted into the SQL (see [`sql.query`](./pipelines#sqlquery)).
 
 | Variable | Value |
 |---|---|
@@ -52,7 +52,7 @@ Text parameters of a step can hold variables written `{{ name }}`: the `select` 
 
 The partition day also reaches every dbt step as a dbt variable, `var('egret_partition')` by default. A pipeline can rename it with `partition_var` in its `partition` block (lowercase letters, digits and `_`; it cannot be the name of an input). The value of `select` and `exclude` is checked after it is filled in: it must be a single selector (letters, digits and `_ . : + @ * / ,`, up to 500 characters, not starting with `-`). A value such as `tag:a --full-refresh` is refused with `param_invalid` at that parameter, so an input can never add a flag to a dbt command. A template that is not closed or names an unknown variable is `param_invalid` at the path `steps[i].params.<key>`.
 
-A value given to an input (or a default, or a partition value) cannot contain `{` or `}`: a run that would put one into a parameter is refused with `param_invalid`, so two inputs side by side cannot join into a call. `{{ secret('NAME') }}` is not a variable: it is left as written in the file, and the step that supports it (an HTTP step's headers and body) opens it when it runs. Only a call written in the pipeline file is opened, never one that came in as an input.
+A value given to an input (or a default, or a partition value) cannot contain `{` or `}`: a run that would put one into a parameter is refused with `param_invalid`, so two inputs side by side cannot join into a call. That rule is for rendered text fields; in the `sql` of a statement a value is a typed bind sent apart from the text. The bind types are text, int, float, bool, null, date and timestamp: `params.<name>` keeps its type (an input is declared string, int or bool, so float and null cannot come from an input; an integer larger than i64 is refused with "too large for a bound number"), `{{ ds }}` and `{{ partition }}` bind as a `DATE`, and `{{ logical_date }}`, `{{ data_interval_start }}` and `{{ data_interval_end }}` bind as timestamps. A list or map value cannot be bound. `{{ secret('NAME') }}` is not a variable: it is left as written in the file, and the step that supports it (an HTTP step's headers and body) opens it when it runs. Only a call written in the pipeline file is opened, never one that came in as an input.
 
 ### Secrets of the environment
 
