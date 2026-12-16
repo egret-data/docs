@@ -802,6 +802,11 @@ The permission is **platform-scope `storage:read`**, not a workspace role:
 
 The probe is read only: one `head` or one `list` of at most two keys, and never `get` or a write. Each attempt is recorded with the existing `dbt.pipeline.step.wait` audit entry carrying the step, its type and its status.
 
+On a run that fails with `location_not_permitted`, `location_unknown`, `key_invalid` or `storage_unavailable`, the run page shows a plain sentence instead of the raw code and keeps the code in small text for support. `location_not_permitted` reads **The run-as service account of this environment lacks the platform storage:read permission. A platform admin must grant it (for example the data_steward role).** and links to [Storage permissions for `wait.object`](#storage-permissions-for-waitobject). Any other code is shown as the server sent it.
+
+![A wait.object run that failed with location_not_permitted: the sentence, the raw code for support and this section's link, light](/img/platform/dbt-studio/wait-object-run-error-light.png)
+![The same failed wait.object run, dark](/img/platform/dbt-studio/wait-object-run-error-dark.png)
+
 #### `wait.object` in the pipeline editor
 
 `wait.object` is in the **Wait** group with the label **Wait for a file**, and its step summary is `<location> / <key>`. The form offers **Storage location** as a picker of the platform's storage connections (connections not attached to one of this workspace's warehouses are refused at validation; free text when the list cannot be read, and a stored name that is no longer listed is kept and flagged), **Object key or prefix (ends with /)**, optional **Minimum size (bytes)** (hidden for a prefix key), **Check every (seconds)**, **Time limit (seconds)** and the **Skip the rest if this times out** checkbox. The same `soft_fail` checkbox is on `wait.sql`, `wait.http` and `wait_asset`.
