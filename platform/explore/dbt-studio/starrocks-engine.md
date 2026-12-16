@@ -89,6 +89,7 @@ Turning the switch **off** is always allowed. See [Safe publish](./safe-publish.
 ## Known limits
 
 - The StarRocks SQL gate refuses any SQL that contains a `#` followed by a denied word (the gate treats `#` as possible code, since StarRocks 4.2.0 does not read it as a comment), and an optimizer hint `/*+ … */` (not inside a string literal); a preview or data diff statement is refused with a 400 instead of reaching StarRocks.
+- The same gate refuses a **bare** column name that is a denied word: `task`, `files`, `load`, `catalog` and `cache`. Quote the name with backticks (`` `task` ``) and it passes. Tracked in platform issue #1227.
 - A `;` inside a string literal, quoted identifier or SQL comment is part of that token and is accepted (for example `select 'a;b'`). In a `--` comment the `;` is accepted only when the dashes are followed by whitespace (`-- a;b`); `--a;b` is refused. A `;` outside them starts a second statement and is refused, because StarRocks would run both; a single trailing `;` is allowed.
 - An integer above 9,223,372,036,854,775,807 (`BIGINT UNSIGNED`) is read as an unsigned number. Above 2^53 a browser can no longer show it exactly, so compare such values in SQL, not in the preview.
 - dbt is pinned to `dbt-starrocks` 1.12.3 in the dbt image.
