@@ -22,6 +22,8 @@ Folders group datasets into a flat, one-level list. They are shared: every membe
 
 Press **New folder** in the toolbar, type a name in the dialog and press **Create**. A toast says *Folder created*. (You can also create one while moving a dataset; see below.)
 
+Folder names are trimmed, and a name that is empty or only spaces is refused. Names must be unique among the workspace's dataset folders, ignoring case, so "Finance" and "finance" are the same folder; renaming to a different capitalisation of the same folder's own name is allowed.
+
 ### Move a dataset into a folder
 
 Use any of these:

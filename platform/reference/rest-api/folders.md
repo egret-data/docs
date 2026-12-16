@@ -8,6 +8,8 @@ description: REST endpoints in the folders group.
 
 Generic per-kind folders (charts / dashboards / datasets).
 
+Folder names are trimmed and must be unique within a workspace and kind, ignoring case. The same rule applies to every kind that uses these folders. When you upgrade to a release with this rule, existing folders whose names differ only by case are renamed: the oldest keeps its name and the others get ` (2)`, ` (3)` and so on, skipping names already taken. Names that differ only by leading or trailing spaces are not merged.
+
 This page lists 4 endpoints (OpenAPI tag `folders`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
@@ -75,6 +77,8 @@ Create a folder
 | 401 | Not authenticated |
 | 403 | Missing the entity kind's manage permission |
 | 404 | Unknown entity kind |
+| 409 | A folder with this name (ignoring case) exists in the workspace (`code: folder_name_taken`) |
+| 422 | The name is blank after trimming (`code: folder_name_blank`) |
 | 500 | Internal error |
 
 ## PATCH `/api/ws/{workspace}/folders/{kind}/{id}`
@@ -109,6 +113,8 @@ Rename a folder
 | 401 | Not authenticated |
 | 403 | Missing the entity kind's manage permission |
 | 404 | Unknown entity kind, or no such folder in this workspace |
+| 409 | Another folder with this name (ignoring case) exists in the workspace (`code: folder_name_taken`) |
+| 422 | The name is blank after trimming (`code: folder_name_blank`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/folders/{kind}/{id}`
