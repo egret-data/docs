@@ -10,7 +10,7 @@ Legacy workflows are read-only in the UI: you can browse flows, their source, ex
 
 The flow's **Source** tab shows its YAML in a read-only code editor with documentation and a problem list beside it, and the panels are yours to arrange. The editor carries the banner *Read only. Legacy workflows are no longer edited here; build new jobs as pipelines.*
 
-![The editor with the code panel on the left and the Docs panel on the right](/img/platform/workflows/flow-editor.png)
+![The read-only Source editor with the code panel on the left and the Docs panel on the right](/img/platform/workflows/flow-editor.png)
 
 ## Panels and tabs
 

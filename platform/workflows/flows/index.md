@@ -36,7 +36,7 @@ Creating, editing, saving, versioning, running and deleting flows are disabled. 
 
 Open a flow to see five tabs. The header has no actions: legacy workflows are read-only.
 
-![A flow's page with the code editor and the Docs panel](/img/platform/workflows/flow-editor.png)
+![A flow's page with the read-only Source editor and the Docs panel](/img/platform/workflows/flow-editor.png)
 
 The header shows the flow id, a state chip (**Active**, or **Disabled** when the flow or its YAML says `disabled: true`), its latest version (with a **Changes since v1** badge when the saved draft differs from it) and its namespace. A flow with no version yet reads **Draft, no version yet**; it is still **Active**, because the chip says whether the flow runs and a draft runs. The info button beside the version (**What is a version?**) says: *A version is a numbered snapshot of the saved draft, to compare and restore. Runs, schedules and webhooks always use the saved draft, whether or not it has a version.*
 
@@ -68,9 +68,9 @@ A flow whose YAML has `disabled: true` shows the **Disabled** chip, cannot be ru
 
 ## Trash
 
-There is no **Delete** action on a flow's page. Press **Trash** on the **Flows** page to see the trash (the address gets `?view=trash`). It lists each trashed flow with its **Flow** name, **Version** (**Draft** when it never had one) and when it was **Deleted**, newest first. **Restore** and **Delete permanently** stay listed but are disabled with *Legacy workflows are read-only. Build new jobs as pipelines.* Only a flow already in the trash can be deleted permanently.
+There is no **Delete** action on a flow's page. Press **Trash** on the **Flows** page to see the trash (the address gets `?view=trash`). It lists each trashed flow with its **Flow** name, **Version** (**Draft** when it never had one) and when it was **Deleted**, newest first. **Restore** and **Delete permanently** stay listed but are disabled with *Legacy workflows are read-only. Build new jobs as pipelines.*
 
-The executions of a permanently deleted flow stay in the **Executions** list, but they can no longer be replayed: their **Replay** button is disabled and says why.
+The executions of a permanently deleted flow stay in the **Executions** list, but they can no longer be replayed.
 
 ## Limits and known issues
 
