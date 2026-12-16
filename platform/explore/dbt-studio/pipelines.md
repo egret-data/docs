@@ -84,7 +84,7 @@ There are two ways in. On a pipeline's page, **Edit** opens the editor. On the p
 
 - **Design** lists the steps in order. Steps that do not wait for each other sit in one row, and the rows follow the order the pipeline runs (a step with nothing ticked in **Runs after** is in the first row). For now steps still run one at a time, also those in one row. Pick a step to change it on the right: its name, its command, and the fields that command needs. A dbt step has **Select** and **Exclude**, and says how many models the selector matches ("Matches 4 models"). A `dbt.run_operation` step has **Macro** and **Args** instead (described below); without `pipeline:run_operation` its command is not offered in **Add step** or **Command**, though an existing step stays readable. A wait step has the **Asset** and how many minutes to wait (from 1 to 2880, which is 48 hours). An empty **Asset** is a problem: "Choose the asset to wait for." A notify step has **Channel** (Email, Slack, Webhook). Email shows **To**; Slack shows **Slack channel** (placeholder `#data-alerts`); Webhook shows **URL** (placeholder `https://hooks.example.com/…`) and **Signing secret** (None or a workspace secret name, or a text box for the name when the secret list cannot be read). Every notify step has **When** (On failure, On success, Always; default On failure) and **Message** (up to 2000 characters, with a counter). Changing **Channel** drops the old channel's `to`, `url` and `secret` and keeps `message` and `when`. A problem or warning on a param is shown under its field. **Runs after** ticks the steps this one waits for. **Add step** adds one (up to 30; at 30 the page says so), **Remove step** deletes it. If you change a step to a command that cannot keep what you filled in, the page asks first. Switching between dbt commands keeps **Select** and **Exclude**.
 - **Triggers and partition** shows the schedule, the asset trigger, the partition, the dbt variable that carries the partition day (`var('egret_partition')` unless the pipeline sets `partition_var`) and the pool. This card is read-only: change them in **Code**.
-- **Variables you can use in text fields** opens under the step form of every step kind (dbt `select` and `exclude`, `asset` of a wait, `message` of a notification, and the text fields of the other kinds). It lists `{{ ds }}`, `{{ partition }}`, `{{ logical_date }}`, `{{ data_interval_start }}`, `{{ data_interval_end }}`, `{{ params.<name> }}` and `{{ outputs.<step>.<key> }}` (see [Variables in step parameters](./pipeline-run-now#variables-in-step-parameters)). A template the server refuses (`param_invalid`) is shown in red under its own field, and in the problems list.
+- **Variables you can use in text fields** opens under the step form of every step kind (dbt `select` and `exclude`, `asset` of a wait, `message` of a notification, and the text fields of the other kinds). It lists `{{ ds }}`, `{{ partition }}`, `{{ logical_date }}`, `{{ data_interval_start }}`, `{{ data_interval_end }}`, `{{ params.<name> }}` and `{{ outputs.<step>.<key> }}` (see [Variables in step parameters](./pipeline-run-now#variables-in-step-parameters)). A template the server refuses (`param_invalid`) is shown in red under its own field, and in the problems list. In the `sql` of `sql.query` and `wait.sql` a variable is accepted only where a value goes: it is bound as a prepared-statement parameter, never pasted into the text (see [`sql.query`](#sqlquery)).
 - **Code** shows the YAML. Edit it and go back to Design: the form reads your change. If the YAML has a syntax error you stay in Code and the page says so. If the server cannot read it for another reason, the page says that instead and you also stay in Code. Going from Design to Code works the same way: if the form cannot be turned into code, you stay in Design and are told.
 - **Full refresh** cannot be set in the file. Choose it when you run the pipeline.
 
@@ -116,7 +116,7 @@ The form of a SQL, HTTP, wait or script step is drawn from the type's `params_sc
 - **Time limit (seconds)** (`timeout_s`) starts at the type's default: 300 for SQL (at most 3600), 60 for HTTP (600), 3600 for waits (172800, which is 48 hours) and 600 for a container script (3600). The box tells you the default and the maximum. A number above the maximum is not accepted: the box says "At most 3600 seconds (1 h)." and the step keeps the last good value.
 - **Lists and maps** (commands, headers, environment, accepted status codes) are typed one entry per line: `Name: value` for headers, `NAME=value` for the environment, numbers separated by commas for status codes.
 - A choice with fixed values (the HTTP method) is a drop-down.
-- A SQL step has **Connection**, **Catalog** (letters, digits, `_` or `-`), **SQL** and the time limit. The statement is sent as written: `{{ }}` is refused and nothing is substituted into it. Write it so that a retry can run it again; cancelling the run does not stop a statement already on the engine. No rows are kept.
+- A SQL step has **Connection**, **Catalog** (letters, digits, `_` or `-`), **SQL** and the time limit. A template in the statement such as `{{ params.x }}` or `{{ ds }}` stands where a value goes and is sent as a prepared-statement parameter, never pasted into the text; a template in a string, a comment or a name is refused. Write it so that a retry can run it again; cancelling the run does not stop a statement already on the engine. No rows are kept.
 
 ![A SQL step whose time limit is above the maximum](/img/platform/dbt-studio/step-kinds-sql-limit-light.png)
 ![A SQL step whose time limit is above the maximum, dark](/img/platform/dbt-studio/step-kinds-sql-limit-dark.png)
@@ -676,33 +676,51 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 :::
 
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `kind_not_supported` (a step type that does not run), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` (`http.request`, `wait.http` and a `notify` webhook), and `connection_unknown` and `connection_not_permitted` (`sql.query` and `wait.sql`); `script_disabled` and `image_not_allowed` are returned for `script.container`; `engine_runtime_required` is the 409 above. For `wait.object`, `validate` and `release` also report `location_unknown`, `location_not_permitted` and `key_invalid`; see [`wait.object`](#waitobject). `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every param that is a list or an object, such as `commands` and `env` of `script.container`: a variable is filled in only in a text value of the step itself, and inside a list or an object only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query.
+- **Finding codes.** `kind_not_supported` (a step type that does not run), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` (`http.request`, `wait.http` and a `notify` webhook), and `connection_unknown` and `connection_not_permitted` (`sql.query` and `wait.sql`); `script_disabled` and `image_not_allowed` are returned for `script.container`; `engine_runtime_required` is the 409 above. For `wait.object`, `validate` and `release` also report `location_unknown`, `location_not_permitted` and `key_invalid`; see [`wait.object`](#waitobject). `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every other param that is a list or an object, such as `expect` or `json_equals`: a variable is filled in only in a top-level text value of the step, in a line of `commands` and in a value of `env` of `script.container`, and inside any other list or map only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query.
 
 ### `sql.query`
 
 Runs one SQL statement on a connection of the workspace.
 
 ```yaml
-- id: purge_old
-  type: sql.query
-  params:
-    connection: warehouse
-    catalog: hive
-    sql: DELETE FROM sales.orders WHERE day < DATE '2020-01-01'
-    timeout_s: 300
+inputs:
+  - name: region
+    type: string
+    default: eu
+  - name: min_total
+    type: int
+    default: 100
+steps:
+  - id: purge_old
+    type: sql.query
+    params:
+      connection: warehouse
+      catalog: hive
+      sql: DELETE FROM sales.orders WHERE region = {{ params.region }} AND total < {{ params.min_total }} AND day < {{ ds }}
+      timeout_s: 300
 ```
+
+The statement the engine receives is `DELETE FROM sales.orders WHERE region = ? AND total < ? AND day < ?`; the three values travel apart from it (`eu` as text, `100` as an integer, the run's day as a `DATE`).
 
 | Param | Meaning |
 |---|---|
-| `connection` | Name of a connection of the workspace. Trino and StarRocks connections are supported. |
+| `connection` | Name of a connection of the workspace. A Trino connection runs the statement; a StarRocks connection is refused by its statement gate (`refusing a statement egret did not build`). |
 | `catalog` | The catalog the statement runs in (letters, digits, `_` or `-`). |
-| `sql` | One statement, at most 20000 bytes. One closing `;` is fine; any other `;` is `param_invalid`, **even inside a string literal** (`select 'a;b'`) **or a comment** (`-- a;b`): egret does not parse SQL, so write the text another way (`chr(59)`, or split the work into two steps). |
+| `sql` | One statement, at most 20000 bytes. A template such as `{{ params.x }}` or `{{ ds }}` stands where one value goes and is bound as a parameter (see below). One closing `;` is fine; any other `;` is `param_invalid`, **even inside a string literal** (`select 'a;b'`) **or a comment** (`-- a;b`): egret does not parse SQL, so write the text another way (`chr(59)`, or split the work into two steps). |
 | `timeout_s` | Required. 1 to 3600 (the default and maximum are in `params_schema`). |
 
 - **Who runs it.** The environment's run-as principal, never the author of the file. The statement runs where that principal has access.
 - **Who may use it.** The step needs the engine runtime (see above). When a file is checked or a release is created, the user doing it must hold `query:run` on the workspace; without it each `sql.query` step is `connection_not_permitted`. A name that is no connection of the workspace is `connection_unknown`. `connection` is a name as written: `{{ }}` in it is `param_invalid` ("templating is not supported"), not `connection_unknown`.
 - **The statement must be idempotent.** A step is not retried by default, but a rerun or a retry sends the same text again, so write it so that running it twice is safe (`CREATE TABLE IF NOT EXISTS`, a `DELETE` with a `WHERE` that matches the same rows, `INSERT OVERWRITE`).
-- **No variables.** The text is sent as written. `{{ … }}` and `{% … %}` are refused with `param_invalid`; nothing from the run is substituted into it.
+- **Templates are bound, never pasted.** `{{ params.<name> }}`, `{{ ds }}`, `{{ partition }}`, `{{ logical_date }}`, `{{ data_interval_start }}` and `{{ data_interval_end }}` stand where one value goes. When the run is planned the text becomes a statement with one `?` for each template and the values become typed binds (`sql_binds` in the plan; at most 32). The engine gets the statement and the values apart; nothing a value holds is ever read as SQL. A statement without a template is sent as written. A template is accepted only where a value may stand; everything else is `param_invalid` at `steps[i].params.sql`:
+  - Inside a string literal (`'…'`, `"…"`), a quoted name (`` `…` ``), or a comment (`--`, `#`, `/* … */`), glued to another word (`a{{ ds }}`, `{{ ds }}b`, or two templates side by side), after a name keyword (`FROM`, `JOIN`, `INTO`, `TABLE`, `VIEW`, `SCHEMA`, `CATALOG`, `DATABASE`, `UPDATE`, `INSERT`, `DELETE`, `MERGE`, `TRUNCATE`, `ALTER`, `DROP`, `CREATE`, `RENAME`, `AS`) or as part of a dotted name (`t.{{ params.c }}`): "a template in `sql` must stand where a value goes: not in a string, a quoted name or a comment, not as a table, column or alias name, and not next to another word".
+  - Another template syntax (`{% … %}`): "`sql` takes `{{ params.x }}` or another run variable for a value, no other template syntax".
+  - `{{ secret('…') }}`: "`secret()` cannot be used in `sql`: a statement binds values, it never opens a secret".
+  - An unknown name, such as `{{ vars.x }}`: "unknown variable `vars.x`". `{{ outputs.<step>.<key> }}` passes validate, and a run refuses it with "… is not available: step outputs are not supported yet".
+  - A list or map value cannot be bound: "`params.x` has no value" (`param_invalid`). A Run now request whose `vars` gives a value of another JSON type than the input declares is `invalid_vars` before the plan. A bound number that is not finite, or a bound text with a NUL, fails the step before the statement is sent.
+  - A `?` written next to a template: "`sql` cannot hold a `?` next to a template: write a template for each value". More than 32 templates: "`sql` binds at most 32 values".
+- **Trino.** The statement with `?` goes in the `X-Trino-Prepared-Statement` header (`egret_bind=<percent-encoded statement>`) and the request body is `EXECUTE egret_bind USING <typed literals>`. A text is a `'…'` literal with `'` doubled; numbers and booleans are spelled from the typed value (`TRUE`, `FALSE`, an integer, `DOUBLE '…'`); a date is `DATE 'YYYY-MM-DD'` and a timestamp `TIMESTAMP 'YYYY-MM-DD HH:MM:SS… +zz:zz'`. A bound value never appears in the statement; a statement without a template is sent as written.
+- **StarRocks.** `sql.query` does not run on a StarRocks connection: its statement gate accepts only the WAP housekeeping statements egret builds itself, so the step fails with `refusing a statement egret did not build` (bound or not). Use [`wait.sql`](#waitsql-and-waithttp) on StarRocks for a bound probe, or run the statement on a Trino connection.
 - **Cancel does not stop the statement.** Cancelling the run, or a timeout, ends the step in egret; a statement the engine already started may keep running there.
 - **Engine errors.** A failed statement shows the engine's first line (at most 300 characters). Where the engine echoes the statement, or a line of it, that copy is replaced with `<sql>` before the reason is stored. A table or column name the engine names on its own stays, so a reason can still tell you what to fix.
 - **Nothing is kept from the result.** The step's `outputs` holds a short hash of the statement and the elapsed time, no rows and no SQL. The audit event `dbt.pipeline.step.sql` holds the step id, type and status only, and the run log shows `sql.query <connection>`, not the text.
@@ -712,13 +730,17 @@ Runs one SQL statement on a connection of the workspace.
 Sensors. They ask the same question every `interval_s` seconds until the answer is yes, and end as `timed_out` when `timeout_s` runs out first. Cancelling the run stops them at once.
 
 ```yaml
+inputs:
+  - name: region
+    type: string
+    default: eu
 steps:
   - id: landed
     type: wait.sql
     params:
-      connection: warehouse
-      catalog: hive
-      sql: SELECT count(*) > 0 FROM raw.orders WHERE day = current_date
+      connection: starrocks_warehouse
+      catalog: lake
+      sql: SELECT count(*) > 0 FROM raw.orders WHERE region = {{ params.region }} AND day = {{ ds }}
       interval_s: 60
       timeout_s: 7200
   - id: partner_ready
@@ -735,9 +757,11 @@ steps:
       timeout_s: 86400
 ```
 
+On StarRocks the probe sends `SELECT count(*) > 0 FROM raw.orders WHERE region = ? AND day = ?` and its two values through the MySQL binary protocol on every poll; on a Trino connection the same statement goes as a prepared statement with `EXECUTE … USING` on every poll. No value is pasted into the text.
+
 | Param | Applies to | Meaning |
 | --- | --- | --- |
-| `connection`, `catalog`, `sql` | `wait.sql` | As in [`sql.query`](#sqlquery): one statement, sent as written, no `{{ }}`. |
+| `connection`, `catalog`, `sql` | `wait.sql` | As in [`sql.query`](#sqlquery): one read-only statement; a template stands where a value goes and is bound as a parameter on every poll, never pasted into the text. Works on Trino and StarRocks connections. |
 | `url`, `headers` | `wait.http` | As in [`http.request`](#httprequest). The call is always a `GET`. |
 | `expect` | `wait.http` | Statuses that count as yes. Default: any `2xx`. |
 | `json_path` | `wait.http` | Names and `[n]` indexes joined by dots (`data.items[0].state`, an optional `$.` in front), at most 200 characters, read from a JSON body of at most 256 KiB. |
@@ -747,7 +771,7 @@ steps:
 
 - **What counts as yes.** `wait.sql`: the first cell of the first row is true, which means it is not null, `false`, `0`, an empty text, `"0"` or `"false"`. No row is no. `wait.http`: the status is in `expect` and, if `json_path` is given, the body matches.
 - **Failed probes.** A probe that cannot be answered (the engine or the host is down, a bad body) is tried again at the next interval. Three in a row fail the step with the last reason. A refused host or a missing connection fails it at once.
-- **Same rules as the steps they reuse.** `wait.sql` runs as the run-as principal, needs `query:run` of whoever validates or releases the file, and has the findings `connection_unknown` and `connection_not_permitted`. `wait.http` goes through the egress guard (`host_not_allowed`), and `secret('NAME')` in a header needs `workflow:use_secrets` (`secret_not_permitted`).
+- **Same rules as the steps they reuse.** `wait.sql` runs as the run-as principal, needs `query:run` of whoever validates or releases the file, and has the findings `connection_unknown` and `connection_not_permitted`. A template in its `sql` has the same rules and findings as in `sql.query`, and every poll sends the same text and the same values apart. `wait.http` goes through the egress guard (`host_not_allowed`), and `secret('NAME')` in a header needs `workflow:use_secrets` (`secret_not_permitted`).
 - **Nothing is kept.** `outputs` is `{polls, waited_s}`; no rows, body or SQL. Each attempt is audited as `dbt.pipeline.step.wait` with the step, its type and its status.
 
 :::note v1 limit
