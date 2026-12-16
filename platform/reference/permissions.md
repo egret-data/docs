@@ -68,6 +68,8 @@ The last column is what a fresh install grants; your roles may differ.
 | `catalog_registry:create` | platform | Create registry catalogs and egret warehouses, and mint Catalog Clients (data-lake credentials) and catalog roles | none (only the `platform_admin` bypass) |
 | `catalog_registry:update` | platform | Edit registry catalogs, re-apply them to engines, assign them to workspaces, and change an egret warehouse's settings, protection and format policy | none (only the `platform_admin` bypass) |
 | `catalog_registry:delete` | platform | Delete registry catalogs and egret warehouses, and revoke Catalog Clients and catalog roles | none (only the `platform_admin` bypass) |
+| `catalog:read` | workspace | View catalogs | `ws_admin`, `ws_editor`, `ws_viewer` |
+| `catalog:write` | workspace | Create and edit catalogs | `ws_admin`, `ws_editor` |
 
 ### Storage
 
