@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 168 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 175 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -102,6 +102,8 @@ This page lists 168 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | DELETE | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}` | `delete_environment` | Delete dbt environment |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/access` | `get_env_access` | Who may deploy to an environment |
 | PUT | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/access` | `put_env_access` | Replace the access list of an environment |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/assets/{name}/partitions` | `asset_partitions` | Publish history of an asset |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/assets/{name}/publish` | `publish_external_asset` | Publish a partition of an external asset |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/deployments` | `create_deployment` | Deploy a release to an environment |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/freshness/check` | `check_freshness` | Check freshness now |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/pipelines/{name}/pause` | `pause_pipeline` | Pause a pipeline's triggers in an environment |
@@ -110,6 +112,9 @@ This page lists 168 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | PATCH | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/promotion-policy` | `update_promotion_policy` | Change an environment's promotion policy |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/state` | `environment_state` | Get the state environments defer to |
 | PUT | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/wap` | `set_wap` | Turn write-audit-publish on or off for an environment |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/external-assets` | `list_external_assets` | List the external assets of a project |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/external-assets` | `create_external_asset` | Declare an external asset |
+| DELETE | `/api/ws/{workspace}/dbt/projects/{id}/external-assets/{name}` | `delete_external_asset` | Delete an external asset |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/freshness` | `list_freshness` | Freshness of every source and model with a policy |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/freshness/snippet` | `freshness_snippet` | YAML snippet for a freshness rule |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/git-host` | `get_git_host` | Get the git host connection |
@@ -128,6 +133,8 @@ This page lists 168 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}/runs` | `list_job_runs` | List runs of a job |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/pipelines` | `list_pipelines` | List pipelines of a project |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/convert` | `convert_pipeline` | Convert a pipeline between spec and yaml |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows` | `legacy_flow_report` | Report the workspace's own workflows against pipelines |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows/{flow}/export` | `legacy_flow_export` | Export a workflow as a draft pipeline |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/selector-preview` | `selector_preview` | Count the models a selector matches |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/step-types` | `list_step_types` | List pipeline step types |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/validate` | `validate_pipeline` | Validate a pipeline |
@@ -647,8 +654,8 @@ The pool with its slots, the runs in use and the runs waiting (counts). Needs `d
 | `waiting` | DbtPoolSlots | yes | Runs waiting for a slot of this pool (status `waiting`). |
 | `pipelines` | DbtPoolPipelineRef[] | yes | From the releases the environments pin. |
 | `updated_at` | string (date-time) | yes |  |
-| `holders` | DbtPoolQueueItem[] | no | Runs holding a slot now (`used`), oldest first. Left out unless the caller also has `dbt:run:read`. |
-| `queue` | DbtPoolQueueItem[] | no | Runs waiting for a slot, in queue order. Left out unless the caller also has `dbt:run:read`. |
+| `holders` | DbtPoolQueueItem[], nullable | no | Runs holding a slot now (`used`), oldest first. Left out unless the caller also has `dbt:run:read`. |
+| `queue` | DbtPoolQueueItem[], nullable | no | Runs waiting for a slot, in queue order. Left out unless the caller also has `dbt:run:read`. |
 
 | Status | Meaning |
 |---|---|
@@ -746,8 +753,8 @@ Projects of the workspace, newest first.
 | `subdirectory` | string | yes | Project root inside the repository; empty means the repository root. |
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
 | `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
-| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
-| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile: `personal_schema` (Studio sessions), `write_audit_publish` (safe publish), `data_diff` (CI data diff) and `preview` (model preview), each a boolean. A missing or non-boolean flag fails closed in the web app. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id` (`trino` or `starrocks`). |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile, derived by the same function as `test-connection`. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -797,8 +804,8 @@ A project with this name exists.
 | `subdirectory` | string | yes | Project root inside the repository; empty means the repository root. |
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
 | `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
-| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
-| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile: `personal_schema` (Studio sessions), `write_audit_publish` (safe publish), `data_diff` (CI data diff) and `preview` (model preview), each a boolean. A missing or non-boolean flag fails closed in the web app. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id` (`trino` or `starrocks`). |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile, derived by the same function as `test-connection`. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -839,8 +846,8 @@ Get dbt project
 | `subdirectory` | string | yes | Project root inside the repository; empty means the repository root. |
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
 | `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
-| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
-| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile: `personal_schema` (Studio sessions), `write_audit_publish` (safe publish), `data_diff` (CI data diff) and `preview` (model preview), each a boolean. A missing or non-boolean flag fails closed in the web app. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id` (`trino` or `starrocks`). |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile, derived by the same function as `test-connection`. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -892,8 +899,8 @@ Update dbt project
 | `subdirectory` | string | yes | Project root inside the repository; empty means the repository root. |
 | `git_secret_id` | string (uuid), nullable | no | Workspace secret holding the git credential (PAT or deploy key); `None` for a public repo. |
 | `engine_database_id` | string (uuid) | yes | Registered engine connection the project runs against. |
-| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id`: `trino` or `starrocks`. |
-| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile: `personal_schema` (Studio sessions), `write_audit_publish` (safe publish), `data_diff` (CI data diff) and `preview` (model preview), each a boolean. A missing or non-boolean flag fails closed in the web app. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of `engine_database_id` (`trino` or `starrocks`). |
+| `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile, derived by the same function as `test-connection`. |
 | `dev_catalog` | string | yes | Catalog that holds each user's personal schema `dbt_&lt;username>`. |
 | `dbt_version` | string | yes | dbt-core minor the session image runs, e.g. `1.10`. |
 | `created_by` | string (uuid), nullable | no |  |
@@ -3679,7 +3686,7 @@ List dbt environments
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
+| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3723,7 +3730,7 @@ Create dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string, nullable | no | Defaults to the project's dbt version. |
 | `env_vars` | object, nullable | no | Names matching `*_TOKEN`, `*_SECRET`, `*_PASSWORD` (any case) or starting with `EGRET_` are refused (400): secrets are not environment variables. |
-| `secret_env` | object, nullable | no | Variable name (`^[A-Z][A-Z0-9_]{0,63}$`, without the `DBT_ENV_SECRET_` prefix) to the name of an existing workspace secret; at most 20. Needs `secret:use`: without it `403 secret_bind_forbidden`. A secret that does not exist in the workspace is `422 secret_not_found`; `details.variables` lists the variables concerned. |
+| `secret_env` | object, nullable | no | Variable name (`^[A-Z][A-Z0-9_]\{0,63\}$`, no `DBT_ENV_SECRET_` prefix) to the name of an existing workspace secret; at most 20. Needs the right to bind secrets (`secret:use`). An unknown secret is 422 `secret_not_found`. |
 | `run_as` | DbtRunAs | no |  |
 
 **Response 201 (application/json)**: `DbtEnvironmentDto`
@@ -3740,7 +3747,7 @@ Create dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
+| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3791,7 +3798,7 @@ Get dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
+| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3814,7 +3821,7 @@ Get dbt environment
 
 ## PATCH `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}`
 
-Operation id: `update_environment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:environment:manage, or dbt:environment:set_run_as when `run_as` changes, or the dbt module is disabled for this workspace.
+Operation id: `update_environment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:environment:manage, or dbt:environment:set_run_as when `run_as` changes, or the dbt module is disabled for this workspace. While the environment has secrets attached (`secret_env`), every update needs the bind right (secret:use in this workspace, or the Platform secret:read): `code: secret_bind_forbidden` when it is missing..
 
 Update dbt environment
 
@@ -3837,7 +3844,7 @@ Update dbt environment
 | `target_schema` | string, nullable | no |  |
 | `dbt_version` | string, nullable | no |  |
 | `env_vars` | object, nullable | no |  |
-| `secret_env` | object, nullable | no | Replaces the whole map, like `env_vars`; `{}` clears it. Same rules and errors as on create. While the environment has secrets attached, every update of it (not only of `secret_env`) needs `secret:use`: without it `403 secret_bind_forbidden`. |
+| `secret_env` | object, nullable | no | Replaces the whole map, like `env_vars`; `\{\}` clears it. Same rules as on create. |
 | `run_as` | DbtRunAs | no |  |
 | `engine_runtime` | boolean, nullable | no | Switch the scheduled pipelines of this environment to the Workflows engine (or back). Needs `dbt:environment:manage`; the hidden flows follow within the reconciler's period. |
 
@@ -3855,7 +3862,7 @@ Update dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
+| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3873,7 +3880,7 @@ Update dbt environment
 | 200 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:read or dbt:environment:manage, or dbt:environment:set_run_as when `run_as` changes, or the dbt module is disabled for this workspace |
+| 403 | Missing dbt:read or dbt:environment:manage, or dbt:environment:set_run_as when `run_as` changes, or the dbt module is disabled for this workspace. While the environment has secrets attached (`secret_env`), every update needs the bind right... |
 | 404 | Project or object not found |
 | 409 | Name taken, or the project already has a production environment (`production_environment_exists`) |
 | 422 | `run_as` is not a principal egret manages for this workspace (`run_as_not_allowed`) |
@@ -3968,6 +3975,78 @@ Replaces the whole list. An empty `items` lifts the restriction. 400 for a dupli
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:policy:manage, or the dbt module is disabled for this workspace |
 | 404 | Project or environment not found |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/assets/{name}/partitions`
+
+Operation id: `asset_partitions`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace.
+
+Publish history of an asset
+
+The partitions of the asset the environment has, newest publication first; a republish updates its partition's entry. Works for an external asset and for one a pipeline publishes. Needs `dbt:read` and `dbt:run:read`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `name` | path | string | yes | Asset name |
+| `limit` | query | integer (int32) | no | 1 to 500 (default 50) |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtAssetPartitionList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtAssetPartitionDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
+| 404 | Project or environment not found (also another workspace's) |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/assets/{name}/publish`
+
+Operation id: `publish_external_asset`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:asset:publish, or the dbt module is disabled for this workspace.
+
+Publish a partition of an external asset
+
+Records that the environment has this partition of the asset, then triggers the pipelines whose asset trigger it completes. A partition triggers each pipeline at most once, even if that run failed; a `condition:` trigger and a single `asset:` trigger follow the same once-per-partition dedupe. To run it again, use Rerun or Backfill for that partition. Republishing the same partition does not start downstream again; rerun or backfill the downstream pipeline to run it again. Idempotent per (environment, asset, partition): publishing again updates `published_at` and `published_by`, starts no pipeline again, and answers 202 as well. Send `\{\}` for an asset without partitions. Needs `dbt:read` and `dbt:asset:publish` (`ws_admin` and `ws_editor` by default; a service account only by grant). The grant is workspace-wide: it covers every environment of every project, including production. Audited as `dbt.asset.publish`; the publication and its publisher are also in `GET .../partitions`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `name` | path | string | yes | Asset name, `ext.` first |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPublishAssetRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `partition_key` | string, nullable | no | The partition being published, at most 200 characters, no control characters. Leave it out for an asset of a pipeline that is not partitioned (stored as `""`). |
+
+**Response 202 (application/json)**: `DbtPublishAssetResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `asset` | string | yes |  |
+| `partition_key` | string | yes | `""` when the asset has no partition. |
+| `published_at` | string (date-time) | yes |  |
+| `started_runs` | string (uuid)[] | yes | Runs this publication started, from asset triggers. Empty when none was ready, or when another publication of the same partition got there first. |
+
+| Status | Meaning |
+|---|---|
+| 202 | Accepted |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:asset:publish, or the dbt module is disabled for this workspace |
+| 404 | Project or environment not found (also another workspace's), or the asset is not declared (`asset_unknown`) |
+| 409 | `asset_not_external`: the name has no `ext.` prefix, so a pipeline publishes it |
+| 422 | `partition_key_invalid`: over 200 characters or a control character |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/deployments`
@@ -4202,7 +4281,7 @@ Runs the copy stamped into the release the environment pins, never the branch. A
 | 401 | Not authenticated |
 | 403 | Missing dbt:read and pipeline:manage and dbt:job:run, or the dbt module is disabled for this workspace |
 | 404 | `pipeline_not_found` |
-| 409 | `pipeline_not_deployed`, `pipeline_invalid`, `pipeline_overlap_skipped` or `partition_running` |
+| 409 | `pipeline_not_deployed`, `pipeline_invalid`, `pipeline_overlap_skipped` or `partition_running`; `engine_runtime_required`: a step kind needs the engine runtime |
 | 422 | `partition_required`, `partition_not_supported`, `partition_invalid`, `confirmation_required` or `invalid_vars` |
 | 500 | Internal error |
 | 503 | `dbt_not_configured`: no job executor is configured on this server (`dbt.job_executor = none`) |
@@ -4247,7 +4326,7 @@ Replaces the policy. `allow_self_approval: true` is refused (400).
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
+| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -4338,7 +4417,7 @@ With WAP on, a deployment builds into `&lt;schema>__r&lt;release number>` and pu
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Variable name to the **name** of a workspace secret. Only the name is returned, never the value. Runs get the value as `DBT_ENV_SECRET_<NAME>`. |
+| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -4358,6 +4437,97 @@ With WAP on, a deployment builds into `&lt;schema>__r&lt;release number>` and pu
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:policy:manage, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/external-assets`
+
+Operation id: `list_external_assets`. Auth: Session cookie. Forbidden (403): Missing dbt:read, or the dbt module is disabled for this workspace.
+
+List the external assets of a project
+
+Assets declared in the project that no pipeline step produces. `last_published_at` is the newest publication in any environment. Needs `dbt:read`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtExternalAssetList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtExternalAssetDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, or the dbt module is disabled for this workspace |
+| 404 | Project not found (also a project of another workspace) |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/external-assets`
+
+Operation id: `create_external_asset`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read and dbt:manage, or the dbt module is disabled for this workspace.
+
+Declare an external asset
+
+Declare the asset before anything publishes it or a pipeline waits for it. The name must start with `ext.` (`asset_name_invalid`). Needs `dbt:manage`. Audited as `dbt.external_asset.create`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtCreateExternalAssetRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Must match `^ext\.[a-z0-9_][a-z0-9_.]\{0,126\}$` (`asset_name_invalid` otherwise). |
+| `description` | string, nullable | no | At most 500 characters. Default empty. |
+
+**Response 201 (application/json)**: `DbtExternalAssetDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | `ext.` followed by 1 to 127 of `a-z`, `0-9`, `_` and `.` (the first not a dot), so 5 to 131 characters in all. |
+| `description` | string | yes |  |
+| `created_at` | string (date-time) | yes |  |
+| `last_published_at` | string (date-time), nullable | no | The newest publication of any partition of this asset in any environment of the project; `null` when nothing has published it. |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read and dbt:manage, or the dbt module is disabled for this workspace |
+| 404 | Project not found (also a project of another workspace) |
+| 409 | `asset_exists` |
+| 422 | `asset_name_invalid` |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/projects/{id}/external-assets/{name}`
+
+Operation id: `delete_external_asset`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read and dbt:manage, or the dbt module is disabled for this workspace.
+
+Delete an external asset
+
+Removes the declaration and the partitions published for it in every environment of the project. A pipeline that still names it fails `validate` with `asset_unknown` at its next release. Needs `dbt:manage`. Audited as `dbt.external_asset.delete`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `name` | path | string | yes | Asset name, `ext.` first |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Deleted |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read and dbt:manage, or the dbt module is disabled for this workspace |
+| 404 | Project or asset not found (`asset_unknown`) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/freshness`
@@ -4685,7 +4855,7 @@ List dbt jobs
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/jobs`
 
-Operation id: `create_job`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace.
+Operation id: `create_job`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace. A job of an environment that has secrets attached needs the bind right (secret:use in this workspace, or the Platform secret:read): `code: secret_bind_forbidden` when it is missing..
 
 Create dbt job
 
@@ -4739,7 +4909,7 @@ Create dbt job
 | 201 | Created |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace |
+| 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace. A job of an environment that has secrets attached needs the bind right (secret:use in this workspace, or the Platform secret:read): `code:... |
 | 404 | Project or object not found |
 | 409 | A job with this name exists in the project |
 | 500 | Internal error |
@@ -4827,7 +4997,7 @@ Get dbt job
 
 ## PATCH `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}`
 
-Operation id: `update_job`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace.
+Operation id: `update_job`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace. A job of an environment that has secrets attached needs the bind right (secret:use in this workspace, or the Platform secret:read): `code: secret_bind_forbidden` when it is missing..
 
 Update dbt job
 
@@ -4884,7 +5054,7 @@ Update dbt job
 | 200 | OK |
 | 400 | Invalid field |
 | 401 | Not authenticated |
-| 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace |
+| 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace. A job of an environment that has secrets attached needs the bind right (secret:use in this workspace, or the Platform secret:read): `code:... |
 | 404 | Project or object not found |
 | 409 | A job with this name exists in the project |
 | 500 | Internal error |
@@ -5084,6 +5254,76 @@ Spec to yaml prints the canonical form and keeps no comments. Yaml to spec repor
 | 404 | Project or object not found |
 | 422 | `yaml_syntax`: the yaml does not parse |
 | 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows`
+
+Operation id: `legacy_flow_report`. Auth: Session cookie. Forbidden (403): Missing dbt:develop or workflow:read, or the dbt module is disabled for this workspace.
+
+Report the workspace's own workflows against pipelines
+
+Lists the workflows people wrote in this workspace that the caller may read (`workflow:read` on the flow itself, so a deny on a flow or its folder leaves it out; egret's hidden schedule flows and trashed flows are left out too) and says for each whether it maps to a pipeline: `mappable`, or `reasons` (stable `code`s: `source_invalid`, `flow_property_unsupported`, `error_handlers_unsupported`, `trigger_unsupported`, `trigger_option_unsupported`, `task_type_unsupported`, `flowable_unsupported`, `property_unsupported`, `retry_unsupported`, `template_unsupported`, `value_unsupported`, `sql_rows_unsupported`, `connection_unknown`). Read-only: no flow is changed and nothing is stored. The...
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtLegacyFlowReport`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `total` | integer (int32) | yes |  |
+| `mappable` | integer (int32) | yes |  |
+| `not_mappable` | integer (int32) | yes |  |
+| `flows` | DbtLegacyFlow[] | yes |  |
+| `truncated` | boolean | yes | True when the workspace has more flows than the report lists. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:develop or workflow:read, or the dbt module is disabled for this workspace |
+| 404 | Project not found |
+| 500 | Internal error |
+| 503 | `dbt_not_configured`: the workflow engine is not part of this server |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows/{flow}/export`
+
+Operation id: `legacy_flow_export`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:develop or workflow:read (on the workspace or on this flow), or the dbt module is disabled for this workspace.
+
+Export a workflow as a draft pipeline
+
+Maps one workflow to a pipeline draft and returns it as `yaml` (a `pipelines/&lt;name>.yml` file) and `spec`, with what `validate` says about it in `errors` and `warnings`. A flow that cannot be mapped answers 200 with `mappable: false`, `reasons` and no draft. Nothing is stored, the flow is not changed or deleted, and no trigger other than the flow's own schedules is added. A draft is a starting point: an `egret.sql` task has no `catalog`, so the draft leaves it empty and `validate` reports it. The export is audited as `dbt.pipeline.legacy_flow_export` (ids and names, never the source). To use the draft, commit the file and deploy it as any pipeline (`pipeline:manage`).
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `flow` | path | string (uuid) | yes | Workflow id (from the report) |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtLegacyFlowExport`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `mappable` | boolean | yes |  |
+| `reasons` | DbtLegacyReason[] | yes |  |
+| `notes` | string[] | yes |  |
+| `yaml` | string, nullable | no | The draft as `pipelines/&lt;name>.yml`; null when not mappable. |
+| `spec` | DbtPipelineSpec | no |  |
+| `errors` | DbtPipelineIssue[] | yes | What `validate` says about the draft (a `catalog` still to fill in, a cron, a limit). The draft is a starting point: it can be invalid. |
+| `warnings` | DbtPipelineIssue[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:develop or workflow:read (on the workspace or on this flow), or the dbt module is disabled for this workspace |
+| 404 | Project or flow not found (a trashed flow, egret's own hidden flow and another workspace's flow are all not found) |
+| 500 | Internal error |
+| 503 | `dbt_not_configured`: the workflow engine is not part of this server |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/pipelines/selector-preview`
 
@@ -5851,7 +6091,7 @@ Starts a new run of the same pipeline, environment, partition and vars; `retry_o
 | 401 | Not authenticated |
 | 403 | Missing dbt:read and pipeline:manage and dbt:job:run, or the dbt module is disabled for this workspace |
 | 404 | Project, run or pipeline not found |
-| 409 | `run_not_finished`, `run_not_rerunnable`, `retry_unavailable`, `pipeline_overlap_skipped` or `partition_running` |
+| 409 | `run_not_finished`, `run_not_rerunnable`, `retry_unavailable`, `pipeline_overlap_skipped` or `partition_running`; `engine_runtime_required` |
 | 422 | `confirmation_required`, `partition_invalid` or `invalid_vars` |
 | 500 | Internal error |
 | 503 | `dbt_not_configured`: no job executor is configured on this server (`dbt.job_executor = none`) |
@@ -7070,12 +7310,10 @@ Clone dry-run with the project's git credential, and engine reachability as the 
 | `git` | DbtProbeResult | yes | Clone dry-run (`git ls-remote`) with the project's credential. |
 | `remote_default_branch` | string, nullable | no | Remote default branch, when the git probe succeeded. |
 | `engine` | DbtProbeResult | yes | Engine reachable with the caller's own engine identity. |
-| `engine_kind` | DbtEngineKind | yes | Engine family of the project's connection: `trino` or `starrocks`. |
-| `adapter_ready` | boolean | yes | The dbt adapter for this engine can be bound to projects yet. True for Trino and StarRocks. |
+| `engine_kind` | DbtEngineKind | yes | Engine family of the project's connection. |
+| `adapter_ready` | boolean | yes | The dbt adapter for this engine can be bound to projects: Trino and StarRocks. |
 | `capabilities` | DbtAdapterCapabilities | yes | What the dbt adapter supports for this project's engine and connection profile. These flags describe the engine's SQL paths and are only usable when `adapter_ready` is true. |
-| `personal_schema_supported` | boolean | yes | The engine profile can enforce a personal schema (`write, create, manage`); false on OPA, embedded-catalog and iceberg-rest profiles, and on StarRocks, where a session start answers 422 `personal_schema_unsupported`. Kept for compatibility; equals `capabilities.personal_schema`. |
-
-`DbtAdapterCapabilities` carries four booleans: `personal_schema` (Trino with a Ranger profile only, matching `personal_schema_supported`), `write_audit_publish` (Trino only; refused on StarRocks with 422 `wap_unsupported_engine`), and `data_diff` and `preview` (both engines). These capabilities only apply once `adapter_ready` is `true` for the project.
+| `personal_schema_supported` | boolean | yes | The engine profile can enforce a personal schema (`write, create, manage`); false on OPA, embedded-catalog and iceberg-rest profiles, and on StarRocks, where a session start answers 422 `personal_schema_unsupported`. Kept for compatibility;... |
 
 | Status | Meaning |
 |---|---|
