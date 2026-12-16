@@ -238,7 +238,7 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 - **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps, 5 triggers or a `dbt.run_operation` limit), `macro_not_allowed` (a `dbt.run_operation` macro not in `run_operations` of `egret.yml`, at `params.macro`), and `param_invalid` for a bad `dbt.run_operation` macro or arg. Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Validate does not count selectors, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`; to count the models of a selector use [`selector-preview`](#selector-preview).
 - **Not checked yet.** That a named pool or asset exists.
 - **Notify recipients.** A `notify` step by email whose `to` is not a member of the workspace gets the error `recipient_not_member` (on `params.to`). Only callers with `workspace:manage_members` get this finding; for anyone else the recipient is not checked.
-- **Counts that are zero for now.** `summary` and `last_run` in the list stay empty until runs land.
+- **Counts that are always zero.** In `summary`, `failing`, `running` and `backfills_running` are always `0`; `paused` and `missing_partitions_7d` are counted. `last_run` is the newest run of the pipeline in the requested `env` (queued and running runs included), and `null` when no `env` is given, when the pipeline is not deployed in that `env` (even if it ran there before), when it has no run there, or when the caller lacks `dbt:run:read` (the list itself needs only `dbt:read`). The newest run counts even if it belongs to a release that was rolled back since.
 - **Other workspaces.** A project of another workspace is `404`.
 
 ## Running a pipeline now
@@ -822,16 +822,16 @@ A `script.container` step runs shell commands in a container and succeeds when t
 steps:
   - id: load
     type: script.container
-    timeout_s: 900
     params:
       image: python:3.12-slim
+      timeout_s: 900
       commands:
         - python load.py
       env:
         API_TOKEN: "{{ secret('load_token') }}"
 ```
 
-- **`image`** (required, no template), **`commands`** (1 to 50 lines, 64 KiB in all) and **`env`** (up to 32 names, 8 KiB a value). `timeout_s` is 600 by default and 3600 at most.
+- **`image`** (required, no template), **`commands`** (1 to 50 lines, 64 KiB in all) and **`env`** (up to 32 names, 8 KiB a value). **`timeout_s`** goes in `params` and is required: 1 to 3600 seconds (the editor fills in 600). Without it the file is `timeout_required`.
 - **Variables.** A line of `commands` and a value of `env` may use the run's variables (`{{ ds }}`, `{{ params.day }}`, see above). Nothing deeper is rendered, and neither is `image` or any other key: a variable there is `template_not_rendered_here` (or, for `image`, `param_invalid`). A value pasted into a command must be one shell word: only ASCII letters, digits and `_ . : + @ / = , % -`, not empty, and **not starting with `-`** (so a value can never be read as an option, such as `--config=/x`); any other value (a space, a quote, `;`, `$`, `*`, `?`, `~`, `&`, `(`, a newline, a letter outside ASCII such as `é`) refuses the run with `param_invalid` before the container starts. A value may hold `..` or `/`: it is not checked as a path, so a command that uses it as a file name must check it itself. Values in `env` are not shell text, so they may hold any character except `{` and `}`. `secret('name')` is opened in `env` only: in a line of `commands` it is refused with `param_invalid` when the pipeline is checked (put the secret in `env` and read it from the environment in the command).
 - **Who may write it.** The author needs `pipeline:script` (`ws_admin` only). A file without it is `script_disabled`, both in the editor check and in a release.
 - **Where it runs.** The workspace feature `workflow_containers` must be on and the image must match the allowlist `workflow.plugin_configurations` (`allowed-images`; empty allows no image). Otherwise the file is `script_disabled` or `image_not_allowed`. The check is made again when the step starts.
