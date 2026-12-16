@@ -381,7 +381,7 @@ A `notify` step tells a person or a service how the run ended. Its `params` obje
 | `to` | required | required | refused | email: address or member user id; Slack: `#name` or channel id |
 | `url` | refused | refused | required | `https://…`, at most 2048 characters, no user name or password, no `{{` |
 | `secret` | refused | refused | optional | name of a workspace secret that signs the body; 1 to 128 characters, no whitespace or `{ } ' "` |
-| `message` | optional | optional | optional | at most 2000 characters; templates as today; no `secret()` |
+| `message` | optional | optional | optional | at most 2000 characters; rendered with `{{ }}` variables when the run is planned; no `secret()` |
 | `when` | optional | optional | optional | `failure` (default) or `success` or `always` |
 
 A key from another channel is refused: `url` or `secret` on email or Slack, and `to` on a webhook, are `param_invalid`. Switching the channel in the editor removes the old channel's `to`, `url` and `secret`; `message` and `when` are kept.
@@ -430,7 +430,7 @@ The webhook URL is stored in the pipeline file in git. Do not put a URL that is 
 
 ### Email
 
-- **`to`** is the email address of a member of this workspace (any letter case), or that member's user id. An address that belongs to nobody with a role in this workspace is refused when the file is checked: the validate endpoint and the release both report `recipient_not_member` at `params.to`, and a pipeline with that finding cannot run (`pipeline_invalid`). A user of another workspace is never reachable. A domain allowlist for outside addresses is not available yet. The mail goes out through the workspace's SMTP settings, the same ones alerts use.
+- **`to`** is the email address of a member of this workspace (any letter case), or that member's user id. An address that belongs to nobody with a role in this workspace is refused when the file is checked: the validate endpoint and the release both report `recipient_not_member` at `params.to`, and a pipeline with that finding cannot run (`pipeline_invalid`). A user of another workspace is never reachable. A domain allowlist for outside addresses is not supported. The mail goes out through the workspace's SMTP settings, the same ones alerts use.
 - One mail per address per run (any letter case): a person named by several steps gets one mail, and their other steps show as `success`.
 
 ### Slack
@@ -506,7 +506,7 @@ Never written to the audit log, the server log, a step error or a stored paramet
 
 ### Not covered
 
-- The pipeline-level `notify.on_failure` list is stored but does not send yet.
+- The pipeline-level `notify.on_failure` list is stored but is not supported; use a `notify` step with `when: failure` instead.
 
 ## `dbt.run_operation`
 

@@ -6,20 +6,20 @@ sidebar_position: 21
 
 This guide is for a data engineer moving a dbt project that runs on Airflow with Cosmos onto Egret. You replace each Cosmos DAG with a pipeline file, keep developing and reviewing the dbt project in dbt Studio, and run schedules, backfills and alerts from Egret.
 
-After the move, one Airflow DAG is one Egret pipeline. The project comes from Git, models build as the environment's service account, and each run shows its steps, logs, models and artifacts in Egret. Some Airflow features do not map yet; the [concept mapping](#concept-mapping) marks them **Not yet** with the gap and a temporary option. A dbt-only DAG can move today. A DAG with SQL or Python operators, sensors, retries, pools or a deadline alert needs the workaround in the table, or stays in Airflow until the gap closes.
+After the move, one Airflow DAG is one Egret pipeline. The project comes from Git, models build as the environment's service account, and each run shows its steps, logs, models and artifacts in Egret. Some Airflow features are not supported; the [concept mapping](#concept-mapping) marks them **Not yet** with the gap and a temporary option. A dbt-only DAG can move as it is. SQL operators and sensors map to Egret steps, and Python operators run only through `script.container`; a DAG with other non-dbt operators, retries, pools or a deadline alert needs the workaround in the table, or stays in Airflow.
 
 There is no automatic Cosmos converter (gap G0). You write the pipeline file by hand from the mapping below and validate it in the editor.
 
 ## Concept mapping
 
-Every row has one status: **Available** means the feature exists on platform `main` or in the pages linked under **Where**; **Not yet** names the gap and what to do until it lands.
+Every row has one status: **Available** means the feature is available in Egret, as described in the pages linked under **Where**; **Not yet** names the gap and the temporary option.
 
-The G0 to G16 labels are gap codes for differences from Airflow + Cosmos that Egret tracks; the [Not yet supported](#not-yet-supported) table lists them all.
+The G0 to G16 labels are gap codes for differences from Airflow + Cosmos that Egret tracks; the [Not yet supported](#not-yet-supported) table lists the open gaps.
 
 | Airflow + Cosmos | In Egret | Status | Where / gap and temporary option |
 |---|---|---|---|
 | `DbtDag`, dbt-only `DbtTaskGroup` | One pipeline file, `pipelines/<name>.yml`, with `dbt.*` steps | Available | [Pipelines](./pipelines#edit-a-pipeline) |
-| `DbtTaskGroup` inside a larger DAG with non-dbt operators | Only `http.request` and `wait.time` non-dbt steps run in a pipeline | Not yet | G1. `sql.query`, `wait.sql`, `wait.http` and `script.container` are declared but refused with `kind_not_supported`; see [Step kinds that are not dbt](./pipelines#step-kinds-that-are-not-dbt). Temporary: call the Egret pipeline from Airflow through Run now while the non-dbt tasks stay in Airflow, or split the dbt part into its own pipeline. |
+| `DbtTaskGroup` inside a larger DAG with non-dbt operators | `sql.query`, `wait.sql`, `wait.http`, `wait.object`, `script.container`, `http.request` and `wait.time` steps alongside dbt steps in one pipeline | Available | [Step kinds that are not dbt](./pipelines#step-kinds-that-are-not-dbt). These steps need the environment's Workflows engine runtime (`engine_runtime` on); `sql.query` and `wait.sql` also need `query:run`, and `script.container` needs a container runner and `pipeline:script`. |
 | Parallel tasks and dynamic task mapping (`.expand()`, `>>` fan-out) | `after` orders steps, but steps run one at a time | Not yet | G10. `after` works for dependencies; parallel layers and mapping do not run in parallel yet. Temporary: split independent work into separate pipelines, or set `--threads` (1 to 16) in a job command; see [Environments and jobs](./environments-and-jobs#jobs). |
 | `ProjectConfig` (repo path, branch, subdirectory) | A dbt project binds a Git repository, default branch, optional subdirectory, engine and development catalog | Available | [Create a project](./index.md#create-a-project) |
 | `ProfileConfig` connection/profile on Trino | Project engine plus environment target catalog and schema; credentials live in Egret engine/catalog/database secrets; jobs run as the environment's service account | Available | [Create a project](./index.md#create-a-project), [Environments and jobs](./environments-and-jobs#give-the-run-as-account-access-to-data), [Secrets](../../control-plane/secrets) |
@@ -38,15 +38,15 @@ The G0 to G16 labels are gap codes for differences from Airflow + Cosmos that Eg
 | Pools, slots, `priority_weight` | No shared pool limit | Not yet | G6 ([#1132](https://github.com/egret-data/platform/issues/1132)); the pools routes answer `501` and [Concurrency pools](../../workspace-settings/concurrency-pools) says it is not turned on. Temporary: use `on_overlap: skip` per pipeline and **Max parallel** on a backfill; there is no cross-pipeline slot limit. |
 | Retries, `retry_delay`, exponential backoff | No automatic step retries | Not yet | G4. Temporary: rerun the run with **Rerun from failed model** (`dbt retry`) or **Rerun from start**; see [Run now and rerun](./pipeline-run-now#rerun). |
 | SLA / deadline alerts | No deadline alert; only `node_failed`, `pipeline_failed`, freshness and `build_time_above` alerts | Not yet | G5. Temporary: use a `pipeline_failed` alert and check the run in **Runs**; there is no "must finish by 06:00" alert. |
-| Sensors (SQL, S3/file, HTTP, external task) | `wait_asset` on a dbt asset and a fixed `wait.time`; `wait.sql` and `wait.http` are not available | Not yet | G3. Temporary: use `wait_asset` between dbt pipelines or schedule the pipeline after its upstream; keep a SQL/file/HTTP sensor outside Egret until G3. |
-| `DbtRunOperationOperator` | No `run-operation` step; jobs refuse a `run-operation` step | Not yet | G8. Temporary: run grants or maintenance by hand outside scheduled Egret runs (for example SQL in SQL Lab) until G8. |
+| Sensors (SQL, S3/file, HTTP, external task) | `wait.sql`, `wait.http` and `wait.object` for SQL, HTTP and object/file sensors; `wait_asset` for an external-task sensor | Available | [`wait.sql` and `wait.http`](./pipelines#waitsql-and-waithttp), [`wait.object`](./pipelines#waitobject). `wait.sql` and `wait.http` need the Workflows engine runtime; `wait.object` needs platform `storage:read` on the run-as service account (see [Storage permissions for `wait.object`](./pipelines#storage-permissions-for-waitobject)). |
+| `DbtRunOperationOperator` | A `dbt.run_operation` step; the macro must be listed in `run_operations` of `egret.yml` | Available | [`dbt.run_operation`](./pipelines#dbtrun_operation). Writing the file needs `pipeline:run_operation`. |
 | Email callbacks and notifiers | A `notify` step with `channel: email`, `to`, `message` and `when: failure` or `always` | Available | [Pipelines](./pipelines#notifications). The recipient must be a member of the workspace. |
-| Slack / webhook callbacks on a pipeline step | A `notify` step with a channel other than `email` is refused with `kind_not_supported` | Not yet | G12. Temporary: create a dbt alert of kind `pipeline_failed` and send it to email, Slack or a webhook recipient; see [dbt alerts](./alerts#what-it-can-watch). |
+| Slack / webhook callbacks on a pipeline step | A `notify` step on `channel: email`, `channel: slack` or `channel: webhook`, with `to` or `url` and an optional `secret` signing name | Available | [Notifications](./pipelines#notifications). |
 | Backfill (`airflow dags backfill`) | Backfill wizard and API: plan, only missing/failed or all days, **Max parallel** up to 8, approval for production ranges over one day, pause, resume, cancel, rerun failed days | Available | [Backfills](./backfills#start-a-backfill), [Backfills API](./backfills-api). Daily partitions only (G9). |
 | Grid view and task logs | Workspace **Runs** list, run page with step logs, per-model results, logs and downloadable artifacts; **Rerun from failed model** | Available | [Pipelines](./pipelines#runs), [Runs](./runs#runs-across-the-workspace) |
 | Models × runs grid and per-model retry or clear | Results of one run are listed per model, but there is no models × runs grid or single-model clear | Not yet | G11. Temporary: use **View results** and **Rerun from failed model** on the run page. |
 | OpenLineage events and artifact export to S3 | No OpenLineage emission and no push to an external bucket; artifacts stay in Egret and can be downloaded | Not yet | G13. Temporary: download `manifest.json`, `run_results.json`, `catalog.json` and `sources.json` from **Artifacts** on the run page; see [Runs](./runs). |
-| Iceberg table maintenance | No first-class maintenance job | Not yet | G14. Temporary: run maintenance SQL outside scheduled pipelines until SQL steps or `run-operation` (G1, G8) are available. |
+| Iceberg table maintenance | No first-class maintenance job | Not yet | G14. Temporary: run maintenance SQL with a `sql.query` step or a project macro with a `dbt.run_operation` step; see [Step kinds that are not dbt](./pipelines#step-kinds-that-are-not-dbt) and [`dbt.run_operation`](./pipelines#dbtrun_operation). |
 
 ## Move a project
 
@@ -146,34 +146,30 @@ Pause the Airflow DAG schedule first and leave the DAG and its files in place fo
 - [ ] Every Cosmos runtime parameter is a typed pipeline `input` with a default, and models use `egret_partition` where they used a run date. Any remaining `{{ ds }}` or `env_var()` secret dependency is listed as a G16 blocker.
 - [ ] The engine and dbt version are supported (Trino, dbt 1.10), credentials are stored in Egret secrets, and environment variables hold no secrets.
 - [ ] The environment's run-as service account has Read, Write, Create and Build on its target schema (plus Read on source schemas), and the first run built the target schema.
-- [ ] Every asset producer has `publish_assets` and every consumer uses an `asset` trigger or `wait_asset`; sensors or non-dbt publishers have an agreed workaround.
+- [ ] Every asset producer has `publish_assets` and every consumer uses an `asset` trigger or `wait_asset`; non-dbt asset publishers have an agreed workaround.
 - [ ] At least one production backfill range was previewed and run, and the approval flow is understood.
-- [ ] Failure alerts are in place: a `pipeline_failed` dbt alert (email, Slack or webhook) and/or an email `notify` step, with workspace SMTP configured and `notify` recipients who are workspace members.
-- [ ] Gaps that affect this project (G3, G4, G5, G6, G8, G9, G10, G11, G12, G13, G14, G16) are accepted with a written manual procedure, or those parts stay in Airflow.
+- [ ] Failure alerts are in place: a `pipeline_failed` dbt alert (email, Slack or webhook) and/or a `notify` step on email, Slack or webhook, with workspace SMTP configured and `notify` recipients who are workspace members.
+- [ ] Gaps that affect this project (G4, G5, G6, G9, G10, G11, G13, G14, G16) are accepted with a written manual procedure, or those parts stay in Airflow.
 - [ ] Side-by-side runs match on row counts, checksums and test results for the agreed number of days; **Health** shows no failing pipeline or failed partition.
 - [ ] The Airflow DAG is paused and kept for rollback; no other DAG, sensor or report still calls it; credentials that only Airflow used are rotated or removed.
 
 ## Not yet supported
 
-These parts of Airflow + Cosmos are not on platform `main` yet. The mapping table above gives the temporary option for each.
+These parts of Airflow + Cosmos are not supported in Egret. The mapping table above gives the temporary option for each.
 
 | Gap | What is not supported | What to do now |
 |---|---|---|
 | G0 | Automatic Cosmos DAG conversion | Write pipelines by hand with this guide |
-| G1 | Non-dbt SQL and script steps inside a pipeline; larger DAGs with arbitrary operators | Only `http.request` and `wait.time` run; keep other tasks in Airflow or call the Egret pipeline by API |
 | G2 | Assets from non-dbt tasks or the REST API, AND/OR asset conditions | Publish from a dbt step and use one asset per trigger |
-| G3 | SQL, file, HTTP and external-task sensors | `wait_asset` for dbt assets; keep other sensors outside Egret |
 | G4 | Automatic step retries | Rerun manually, or **Rerun from failed model** |
 | G5 | Deadline (SLA) alerts | Use a `pipeline_failed` alert and check runs |
 | G6 | Pools and shared concurrency slots | `on_overlap: skip` per pipeline and backfill **Max parallel** |
 | G7 | Other adapters, dbt version choice (StarRocks is available for CI, preview and data diff) | Stay on Trino with dbt 1.10 for other adapters |
-| G8 | `dbt run-operation` | Run grants and maintenance by hand outside scheduled runs |
 | G9 | Calendars, timetables, hourly or monthly partitions | Daily partitions and cron only |
 | G10 | Parallel steps and dynamic task mapping | Split into separate pipelines, or set `--threads` in a job command |
 | G11 | Models × runs grid and single-model clear | Use **View results** and **Rerun from failed model** |
-| G12 | Slack and webhook `notify` steps | Use a `pipeline_failed` dbt alert with a Slack or webhook destination |
 | G13 | OpenLineage events and artifact export to an external bucket | Download artifacts from the run page |
-| G14 | Iceberg table maintenance as a feature | Run maintenance SQL outside scheduled pipelines |
+| G14 | Iceberg table maintenance as a feature | Run maintenance SQL with a `sql.query` step or a macro with a `dbt.run_operation` step |
 | G16 | Run-context Jinja variables, templated params and secret environment variables | Use typed pipeline inputs, `egret_partition`, and Egret engine/catalog/database secrets |
 
 ## Further reading

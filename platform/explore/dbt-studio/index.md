@@ -707,7 +707,7 @@ Egret skips the file and writes a warning to the session log (the run itself sti
 
 ## Limits and known issues
 
-- Projects bind to **Trino** (Ranger-managed) or **StarRocks** connections. On a StarRocks project, **CI**, **preview** and **data diff** are available; **Studio sessions** and **safe publish** are not available yet. See [StarRocks as the dbt engine](./dbt-studio/starrocks-engine).
+- Projects bind to **Trino** (Ranger-managed) or **StarRocks** connections. On a StarRocks project, **CI**, **preview** and **data diff** are available; **Studio sessions** and **safe publish** are not supported. See [StarRocks as the dbt engine](./dbt-studio/starrocks-engine).
 - Only Ranger-managed engines support personal schemas.
 - `dbt show` needs the upstream models built in your personal schema.
 - Scheduling is not part of dbt Studio yet.
