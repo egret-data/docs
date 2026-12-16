@@ -16,7 +16,7 @@ Press the **info** button (the circled "i") in the dashboard header, or press `]
 
 ### Description
 
-The **Description** box shows the description entered when the dashboard was created, and you can edit it in place. Click into the box, type, and click away: the text is saved when the box loses focus, and a toast says "Saved". Saving the description also adds a step to the history.
+The **Description** box shows the description entered when the dashboard was created, and you can edit it in place. Click into the box, type, and click away: the text is saved when the box loses focus, and a toast says "Saved". Saving a changed description also adds a step to the history; saving it unchanged does not.
 
 If you cannot manage the dashboard, the save is refused with an error toast.
 
@@ -36,7 +36,7 @@ The **History** tab lists the saved versions of the dashboard, newest first. Eac
 | Entry | Created by |
 |---|---|
 | "*name* created this" | The first state recorded for the dashboard |
-| "*name* edited this" | Pressing **Save** in edit mode, or editing the description |
+| "*name* edited this" | Pressing **Save** in edit mode with a change, or editing the description to a new value |
 | "*name* reverted to an earlier version" | Pressing **Revert** |
 
 The newest entry is the live version and has no **Revert** button. Every other entry has one.

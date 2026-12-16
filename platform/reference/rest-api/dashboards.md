@@ -161,6 +161,8 @@ Operation id: `db_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Update a dashboard
 
+A PUT whose body describes the same dashboard as the current state — ignoring key order, number spelling, server-managed fields and card/tab ids — returns `200` with the current dashboard and records no revision. Reverting to a revision always records a new revision, even when its content matches the current dashboard.
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -205,7 +207,7 @@ Update a dashboard
 
 | Status | Meaning |
 |---|---|
-| 200 | Dashboard metadata + layout replaced |
+| 200 | Dashboard metadata + layout replaced, or the current dashboard returned unchanged (no revision recorded) when the PUT changes nothing |
 | 400 | Invalid layout (tab/card mismatch) or width not 'fixed'/'full' |
 | 401 | Not authenticated |
 | 403 | Missing dashboard:manage permission |
