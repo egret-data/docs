@@ -7,7 +7,7 @@ sidebar_position: 22
 The conformance suite checks that a project moved from Airflow + Cosmos to Egret gives the same results on both sides. It runs the Egret pipeline on a fresh stack, compares what it produced with results recorded once from Airflow, and writes a report. It lives in the platform repository under `tests/conformance/`. Use this page to run it, read a report, add a project, or record golden results.
 
 :::warning
-The harness is wired, but the default stack and scenario drivers (`lib/stack`, `lib/drive`) are not: until they are, a run without `CONFORMANCE_*_CMD` overrides ends with exit code 3 (not provisioned), and the Airflow golden recorder (`lib/golden`) does not exist yet. No project has recorded golden results, so every run ends with exit code 2 (golden missing). A red run is the intended state until golden results are recorded; the suite never reports a pass on empty input.
+The default drivers are real: `lib/stack` starts one Docker Compose stack per run (Postgres, Trino behind TLS, a Git host stub and Egret with the process job executor, no fixed host ports) and removes it with its volumes afterwards, and `lib/drive` logs in, creates the connection, project and environment, runs the scenario's dbt jobs and collects tables and nodes from the run's `run_results.json`. The Airflow golden recorder (`lib/golden`) does not exist yet, so no project has recorded golden results and every run ends with exit code 2 (golden missing). A red run is the intended state until golden results are recorded; the suite never reports a pass on empty input.
 :::
 
 ## How a run works
