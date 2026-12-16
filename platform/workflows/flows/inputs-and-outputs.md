@@ -5,7 +5,7 @@ sidebar_position: 4
 # Inputs and outputs
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 Inputs are the values a flow asks for when it starts. Outputs are what a task hands to the tasks after it. This page covers both: how to declare an input, every input type, how a value reaches your tasks, and how to read task outputs.
@@ -75,14 +75,14 @@ Read an input anywhere an expression is allowed as `{{ inputs.<id> }}`.
 An input left out of the request gets its `defaults:` value. The run form fills each control from `prefill:` or `defaults:`. When the form has a required input with no default and no value, it shows *Enter a value for this input.* and does not start the run.
 
 :::warning Only the run form validates inputs
-The API, a schedule, a webhook and a Flow trigger start a flow without checking `required`, the type or the allowed `values`. In testing, an `INT` input given `"abc"` ran with the text `abc`, and a flow with a required input and no value started and then failed when a task read the missing input. The `validator`, `min`, `max`, `before`, `after` and `jsonSchema` keys of Kestra inputs are accepted and ignored. Check values in the flow if they matter.
+A schedule, a webhook and a Flow trigger start a flow without checking `required`, the type or the allowed `values`. In testing, an `INT` input given `"abc"` ran with the text `abc`, and a flow with a required input and no value started and then failed when a task read the missing input. The `validator`, `min`, `max`, `before`, `after` and `jsonSchema` keys of Kestra inputs are accepted and ignored. Check values in the flow if they matter.
 :::
 
 ### Secret inputs
 
 A `SECRET` input is masked in the run form, and stays masked after the run starts:
 
-- Every read shows `******` in its place: the answer to **Run**, the execution's **Overview** tab, the executions lists, the topology and the API responses (`GET …/executions`, `…/executions/{id}`, `…/graph`, `…/logs`, and the replay and resume answers).
+- Every read shows `******` in its place: the execution's **Overview** tab, the executions lists, the topology and the API responses (`GET …/executions`, `…/executions/{id}`, `…/graph` and `…/logs`).
 - The run logs and a failed run's message are masked too: a log line that contains the value shows `******` instead.
 - The real value is stored encrypted (AES-256-GCM) with the server's `secrets.master_key`, and only the worker opens it, so `{{ inputs.<id> }}` still renders the real value in a task. A **Replay** uses the stored value unless you change the inputs (a `SECRET` field is then empty and must be entered again), and a loop iteration and a retry keep it; a `Subflow` child masks the inputs that its own flow declares as `SECRET`.
 - Executions stored before this masking existed are masked at the first start of the upgraded server, together with the log lines they wrote.
@@ -92,17 +92,10 @@ What is **not** masked, the same rule as for `secret()` values: the outputs of a
 
 ## Start with inputs
 
-- **Through the API:** there is no **Run** button on the legacy flow page (legacy workflows are read-only). See [Start an execution](../executions/index.md#start-an-execution).
 - **From a trigger:** a `Schedule` or `Webhook` trigger takes an `inputs:` map. See [Triggers](../triggers/index.md).
-- **From the API:** `POST /api/ws/{workspace}/workflows/flows/{id}/executions` with a JSON body `{"inputs": {...}}`. The body's `inputs` must be an object. A file input needs `multipart/form-data`, one part per input id.
+- **Through the API:** no longer possible. `POST /api/ws/{workspace}/workflows/flows/{id}/executions` with a body `{"inputs": {...}}` answered with the new execution before the read-only change; it now answers `403` with code `legacy_workflows_read_only`. See [Start an execution](../executions/index.md#start-an-execution).
 
-```bash
-curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json" \
-  -X POST "http://egret.localtest.me:8080/api/ws/default/workflows/flows/$FLOW_ID/executions" \
-  -d '{"inputs": {"customer": "Grace", "orders": 7, "vip": true, "channel": "sms"}}'
-```
-
-A string sent for an `INT`, `FLOAT`, `BOOL`, `JSON`, `ARRAY` or `MULTISELECT` input is parsed as JSON. Every other type keeps its string.
+A string value given for an `INT`, `FLOAT`, `BOOL`, `JSON`, `ARRAY` or `MULTISELECT` input is parsed as JSON. Every other type keeps its string.
 
 ## Task outputs
 

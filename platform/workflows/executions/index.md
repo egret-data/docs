@@ -5,7 +5,7 @@ sidebar_position: 1
 # Executions
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 An execution is one run of a flow. The **Executions** page lists every run in the workspace, newest first, so you can see what is running, what failed and what started it.
@@ -42,7 +42,7 @@ The **Trigger** column says how the run began:
 
 | Value | Started by |
 |---|---|
-| **API** | The API (there is no **Run** button). |
+| **API** | A start through the API before the read-only change (there is no **Run** button now). |
 | **Schedule** | A `Schedule` trigger, including each tick of a [backfill](../triggers/backfill.md). |
 | **Webhook** | A `Webhook` trigger. |
 | **Flow trigger** | A `Flow` trigger after another flow ended. |
@@ -94,7 +94,7 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json"
 
 ## Act on many executions
 
-Tick the checkbox at the start of a row to select it; the box in the header selects the whole page. A **bulk-action toolbar** appears above the list with the ten actions: **Restart**, **Replay**, **Change status**, **Kill**, **Pause**, **Resume**, **Edit labels**, **Delete**, **Unqueue** and **Force run**. Legacy workflows are read-only, so only **Kill** and **Unqueue** are enabled; the other actions stay listed, disabled with the read-only reason. **Unqueue** is enabled only when every selected execution is `QUEUED`. Each needs `workflow:manage`.
+Tick the checkbox at the start of a row to select it; the box in the header selects the whole page. A **bulk-action toolbar** appears above the list with the ten actions: **Restart**, **Replay**, **Change status**, **Kill**, **Pause**, **Resume**, **Edit labels**, **Delete**, **Unqueue** and **Force run**. Legacy workflows are read-only in the UI and in the API, so only **Kill** and **Unqueue** are enabled; the other actions stay listed, disabled with the read-only reason, and **Force run** is not offered at all. **Unqueue** is enabled only when every selected execution is `QUEUED`. Each needed `workflow:manage`; the eight write routes now answer `403` with code `legacy_workflows_read_only`.
 
 <!-- TODO: screenshot -->
 
@@ -113,18 +113,11 @@ See [Bulk actions](./actions.md#bulk-actions) for each action and the API.
 
 ## Open an execution
 
-Press an execution's id. The [execution page](./detail.md) has tabs for **Overview**, **Topology**, **Gantt**, **Logs** and **Outputs**. Legacy workflows are read-only: among the [run actions](./actions.md), only **Kill** is enabled (and **Unqueue** for a queued execution); **Pause**, **Resume**, **Restart**, **Change status**, **Replay**, **Edit labels** and **Delete** are disabled with the read-only reason.
+Press an execution's id. The [execution page](./detail.md) has tabs for **Overview**, **Topology**, **Gantt**, **Logs** and **Outputs**. Legacy workflows are read-only in the UI and in the API: among the [run actions](./actions.md), only **Kill** works (and **Unqueue** for a queued execution); **Pause**, **Resume**, **Restart**, **Change status**, **Replay**, **Edit labels** and **Delete** are disabled with the read-only reason, and **Force run** is not offered.
 
 ## Start an execution
 
-There is no **New execution** button here, and no **Run** button on a flow's page. Start a run from a [trigger](../triggers/index.md) or from the API:
-
-```bash
-curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json" \
-  -X POST "http://egret.localtest.me:8080/api/ws/default/workflows/flows/$FLOW_ID/executions" -d '{}'
-```
-
-The answer is the new execution, in the `RUNNING` state. With the worker off it stays there; see [Runtime and operations](../runtime.md). The address above is the Docker demo stack's; use your own host.
+There is no **New execution** button here, and no **Run** button on a flow's page. The start route is gone too: `POST /api/ws/{workspace}/workflows/flows/{id}/executions` answers `403` with code `legacy_workflows_read_only`, because starting a run is a write on the legacy surface. A run starts only from a [trigger](../triggers/index.md) — a Schedule, a Webhook or a Flow trigger — and the executions list shows it as it starts.
 
 ## What is stored with an execution
 
@@ -137,8 +130,8 @@ When the files or logs have been removed, the **Logs** and **Outputs** tabs say 
 
 ## Limits and known issues
 
-- [Bulk actions](./actions.md#bulk-actions) apply to at most 1000 executions at a time and are all or nothing. In the UI only **Kill** and **Unqueue** are enabled; the API still accepts the other actions with `workflow:manage`.
-- **Restart** and **Replay** are disabled in the UI; their API routes still work. See [Run actions](./actions.md).
+- [Bulk actions](./actions.md#bulk-actions) apply to at most 1000 executions at a time and are all or nothing. Only **Kill** and **Unqueue** work in the UI and in the API; the other eight answer `403` with code `legacy_workflows_read_only`.
+- **Restart** and **Replay** are disabled in the UI, and their API routes answer `403` with code `legacy_workflows_read_only`. See [Run actions](./actions.md).
 - The list polls every few seconds. Only the execution page and its logs stream live; see [Follow an execution live](./detail.md#follow-an-execution-live).
 - An execution can stay in **Running** longer than its tasks need when another execution's long task holds the worker; see [Runtime and operations](../runtime.md#limits-and-known-issues).
 

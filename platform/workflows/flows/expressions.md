@@ -5,7 +5,7 @@ sidebar_position: 5
 # Expressions and templating
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 Almost every string in a flow can hold an expression: the text between `{{` and `}}`. Egret renders expressions with a port of Kestra's Pebble template language, so most Kestra expressions work unchanged. This page lists what is available, with the results seen when each was run on a demo instance, and what is not supported yet.
@@ -111,7 +111,7 @@ triggers:
 
 Rules:
 
-- `trigger` is **absent** in a run that no trigger started: a manual or API start, or a `Subflow` child. Reading `{{ trigger.x }}` there fails to render. Guard it with `??` if the flow can start both ways.
+- `trigger` is **absent** in a run that no trigger started: a `Subflow` child, or an execution a person or the API started before the read-only change. Reading `{{ trigger.x }}` there fails to render. Guard it with `??` if the flow can start both ways.
 - A **Replay** of a run a trigger started keeps `trigger.*`, with the same values as the original.
 - A Flow trigger's own `when:` and `inputs:` are evaluated before the fired run exists, so they do **not** see `trigger.*`. The variable is for the fired flow's tasks. Inside a Flow trigger's `inputs:`, `{{ trigger.outputs }}` still works as described in [Flow and webhook triggers](../triggers/flow-and-webhook.md).
 
@@ -203,7 +203,7 @@ On the Docker runner the value **is still visible with `docker inspect`** on the
 
 Known limits:
 
-- A `secret()` in an input default resolves only when a run starts from the scheduler, the API or a Schedule trigger. On a `Subflow` child, a **Replay** with replaced inputs, a Pause `onResume` and a Flow-trigger fire, the default stays raw and the run fails at render with the `secret()` refusal. Nothing leaks (KI-363).
+- A `secret()` in an input default resolves only when a run starts from a Schedule or a Webhook trigger. On a `Subflow` child, a **Replay** with replaced inputs, a Pause `onResume` and a Flow-trigger fire, the default stays raw and the run fails at render with the `secret()` refusal. Nothing leaks (KI-363).
 - If the secret store is unavailable, a Flow trigger whose `when:` calls `secret()` cannot render, and the event is skipped instead of retried. Nothing leaks (KI-364).
 
 ## How rendering behaves
@@ -215,7 +215,7 @@ Known limits:
 - **Errors.** A failing expression fails its task with a message such as `undefined value (in <string>:1)`, shown in the **Logs** tab.
 
 :::tip
-Test an expression before you build on it: put it in a `Log` task with `allowFailure: true` in a saved flow and start an execution through the API, then read the line in the **Logs** tab. Legacy workflows are read-only, so the **Run** button is gone.
+Test an expression before you build on it: put it in a `Log` task with `allowFailure: true` in a saved flow and let a trigger start a run — a Schedule or a Webhook — then read the line in the **Logs** tab. Legacy workflows are read-only in the UI and in the API, so neither the **Run** button nor the start route works.
 :::
 
 ## Limits and known issues
