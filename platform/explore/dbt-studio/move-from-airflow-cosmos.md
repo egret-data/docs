@@ -34,7 +34,7 @@ The G0 to G16 labels are gap codes for differences from Airflow + Cosmos that Eg
 | DAG `schedule` (cron and time zone) | Pipeline `triggers` with `kind: schedule`, five-field `cron` and IANA `timezone`; up to five triggers; **Pause schedule** / **Resume schedule** | Available | [Pipelines](./pipelines#schedules), [The pipeline page](./pipelines#partitions-pause-and-resume) |
 | Timetables, business-day calendars, hourly or monthly partitions | Daily partitions only; no calendar or holiday rules | Not yet | G9. Temporary: use a five-field cron for the schedule and daily partitions; a non-daily partition or business-day calendar needs an external trigger/workaround. |
 | Airflow Datasets / Assets from dbt (`outlets`) | `publish_assets` on a step, an `asset` trigger on a partitioned pipeline, and a `wait_asset` step | Available | [Pipelines](./pipelines#assets) |
-| Assets emitted by non-dbt tasks or REST, and AND/OR asset conditions | Only dbt pipeline runs publish assets; an asset trigger waits on one asset name | Not yet | G2. Temporary: publish the asset from a dbt step that runs after the work, and use one asset trigger or `wait_asset` per dependency. |
+| Airflow Datasets / Assets from non-dbt tasks or REST, and AND/OR asset conditions | External assets (`ext.`) declared per project and published through the API, a `wait_asset` step with a `condition`, and an `asset` trigger with a `condition` (`&` maps to `all`, Airflow's OR maps to `any`) | Available | G2. [External assets and conditions](./pipelines#external-assets-and-conditions), [Assets](./pipelines#assets) |
 | Pools, slots, `priority_weight` | No shared pool limit | Not yet | G6 ([#1132](https://github.com/egret-data/platform/issues/1132)); the pools routes answer `501` and [Concurrency pools](../../workspace-settings/concurrency-pools) says it is not turned on. Temporary: use `on_overlap: skip` per pipeline and **Max parallel** on a backfill; there is no cross-pipeline slot limit. |
 | Retries, `retry_delay`, exponential backoff | No automatic step retries | Not yet | G4. Temporary: rerun the run with **Rerun from failed model** (`dbt retry`) or **Rerun from start**; see [Run now and rerun](./pipeline-run-now#rerun). |
 | SLA / deadline alerts | No deadline alert; only `node_failed`, `pipeline_failed`, freshness and `build_time_above` alerts | Not yet | G5. Temporary: use a `pipeline_failed` alert and check the run in **Runs**; there is no "must finish by 06:00" alert. |
@@ -121,13 +121,13 @@ steps:
 - The pipeline `name` must match the file name. A partitioned pipeline receives a day at Run now or from its schedule; every dbt step except `source freshness` gets `var('egret_partition')` as the partition key.
 - `inputs` are the Airflow runtime parameters: declare their type and optional default, then set them in **Run now**. Read them in models with `var('region')`. Do not put secrets in inputs; values are visible to admins in the run detail and may appear in dbt logs.
 - `full_refresh` is not written in the file. Choose **Full refresh** when starting a run or backfill; in production you must type the pipeline name to confirm.
-- A pipeline that should start when another finishes publishing an asset needs a daily `partition` and `triggers: [{kind: asset, asset: <name>}]`. A step that must wait for another pipeline's asset uses a `wait_asset` step with `asset`, `timeout_s` and `partition: same` or `previous`; see [Assets](./pipelines#assets).
+- A pipeline that should start when another finishes publishing an asset, or when a condition over several assets becomes true, needs a daily `partition` and an `asset` trigger (`asset: <name>` or `condition: ...`). A step that must wait for another pipeline's asset (or an external asset) uses a `wait_asset` step with `asset` or `condition`, `timeout_s` and `partition: same` or `previous`; see [Assets](./pipelines#assets) and [External assets and conditions](./pipelines#external-assets-and-conditions).
 - `triggers` accepts up to five schedule and asset triggers. A schedule runs today's partition in the pipeline's time zone. **Pause schedule** stops triggers in one environment; **Run now** and backfills ignore the pause.
 - Steps that depend on each other still run one at a time. Write dependencies in `after` so the order is right.
 
-#### Assets from systems outside Egret (G2, coming in R1.5)
+#### Assets from systems outside Egret (G2)
 
-An Airflow Dataset that an ingest job or another team's system produces becomes an **external asset**. You declare it once per project, the outside system publishes a partition of it through the API, and pipelines wait for it or start from it like any other asset. The name must start with `ext.` and use lower-case letters, digits, `_` and `.` (for example `ext.sales_raw`). Declare the asset before anything publishes it: a publish to a name that is not declared answers `404 asset_unknown`.
+An Airflow Dataset that an ingest job or another team's system produces becomes an **external asset**. You declare it once per project, the outside system publishes a partition of it through the API, and pipelines wait for it or start from it like any other asset. The name must start with `ext.` and use lower-case letters, digits, `_` and `.` (for example `ext.sales_raw`). Declare the asset before anything publishes it: a publish to a name that is not declared answers `404 asset_unknown`. See [External assets and conditions](./pipelines#external-assets-and-conditions).
 
 Declare it (needs `dbt:manage`):
 
@@ -146,9 +146,26 @@ curl -X POST "$EGRET/api/ws/$WS/dbt/projects/$PROJECT/environments/$ENV/assets/e
 # 202 {"asset": "ext.sales_raw", "partition_key": "2026-12-16", "published_at": "…", "started_runs": []}
 ```
 
-Use it in `pipelines/<name>.yml` as a single asset, or combine several assets with `all` (Airflow `schedule=[a, b]`) and `any` (Airflow `DatasetAny`):
+An Airflow Dataset schedule maps to an Egret `condition` over the same assets. `&` (AND) is `all`; `|` (OR, `DatasetAny`) is `any`; a single Dataset is one leaf. The single-asset `asset: <name>` trigger stays valid as shorthand for a one-leaf condition.
+
+- Airflow `schedule=[Dataset("sales_raw")]` → Egret `asset: ext.sales_raw` or `condition: {asset: ext.sales_raw}`.
+- Airflow `schedule=[Dataset("orders") & Dataset("sales_raw")]` → `condition: {all: [{asset: marts.orders}, {asset: ext.sales_raw}]}`.
+- Airflow `schedule=[Dataset("a") | Dataset("b")]` → `condition: {any: [{asset: ext.a}, {asset: ext.b}]}`.
+
+Use it in `pipelines/<name>.yml` with a full pipeline file. With `all` this pipeline starts when both assets are published for the day; replace `all` with `any` for `|`:
 
 ```yaml
+name: daily_sales
+partition:
+  kind: daily
+  timezone: Asia/Ho_Chi_Minh
+  start: 2026-01-01
+triggers:
+  - kind: asset
+    condition:
+      all:
+        - asset: ext.sales_raw        # Airflow Dataset("sales_raw"), published by the ingest job through the API
+        - asset: marts.orders         # Airflow Dataset("orders"), published by the upstream Egret pipeline
 steps:
   - id: wait_inputs
     type: wait_asset
@@ -156,17 +173,16 @@ steps:
       timeout_s: 7200
       condition:
         all:
-          - asset: marts.orders          # published by a dbt step
-          - any:
-              - asset: ext.sales_raw     # external
-              - asset: ext.sales_backfill
-triggers:
-  - kind: asset
-    condition:
-      any: [{asset: ext.sales_raw}, {asset: ext.sales_backfill}]
+          - asset: ext.sales_raw
+          - asset: marts.orders
+  - id: build
+    type: dbt.build
+    after: [wait_inputs]
+    params:
+      select: tag:marts
 ```
 
-An asset trigger with a `condition` starts the pipeline once per partition, the first time the condition is true. A partition triggers a given pipeline at most once, even if that run failed: publishing the partition again does not start it again. To run it again after you fix the data, use **Rerun** or a **Backfill** of that partition of the pipeline. The single-asset form `asset: <name>` is shorthand for a condition with one asset and keeps working as before.
+Every `asset` trigger — `condition:` and the single `asset: <name>` form alike — starts the pipeline at most once per partition, the first time the condition is true. A partition triggers a given pipeline at most once, even if that run failed: publishing the partition again does not start it again. To run it again after you fix the data, use **Rerun** or a **Backfill** of that partition of the downstream pipeline. The single-asset form `asset: <name>` is shorthand for a condition with one asset and follows the same once-per-partition rule.
 
 Errors the API returns: `403` without the permission, `404` for a project or environment that is not in your workspace or an asset that is not declared (`asset_unknown`), `409 asset_not_external` for a name without the `ext.` prefix (a dbt step publishes those), and `422` for a name that does not match `ext.` plus up to 127 lower-case letters, digits, `_` or `.` (131 characters at most), or a partition key over 200 characters or with a control character. Without a partition key the asset has no partitions. The publish history of an asset (`GET .../environments/{env}/assets/{name}/partitions`) needs `dbt:run:read`. See the [dbt API reference](../../reference/rest-api/dbt).
 
@@ -191,7 +207,7 @@ Pause the Airflow DAG schedule first and leave the DAG and its files in place fo
 - [ ] Every Cosmos runtime parameter is a typed pipeline `input` with a default, and models use `egret_partition` where they used a run date. Any remaining `{{ ds }}` or `env_var()` secret dependency is listed as a G16 blocker.
 - [ ] The engine and dbt version are supported (Trino, dbt 1.10), credentials are stored in Egret secrets, and environment variables hold no secrets.
 - [ ] The environment's run-as service account has Read, Write, Create and Build on its target schema (plus Read on source schemas), and the first run built the target schema.
-- [ ] Every asset producer has `publish_assets` and every consumer uses an `asset` trigger or `wait_asset`; non-dbt asset publishers have an agreed workaround.
+- [ ] Every asset producer publishes through `publish_assets` or the external publish API (`ext.` assets declared in the project); every consumer uses an `asset` trigger or `wait_asset`, with `condition: all` / `any` where the DAG combined Datasets with `&` / `|`.
 - [ ] At least one production backfill range was previewed and run, and the approval flow is understood.
 - [ ] Failure alerts are in place: a `pipeline_failed` dbt alert (email, Slack or webhook) and/or a `notify` step on email, Slack or webhook, with workspace SMTP configured and `notify` recipients who are workspace members.
 - [ ] Gaps that affect this project (G4, G5, G6, G9, G10, G11, G13, G14, G16) are accepted with a written manual procedure, or those parts stay in Airflow.
@@ -205,7 +221,6 @@ These parts of Airflow + Cosmos are not supported in Egret. The mapping table ab
 | Gap | What is not supported | What to do now |
 |---|---|---|
 | G0 | Automatic Cosmos DAG conversion | Write pipelines by hand with this guide |
-| G2 | Assets from non-dbt tasks or the REST API, AND/OR asset conditions | Publish from a dbt step and use one asset per trigger |
 | G4 | Automatic step retries | Rerun manually, or **Rerun from failed model** |
 | G5 | Deadline (SLA) alerts | Use a `pipeline_failed` alert and check runs |
 | G6 | Pools and shared concurrency slots | `on_overlap: skip` per pipeline and backfill **Max parallel** |

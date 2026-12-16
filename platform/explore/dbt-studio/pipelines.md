@@ -21,9 +21,10 @@ The read side is real: list, open, validate, convert and step types. Run now, re
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
 | `pipeline:script` | Write or release a pipeline file that has a `script.container` step. Without it the file is refused with `script_disabled` when it is checked and when it is released | `ws_admin` |
 | `pipeline:run_operation` | Write, validate and release pipelines with `dbt.run_operation` steps. It is needed only to create or edit such a file; running one saved by someone else does not need it | `ws_admin` |
-| `dbt:manage` | Create, change and delete dbt projects, and attach a git credential or a git host connection to one. It also creates, changes and deletes concurrency pools. | `ws_admin` |
+| `dbt:asset:publish` | Publish a partition of an external asset through the API (also needs `dbt:read`). Workspace-wide: it covers every environment of every project, production included. A service account gets it only by explicit grant | `ws_admin`, `ws_editor` |
+| `dbt:manage` | Create, change and delete dbt projects, declare and delete external assets, and attach a git credential or a git host connection to a project. It also creates, changes and deletes concurrency pools. | `ws_admin` |
 
-`pipeline:manage`, `pipeline:backfill`, `pipeline:script` and `pipeline:run_operation` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**. Creating or editing a file with a `dbt.run_operation` step is audited as `pipeline.save` with the macro name, never the argument values.
+`pipeline:manage`, `pipeline:backfill`, `pipeline:script` and `pipeline:run_operation` are granted to `ws_admin` only. `dbt:asset:publish` is held by `ws_admin` and `ws_editor` by default; a service account gets it only by an explicit role grant, and the grant is workspace-wide (every environment of every project, production included). To let another role use them, add them to a custom role under **Manage → Roles**. Creating or editing a file with a `dbt.run_operation` step is audited as `pipeline.save` with the macro name, never the argument values. Declaring or deleting an external asset needs `dbt:manage`; its publish history needs `dbt:run:read`.
 
 Pausing a pipeline switches its schedule triggers off in one environment (see [Schedules](#schedules)). **Run now** and backfills still work while it is paused. Every permission change and every run, pause, backfill decision is written to the audit log.
 
@@ -235,8 +236,8 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 | `GET /projects/{id}/pipelines/selector-preview` | `dbt:read` | How many models a dbt selector matches: see [Selector preview](#selector-preview) |
 
 - **Which copy is read.** Only `ref=release:<n>` is supported. With `env`, the release that environment pins; without either, the newest release. A pipeline in a release the environment does not pin is `not_deployed`. A `branch:` ref is `400` for now.
-- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps, 5 triggers or a `dbt.run_operation` limit), `macro_not_allowed` (a `dbt.run_operation` macro not in `run_operations` of `egret.yml`, at `params.macro`), and `param_invalid` for a bad `dbt.run_operation` macro or arg. Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Validate does not count selectors, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`; to count the models of a selector use [`selector-preview`](#selector-preview).
-- **Not checked yet.** That a named pool or asset exists.
+- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps, 5 triggers or a `dbt.run_operation` limit), `macro_not_allowed` (a `dbt.run_operation` macro not in `run_operations` of `egret.yml`, at `params.macro`), the condition findings `asset_condition_empty`, `asset_condition_too_deep`, `asset_condition_too_large`, `asset_condition_ambiguous` and `asset_unknown` (see [Conditions over assets](#conditions-over-assets)), and `param_invalid` for a bad `dbt.run_operation` macro or arg. Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Validate does not count selectors, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`; to count the models of a selector use [`selector-preview`](#selector-preview).
+- **Not checked yet.** That a named pool or a dbt-published asset exists. An `ext.` leaf is checked against the project's declared external assets (`asset_unknown` when it is not declared).
 - **Notify recipients.** A `notify` step by email whose `to` is not a member of the workspace gets the error `recipient_not_member` (on `params.to`). Only callers with `workspace:manage_members` get this finding; for anyone else the recipient is not checked.
 - **Counts that are always zero.** In `summary`, `failing`, `running` and `backfills_running` are always `0`; `paused` and `missing_partitions_7d` are counted. `last_run` is the newest run of the pipeline in the requested `env` (queued and running runs included), and `null` when no `env` is given, when the pipeline is not deployed in that `env` (even if it ran there before), when it has no run there, or when the caller lacks `dbt:run:read` (the list itself needs only `dbt:read`). The newest run counts even if it belongs to a release that was rolled back since.
 - **Other workspaces.** A project of another workspace is `404`.
@@ -368,8 +369,133 @@ On a run's page, a step that was tried more than once shows **Attempt N** next t
 
 A step can publish assets with `publish_assets`. An asset name is one or more parts joined by dots; each part starts with a lowercase letter and holds only lowercase letters, digits and `_`, and the whole name is at most 128 characters (`sales.daily_revenue`). Anything else is `name_invalid`. When a run succeeds, each asset its steps published is recorded for that environment and partition (an unpartitioned pipeline publishes the asset without a partition). A failed, timed-out or cancelled run publishes nothing.
 
-- **`asset` trigger.** A pipeline with `triggers: [{kind: asset, asset: <name>}]` starts when another run publishes that asset, for the same partition. It needs a partitioned pipeline. The run shows as triggered by `asset` with the asset name, is not written to the audit log, and is skipped if the pipeline is paused, the partition is already running, or the pipeline is the one that published it. Staging never starts production.
-- **`wait_asset` step.** `params: {asset, timeout_s, partition}` holds the run until that partition of the asset has been published in the same environment. `partition` is `same` (default) or `previous` (the day before). While it waits, the partition shows `waiting_asset` with the asset name. If the asset is not there when `timeout_s` ends (or the run's own time limit comes first) the step and the run end as `timed_out`; cancelling the run stops the wait.
+- **`asset` trigger.** A pipeline with `triggers: [{kind: asset, asset: <name>}]` or `triggers: [{kind: asset, condition: ...}]` starts when another run publishes that asset, or when the condition over one or more assets becomes true, for the same partition. It needs a partitioned pipeline. The run shows as triggered by `asset` with the asset name, is not written to the audit log, and is skipped if the pipeline is paused, the partition is already running, or the pipeline is the one that published it. Any asset trigger, the single `asset:` form included, starts a pipeline at most once per partition, even if that run failed; to run it again, use **Rerun** or **Backfill** for that partition. Staging never starts production. See [External assets and conditions](#external-assets-and-conditions).
+- **`wait_asset` step.** `params: {asset | condition, timeout_s, partition}` holds the run until that partition of the asset (or its condition) has been published in the same environment. `partition` is `same` (default) or `previous` (the day before). While it waits, the partition shows `waiting_asset` with the asset name or the condition's assets. If the asset is not there when `timeout_s` ends (or the run's own time limit comes first) the step and the run end as `timed_out`; cancelling the run stops the wait. A `condition` uses `all` and `any` over several assets; see [External assets and conditions](#external-assets-and-conditions).
+
+## External assets and conditions
+
+An **external asset** is an asset that no Egret step produces: an ingest job, webhook or another team's system makes it. It is declared once per project, then the outside system publishes partitions of it through the API. Pipelines wait for it with a `wait_asset` step or start from it with an `asset` trigger, alone or combined with `all` (AND) and `any` (OR) conditions. Declarations and publish history are per project and environment; another project declares its own asset with the same name.
+
+### Declare, list and delete external assets
+
+An external asset name starts with `ext.` and continues with lower-case letters, digits, `_` and `.` (the first of those is not a dot), so the whole name is 5 to 131 characters (`ext.sales_raw`). Any other name is refused with `422 asset_name_invalid`; `ext.` alone is not a name; a dbt pipeline's own `publish_assets` uses names without the `ext.` prefix.
+
+Declaring is `POST /api/ws/{workspace}/dbt/projects/{id}/external-assets` and needs `dbt:manage`. The description is optional and at most 500 characters. A name already declared in the project is `409 asset_exists`. Declare an asset before publishing it: a publish to a name that is not declared answers `404 asset_unknown`.
+
+```bash
+curl -X POST "$EGRET/api/ws/$WS/dbt/projects/$PROJECT/external-assets" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name": "ext.sales_raw", "description": "Daily sales extract from the ingest job"}'
+```
+
+`GET .../external-assets` lists the declared assets (needs `dbt:read`); `last_published_at` is the newest publication in any environment of the project, or `null`. `DELETE .../external-assets/{name}` needs `dbt:manage` and removes the declaration and the partitions published for it in every environment of the project; a pipeline that still names it fails `validate` and its next release with `asset_unknown` at the leaf.
+
+### Publish a partition
+
+The outside system posts the partition to `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/assets/{name}/publish` with a token holding `dbt:read` and `dbt:asset:publish`:
+
+```bash
+curl -X POST \
+  "$EGRET/api/ws/$WS/dbt/projects/$PROJECT/environments/$ENV/assets/ext.sales_raw/publish" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"partition_key": "2026-12-16"}'
+```
+
+The answer is `202` with the recorded partition and the runs this publication started from asset triggers:
+
+```json
+{"asset": "ext.sales_raw", "partition_key": "2026-12-16",
+ "published_at": "2026-12-16T02:10:00Z", "started_runs": ["…"]}
+```
+
+- **Permission.** Publishing needs `dbt:read` and `dbt:asset:publish`. `ws_admin` and `ws_editor` hold `dbt:asset:publish` by default; a service account gets it only by an explicit grant. The grant is workspace-wide: it covers every environment of every project, production included, so give it to a dedicated service account. Declaring and deleting are `dbt:manage`; the publish history needs `dbt:run:read`.
+- **Partition key.** `partition_key` is at most 200 characters and has no control characters (`422 partition_key_invalid` otherwise). Send `{}` (or omit it, or send `""`) for an asset without partitions: the stored and returned key is `""`. An empty key records the partition-less row and starts no asset-triggered pipeline, because an asset trigger needs a real partition day; `started_runs` is `[]`.
+- **Errors.** `404 asset_unknown` for an undeclared name, a project or environment not in the workspace (including another workspace's); `409 asset_not_external` for a name without the `ext.` prefix (a pipeline step publishes those); `422 partition_key_invalid` for a bad key; `403` without `dbt:read` or `dbt:asset:publish`.
+- **Idempotent.** Publishing the same partition again updates `published_at` and `published_by`, keeps one row, starts no pipeline again, and answers `202` too. Publishing a partition that an existing pipeline step already published for the same environment and key updates the same row.
+- **`started_runs`.** The run ids this publication started. It is empty when no condition became true, when the listening pipeline is paused, when that partition already has an active (queued or running) run, or when that partition already started a run of the pipeline before. A pipeline is never started by an asset it published itself.
+- **Trigger evaluation failure.** The partition is recorded before triggers are evaluated. If evaluation fails, the publish still answers `202`, and `started_runs` may be `[]` even though a healthy listener's run did start; the failure is logged with the environment, asset and partition. Check the **Runs** list for the started run, and republish the same partition if needed: republishing re-runs evaluation, and the once-per-partition dedupe keeps it safe.
+- **History.** `GET .../environments/{env}/assets/{name}/partitions` lists publications newest first, with `partition_key`, `published_at`, `published_by` (the user or service account for an external publish, `null` for a pipeline run) and `run_id` (`null` for an external publish). Query `limit` is 1 to 500 (default 50). It works for an external asset and for one a pipeline publishes, and needs `dbt:read` and `dbt:run:read`.
+
+The project's **Assets** tab lists the declared external assets and, for the selected environment and asset, its publish history. There is no create or delete form in this release: declare and delete through the API.
+
+![The Assets tab with external assets and publish history, light](/img/platform/dbt-studio/g2-assets-light.png)
+![The Assets tab with external assets and publish history, dark](/img/platform/dbt-studio/g2-assets-dark.png)
+
+*Screenshots captured from the Playwright mock API (not a live backend).*
+
+### Conditions over assets
+
+A condition is one node: either one asset (`asset: <name>`), `all: [nodes]` (every child true), or `any: [nodes]` (at least one child true). Children can be nested. The single `asset` form stays valid and is shorthand for a one-leaf condition. `ext.` names must be declared in the project; other names are dbt-published assets.
+
+```yaml
+steps:
+  - id: wait_inputs
+    type: wait_asset
+    params:
+      timeout_s: 7200
+      condition:
+        all:
+          - asset: marts.orders          # published by a dbt step with publish_assets
+          - any:
+              - asset: ext.sales_raw     # external, declared in the project
+              - asset: ext.sales_backfill
+```
+
+- **`wait_asset`.** `params` holds `timeout_s` (60 to 172800 seconds) and either `condition` or the single `asset` sugar form, never both (`asset_condition_ambiguous`). `params.asset` or `condition` is required (`asset_unknown` when both are missing). `partition` is `same` (default) or `previous` (the day before); `partition: previous` applies to every leaf of the condition, and on an unpartitioned pipeline the wait is for the partition-less `""` key. The step polls until the condition is true, then continues; at `timeout_s` it ends `timed_out`, with `soft_fail: true` it ends `skipped` and its dependants are skipped, and cancelling the run ends it `cancelled`. While it waits the partition shows `waiting_asset`.
+- **Condition findings.** Validation and the release report the stable codes: `asset_condition_empty` for an `all` or `any` with no children (or a trigger with neither `asset` nor `condition`); `asset_condition_too_deep` when a condition nests more than 4 levels deep; `asset_condition_too_large` when it has more than 32 leaves; `asset_condition_ambiguous` when one node names more than one of `asset`, `all` and `any`, when both `params.asset` and `params.condition` are set, or when a trigger has both `asset` and `condition`; `asset_unknown` for an empty leaf name or an `ext.` name that is not declared in the project. A malformed node (an unknown key or a wrong type) is refused as well (`param_invalid` on a `wait_asset` condition).
+- **Evaluation.** A leaf is satisfied when the environment has that asset for the partition the step waits for (the run's partition with `same`, the day before with `previous`): either an external publish or a successful pipeline run that published it. Duplicate leaves count once in `satisfied` and `missing` and evaluate once, though each occurrence counts toward the 32-leaf limit.
+- **Status on the run page.** Each `wait_asset` step's DTO carries `condition_status: {satisfied: [...], missing: [...]}` for that step's resolved partition (`same`, default run partition, or `previous`), both lists sorted and each leaf once. It is present for the single `asset` form too. The run page shows the leaves as **Satisfied** and **Missing** chips under the step.
+
+![The run step with satisfied and missing condition chips, light](/img/platform/dbt-studio/g2-condition-chips-light.png)
+![The run step with satisfied and missing condition chips, dark](/img/platform/dbt-studio/g2-condition-chips-dark.png)
+
+*Screenshots captured from the Playwright mock API (not a live backend).*
+
+### Start a pipeline from an asset condition
+
+An `asset` trigger uses the same condition syntax in `triggers[i].condition`; `triggers: [{kind: asset, asset: <name>}]` is the one-leaf sugar form. A trigger with both `asset` and `condition` is `asset_condition_ambiguous` at `triggers[i].condition`; one with neither is `asset_condition_empty`. An asset trigger needs a partitioned pipeline (`partition_required_for_asset_trigger`). An undeclared `ext.` leaf in either form is `asset_unknown` (at `triggers[i].asset` for the sugar form, at the leaf path for a condition), so the file cannot be released until the asset is declared.
+
+```yaml
+name: daily_sales
+partition:
+  kind: daily
+  timezone: Asia/Ho_Chi_Minh
+  start: 2026-01-01
+triggers:
+  - kind: asset
+    condition:
+      all:
+        - asset: marts.orders
+        - any:
+            - asset: ext.sales_raw
+            - asset: ext.sales_backfill
+steps:
+  - id: wait_inputs
+    type: wait_asset
+    params:
+      timeout_s: 7200
+      condition:
+        all:
+          - asset: marts.orders
+          - any:
+              - asset: ext.sales_raw
+              - asset: ext.sales_backfill
+  - id: build
+    type: dbt.build
+    after: [wait_inputs]
+    params:
+      select: tag:marts
+```
+
+When any leaf asset is published for a partition, Egret evaluates the condition for that partition. When it is true, the pipeline starts once for that partition, unless it is paused, that partition already has an active run, or that partition already started a run of the pipeline before. The run shows as triggered by `asset` with the leaf that completed the condition, is not written to the audit log, and records the satisfied leaves in `triggered_condition`. A pipeline is never triggered by an asset it published itself. Staging publishes never start production: each environment listens only to its own publications.
+
+- **Paused.** A paused pipeline is not started. After you resume it, publish the partition again (or rerun/backfill the partition): the publish contract re-evaluates the condition, and dedupe keeps an already-started partition to one run.
+- **Two projects in one workspace.** External assets are declared and published per project. Two projects can each declare `ext.sales_raw` and listen to it in their own environment; publishing in each project's environment starts that project's listener once per partition. Publishing the same partition twice in one environment never starts a second run.
+- **Empty partition key.** A publish with `{}` or `""` (no partitions) is recorded as `""` and starts no asset-triggered pipeline.
+
+:::warning Behaviour change: a partition starts each pipeline at most once
+Every `asset` trigger — a `condition:` trigger and the single `asset:` sugar form alike — starts a given pipeline at most once for a given partition, even if that run failed or was cancelled. In earlier releases a single-asset trigger could start again when the asset was published again; it now follows the same once-per-partition rule as a condition trigger. Publishing the same partition again does not start the pipeline again: republishing upstream does not re-run downstream. To run it again after you fix the data, use **Rerun** or a **Backfill** of that partition of the downstream pipeline, not a republish of the upstream asset.
+:::
 
 ## Notifications
 

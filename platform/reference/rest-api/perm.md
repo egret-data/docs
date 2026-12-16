@@ -8,7 +8,7 @@ description: REST endpoints in the perm group.
 
 Data permission model (grants, rules, explain).
 
-This page lists 43 endpoints (OpenAPI tag `perm`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 44 endpoints (OpenAPI tag `perm`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -50,6 +50,7 @@ This page lists 43 endpoints (OpenAPI tag `perm`). It is generated from `openapi
 | GET | `/api/control-plane/perm/rules` | `list_rules` | List rules |
 | POST | `/api/control-plane/perm/rules` | `create_rule` | Create rule |
 | GET | `/api/control-plane/perm/rules/enforcement` | `rules_enforcement` | Show whether rules are enforced |
+| GET | `/api/control-plane/perm/rules/reserved-schemas` | `scan_reserved_schemas` | Scan for rules on CI / WAP schemas |
 | PATCH | `/api/control-plane/perm/rules/{id}` | `patch_rule` | Update a rule |
 | DELETE | `/api/control-plane/perm/rules/{id}` | `delete_rule` | Delete rule |
 | GET | `/api/control-plane/perm/rules/{id}/effect` | `rule_effect` | Show what a rule does |
@@ -1098,6 +1099,7 @@ Create a named mask or row-filter rule and recompile the enforcement points it a
 | 401 | Not authenticated |
 | 403 | Missing policy:update permission |
 | 409 | A rule overlap: two mask (or two row-filter) rules would decide one request differently: this write would compile such a pair, or a profile it recompiles already holds one, which refuses every recompile of that profile until one rule is... |
+| 422 | A mask or row filter on a CI schema (`ci_*`, wildcards included; code `ci_schema_rule_forbidden`) or a WAP schema (`&lt;schema>__r&lt;n>`; code `wap_schema_rule_forbidden`). Both are fenced by a deny, a rule there would suggest a protection a... |
 | 500 | Internal error |
 
 ## GET `/api/control-plane/perm/rules/enforcement`
@@ -1123,6 +1125,35 @@ Show whether rules are enforced
 |---|---|
 | 200 | One entry per known id, in the order asked (a repeated id once, an unknown id left out): the number of engines bound to a policy profile that enforce the rule, and why none does (`no_assignment`, `no_engine`, `no_profile`, `no_tag_service`)... |
 | 400 | An id is not a UUID, or more than 100 distinct ids were asked for |
+| 401 | Not authenticated |
+| 403 | Missing policy:read permission |
+| 500 | Internal error |
+
+## GET `/api/control-plane/perm/rules/reserved-schemas`
+
+Operation id: `scan_reserved_schemas`. Auth: Session cookie. Forbidden (403): Missing policy:read permission.
+
+Scan for rules on CI / WAP schemas
+
+Lists masks and row filters written before CI and WAP schemas were fenced off that still point at `ci_*` or `&lt;schema>__r&lt;n>`. It changes nothing: an admin deletes each rule with `DELETE /perm/rules/\{id\}`. Each scan is audited.
+
+**Response 200 (application/json)**: array of `ReservedSchemaRule`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `kind` | string | yes | `mask` \| `row_filter` |
+| `catalog_id` | string (uuid) | yes |  |
+| `catalog_name` | string, nullable | no |  |
+| `schema` | string | yes |  |
+| `table` | string, nullable | no |  |
+| `column` | string, nullable | no |  |
+| `reason` | ReservedSchemaKind | yes | Why a stored rule is on the scan's list. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The stale rules, oldest first |
 | 401 | Not authenticated |
 | 403 | Missing policy:read permission |
 | 500 | Internal error |
@@ -1167,6 +1198,7 @@ Replace a rule's body, keeping its id, and recompile the UNION of the profiles i
 | 403 | Missing policy:update permission |
 | 404 | No such rule |
 | 409 | The rule changed concurrently and now affects a profile this request did not lock; retry; or two mask (or two row-filter) rules would decide one request differently: this write would compile such a pair, or a profile it recompiles already... |
+| 422 | A mask or row filter on a CI schema (`ci_*`, wildcards included; code `ci_schema_rule_forbidden`) or a WAP schema (`&lt;schema>__r&lt;n>`; code `wap_schema_rule_forbidden`). Both are fenced by a deny, a rule there would suggest a protection a... |
 | 500 | Internal error |
 
 ## DELETE `/api/control-plane/perm/rules/{id}`

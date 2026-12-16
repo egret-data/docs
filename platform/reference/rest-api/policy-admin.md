@@ -458,6 +458,7 @@ Correctness note: `name` is the user's `email`, kept for the raw-JSON Ranger pol
 |---|---|---|---|---|
 | `q` | query | string | no | Optional case-insensitive substring filter on name/label. |
 | `kind` | query | string | no | Optional kind filter: `user` \| `group`. |
+| `include_service_accounts` | query | boolean | no | Also list service accounts (machine identities such as the dbt run-as account). Off by default: the picker is for people. A grant may name one. |
 
 **Response 200 (application/json)**: array of `Principal`
 
@@ -467,6 +468,7 @@ Correctness note: `name` is the user's `email`, kept for the raw-JSON Ranger pol
 | `name` | string | yes | The value written into the raw-JSON Ranger policy editor (user email / group name). Deliberately unchanged by `username` below — that editor surface is Ranger-native and an email can be the right value there. |
 | `label` | string | yes | Display label. |
 | `username` | string, nullable | no | The user's allocated bare username (`users.username`, minted by [`egret_auth::users::UserRepo::ensure_username`]) — this is the value the engine actually sees (SP4a D7 measured `current_user` as `admin`, never `admin@egret.local`). `None`... |
+| `service_account` | boolean | yes | True for a machine identity (`provider = 'service'`), listed only when the request sets `include_service_accounts`. |
 
 | Status | Meaning |
 |---|---|

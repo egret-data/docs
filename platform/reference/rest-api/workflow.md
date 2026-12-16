@@ -8,7 +8,7 @@ description: REST endpoints in the workflow group.
 
 Flow drafts and published versions (W1).
 
-This page lists 117 endpoints (OpenAPI tag `workflow`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 118 endpoints (OpenAPI tag `workflow`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -76,6 +76,7 @@ This page lists 117 endpoints (OpenAPI tag `workflow`). It is generated from `op
 | POST | `/api/ws/{workspace}/workflows/flows/import` | `import_flows` | Import flows |
 | GET | `/api/ws/{workspace}/workflows/flows/source` | `search_flow_sources` | Search flow sources |
 | POST | `/api/ws/{workspace}/workflows/flows/source/replace` | `apply_flow_source_replace` | Replace text across flow sources |
+| POST | `/api/ws/{workspace}/workflows/flows/source/replace/line` | `apply_flow_source_replace_line` | Replace one match in a flow source |
 | POST | `/api/ws/{workspace}/workflows/flows/source/replace/preview` | `preview_flow_source_replace` | Preview a flow source replace |
 | POST | `/api/ws/{workspace}/workflows/flows/validate` | `validate_unsaved_flow` | Validate an unsaved flow |
 | POST | `/api/ws/{workspace}/workflows/flows/validate/task` | `validate_flow_task` | Validate a flow task |
@@ -428,7 +429,7 @@ Kill executions by IDs
 | Status | Meaning |
 |---|---|
 | 200 | Every listed execution was killed (as the single route: `KILLING` while a worker still has to stop a task, else `KILLED`). |
-| 400 | Nothing was killed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, or already ended. |
+| 400 | Nothing was killed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, or already ended (with `cascade=false`; by default an ended execution is accepted and its live descendants are... |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission |
 | 500 | Internal error |
@@ -2176,11 +2177,12 @@ Create flow
 | `can_manage` | boolean | yes | Whether the caller may save, publish, run and delete this flow: they hold `workflow:manage` in this workspace. An editor opens read-only when this is false; every mutating route still checks for itself. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
 | `concurrency` | Concurrency | no |  |
+| `managed_by` | string, nullable | no | Which part of egret owns this flow (`"dbt"`: the schedule of a dbt job), or null for a flow a person wrote. An owned flow is hidden from the flow list, search and export, can be read here, and refuses every change through this API with `409... |
 
 | Status | Meaning |
 |---|---|
 | 201 | Draft created, with its validation report |
-| 400 | The YAML does not parse |
+| 400 | The YAML does not parse, or holds a task only egret's own flow of a dbt job may hold (`io.egret.dbt.RunJob`, or a `Subflow` into the `egret.dbt` namespace): `flow_system_managed` |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets |
 | 409 | A flow with this namespace and id already exists in the workspace |
@@ -2357,14 +2359,14 @@ Export flows by IDs
 
 **Request body (application/json)**: array of `string (uuid)`
 
-**Response 200 (application/zip)**: array of `integer (int32)`
+**Response 200 (application/zip)**: `ZipBytes`
 
 | Status | Meaning |
 |---|---|
 | 200 | A zip of the named flows' DRAFT sources, one entry per flow named `\{namespace\}.\{flow_id\}.yaml` (Kestra's by-ids layout). `Content-Type: application/zip`, `Content-Disposition: attachment; filename="flows.zip"` |
 | 401 | Not authenticated |
 | 403 | Missing workflow:read permission (on the workspace, or on one of the flows), or the workflows module is disabled for this workspace |
-| 404 | An id names no flow in this workspace; nothing is exported |
+| 404 | An id names no flow in this workspace; nothing is exported (a flow managed by egret, as the flow of a dbt job schedule is, answers the same) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/workflows/flows/export/by-query`
@@ -2381,7 +2383,7 @@ Export flows matching a filter
 | `state` | query | string | no | Export only flows in this state (draft, live, disabled) |
 | `trashed` | query | boolean | no | `true` exports only the flows in the trash; absent or `false`, only the others |
 
-**Response 200 (application/zip)**: array of `integer (int32)`
+**Response 200 (application/zip)**: `ZipBytes`
 
 | Status | Meaning |
 |---|---|
@@ -2472,16 +2474,20 @@ Search flow sources
 | `folder_id` | query | string (uuid) | no | Only flows in this folder |
 | `namespace` | query | string | no | Only flows in this namespace |
 | `state` | query | string | no | Only flows in this state (draft, live, disabled) |
+| `scope` | query | SourceScope | no | Only look inside this top-level block: ALL (default), TASKS, TRIGGERS or INPUTS |
+| `page` | query | integer | no | 1-based page (default 1) |
+| `size` | query | integer | no | Flows per page (default 10, at most 500) |
 
 **Response 200 (application/json)**: `SourceSearchResponse`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `results` | SourceSearchResult[] | yes |  |
+| `results` | SourceSearchResult[] | yes | The requested page of matching flows. |
+| `total` | integer | yes | Matching flows in all, before paging. |
 
 | Status | Meaning |
 |---|---|
-| 200 | The flows (outside the trash) whose draft source matches, each with its matching lines. Read-only. |
+| 200 | One page of the flows (outside the trash) whose draft source matches, each with its matching lines and whether the caller may edit it; `total` counts every matching flow. Read-only. |
 | 400 | `q` is empty, or not a valid pattern |
 | 401 | Not authenticated |
 | 403 | Missing workflow:read permission, or the workflows module is disabled for this workspace |
@@ -2510,6 +2516,7 @@ Replace text across flow sources
 | `folder_id` | string (uuid), nullable | no |  |
 | `namespace` | string, nullable | no |  |
 | `state` | string, nullable | no |  |
+| `scope` | SourceScope | no | Only replace inside this top-level block (default `ALL`). |
 
 **Response 200 (application/json)**: `BulkResponse`
 
@@ -2521,6 +2528,46 @@ Replace text across flow sources
 |---|---|
 | 200 | Every targeted flow's draft source was rewritten (`count` flows). DRAFTS only: nothing is published, so a published version keeps running until the flow is published again. |
 | 400 | Nothing was changed: `too_many` (more than 1000 ids), an invalid query, or an `invalids` list naming every id that is missing, trashed, not yours to manage, has no match, or would not be a valid flow after the replacement. A divergence from... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/workflows/flows/source/replace/line`
+
+Operation id: `apply_flow_source_replace_line`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+
+Replace one match in a flow source
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `SourceReplaceLineRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `query` | string | yes | The text (or, with `regex`, the pattern) to look for. |
+| `case_sensitive` | boolean | no |  |
+| `whole_word` | boolean | no |  |
+| `regex` | boolean | no | Treat `query` as a regular expression (and `$1`-style references in a replacement as capture groups). |
+| `replacement` | string | yes | What replaces the match (`$1`-style groups with `regex`). |
+| `namespace` | string | yes | The flow's namespace. |
+| `id` | string | yes | The flow's id (its `id:` in the source, not the egret UUID). |
+| `line` | integer | yes | 1-based line of the match (min 1). |
+| `column` | integer | yes | 1-based column of the first character of the match, the same convention as `SourceMatch.column`. Kestra's is 0-based. |
+| `scope` | SourceScope | no | Only a match inside this top-level block counts (default `ALL`). |
+
+**Response 200 (application/json)**: `SourceReplaceLineResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `updated` | SourceReplaceUpdated[] | yes | The flow rewritten (empty when skipped). |
+| `skipped` | SourceReplaceSkipped[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Replaces the ONE match that starts at `line`/`column` (1-based) of the flow's draft source. Always 200: when nothing is written the flow is listed in `skipped` with a reason (unknown flow, in the trash, not yours to manage, no match at that... |
+| 400 | `query` is empty or not a valid pattern, or `line` is 0 |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
 | 500 | Internal error |
@@ -2548,6 +2595,7 @@ Preview a flow source replace
 | `folder_id` | string (uuid), nullable | no |  |
 | `namespace` | string, nullable | no |  |
 | `state` | string, nullable | no |  |
+| `scope` | SourceScope | no | Only replace inside this top-level block (default `ALL`). |
 
 **Response 200 (application/json)**: `SourceReplacePreviewResponse`
 
@@ -2682,6 +2730,7 @@ Get flow
 | `can_manage` | boolean | yes | Whether the caller may save, publish, run and delete this flow: they hold `workflow:manage` in this workspace. An editor opens read-only when this is false; every mutating route still checks for itself. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
 | `concurrency` | Concurrency | no |  |
+| `managed_by` | string, nullable | no | Which part of egret owns this flow (`"dbt"`: the schedule of a dbt job), or null for a flow a person wrote. An owned flow is hidden from the flow list, search and export, can be read here, and refuses every change through this API with `409... |
 
 | Status | Meaning |
 |---|---|
@@ -2734,15 +2783,16 @@ With `if_updated_at`, the save happens only if the draft is still the one the ed
 | `can_manage` | boolean | yes | Whether the caller may save, publish, run and delete this flow: they hold `workflow:manage` in this workspace. An editor opens read-only when this is false; every mutating route still checks for itself. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
 | `concurrency` | Concurrency | no |  |
+| `managed_by` | string, nullable | no | Which part of egret owns this flow (`"dbt"`: the schedule of a dbt job), or null for a flow a person wrote. An owned flow is hidden from the flow list, search and export, can be read here, and refuses every change through this API with `409... |
 
 | Status | Meaning |
 |---|---|
 | 200 | Draft updated, with its validation report |
-| 400 | The YAML does not parse |
+| 400 | The YAML does not parse, or holds a task only egret's own flow of a dbt job may hold (`io.egret.dbt.RunJob`, or a `Subflow` into the `egret.dbt` namespace): `flow_system_managed` |
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets |
 | 404 | No such flow in this workspace |
-| 409 | Another flow already claims this namespace and id in the workspace, or `if_updated_at` was sent and the draft was changed since (`code` is `draft_changed`; the other conflict carries no code); nothing was written |
+| 409 | Another flow already claims this namespace and id in the workspace, or `if_updated_at` was sent and the draft was changed since (`code` is `draft_changed`; the other conflict carries no code); nothing was written; or the flow is managed by... |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/workflows/flows/{id}`
@@ -2769,6 +2819,7 @@ Delete flow
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
 | 404 | No such flow in this workspace |
+| 409 | The flow is managed by egret (`managed_by` is set, as the flow of a dbt job schedule is): `code: flow_system_managed`, nothing is written |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/{id}/executions`
@@ -2833,7 +2884,7 @@ Start a flow execution
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough** — starting an execution is a write. |
 | 404 | No such flow in this workspace, or it is in the trash. **A flow belonging to another workspace answers exactly this**, indistinguishably from one that never existed. |
-| 409 | The flow is disabled — by its `state` column or by its own YAML's `disabled: true` |
+| 409 | The flow is disabled — by its `state` column or by its own YAML's `disabled: true`; or the flow is managed by egret (the flow of a dbt job schedule): `code: flow_system_managed`, start the job from the dbt API instead |
 | 413 | An uploaded file is over `workflow.storage.max_file_bytes` (the message names the input and the cap), a text part is over 1 MiB, or the JSON body is over 2 MiB. Nothing is created. |
 | 415 | A `Content-Type` that is neither `application/json` nor `multipart/form-data`. A request with no `Content-Type` is read as JSON (an empty body is `\{\}`). |
 | 500 | Internal error |
@@ -2933,7 +2984,7 @@ Permanently delete a flow
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
 | 404 | No such flow in this workspace |
-| 409 | The flow is not in the trash; move it there first |
+| 409 | The flow is not in the trash; move it there first; or the flow is managed by egret (`managed_by` is set, as the flow of a dbt job schedule is): `code: flow_system_managed`, nothing is written |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/{id}/publish`
@@ -2974,6 +3025,7 @@ Publish flow
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets |
 | 404 | No such flow in this workspace, or a task references an object that does not exist or belongs to another workspace |
+| 409 | The flow is managed by egret (`managed_by` is set, as the flow of a dbt job schedule is): `code: flow_system_managed`, nothing is written |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/{id}/restore`
@@ -3009,6 +3061,7 @@ Restore flow
 | `can_manage` | boolean | yes | Whether the caller may save, publish, run and delete this flow: they hold `workflow:manage` in this workspace. An editor opens read-only when this is false; every mutating route still checks for itself. |
 | `worker_enabled` | boolean | yes | Whether this deployment runs the workflow worker (`workflow.worker_enabled`, `EGRET_WORKFLOW__WORKER_ENABLED`; off by default). **False: an execution is created and stays `RUNNING`, and nothing runs it until an administrator turns the... |
 | `concurrency` | Concurrency | no |  |
+| `managed_by` | string, nullable | no | Which part of egret owns this flow (`"dbt"`: the schedule of a dbt job), or null for a flow a person wrote. An owned flow is hidden from the flow list, search and export, can be read here, and refuses every change through this API with `409... |
 
 | Status | Meaning |
 |---|---|
@@ -3016,7 +3069,7 @@ Restore flow
 | 401 | Not authenticated |
 | 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
 | 404 | No such flow in this workspace |
-| 409 | The flow is not in the trash |
+| 409 | The flow is not in the trash; or the flow is managed by egret (`managed_by` is set, as the flow of a dbt job schedule is): `code: flow_system_managed`, nothing is written |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/workflows/flows/{id}/revisions`
