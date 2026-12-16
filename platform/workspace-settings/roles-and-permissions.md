@@ -25,9 +25,11 @@ Each role is a row with its name, a **built-in** label for the three platform de
 
 | Role | Permissions | Intended for |
 |---|---|---|
-| `ws_admin` | 25 | Administering the workspace, including members, connections and settings. |
+| `ws_admin` | 53 | Administering the workspace, including members, connections and settings. |
 | `ws_editor` | 17 | Building and editing content. |
 | `ws_viewer` | 7 | Reading content. |
+
+`ws_admin` holds `pipeline:run_operation` on a fresh install; it allows writing and releasing pipelines with `dbt.run_operation` steps, and no other built-in workspace role holds it.
 
 Custom roles, for example `finance_reporter`, are listed after the built-in ones with an **Inherits from \<parent\>** label when they have a parent. The summary counts them as **custom**. The page lists only these roles. A note under the title explains why `data_api_invoker`, listed in the Control Plane, is missing: it is granted on one Data API endpoint, never as a workspace role. The **Members** and **Access requests** role pickers offer the same roles as this page.
 

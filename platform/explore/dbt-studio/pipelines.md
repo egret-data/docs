@@ -4,10 +4,10 @@ sidebar_position: 16
 
 # Pipelines (preview)
 
-A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
+A pipeline is a file, `pipelines/<name>.yml`, in the dbt repository. It lists steps (dbt commands including a run-operation macro, a wait for another pipeline's asset, a notification), when to start, and an optional daily partition. The copy that runs is the one stamped into the release an environment pins, never the branch.
 
 :::warning Preview
-The read side is real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps by email run on platform main (`ee7cab2f`). The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are described in [Concurrency pools](../../workspace-settings/concurrency-pools). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
+The read side is real: list, open, validate, convert and step types. Run now, rerun, partitions and backfills are described in [Run now and rerun](./pipeline-run-now) and [Backfills](./backfills). On a server where `dbt.job_executor = none` they answer `503 dbt_not_configured` after their permission check, and the screens say that dbt is not switched on. Schedules, assets (`publish_assets`, the `asset` trigger, `wait_asset`), pause and resume, and `notify` steps (email, Slack and webhook) are real. The workspace **Runs** list is a real route. The editor's selector count (`selector-preview`) answers `409 manifest_unavailable` when the project has no manifest to count against. Concurrency pools are described in [Concurrency pools](../../workspace-settings/concurrency-pools). The Runs list screenshots below are shot on a mock that follows the real contract. The partition grid (days that are Missing, Failed or Done) reads from a real route and is described under [Start a backfill](./backfills#start-a-backfill); a pipeline's own list of runs has no page of its own yet. Written from the platform code and tests, not checked against a running stack.
 :::
 
 ## Permissions
@@ -16,12 +16,14 @@ The read side is real: list, open, validate, convert and step types. Run now, re
 |---|---|---|
 | `dbt:read` | Read pipelines and pools. Every dbt permission below also needs it | `ws_admin`, `ws_editor` |
 | `dbt:run:read` | Read the workspace **Runs** list, a pipeline's partitions, backfills and run results (each also needs `dbt:read`). CI runs inside the list also need `dbt:cr:read`; without it they are left out, not refused | `ws_admin`, `ws_editor` |
-| `dbt:develop` | Validate a pipeline file and convert it between the form and YAML | `ws_admin`, `ws_editor` |
+| `dbt:develop` | Validate a pipeline file and convert it between the form and YAML. With `workflow:read` also: the [report of your workflows](#move-your-workflows-to-pipelines) and exporting one as a draft | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
+| `pipeline:script` | Write or release a pipeline file that has a `script.container` step. Without it the file is refused with `script_disabled` when it is checked and when it is released | `ws_admin` |
+| `pipeline:run_operation` | Write, validate and release pipelines with `dbt.run_operation` steps. It is needed only to create or edit such a file; running one saved by someone else does not need it | `ws_admin` |
 | `dbt:manage` | Create, change and delete dbt projects, and attach a git credential or a git host connection to one. It also creates, changes and deletes concurrency pools. | `ws_admin` |
 
-`pipeline:manage` and `pipeline:backfill` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**.
+`pipeline:manage`, `pipeline:backfill`, `pipeline:script` and `pipeline:run_operation` are granted to `ws_admin` only. To let another role use them, add them to a custom role under **Manage → Roles**. Creating or editing a file with a `dbt.run_operation` step is audited as `pipeline.save` with the macro name, never the argument values.
 
 Pausing a pipeline switches its schedule triggers off in one environment (see [Schedules](#schedules)). **Run now** and backfills still work while it is paused. Every permission change and every run, pause, backfill decision is written to the audit log.
 
@@ -61,8 +63,12 @@ Click a pipeline run in **Runs** to open it. A job run opens the same page witho
 - **Rerun.** **Rerun from start** and **Rerun from failed model** are described in [Run now and rerun](./pipeline-run-now#rerun); they need `pipeline:manage` and `dbt:job:run`. Without them the buttons stay on the page but are off, and the page says which permission is missing; they are also off, with the reason, when the environment has moved to another release or the results were deleted. **Rerun from failed model** is shown only when the run failed on a model or a test; for any other failure only **Rerun from start** is offered. A rerun opens as a new run that links back to this one, and shows in **Runs** when you go back.
 - **A queued run is not an error.** It starts by itself. The server does not say what a queued run waits for, so the page shows no reason.
 - **Steps** show each step of the pipeline and its log. The failed step opens first; a queued run opens none.
+- **Skipped steps.** A wait step that times out with `soft_fail: true` ends **Skipped** instead of **Timed out**, and every step after it in its `after` chain ends **Skipped** too. The run itself is not failed: if the remaining steps succeed it ends **Success**. The **Steps** heading says how many steps were skipped ("2 steps skipped"). Skipped is a step status only; the run status and the **Runs** status filter have no **Skipped** value.
 - **Models** lists the models, seeds and tests of the run, failures first, with their time and row count. Before the run starts it says "Models appear when the run starts."
 - **Inputs** show the partition, whether it was a full refresh, the variables and the account the run ran as.
+
+![A successful run with two skipped steps, light](/img/platform/dbt-studio/run-skipped-light.png)
+![A successful run with two skipped steps, dark](/img/platform/dbt-studio/run-skipped-dark.png)
 
 ![Model results, inputs and artifacts of a run](/img/platform/dbt-studio/run-detail-models-light.png)
 
@@ -76,7 +82,7 @@ There are two ways in. On a pipeline's page, **Edit** opens the editor. On the p
 
 ![The pipeline editor, Design tab](/img/platform/dbt-studio/editor-design-light.png)
 
-- **Design** lists the steps in order. Steps that do not wait for each other sit in one row, and the rows follow the order the pipeline runs (a step with nothing ticked in **Runs after** is in the first row). For now steps still run one at a time, also those in one row. Pick a step to change it on the right: its name, its command, and the fields that command needs. A dbt step has **Select** and **Exclude**, and says how many models the selector matches ("Matches 4 models"). A wait step has the **Asset** and how many minutes to wait (from 1 to 2880, which is 48 hours). An empty **Asset** is a problem: "Choose the asset to wait for." A notify step has the **Channel**. **Runs after** ticks the steps this one waits for. **Add step** adds one (up to 30; at 30 the page says so), **Remove step** deletes it. If you change a step to a command that cannot keep what you filled in, the page asks first. Switching between dbt commands keeps **Select** and **Exclude**.
+- **Design** lists the steps in order. Steps that do not wait for each other sit in one row, and the rows follow the order the pipeline runs (a step with nothing ticked in **Runs after** is in the first row). For now steps still run one at a time, also those in one row. Pick a step to change it on the right: its name, its command, and the fields that command needs. A dbt step has **Select** and **Exclude**, and says how many models the selector matches ("Matches 4 models"). A `dbt.run_operation` step has **Macro** and **Args** instead (described below); without `pipeline:run_operation` its command is not offered in **Add step** or **Command**, though an existing step stays readable. A wait step has the **Asset** and how many minutes to wait (from 1 to 2880, which is 48 hours). An empty **Asset** is a problem: "Choose the asset to wait for." A notify step has **Channel** (Email, Slack, Webhook). Email shows **To**; Slack shows **Slack channel** (placeholder `#data-alerts`); Webhook shows **URL** (placeholder `https://hooks.example.com/…`) and **Signing secret** (None or a workspace secret name, or a text box for the name when the secret list cannot be read). Every notify step has **When** (On failure, On success, Always; default On failure) and **Message** (up to 2000 characters, with a counter). Changing **Channel** drops the old channel's `to`, `url` and `secret` and keeps `message` and `when`. A problem or warning on a param is shown under its field. **Runs after** ticks the steps this one waits for. **Add step** adds one (up to 30; at 30 the page says so), **Remove step** deletes it. If you change a step to a command that cannot keep what you filled in, the page asks first. Switching between dbt commands keeps **Select** and **Exclude**.
 - **Triggers and partition** shows the schedule, the asset trigger, the partition, the dbt variable that carries the partition day (`var('egret_partition')` unless the pipeline sets `partition_var`) and the pool. This card is read-only: change them in **Code**.
 - **Variables you can use in text fields** opens under the step form of every step kind (dbt `select` and `exclude`, `asset` of a wait, `message` of a notification, and the text fields of the other kinds). It lists `{{ ds }}`, `{{ partition }}`, `{{ logical_date }}`, `{{ data_interval_start }}`, `{{ data_interval_end }}`, `{{ params.<name> }}` and `{{ outputs.<step>.<key> }}` (see [Variables in step parameters](./pipeline-run-now#variables-in-step-parameters)). A template the server refuses (`param_invalid`) is shown in red under its own field, and in the problems list.
 - **Code** shows the YAML. Edit it and go back to Design: the form reads your change. If the YAML has a syntax error you stay in Code and the page says so. If the server cannot read it for another reason, the page says that instead and you also stay in Code. Going from Design to Code works the same way: if the form cannot be turned into code, you stay in Design and are told.
@@ -229,7 +235,7 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 | `GET /projects/{id}/pipelines/selector-preview` | `dbt:read` | How many models a dbt selector matches: see [Selector preview](#selector-preview) |
 
 - **Which copy is read.** Only `ref=release:<n>` is supported. With `env`, the release that environment pins; without either, the newest release. A pipeline in a release the environment does not pin is `not_deployed`. A `branch:` ref is `400` for now.
-- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps or 5 triggers). Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Validate does not count selectors, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`; to count the models of a selector use [`selector-preview`](#selector-preview).
+- **Findings.** Errors make a pipeline `invalid`: `name_invalid`, `name_mismatch` (name differs from the file), `step_id_duplicate`, `step_id_unknown_after`, `cycle`, `trigger_invalid_cron`, `timezone_invalid`, `partition_required_for_asset_trigger`, `full_refresh_in_code`, `selector_invalid`, `limit_exceeded` (over 30 steps, 5 triggers or a `dbt.run_operation` limit), `macro_not_allowed` (a `dbt.run_operation` macro not in `run_operations` of `egret.yml`, at `params.macro`), and `param_invalid` for a bad `dbt.run_operation` macro or arg. Steps run one at a time in dependency order, so `steps_serialized` is a warning when a graph could have run in parallel. Validate does not count selectors, so a step with `select` gets a `manifest_unavailable` warning and `selector_matches` is `null`; to count the models of a selector use [`selector-preview`](#selector-preview).
 - **Not checked yet.** That a named pool or asset exists.
 - **Notify recipients.** A `notify` step by email whose `to` is not a member of the workspace gets the error `recipient_not_member` (on `params.to`). Only callers with `workspace:manage_members` get this finding; for anyone else the recipient is not checked.
 - **Counts that are zero for now.** `summary` and `last_run` in the list stay empty until runs land.
@@ -239,7 +245,7 @@ Creating a release also reads `pipelines/*.yml` at that commit and stores each f
 
 How to start a run by hand, the screen, the errors and the rerun are in [Run now and rerun](./pipeline-run-now). What follows is only what the API adds.
 
-`POST /projects/{id}/environments/{env}/pipelines/{name}/runs` needs `pipeline:manage` and `dbt:job:run` and answers `202` with the run (`kind: pipeline`, `status: queued`). On a server with no job executor it answers `503 dbt_not_configured`, after the checks. A `notify` step on a channel other than `email` is refused with `400 kind_not_supported`; `wait_asset` and email `notify` steps run.
+`POST /projects/{id}/environments/{env}/pipelines/{name}/runs` needs `pipeline:manage` and `dbt:job:run` and answers `202` with the run (`kind: pipeline`, `status: queued`). On a server with no job executor it answers `503 dbt_not_configured`, after the checks. Only an unknown `channel` on a `notify` step is refused with `400 kind_not_supported`; `wait_asset` and `notify` steps on email, Slack or webhook run.
 
 - **How it runs.** The steps run one at a time in dependency order, each as the dbt command of its type (`dbt.build` with `select: tag:daily` runs `dbt build --select tag:daily`). `full_refresh` adds `--full-refresh` to build, run, seed and snapshot steps.
 - **Overlap.** A run with a partition is stopped only by another queued or running run of the *same* partition (`partition_running`); different partitions can run together and `on_overlap` does not apply to them. `on_overlap: skip` applies to runs without a partition.
@@ -307,7 +313,7 @@ Each environment has an `engine_runtime` setting. **Off** (the default) means sc
 
 - **Turn it on or off.** In the web app, open **Environments** on the project and use the switch **Run scheduled pipelines on the Workflows engine** under the environment's name. It needs `dbt:environment:manage`; without it the row shows the current state as text and has no switch. A toast confirms the change was saved; it does not start anything at once. Over the API: `PATCH /api/ws/{workspace}/dbt/projects/{id}/environments/{env}` with `{"engine_runtime": true}` (or `false`). A change is audited: the `dbt_environment:update` entry lists `engine_runtime` under `changed`. The environment's hidden flows follow within the reconciler's period (about five minutes), the same as a schedule change. The current value is `engine_runtime` on the environment.
 - **Turning it off** returns the environment to the previous behaviour for the next scheduled run. A run already started finishes the way it started.
-- **What you see.** The run is in the pipeline's runs like any other, with its steps and their logs. If a step fails, the run shows that step's error; if the step timed out, the run ends `timed_out`. Killing the flow's execution cancels the running step and the run ends `cancelled`. A step marked `on_failure: continue` that fails is not the run's error: the run shows the first failure of a step that stops the pipeline. Cancelling the run from the API or the Runs page also stops a step that is still starting (no command is started and the pod is removed); the flow's execution is not killed by this yet, so it can show as failed while the run is `cancelled`.
+- **What you see.** The run is in the pipeline's runs like any other, with its steps and their logs. If a step fails, the run shows that step's error; if the step timed out, the run ends `timed_out`. Killing the flow's execution cancels the running step and the run ends `cancelled`. A step marked `on_failure: continue` that fails still shows as failed (`error`), but the run goes on and ends `success` if no other step fails; the run shows the first failure of a step that stops the pipeline. This is the same on both runtimes. Cancelling the run from the API or the Runs page also stops a step that is still starting (no command is started and the pod is removed); the flow's execution is not killed by this yet, so it can show as failed while the run is `cancelled`.
 - **Run now, reruns, backfills and asset runs.** With the switch on, these run on the Workflows engine too, not only scheduled runs. Egret creates the run and its steps first, marked as run by the engine (`executor` is `engine`) and in the `queued` state; the job runner never picks such a run up. It then starts the pipeline's hidden flow with the run, and the flow's first task moves the run to `running`. A pipeline with no schedule gets its hidden flow as soon as the switch is on, so a pipeline that is only run by hand or by an asset also works. A rerun from the failed step runs only the steps that did not succeed; the others are skipped by the flow. Cancelling the run works as described above.
 - **If the start fails.** If Egret cannot start the flow's execution, the run ends `error` with the message "the run could not be started on the Workflows engine".
 - **A run stuck in `queued`.** An engine run that is still `queued` with no execution after 5 minutes (for example Egret stopped between creating the run and starting the flow) is ended `error` by the reaper. Turning the switch off does not move such a run to the job runner: a run that is still `queued` on the engine when you switch off ends `error` after the same 5 minutes, unless the flow's execution binds it first. A run that already started finishes on the engine.
@@ -367,34 +373,257 @@ A step can publish assets with `publish_assets`. An asset name is one or more pa
 
 ## Notifications
 
-A `notify` step tells someone by email how the run ended: `params: {channel: email, to, message, when}`. Email is the only channel that sends. A step with another `channel` is refused when a run starts (`400 kind_not_supported`).
+A `notify` step tells a person or a service how the run ended. Its `params` object chooses one channel: `email`, `slack` or `webhook`.
 
-- **`to`** is the email address of a member of this workspace (any letter case), or that member's user id. An address that belongs to nobody with a role in this workspace is refused when the file is checked: the validate endpoint and the release both report `recipient_not_member` at `params.to`, and a pipeline with that finding cannot run (`pipeline_invalid`). A user of another workspace is never reachable. A domain allowlist for outside addresses is not available yet. The mail goes out through the workspace's SMTP settings, the same ones alerts use.
-- **Limits.** At most 5 `notify` steps and 10 distinct recipients per pipeline, and a `message` of at most 2000 characters; over any of them is `limit_exceeded`. A person named by several steps (in any letter case) gets one mail per run, and their other steps show as `success`.
-- **When it sends.** A notify step does not wait for its place in the file: it is settled once, when the run ends. `when: failure` (the default) sends if the run ended in `error` or `timed_out`, `when: always` also on `success`. A cancelled run tells nobody. Because a run stops at its first failed step, this is what lets a notify step report a failure.
-- **What it shows.** The step is `success` when the mail was sent and `error` when it could not be (no SMTP settings, a recipient who left the workspace after the release, a refused address). A step that did not apply shows as `cancelled`. A failed notification never changes the run's own status.
-- **Audit.** Each send is recorded as `dbt.run.notify` and each failure as `dbt.run.notify_failed`, with the pipeline and a fixed reason, `invalid_recipient` (the person is no longer a member), `smtp_unavailable` (no SMTP settings) or `send_failed`. The address and the mail server's own message are never written to the audit log or the server log.
-- **Not covered.** The pipeline-level `notify.on_failure` list is stored but does not send yet.
+| Key | Email | Slack | Webhook | Rule |
+|---|---|---|---|---|
+| `channel` | `"email"` | `"slack"` | `"webhook"` | required, exactly one of the three |
+| `to` | required | required | refused | email: address or member user id; Slack: `#name` or channel id |
+| `url` | refused | refused | required | `https://…`, at most 2048 characters, no user name or password, no `{{` |
+| `secret` | refused | refused | optional | name of a workspace secret that signs the body; 1 to 128 characters, no whitespace or `{ } ' "` |
+| `message` | optional | optional | optional | at most 2000 characters; rendered with `{{ }}` variables when the run is planned; no `secret()` |
+| `when` | optional | optional | optional | `failure` (default) or `success` or `always` |
+
+A key from another channel is refused: `url` or `secret` on email or Slack, and `to` on a webhook, are `param_invalid`. Switching the channel in the editor removes the old channel's `to`, `url` and `secret`; `message` and `when` are kept.
+
+```yaml
+steps:
+  - id: build
+    type: dbt.build
+  - id: tell_slack
+    type: notify
+    after: [build]
+    params:
+      channel: slack
+      to: "#data-alerts"
+      message: "daily_sales for {{ ds }}"
+      when: failure
+  - id: tell_pager
+    type: notify
+    after: [build]
+    params:
+      channel: webhook
+      url: https://hooks.example.com/egret/daily
+      secret: PAGER_SIGNING_KEY
+      when: always
+```
+
+The same step as JSON in `DbtPipelineStepDto.params`:
+
+```json
+{ "channel": "webhook", "url": "https://hooks.example.com/egret/daily",
+  "secret": "PAGER_SIGNING_KEY", "when": "always" }
+```
+
+The editor with a Slack step and with a webhook step selected, in light and dark themes (screenshots captured from the Playwright mock API, not a live backend):
+
+![The notify form for a Slack step, light](/img/platform/dbt-studio/pipeline-notify-slack-light.png)
+![The notify form for a Slack step, dark](/img/platform/dbt-studio/pipeline-notify-slack-dark.png)
+![The notify form for a webhook step, light](/img/platform/dbt-studio/pipeline-notify-webhook-light.png)
+![The notify form for a webhook step, dark](/img/platform/dbt-studio/pipeline-notify-webhook-dark.png)
+
+*Screenshots captured from the Playwright mock API (not a live backend).*
+
+:::warning
+The webhook URL is stored in the pipeline file in git. Do not put a URL that is itself a credential there, such as a Slack incoming webhook URL or a Teams or Discord webhook URL, or a URL with a token in its path or query: anyone who can read the repository can read it. Use `channel: slack` for Slack through the workspace app, and sign a webhook with a `secret` name instead.
+:::
+
+### Email
+
+- **`to`** is the email address of a member of this workspace (any letter case), or that member's user id. An address that belongs to nobody with a role in this workspace is refused when the file is checked: the validate endpoint and the release both report `recipient_not_member` at `params.to`, and a pipeline with that finding cannot run (`pipeline_invalid`). A user of another workspace is never reachable. A domain allowlist for outside addresses is not supported. The mail goes out through the workspace's SMTP settings, the same ones alerts use.
+- One mail per address per run (any letter case): a person named by several steps gets one mail, and their other steps show as `success`.
+
+### Slack
+
+- A Slack step posts through the **workspace Slack app** configured in **Workspace settings → Workspace → Notifications** (see [Notifications](../../workspace-settings/notifications)), to the fixed Slack endpoint. The file names only a channel; a legacy per-recipient Slack token on an alert schedule is never used by a pipeline.
+- **`to`** is a channel name such as `#data-alerts` (the `#` is optional; lowercase letters, digits, `.`, `_` and `-`, up to 80 characters) or a channel id such as `C0123456789`. The bot must be in the channel.
+- The Slack text is the email body: `dbt pipeline: <name>`, `status: <status>`, `run: <run id>`, then the message line when there is one and `error: …` when the run failed. One message goes out per channel per run (case-insensitive); a later step naming the same channel is `success` without sending again.
+- If the workspace has no Slack app yet, validate returns a **warning** `slack_not_configured` on `steps[i].params.to`: `this workspace has no Slack app yet; the step will fail until an administrator sets one up`. It is a warning, not an error: an administrator may set the app up later; until then the run ends the step with `slack_unavailable`. The warning is on validate only, not at release.
+
+### Webhook
+
+- **`url`** must be `https://`, at most 2048 characters, with no user name or password, and no `{{`. The request uses the egress guard: public addresses or the operator's allowlist (`automation.webhook_allow_hosts`), pinned addresses, no proxy, **no redirects**, and a 10 s timeout. A host the guard refuses is the validation error `host_not_allowed` on `params.url` (`the host is not allowed: …`) and the run code `host_not_allowed` (the guard runs again at send time).
+- **`secret`** is optional and holds the **name** of a workspace secret, never its value. When set, the request carries `X-Egret-Signature`: the hex HMAC-SHA256 of the exact body bytes, using the secret's value. The author needs `workflow:use_secrets` at validate and release, and the permission is checked again when the step sends. Without it, validation and the release report `secret_not_permitted` on `params.secret` (`calling secret() needs workflow:use_secrets`), and the run ends the step with `secret_not_permitted` before reading the secret. A name that is not in the workspace fails the run with `secret_not_found`.
+- **The body** is a fixed JSON object with exactly these seven fields (the names are a contract for receivers):
+
+```json
+{
+  "event": "dbt.pipeline.finished",
+  "pipeline": "daily_sales",
+  "step": "tell_pager",
+  "run_id": "6f3c…",
+  "status": "success",
+  "message": "daily_sales for 2026-12-15",
+  "error": null
+}
+```
+
+`status` is `success`, `error` or `timed_out`. `message` is the rendered message or `null`; `error` is the run's one-line error (already scrubbed, as in email) or `null`. The header is `Content-Type: application/json`.
+
+To verify `X-Egret-Signature` on the receiver side, compute the HMAC over the raw request body, not over parsed JSON:
+
+```python
+import hashlib, hmac
+
+expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+if not hmac.compare_digest(expected, request.headers.get("X-Egret-Signature", "")):
+    return "bad signature", 401
+```
+
+- One message goes out per exact URL per run; a later step naming the same URL is `success` without sending again. A receiver answering anything but 2xx (3xx included, because redirects are not followed) fails the step with `webhook_status`; anything else, including the 20 s `NOTIFY_TIMEOUT`, is `send_failed`.
+
+### When it sends
+
+A notify step does not wait for its place in the file: it is settled once, when the run ends. `when: failure` (the default) sends if the run ended in `error` or `timed_out`, `when: success` sends only when the run ended in `success`, and `when: always` sends on all three. A cancelled run tells nobody. Because a run stops at its first failed step, this is what lets a notify step report a failure. A notification never changes the run's own status.
+
+### Limits and what it shows
+
+- At most 5 `notify` steps and 10 distinct email recipients per pipeline, and a `message` of at most 2000 characters; over any of them is `limit_exceeded`. A `to`, `url` or `secret` containing `{{` is `param_invalid` (`write where the message goes as it is: no variable or secret here`); a `message` with a `secret()` call is `param_invalid` (`a notify message cannot hold a secret`).
+- The step is `success` when the message was sent and `error` when it could not be; a step that did not apply shows as `cancelled`. A failed notification never changes the run's own status.
+
+| Code (`job_run_steps.error`) | When |
+|---|---|
+| `invalid_recipient` | email: the person is no longer a member |
+| `smtp_unavailable` | email: no SMTP settings |
+| `slack_unavailable` | no workspace Slack app, or its token cannot be read |
+| `slack_rejected` | Slack answered non-2xx or `{"ok": false}` |
+| `host_not_allowed` | the egress guard refused the webhook host at send time |
+| `webhook_status` | the receiver answered anything but 2xx (3xx included) |
+| `secret_not_permitted` | the sender lacks `workflow:use_secrets`, or no access checker is wired |
+| `secret_not_found` | the named secret is not in the workspace |
+| `send_failed` | anything else, including the 20 s `NOTIFY_TIMEOUT` |
+
+### Audit and what is never logged
+
+Each send is recorded as `dbt.run.notify` and each failure as `dbt.run.notify_failed`, with the pipeline, the channel as `kind`, and the status or fixed error code. The server log records `tracing::warn!(run, kind, error = <code>)`.
+
+Never written to the audit log, the server log, a step error or a stored parameter:
+
+- the webhook URL (its path or query may be a credential) and the Slack channel;
+- the secret's value: `job_run_steps.params` holds the secret **name** only, and a `Debug` print of the destination redacts the signing key;
+- the Slack token: only the workspace Slack configuration resolves it, and only the Slack transport uses it;
+- the Slack API's error text, the receiver's response body and reqwest's error text: they are mapped to the fixed codes above and never stored.
+
+### Not covered
+
+- The pipeline-level `notify.on_failure` list is stored but is not supported; use a `notify` step with `when: failure` instead.
+
+## `dbt.run_operation`
+
+A `dbt.run_operation` step runs a macro from the project in the dbt job pod, as `dbt run-operation <macro> --args <json>`. It runs like `dbt.run`: in the dbt job pod, including on a pipeline whose other steps run on the Workflows engine, and it needs no `engine_runtime`. It does not take **Select**, **Exclude** or a time limit; its `params` are only `macro` and `args`.
+
+```yaml
+- id: iceberg_maintenance
+  type: dbt.run_operation
+  params:
+    macro: iceberg_maintenance
+    args:
+      retention_days: 7
+      tables: [orders, customers]
+      dry_run: false
+      day: "{{ partition }}"
+```
+
+**Params**
+
+| Field | Rule |
+|---|---|
+| `macro` | Required string matching `^[a-z_][a-z0-9_]{0,63}$`: lowercase letters, digits and `_`, with no `.` (no package prefix), `-`, space, uppercase or template. It must be listed in `run_operations` in `egret.yml`. |
+| `args` | Optional object, default `{}`. At most 32 keys; each key matches `^[A-Za-z_][A-Za-z0-9_]{0,63}$`. |
+| An arg value | A string of at most 1024 characters, a 64-bit integer, a boolean, or an array of at most 100 of those. A float, `null`, a nested object and a list inside a list are refused. |
+| String values | After templates are rendered, no `{` or `}`, no control character. A leading `-` is allowed: the value is inside JSON, never a bare argument. String values may use the same `{{ ... }}` templates as other step fields. |
+| `secret()` | Refused anywhere in `macro` or `args`. |
+| Whole `args` | At most 16 KiB after encoding. |
+| Other keys | Refused, including `select`, `exclude` and `timeout_s`. |
+
+The command is `run-operation <macro> --args <json>`, or `run-operation <macro>` when there are no args. The JSON is compact, with sorted keys and every whitespace or control character escaped, so it is one argv element and never passes through a shell or through YAML or Jinja written by a person. The run's own variables (`--vars`) still reach dbt as for other dbt steps.
+
+**Limits**
+
+| What | Limit |
+|---|---|
+| Macro name | 1 to 64 characters, matching `^[a-z_][a-z0-9_]{0,63}$` |
+| `args` keys | 32 |
+| An arg string | 1024 characters after rendering |
+| An arg list | 100 items |
+| Encoded `args` | 16 KiB |
+| `run_operations` in `egret.yml` | 100 entries, each a valid macro name, no duplicates and no empty entry |
+
+**Allowlist in `egret.yml`**
+
+The project lists the macros a pipeline may call under `run_operations` in `egret.yml`:
+
+```yaml
+run_operations:
+  - iceberg_maintenance
+  - rebuild_branch_orders
+```
+
+- `run_operations` is read from `egret.yml` at the project root. Only a reload of the project's default branch changes the allowlist; a change request's base commit never does, so opening or reopening an old request cannot bring back a macro that was removed. The file is a protected path, so adding a macro goes through a change request and the merge gate; a pipeline file cannot add to the list. An absent key is an empty list, and every `dbt.run_operation` is refused. An invalid entry makes the whole file invalid, and the last valid policy and its list stay in force.
+- The allowlist is checked **three times**: when a pipeline is validated or saved, when a run is planned (Run now, schedule, backfill), and again by the runner right before the pod step starts. A macro allowed in another project or workspace does not count. A macro removed from `egret.yml` after a run was planned fails that step with `macro_not_allowed` without starting the pod command.
+- A macro is listed by its bare name; a package prefix such as `pkg.macro` is not allowed, and neither is a wildcard.
+
+**In the editor**
+
+**dbt run-operation** appears in **Add step** and **Command** only for someone with `pipeline:run_operation`; an existing step stays readable without it. **Macro** is a text box with the macros of `run_operations` as suggestions. Free text is allowed; when a valid macro is not in `run_operations`, the form shows the yellow note `macro is not listed in run_operations of egret.yml` before saving (validate reports the same as the error code `macro_not_allowed`). **Args** is a list of rows: a name, a type (**Text**, **Integer**, **Boolean** or **List**) and a value. A list is one item per line; a boolean is picked as `true` or `false`. **Add arg** adds a row (up to 32) and the bin removes it. A value the form cannot draw (a nested object, a float, `null` or a list in a list) stays as it is, shown as its JSON, with "The form cannot draw this value. Change it in Code." The field messages are the server's words. An empty **Args** means the macro runs with its defaults.
+
+![The form of a dbt.run_operation step with typed args and a macro not listed in egret.yml, light](/img/platform/dbt-studio/pipeline-run-operation-light.png)
+![The form of a dbt.run_operation step with typed args and a macro not listed in egret.yml, dark](/img/platform/dbt-studio/pipeline-run-operation-dark.png)
+
+*Screenshots captured from the Playwright mock API (not a live backend); the macro shown is not in the mock policy's `run_operations`.*
+
+**When it runs**
+
+Run now, schedule and backfill plan it as a pod step; a backfill can pass a partition variable in a string arg. A refused plan makes no run. When the macro itself fails, the step ends failed with dbt's exit message, `outputs` is empty (the macro's output is only in the pod log) and `on_failure` works as for other steps. A cancelled run does not run the step.
+
+**Errors and audit**
+
+Validation and save report these issues (a create or edit needs `pipeline:run_operation` in addition to `dbt:develop`; without it validate returns `permission_denied` in the same shape as `pipeline:script`):
+
+| When | Path | Code | Message |
+|---|---|---|---|
+| `macro` missing or not a string | `params.macro` | `param_invalid` | `macro is required` |
+| `macro` does not match the name rule | `params.macro` | `param_invalid` | `macro must be a plain macro name: lowercase letters, digits and _ (no package prefix)` |
+| `macro` is not in `run_operations` | `params.macro` | `macro_not_allowed` | `macro is not listed in run_operations of egret.yml` |
+| An unknown key | `params.<k>` | `param_invalid` | `<k> is not a parameter of dbt.run_operation` |
+| `args` is not an object | `params.args` | `param_invalid` | `args must be an object` |
+| More than 32 keys | `params.args` | `param_invalid` | `args has at most 32 keys` |
+| A bad key | `params.args` | `param_invalid` | `an args name must be letters, digits and _` |
+| A bad value type | `params.args.<k>` | `param_invalid` | `an args value must be a string, an integer, a boolean or a list of those` |
+| `{` or `}` in a string | `params.args.<k>` | `param_invalid` | `an args value cannot hold { or }` |
+| A control character in a string | `params.args.<k>` | `param_invalid` | `an args value cannot hold a control character` |
+| A string over 1024 characters | `params.args.<k>` | `param_invalid` | `an args string is at most 1024 characters` |
+| `secret()` in `macro` or an arg | `params.macro` or `params.args.<k>` | `param_invalid` | `secret() cannot be used in a run_operation` |
+| `args` over 16 KiB | `params.args` | `param_invalid` | `args are over 16 KiB` |
+
+- **A macro not allowed when a run starts.** Run now and backfill refuse the plan with `422 macro_not_allowed` and make no run. A run already planned fails the step with `macro_not_allowed` before starting the pod command; `on_failure` applies as for any step. A run does not need `pipeline:run_operation` from its caller when the file was saved by someone who had it: the permission is on authoring, as for `pipeline:script`.
+- **Audit.** Creating or editing a pipeline file with this step is audited as `pipeline.save`, with the macro name and never the argument values.
+- **Never in a log or an error.** Error messages name the field and the rule, never the value. Logs and errors carry the macro name and arg **names**, not values. `secret()` is refused in both `macro` and `args`, so no secret can reach the arguments. The pod log is dbt's own. The macro regex is checked in Rust and again by the pod, and the arguments are one typed JSON argv element, never a shell word.
+- **Scope.** The allowlist is the one of the run's own project in the run's workspace; a macro allowed in another workspace's project is not allowed here.
 
 ## Step kinds that are not dbt
 
 The editor already draws them; see [Steps of other kinds](#steps-of-other-kinds).
 
-Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. `http.request` and `wait.time` run; the others are declared so that files and clients can rely on the names, and a file that uses one is refused with `kind_not_supported` when it is checked and when a run starts.
+Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of these types. All of them run. On a server without a container runner `script.container` is shown as not enabled, and a file that uses it is refused with `script_disabled`.
 
 | Type | Kind | What it does | Runs |
 | --- | --- | --- | --- |
 | `http.request` | `http` | Sends one request to a public host. | Yes |
 | `wait.time` | `wait` | Waits for a fixed time, or until a time of day. | Yes |
-| `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. | Not yet |
-| `wait.sql` | `wait` | Waits until a query returns a row. | Not yet |
-| `wait.http` | `wait` | Waits until a call answers as expected. | Not yet |
-| `script.container` | `script` | Runs an allowed image, with no network unless granted. Needs the `pipeline:script` permission. | Not yet |
+| `wait.object` | `wait` | Waits until an object, or any object under a prefix, exists in a storage connection of the workspace. See [`wait.object`](#waitobject). | Yes |
+| `sql.query` | `sql` | Runs one statement through a database connection, as the environment's run-as principal. | Yes |
+| `wait.sql` | `wait` | Waits until a query returns a row with a true first cell. Needs `query:run`. | Yes |
+| `wait.http` | `wait` | Waits until a URL answers as expected. | Yes |
+| `script.container` | `script` | Runs a container of an allowed image with no network. Needs the `pipeline:script` permission. See [The `script.container` step](#the-scriptcontainer-step). | Yes |
 
-- **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time`. `GET .../pipelines/step-types` returns them in `params_schema`.
+- **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time` and `wait.object`. `GET .../pipelines/step-types` returns them in `params_schema`.
 - **They need the engine runtime.** These steps run only in an environment with `engine_runtime` turned on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). Starting a run that has one in an environment where it is off is `409 engine_runtime_required`.
 - **They run as the environment's run-as principal**, not as whoever wrote the file, and each attempt is a row in the run's steps with its `kind`, `attempts` and `outputs`. `outputs` is at most 64 KiB and never holds a response body or rows.
-- **Failing softly.** Set `on_failure: continue` on the step to go on with the next steps when it fails. The step still shows as failed.
+- **Failure reasons are short.** The reason of a failed step is one line of at most 1000 characters; a longer engine message is cut with `…`.
+- **Validate warns about the runtime.** A file with one of these steps gets the warning `engine_runtime_required` on each such step when no environment of the project has `engine_runtime` turned on. It is a warning, not an error, because the switch is per environment and may be turned on later; starting the run is still `409 engine_runtime_required` where it is off.
+- **Failing softly.** Set `on_failure: continue` on the step to go on with the next steps when it fails. The step still shows as failed (`error`), but the run goes on and ends `success` if no other step fails. The same holds on both runtimes (the job runner and the Workflows engine).
+- **Skipping on a timeout (`soft_fail`).** The four wait sensors (`wait.sql`, `wait.http`, `wait.object` and `wait_asset`) take `soft_fail: true` (optional boolean, default `false`). On a **timeout only**, the step ends `skipped` with reason `wait_timed_out`, and every step that has it in its `after` chain also ends `skipped` (reason `upstream_skipped`). A step that does not depend on it runs as usual. The run is not failed: if the other steps succeed it ends `success`. A skipped `publish_assets` is not published, and a `notify` with `when: success` still sends. A probe that fails for another reason stays an `error`; a cancel is `cancelled`, never `skipped`; a timeout caused by the run's own budget (not `timeout_s`) ends `timed_out` even with `soft_fail`. With retries, `soft_fail` applies to the last attempt only. `soft_fail` must be a boolean; any other value is `param_invalid` with `soft_fail is true or false`.
 
 ### `http.request`
 
@@ -447,7 +676,204 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 :::
 
 - **Step types list.** Each item of `GET /api/ws/{workspace}/dbt/pipelines/step-types` also carries `kind` (`dbt`, `sql`, `http`, `wait`, `script`, `notify` or `asset`), `params_schema`, `requires` (what the type needs, such as `engine_runtime`), `enabled` and, when it is not enabled, `disabled_reason`. A step in a run's detail carries `kind` and `attempts`.
-- **Finding codes.** `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` are returned for `http.request` and `wait.time`. `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every param that is a list or an object, such as `commands` and `env` of `script.container`: a variable is filled in only in a text value of the step itself, and inside a list or an object only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query. `connection_unknown`, `connection_not_permitted`, `script_disabled` and `image_not_allowed` are reserved for the types that do not run yet; `engine_runtime_required` is the 409 above.
+- **Finding codes.** `kind_not_supported` (a step type that does not run), `timeout_required` and `limit_exceeded` (`timeout_s` missing, or above the maximum), `param_invalid` (a parameter is missing, not valid, or not one the step type has: `retries` on an `http.request` is named at `steps[0].params.retries`), `host_not_allowed` and `secret_not_permitted` (`http.request`, `wait.http` and a `notify` webhook), and `connection_unknown` and `connection_not_permitted` (`sql.query` and `wait.sql`); `script_disabled` and `image_not_allowed` are returned for `script.container`; `engine_runtime_required` is the 409 above. For `wait.object`, `validate` and `release` also report `location_unknown`, `location_not_permitted` and `key_invalid`; see [`wait.object`](#waitobject). `template_not_rendered_here` (at `params.headers.<name>`) is returned for a variable such as `{{ params.region }}` in a header, which does not take variables: only `{{ secret('NAME') }}` is allowed in a header, a variable goes in the `body` or in the path or the query of the `url`. The same rule holds for every param that is a list or an object, such as `commands` and `env` of `script.container`: a variable is filled in only in a text value of the step itself, and inside a list or an object only `{{ secret('NAME') }}` is allowed. `http_url_origin_templated` (at `params.url`) is returned for an `http.request` whose scheme, host or port holds a variable, such as `https://{{ params.host }}/x`; a run input can never change where the request goes, and a value that holds `@`, `//`, `\`, `#` or `?` stays inside the path or the query.
+
+### `sql.query`
+
+Runs one SQL statement on a connection of the workspace.
+
+```yaml
+- id: purge_old
+  type: sql.query
+  params:
+    connection: warehouse
+    catalog: hive
+    sql: DELETE FROM sales.orders WHERE day < DATE '2020-01-01'
+    timeout_s: 300
+```
+
+| Param | Meaning |
+|---|---|
+| `connection` | Name of a connection of the workspace. Trino and StarRocks connections are supported. |
+| `catalog` | The catalog the statement runs in (letters, digits, `_` or `-`). |
+| `sql` | One statement, at most 20000 bytes. One closing `;` is fine; any other `;` is `param_invalid`, **even inside a string literal** (`select 'a;b'`) **or a comment** (`-- a;b`): egret does not parse SQL, so write the text another way (`chr(59)`, or split the work into two steps). |
+| `timeout_s` | Required. 1 to 3600 (the default and maximum are in `params_schema`). |
+
+- **Who runs it.** The environment's run-as principal, never the author of the file. The statement runs where that principal has access.
+- **Who may use it.** The step needs the engine runtime (see above). When a file is checked or a release is created, the user doing it must hold `query:run` on the workspace; without it each `sql.query` step is `connection_not_permitted`. A name that is no connection of the workspace is `connection_unknown`. `connection` is a name as written: `{{ }}` in it is `param_invalid` ("templating is not supported"), not `connection_unknown`.
+- **The statement must be idempotent.** A step is not retried by default, but a rerun or a retry sends the same text again, so write it so that running it twice is safe (`CREATE TABLE IF NOT EXISTS`, a `DELETE` with a `WHERE` that matches the same rows, `INSERT OVERWRITE`).
+- **No variables.** The text is sent as written. `{{ … }}` and `{% … %}` are refused with `param_invalid`; nothing from the run is substituted into it.
+- **Cancel does not stop the statement.** Cancelling the run, or a timeout, ends the step in egret; a statement the engine already started may keep running there.
+- **Engine errors.** A failed statement shows the engine's first line (at most 300 characters). Where the engine echoes the statement, or a line of it, that copy is replaced with `<sql>` before the reason is stored. A table or column name the engine names on its own stays, so a reason can still tell you what to fix.
+- **Nothing is kept from the result.** The step's `outputs` holds a short hash of the statement and the elapsed time, no rows and no SQL. The audit event `dbt.pipeline.step.sql` holds the step id, type and status only, and the run log shows `sql.query <connection>`, not the text.
+
+### `wait.sql` and `wait.http`
+
+Sensors. They ask the same question every `interval_s` seconds until the answer is yes, and end as `timed_out` when `timeout_s` runs out first. Cancelling the run stops them at once.
+
+```yaml
+steps:
+  - id: landed
+    type: wait.sql
+    params:
+      connection: warehouse
+      catalog: hive
+      sql: SELECT count(*) > 0 FROM raw.orders WHERE day = current_date
+      interval_s: 60
+      timeout_s: 7200
+  - id: partner_ready
+    type: wait.http
+    after: [landed]
+    params:
+      url: https://api.example.com/status
+      headers:
+        Authorization: "Bearer {{ secret('partner_token') }}"
+      expect: [200]
+      json_path: data.state
+      json_equals: ready
+      interval_s: 120
+      timeout_s: 86400
+```
+
+| Param | Applies to | Meaning |
+| --- | --- | --- |
+| `connection`, `catalog`, `sql` | `wait.sql` | As in [`sql.query`](#sqlquery): one statement, sent as written, no `{{ }}`. |
+| `url`, `headers` | `wait.http` | As in [`http.request`](#httprequest). The call is always a `GET`. |
+| `expect` | `wait.http` | Statuses that count as yes. Default: any `2xx`. |
+| `json_path` | `wait.http` | Names and `[n]` indexes joined by dots (`data.items[0].state`, an optional `$.` in front), at most 200 characters, read from a JSON body of at most 256 KiB. |
+| `json_equals` | `wait.http` | A text, number, boolean or null the value at `json_path` must equal. Without it the value must exist and be true as defined below. |
+| `interval_s` | both | Required, 30 to 86400, and not longer than `timeout_s` (otherwise `param_invalid`). |
+| `timeout_s` | both | Required, up to 172800 (48 hours). The step's own limit, inside the run's. |
+
+- **What counts as yes.** `wait.sql`: the first cell of the first row is true, which means it is not null, `false`, `0`, an empty text, `"0"` or `"false"`. No row is no. `wait.http`: the status is in `expect` and, if `json_path` is given, the body matches.
+- **Failed probes.** A probe that cannot be answered (the engine or the host is down, a bad body) is tried again at the next interval. Three in a row fail the step with the last reason. A refused host or a missing connection fails it at once.
+- **Same rules as the steps they reuse.** `wait.sql` runs as the run-as principal, needs `query:run` of whoever validates or releases the file, and has the findings `connection_unknown` and `connection_not_permitted`. `wait.http` goes through the egress guard (`host_not_allowed`), and `secret('NAME')` in a header needs `workflow:use_secrets` (`secret_not_permitted`).
+- **Nothing is kept.** `outputs` is `{polls, waited_s}`; no rows, body or SQL. Each attempt is audited as `dbt.pipeline.step.wait` with the step, its type and its status.
+
+:::note v1 limit
+A sensor holds a worker for its whole wait (up to 48 hours), like `wait.time`. Rescheduling a sensor instead of holding it is planned.
+:::
+
+### `wait.object`
+
+```yaml
+steps:
+  - id: landing_ready
+    type: wait.object
+    params:
+      location: raw-landing
+      key: "orders/{{ ds }}/_SUCCESS"
+      interval_s: 60
+      timeout_s: 14400
+      soft_fail: true
+  - id: build
+    type: dbt.build
+    after: [landing_ready]
+```
+
+A `wait.object` step checks one object (HEAD) or a prefix (a listing of at most two keys) in a storage connection of the workspace. It is the Egret step for Airflow's `S3KeySensor` / file sensor: `poke_interval` maps to `interval_s`, `timeout` to `timeout_s`, and `soft_fail` to `soft_fail`.
+
+| Parameter | Meaning |
+| --- | --- |
+| `location` | Required. The `name` of a storage connection of the workspace: 1–128 characters, written as it is (no `{{ }}` variable or secret). See [Storage permissions](#storage-permissions-for-waitobject). |
+| `key` | Required. Object key relative to the connection's Key prefix, at most 1024 characters. A key ending in `/` is a prefix and is done when at least one object lies under it. May hold run variables such as `{{ ds }}`; never `secret()`. |
+| `min_size_bytes` | Optional, 1 to 1099511627776 (1 TiB). Objects only: done when the object is at least this large. Refused when `key` ends in `/`. Default: any size, including 0. |
+| `interval_s` | Required, 30 to 86400, at most `timeout_s`. Seconds between two probes. |
+| `timeout_s` | Required, 1 to 172800 (48 hours). The step's own wait budget. |
+| `soft_fail` | Optional boolean, default `false`. When the wait times out, skip this step and the steps after it instead of failing the run. |
+
+- **Done.** The step succeeds when the object exists and is at least `min_size_bytes` (when given), or when a key ending in `/` has any object under it (`head` for one object, `list` with at most two keys for a prefix). `outputs` is `{polls, waited_s}` only; no key, bucket, endpoint, size or listing is kept.
+- **Key rules.** The key goes through the same rules as the Storage browser, relative to the connection's Key prefix: no `.` or `..` segment, no empty segment (a leading `/` or `//`), no backslash and no control character, including after percent-decoding. The rules are checked with each `{{ … }}` replaced by `x` before plan time, after rendering at plan time, and again on each probe. A key in a prefix the platform keeps for its own data (stored query results, Data App sources, workflow files) is refused with `location_not_permitted`.
+- **Time limit.** Three numbers bound a wait: the step's `timeout_s`, what is left of the run's budget, and 60 seconds for one probe; the smallest wins, and the last probe is not started after the deadline. `interval_s` is cut to what is left, so the last sleep does not overshoot. When `timeout_s` passes the step ends `timed_out` (reason none), or with `soft_fail: true` it ends `skipped` with reason `wait_timed_out` and `outputs` `{soft_failed: true, polls, waited_s}`. Cancelling the run stops the wait at once and ends the step `cancelled`.
+- **Errors.** A store failure that may pass (unreachable, 5xx) is tried three times in a row and then ends the step `error` with `storage_unavailable`. These end the step at once with `error`: `location_unknown` (the connection was deleted, renamed, or is not bound to a warehouse of this workspace), `location_not_permitted` (the run-as account may no longer read storage, or the key is in a platform system prefix), and `key_invalid` (the rendered key breaks the key rules). Nothing the store says (bucket, endpoint, key text, error text) leaves the probe or appears in the step error, outputs, log or audit.
+- **Checking and release.** `validate` and `release` report `location_unknown` (`no storage connection of this workspace has this name` at `params.location`), `location_not_permitted` (`you may not read this workspace's storage` at `params.location`, or `this key is in a prefix the platform keeps for its own data` at `params.key`), and `key_invalid` (`key is a plain object key: no .. or empty segment, no backslash` at `params.key`). A missing or malformed parameter is `param_invalid`; a key over 1024 characters is `limit_exceeded` (`key is at most 1024 characters`).
+- **Time zone and DST.** `{{ ds }}` in `key` is the partition day in the pipeline's partition time zone, the same value a `dbt.build` step gets. The key is rendered once when the run is planned and does not change mid-wait, even past midnight; on a 23-hour or 25-hour DST day the day is still the date of the partition.
+- **One probe at a time.** A waiting step never has more than one probe in flight.
+
+#### Storage permissions for `wait.object`
+
+Storage connections are global, and a workspace may probe only a connection bound to one of its own warehouses. A connection of another workspace, or one no warehouse of this workspace uses, is `location_unknown`.
+
+The permission is **platform-scope `storage:read`**, not a workspace role:
+
+- At **validate and release**, the person doing it must hold `storage:read`; otherwise the finding is `location_not_permitted` at `params.location`.
+- At **run time**, the environment's run-as service account (a workspace service account of this workspace) must hold platform `storage:read`, for example through the platform role `data_steward` (or `platform_admin`). Workspace roles such as `ws_admin` and `ws_editor` do **not** include `storage:read`, so giving the service account `ws_admin` is not enough. The check runs again on every probe: a right taken back stops a running wait with `location_not_permitted`.
+- A pipeline's service account is never a platform admin, so the platform's own prefixes in the platform bucket are never probeable by `wait.object`.
+
+The probe is read only: one `head` or one `list` of at most two keys, and never `get` or a write. Each attempt is recorded with the existing `dbt.pipeline.step.wait` audit entry carrying the step, its type and its status.
+
+#### `wait.object` in the pipeline editor
+
+`wait.object` is in the **Wait** group with the label **Wait for a file**, and its step summary is `<location> / <key>`. The form offers **Storage location** as a picker of the platform's storage connections (connections not attached to one of this workspace's warehouses are refused at validation; free text when the list cannot be read, and a stored name that is no longer listed is kept and flagged), **Object key or prefix (ends with /)**, optional **Minimum size (bytes)** (hidden for a prefix key), **Check every (seconds)**, **Time limit (seconds)** and the **Skip the rest if this times out** checkbox. The same `soft_fail` checkbox is on `wait.sql`, `wait.http` and `wait_asset`.
+
+![The wait.object form with the soft_fail checkbox, light](/img/platform/dbt-studio/wait-object-light.png)
+![The wait.object form with the soft_fail checkbox, dark](/img/platform/dbt-studio/wait-object-dark.png)
+
+## The `script.container` step
+
+A `script.container` step runs shell commands in a container and succeeds when the commands exit with 0.
+
+```yaml
+steps:
+  - id: load
+    type: script.container
+    timeout_s: 900
+    params:
+      image: python:3.12-slim
+      commands:
+        - python load.py
+      env:
+        API_TOKEN: "{{ secret('load_token') }}"
+```
+
+- **`image`** (required, no template), **`commands`** (1 to 50 lines, 64 KiB in all) and **`env`** (up to 32 names, 8 KiB a value). `timeout_s` is 600 by default and 3600 at most.
+- **Variables.** A line of `commands` and a value of `env` may use the run's variables (`{{ ds }}`, `{{ params.day }}`, see above). Nothing deeper is rendered, and neither is `image` or any other key: a variable there is `template_not_rendered_here` (or, for `image`, `param_invalid`). A value pasted into a command must be one shell word: only ASCII letters, digits and `_ . : + @ / = , % -`, not empty, and **not starting with `-`** (so a value can never be read as an option, such as `--config=/x`); any other value (a space, a quote, `;`, `$`, `*`, `?`, `~`, `&`, `(`, a newline, a letter outside ASCII such as `é`) refuses the run with `param_invalid` before the container starts. A value may hold `..` or `/`: it is not checked as a path, so a command that uses it as a file name must check it itself. Values in `env` are not shell text, so they may hold any character except `{` and `}`. `secret('name')` is opened in `env` only: in a line of `commands` it is refused with `param_invalid` when the pipeline is checked (put the secret in `env` and read it from the environment in the command).
+- **Who may write it.** The author needs `pipeline:script` (`ws_admin` only). A file without it is `script_disabled`, both in the editor check and in a release.
+- **Where it runs.** The workspace feature `workflow_containers` must be on and the image must match the allowlist `workflow.plugin_configurations` (`allowed-images`; empty allows no image). Otherwise the file is `script_disabled` or `image_not_allowed`. The check is made again when the step starts.
+- **No network.** The container starts with `--network none` and is always deleted when it ends. Only the Docker runner can enforce this. On Kubernetes the step is refused rather than run with network.
+- **No credentials by default.** The container gets neither the environment's warehouse credential nor the run-as principal's token. The only secrets it sees are `secret('name')` calls the author wrote in `env`, which need `workflow:use_secrets` (otherwise `secret_not_permitted`). Secret values are masked in the log tail kept with the step.
+- **Result.** The step's outputs are `exit_code`, `lines` and `log_tail` (the last lines, at most 4 KiB). A non-zero exit fails the step with the exit code and the last line.
+- **Cancel and timeout.** Cancelling the run, or the step's timeout, stops and removes the container.
+- **Limit.** If the server dies while a container runs, nothing removes it: the workflow sweeper only looks at containers of workflow runs. Remove it by hand (`docker ps` shows the run id in its name).
+
+## Move your workflows to pipelines
+
+The report lists the workflows people wrote in the workspace and says, for each, whether it can become a pipeline. A workflow that can is exported as a **draft** `pipelines/<name>.yml`; one that cannot is listed with the reasons. Egret's own hidden schedule flows and trashed workflows are not listed.
+
+- **Read-only.** Nothing is stored. The workflow is not changed, disabled or deleted, and no trigger is added: the draft carries only the workflow's own schedules. To use it, commit the file to the project and deploy it like any pipeline (`pipeline:manage`).
+- **Who.** `GET /api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows` (the report) and `POST .../pipelines/legacy-flows/{flow}/export` need **both** `dbt:develop` and `workflow:read`: the draft shows the workflow's source. A secret appears only as the reference `{{ secret('NAME') }}`, never its value. Each export is audited as `dbt.pipeline.legacy_flow_export` (ids and names, never the source). The project only says where the draft will live; the report is of the whole workspace.
+- **One reason is enough.** A workflow maps only if everything in it has an equivalent, otherwise the draft would silently drop behaviour. A not-mappable export answers `mappable: false` with every reason and no draft.
+- **The draft is a start.** Steps run one after another in the order of the tasks. `errors` and `warnings` are what **Validate** says about the draft. An `egret.sql` task has no `catalog`, so the draft leaves it empty and Validate reports `param_invalid` until you pick one.
+
+| Workflow | Pipeline |
+|---|---|
+| `egret.sql` (`fetchType: NONE`, plain SQL) | `sql.query`; `database` becomes the connection name |
+| `flow.Sleep` | `wait.time` (`timeout_s` = duration + 60 s) |
+| `http.Request` (GET, POST, PUT, PATCH, DELETE) | `http.request`; `uri` is `url`, `contentType` a `Content-Type` header |
+| `scripts.shell.Commands` / `egret.container` | `script.container` |
+| `dbt.cli.DbtCLI` (`dbt build`, `run`, `test`, `seed`, `snapshot`, `source freshness` with `--select`/`--exclude`) | the matching `dbt.*` step |
+| `Schedule` trigger (`cron`, `timezone`) | `schedule` trigger (a disabled one is left out, with a note) |
+| `allowFailure: true` | `on_failure: continue` |
+| `timeout` | `timeout_s` |
+| `disabled: true` task | left out, with a note |
+
+| Reason `code` | Meaning |
+|---|---|
+| `source_invalid` | Not valid YAML, or not a flow |
+| `flow_property_unsupported` | A flow key with no equivalent: `inputs`, `outputs`, `concurrency`, `sla`, `pluginDefaults`, … |
+| `error_handlers_unsupported` | `errors`, `finally` or `afterExecution`. Use `on_failure` on a step |
+| `trigger_unsupported` | A trigger that is not a schedule (webhook, flow, polling) |
+| `trigger_option_unsupported` | A schedule option with no field (`backfill`, `recoverMissedSchedules`, …) |
+| `task_type_unsupported` | A task type with no step type (`Log`, `Return`, `Fail`, Python scripts, Data API, reports, other plugins) |
+| `flowable_unsupported` | `Parallel`, `If`, `Switch`, `Dag`, loops, `Subflow`, `Pause`, … Steps run one after another only |
+| `property_unsupported` | A task key with no equivalent (`runIf`, `taskRunner`, `options`, …) |
+| `retry_unsupported` | `retry:` on a task. Pipeline steps have no retries |
+| `template_unsupported` | `{{ }}` in SQL, a URL, a command or an `env` value, or anything but a whole `{{ secret('NAME') }}` in an HTTP header or body |
+| `value_unsupported` | A value the step does not accept: a method, a duration (ISO 8601, at least one second, a wait of at most 48 hours), a missing image, a dbt option other than `--select`/`--exclude` |
+| `sql_rows_unsupported` | `egret.sql` keeps rows (`fetchType` other than `NONE`); `sql.query` keeps none |
+| `connection_unknown` | The `database` is no connection of the workspace |
+
+The report lists at most 1000 workflows, newest first, and says when it cut the list (`truncated`).
 
 ## Selector preview
 

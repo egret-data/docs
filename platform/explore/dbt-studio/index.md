@@ -210,21 +210,26 @@ Keep `ca-new.key` out of git and out of shared drives; delete it once it is in t
 ## Create a project
 
 1. Open **dbt** in the sidebar and press **+ Project**. You need `dbt:manage`.
-2. Fill in the name, **Repository URL**, **Default branch**, optional **Subdirectory** (the dbt project root inside the repo), the **Engine** and the **Development catalog**.
+2. Fill in the name, **Repository URL**, **Default branch**, optional **Subdirectory** (the dbt project root inside the repo), the **Engine** and the **Development catalog**. The **Engine** picker offers **Trino** and **StarRocks** connections; connections of any other engine are left out with the note "Only Trino and StarRocks connections can be bound to a dbt project." A Trino connection must be Ranger-managed; a StarRocks connection binds with any profile and shows the Studio-session and safe-publish limits on the form (see [StarRocks as the dbt engine](./dbt-studio/starrocks-engine)).
 3. Optionally choose a **Git credential**.
-4. Press **Test connection**. It does a dry-run clone with the credential and checks the engine.
-5. Save the project.
+4. Press **Test connection**. It does a dry-run clone with the credential and checks the engine; the result lists the engine's capabilities (`Studio sessions`, `Write-audit-publish`, `Data diff`, `Preview`).
+5. Save the project. A refusal from the server is shown inline in the form: `400 engine_database_id: dbt supports Trino and StarRocks, not <kind>` for another engine, the `422 personal_schema_unsupported` sentence for a Trino connection without a Ranger profile, and the `422 wap_unsupported_engine` sentence when the engine changes on a project with safe publish on.
 
 Until the form is complete, **Create** stays off and the text beside it says what is missing ("Fill in: Name, Repository URL…").
 
 ![New dbt project form with the Test connection result](/img/platform/dbt-studio/project-form.png)
 
+![New dbt project form with a StarRocks connection selected, light](/img/platform/dbt-studio/starrocks-project-form-light.png)
+![New dbt project form with a StarRocks connection selected, dark](/img/platform/dbt-studio/starrocks-project-form-dark.png)
+
 ### Engine and adapter capabilities in the API
 
 Project responses (`GET`, `POST` and `PATCH` on `/api/ws/{workspace}/dbt/projects`) include `engine_kind`: `trino` or `starrocks`, read from the project's bound engine connection. `POST /api/ws/{workspace}/dbt/projects/{id}/test-connection` also returns:
 
-- `adapter_ready`: `true` for a Trino project; `false` for StarRocks until StarRocks projects can be created.
+- `adapter_ready`: `true` for Trino and StarRocks projects.
 - `capabilities`: `personal_schema` (`true` only on a Trino connection with a Ranger profile, same as `personal_schema_supported`), `write_audit_publish` (`true` on Trino only), and `data_diff` and `preview` (`true` on both engines). These flags describe the adapter's SQL paths and are only usable once `adapter_ready` is `true` for the project.
+
+On a project whose capabilities say `personal_schema: false`, the web app hides **Open Studio** and `/studio` shows the reason; when `write_audit_publish: false`, the Safe publish switch is disabled with the reason under it; when `preview: false`, the Preview tab is hidden; when `data_diff: false`, the data diff panel and the plan's data diff line are hidden. Without `capabilities` the web app fails closed: the Studio is hidden, Safe publish is disabled, preview and data diff are hidden, and the project form makes no claim about the adapter's limits. The web app never falls back to `engine_kind` to guess capabilities, so an old server that sends no `capabilities` gets that closed state.
 
 The field descriptions are in the [dbt REST API reference](../../reference/rest-api/dbt.md).
 
@@ -702,7 +707,7 @@ Egret skips the file and writes a warning to the session log (the run itself sti
 
 ## Limits and known issues
 
-- Only the **Trino** engine in JWT mode is supported; StarRocks is planned.
+- Projects bind to **Trino** (Ranger-managed) or **StarRocks** connections. On a StarRocks project, **CI**, **preview** and **data diff** are available; **Studio sessions** and **safe publish** are not supported. See [StarRocks as the dbt engine](./dbt-studio/starrocks-engine).
 - Only Ranger-managed engines support personal schemas.
 - `dbt show` needs the upstream models built in your personal schema.
 - Scheduling is not part of dbt Studio yet.

@@ -478,6 +478,26 @@ From platform #832 there is no migration and no API change.
 - **The warning** now also names KI-350 and KI-351, and is shown for every StarRocks engine bound to a profile unless it
   runs `egret-starrocks-fe` `4.1.7-egret.4` or later, so it comes back for an engine on `4.1.7-egret.3`.
 
+### StarRocks engines default to `egret-starrocks-fe` `4.2.0-egret.2`
+
+There is no migration and no API change.
+
+- **Behaviour change:** a new provisioned StarRocks engine runs `ghcr.io/egret-data/egret-starrocks-fe:4.2.0-egret.2`
+  (pinned by digest) instead of `4.1.7-egret.4`, and its compute nodes run the official `starrocks/cn-ubuntu:4.2.0`
+  (no patch touches them). This is StarRocks 4.2.0. The local development stack's `starrocks` service runs
+  `egret-starrocks-allin1:4.2.0-egret.2`.
+- **What the patched image adds over `4.1.7-egret.4`:** masks and row filters apply to `INSERT`, `MERGE INTO`, `UPDATE`
+  and `DELETE`, to the query of a user variable, to `EXPORT` and `[_SYNC_MV_]`, and to an `EXECUTE` of a statement
+  prepared before the policy changed. Iceberg metadata tables that hold none of the base table's rows (`history`,
+  `refs`, `metadata_log_entries`, `properties`) can be read under a policy; every other type is refused.
+- **Changed refusal:** `FILES()` with the person's own credentials no longer needs the OPERATE privilege on SYSTEM (a
+  credential counts only under its exact property name). A statement that names a broker always needs it; HDFS and
+  local paths always need it.
+- **Existing engines keep their image**, including those on `4.1.7-egret.4`, which Egret still recognises and does not
+  flag. Move each one with `PUT /api/control-plane/engines/{id}` as described under *Egret's patched StarRocks image*
+  on **Engines and Ranger**; its pods restart, and the metadata of a StarRocks front end cannot be downgraded. An engine
+  already on a newer release keeps its image and is told which release blocks the swap.
+
 ### Egret's own engine policies are kept in line (governance SP2a)
 
 From platform #836, Egret derives its own policies on each profile from the engines bound to it and the active platform
