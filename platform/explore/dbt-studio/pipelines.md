@@ -683,6 +683,10 @@ The wait holds a worker for its whole length (up to 48 hours). Rescheduling a wa
 Runs one SQL statement on a connection of the workspace.
 
 ```yaml
+partition:
+  kind: daily
+  timezone: UTC
+  start: 2026-01-01
 inputs:
   - name: region
     type: string
@@ -712,14 +716,17 @@ The statement the engine receives is `DELETE FROM sales.orders WHERE region = ? 
 - **Who runs it.** The environment's run-as principal, never the author of the file. The statement runs where that principal has access.
 - **Who may use it.** The step needs the engine runtime (see above). When a file is checked or a release is created, the user doing it must hold `query:run` on the workspace; without it each `sql.query` step is `connection_not_permitted`. A name that is no connection of the workspace is `connection_unknown`. `connection` is a name as written: `{{ }}` in it is `param_invalid` ("templating is not supported"), not `connection_unknown`.
 - **The statement must be idempotent.** A step is not retried by default, but a rerun or a retry sends the same text again, so write it so that running it twice is safe (`CREATE TABLE IF NOT EXISTS`, a `DELETE` with a `WHERE` that matches the same rows, `INSERT OVERWRITE`).
-- **Templates are bound, never pasted.** `{{ params.<name> }}`, `{{ ds }}`, `{{ partition }}`, `{{ logical_date }}`, `{{ data_interval_start }}` and `{{ data_interval_end }}` stand where one value goes. When the run is planned the text becomes a statement with one `?` for each template and the values become typed binds (`sql_binds` in the plan; at most 32). The engine gets the statement and the values apart; nothing a value holds is ever read as SQL. A statement without a template is sent as written. A template is accepted only where a value may stand; everything else is `param_invalid` at `steps[i].params.sql`:
+- **Templates are bound, never pasted.** `{{ params.<name> }}`, `{{ ds }}`, `{{ partition }}`, `{{ logical_date }}`, `{{ data_interval_start }}` and `{{ data_interval_end }}` stand where one value goes. `{{ ds }}`, `{{ partition }}`, `{{ logical_date }}`, `{{ data_interval_start }}` and `{{ data_interval_end }}` need a partitioned pipeline: without a `partition` block validate refuses with `` `ds` needs a partitioned pipeline ``. When the run is planned the text becomes a statement with one `?` for each template and the values become typed binds (`sql_binds` in the plan; at most 32). A bind is one of these types: text, int, float, bool, null, date or timestamp. `params.<name>` keeps the input's type (an input is declared string, int or bool, so float and null cannot come from an input), `{{ ds }}` and `{{ partition }}` bind as a date, `{{ logical_date }}`, `{{ data_interval_start }}` and `{{ data_interval_end }}` as a timestamp. An integer larger than i64 has no bind: it is refused with "`params.x` is too large for a bound number". The engine gets the statement and the values apart; nothing a value holds is ever read as SQL. A statement without a template is sent as written. A template is accepted only where a value may stand; everything else is `param_invalid` at `steps[i].params.sql`:
   - Inside a string literal (`'…'`, `"…"`), a quoted name (`` `…` ``), or a comment (`--`, `#`, `/* … */`), glued to another word (`a{{ ds }}`, `{{ ds }}b`, or two templates side by side), after a name keyword (`FROM`, `JOIN`, `INTO`, `TABLE`, `VIEW`, `SCHEMA`, `CATALOG`, `DATABASE`, `UPDATE`, `INSERT`, `DELETE`, `MERGE`, `TRUNCATE`, `ALTER`, `DROP`, `CREATE`, `RENAME`, `AS`) or as part of a dotted name (`t.{{ params.c }}`): "a template in `sql` must stand where a value goes: not in a string, a quoted name or a comment, not as a table, column or alias name, and not next to another word".
+  - A string literal, quoted name or comment that is not closed: "`sql` has a string, a quoted name or a comment that is not closed".
   - Another template syntax (`{% … %}`): "`sql` takes `{{ params.x }}` or another run variable for a value, no other template syntax".
   - `{{ secret('…') }}`: "`secret()` cannot be used in `sql`: a statement binds values, it never opens a secret".
   - An unknown name, such as `{{ vars.x }}`: "unknown variable `vars.x`". `{{ outputs.<step>.<key> }}` passes validate, and a run refuses it with "… is not available: step outputs are not supported yet".
-  - A list or map value cannot be bound: "`params.x` has no value" (`param_invalid`). A Run now request whose `vars` gives a value of another JSON type than the input declares is `invalid_vars` before the plan. A bound number that is not finite, or a bound text with a NUL, fails the step before the statement is sent.
+  - A list or map value cannot be bound: "`params.x` has no value" (`param_invalid`), raised when the plan is made (Run now), not at validate; validate accepts the step. A Run now request whose `vars` gives a value of another JSON type than the input declares is `invalid_vars` before the plan. A bound number that is not finite, or a bound text with a NUL, fails the step before the statement is sent.
   - A `?` written next to a template: "`sql` cannot hold a `?` next to a template: write a template for each value". More than 32 templates: "`sql` binds at most 32 values".
-- **Trino.** The statement with `?` goes in the `X-Trino-Prepared-Statement` header (`egret_bind=<percent-encoded statement>`) and the request body is `EXECUTE egret_bind USING <typed literals>`. A text is a `'…'` literal with `'` doubled; numbers and booleans are spelled from the typed value (`TRUE`, `FALSE`, an integer, `DOUBLE '…'`); a date is `DATE 'YYYY-MM-DD'` and a timestamp `TIMESTAMP 'YYYY-MM-DD HH:MM:SS… +zz:zz'`. A bound value never appears in the statement; a statement without a template is sent as written.
+  - The reserved name `__egret_bind_` anywhere in the statement: "`sql` cannot hold the reserved name `__egret_bind_`".
+  - A key named `sql_binds` written in the file's `params`: `param_invalid` at `steps[i].params.sql_binds` with "`sql_binds` is set by the plan, not by the file".
+- **Trino.** The statement with `?` goes in the `X-Trino-Prepared-Statement` header (`egret_bind=<percent-encoded statement>`) and the request body is `EXECUTE egret_bind USING <typed literals>`. A text is a `'…'` literal with `'` doubled; numbers and booleans are spelled from the typed value (`TRUE`, `FALSE`, an integer, `DOUBLE '…'`); a date is `DATE 'YYYY-MM-DD'`, a timestamp `TIMESTAMP 'YYYY-MM-DD HH:MM:SS… +zz:zz'`, and null becomes `NULL`. A bound value never appears in the statement; a statement without a template is sent as written.
 - **StarRocks.** `sql.query` does not run on a StarRocks connection: its statement gate accepts only the WAP housekeeping statements egret builds itself, so the step fails with `refusing a statement egret did not build` (bound or not). Use [`wait.sql`](#waitsql-and-waithttp) on StarRocks for a bound probe, or run the statement on a Trino connection.
 - **Cancel does not stop the statement.** Cancelling the run, or a timeout, ends the step in egret; a statement the engine already started may keep running there.
 - **Engine errors.** A failed statement shows the engine's first line (at most 300 characters). Where the engine echoes the statement, or a line of it, that copy is replaced with `<sql>` before the reason is stored. A table or column name the engine names on its own stays, so a reason can still tell you what to fix.
@@ -730,6 +737,10 @@ The statement the engine receives is `DELETE FROM sales.orders WHERE region = ? 
 Sensors. They ask the same question every `interval_s` seconds until the answer is yes, and end as `timed_out` when `timeout_s` runs out first. Cancelling the run stops them at once.
 
 ```yaml
+partition:
+  kind: daily
+  timezone: UTC
+  start: 2026-01-01
 inputs:
   - name: region
     type: string
@@ -738,7 +749,7 @@ steps:
   - id: landed
     type: wait.sql
     params:
-      connection: starrocks_warehouse
+      connection: warehouse
       catalog: lake
       sql: SELECT count(*) > 0 FROM raw.orders WHERE region = {{ params.region }} AND day = {{ ds }}
       interval_s: 60
@@ -757,11 +768,11 @@ steps:
       timeout_s: 86400
 ```
 
-On StarRocks the probe sends `SELECT count(*) > 0 FROM raw.orders WHERE region = ? AND day = ?` and its two values through the MySQL binary protocol on every poll; on a Trino connection the same statement goes as a prepared statement with `EXECUTE … USING` on every poll. No value is pasted into the text.
+On a StarRocks connection (`warehouse` above is a placeholder name from your workspace) the probe sends `SELECT count(*) > 0 FROM raw.orders WHERE region = ? AND day = ?` and its two values through the MySQL binary protocol on every poll; on a Trino connection the same statement goes as a prepared statement with `EXECUTE … USING` on every poll. No value is pasted into the text.
 
 | Param | Applies to | Meaning |
 | --- | --- | --- |
-| `connection`, `catalog`, `sql` | `wait.sql` | As in [`sql.query`](#sqlquery): one read-only statement; a template stands where a value goes and is bound as a parameter on every poll, never pasted into the text. Works on Trino and StarRocks connections. |
+| `connection`, `catalog`, `sql` | `wait.sql` | As in [`sql.query`](#sqlquery): one statement, meant as a read-only probe (egret checks only that it is one statement, not that it is read-only); a template stands where a value goes and is bound as a parameter on every poll, never pasted into the text. Works on Trino and StarRocks connections. |
 | `url`, `headers` | `wait.http` | As in [`http.request`](#httprequest). The call is always a `GET`. |
 | `expect` | `wait.http` | Statuses that count as yes. Default: any `2xx`. |
 | `json_path` | `wait.http` | Names and `[n]` indexes joined by dots (`data.items[0].state`, an optional `$.` in front), at most 200 characters, read from a JSON body of at most 256 KiB. |
