@@ -320,7 +320,9 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | Key | Environment variable | Default | What it does |
 |---|---|---|---|
 | `pod.namespace` | `EGRET_DBT__POD__NAMESPACE` | `egret-dbt` | Namespace of the session pods, PVCs and Secrets. |
-| `pod.image` | `EGRET_DBT__POD__IMAGE` | empty | Session image. Required for `kubernetes`. |
+| `pod.image` | `EGRET_DBT__POD__IMAGE` | empty | Image for dbt 1.10 (`dbt_version = "1.10"`, the default). Required for `kubernetes`. |
+| `pod.image_1_11` | `EGRET_DBT__POD__IMAGE_1_11` | unset | Optional image for dbt 1.11. Unset or blank = 1.11 is not offered. Must not contain whitespace or a newline. |
+| `pod.image_1_12` | `EGRET_DBT__POD__IMAGE_1_12` | unset | Optional image for dbt 1.12. Unset or blank = 1.12 is not offered. Must not contain whitespace or a newline. |
 | `pod.image_pull_policy` | `EGRET_DBT__POD__IMAGE_PULL_POLICY` | `IfNotPresent` | `Always`, `IfNotPresent` or `Never`. |
 | `pod.pull_secret` | `EGRET_DBT__POD__PULL_SECRET` | unset | Existing `dockerconfigjson` Secret for the image. |
 | `pod.cpu_request`, `pod.mem_request` | `EGRET_DBT__POD__CPU_REQUEST`, `..._MEM_REQUEST` | `250m`, `512Mi` | Kubernetes quantities. |
@@ -333,6 +335,8 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `pod.tls.ca_key_file` | `EGRET_DBT__POD__TLS__CA_KEY_FILE` | empty | PKCS#8 PEM key of that CA. Required with `required`. Never copied into a pod. |
 | `pod.tls.ca_prev_cert_file` | `EGRET_DBT__POD__TLS__CA_PREV_CERT_FILE` | empty | A second trusted CA certificate, only while you [rotate the CA](../explore/dbt-studio/index.md#rotate-the-ca). |
 | `pod.tls.cert_ttl_hours` | `EGRET_DBT__POD__TLS__CERT_TTL_HOURS` | `72` | Lifetime of a pod certificate, 2 to 720. A session whose certificate ends within an hour is stopped. |
+
+The supported dbt minors are `1.10` plus each minor whose `pod.image_1_1x` is set (Helm: `dbt.pod.image_1_11` / `image_1_12`). The dev `subprocess` launcher supports `1.10` only, even when the other images are set. Project and environment `dbt_version` values are validated against that set; a stored version whose image is later removed is refused at session or job start with `409` and the code `dbt_version_unavailable`, naming the version and the config key — Egret never silently runs the `1.10` image for it.
 
 ## apps
 
