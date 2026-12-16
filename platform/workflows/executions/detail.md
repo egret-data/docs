@@ -5,7 +5,7 @@ sidebar_position: 2
 # Execution details
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 Open an execution to see what happened in a run: its inputs, the tasks that ran and how long each took, every log line, and each task's outputs. The page has a header that stays in place and six tabs.
@@ -37,7 +37,7 @@ The **Overview** tab is the summary. Its sections:
 
 - **Inputs**: a table of the input names and values the execution started with. An input the caller left out and the flow filled from `defaults:` is not listed. *No inputs* appears when none were sent.
 - **Trigger**: the trigger that started the run. For a schedule it names the trigger id, a **Backfill** badge if a backfill started it, and a table of the trigger's variables (`date`, `next`, `previous`). A run started by hand says *No trigger started this execution, so it has no trigger variables.*
-- **Labels**: the flow's labels plus any added by the trigger, a backfill or a `Labels` task. **Edit labels** is disabled in the UI; the API route still accepts `workflow:manage` (see [Edit the labels of an execution](./actions.md#edit-the-labels-of-an-execution)).
+- **Labels**: the flow's labels plus any added by the trigger, a backfill or a `Labels` task. **Edit labels** is disabled in the UI, and its API route answers `403` with code `legacy_workflows_read_only` (see [Edit the labels of an execution](./actions.md#edit-the-labels-of-an-execution)).
 - **Child executions**: executions this one started, with **Started by** (**Loop iteration**, **Subflow** or **Flow trigger**), the iteration number and value, the state and the start time. Select a row to open the child.
 - **Task runs**: each task with its **Value** (the loop value for a task inside a loop), **State** and **Duration**. The task-run actions menu is gone.
 
@@ -144,16 +144,11 @@ curl -b cookies.txt -OJ \
   "http://egret.localtest.me:8080/api/ws/default/workflows/executions/$EXECUTION_ID/logs/download?min_level=WARN"
 ```
 
-### Delete logs (disabled in the UI)
+### Delete logs (disabled in the UI and the API)
 
-Legacy workflows are read-only, so the **Delete logs** menu and dialog are gone from the page. The API route below still accepts `workflow:manage` and works on a running execution too.
+Legacy workflows are read-only, so the **Delete logs** menu and dialog are gone from the page. The route below is refused too: it answered `204` before the read-only change and now answers `403` with code `legacy_workflows_read_only`.
 
-The API route is `DELETE /api/ws/{workspace}/workflows/executions/{id}/logs`. It answers `204`. The optional filters, all combined, are `task_id`, `task_run_id`, `attempt` (counted from 0) and `min_level` (that level and above). With none, every line of the execution is deleted.
-
-```bash
-curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
-  -X DELETE "http://egret.localtest.me:8080/api/ws/default/workflows/executions/$EXECUTION_ID/logs?min_level=DEBUG"
-```
+The route was `DELETE /api/ws/{workspace}/workflows/executions/{id}/logs`. It answered `204`. The optional filters, all combined, were `task_id`, `task_run_id`, `attempt` (counted from 0) and `min_level` (that level and above). With none, every line of the execution was deleted.
 
 Things to know:
 
@@ -179,7 +174,7 @@ The **Metrics** tab lists the numbers the execution's tasks recorded — one row
 - Tasks inside a `Loop` have task runs in the child executions, not in the parent. Open a child to see them.
 - Flow `outputs:` are not shown in the UI; read them from the execution API.
 - The log **Download** is capped at 100 000 lines, can miss the last 2 seconds of a running execution, and saves an error answer as the file. See [Download](#download).
-- **Delete logs** is disabled in the UI; the API works on the current filters or on one task run, and the **Attempt** filter exists only in the API.
+- **Delete logs** is disabled in the UI, and its API route answers `403` with code `legacy_workflows_read_only`; the **Attempt** filter was only ever in the API.
 
 ## Further reading
 

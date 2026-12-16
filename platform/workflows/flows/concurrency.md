@@ -5,7 +5,7 @@ sidebar_position: 9
 # Flow concurrency
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 A flow can limit how many of its executions run at the same time. When a new execution would exceed the limit, it waits in the **Queued** state and starts when a running one finishes. Use it to protect a source or a destination that cannot take parallel runs, for example a flow that rewrites one table.
@@ -52,12 +52,12 @@ So queued executions start in the order they were created. A queued execution sh
 | `CANCEL` | A new execution over the limit is set to `CANCELLED` at once, without running. |
 | `FAIL` | A new execution over the limit is set to `FAILED` at once, without running. |
 
-All three behaviors are enforced. A `CANCELLED` or `FAILED` over-limit execution is terminal at once — it runs no task and holds no slot — and still fires the usual end hooks (flow triggers, alerts). You can also act on a `QUEUED` execution by hand: see [unqueue and force-run](../executions/actions.md#unqueue-a-queued-execution).
+All three behaviors are enforced. A `CANCELLED` or `FAILED` over-limit execution is terminal at once — it runs no task and holds no slot — and still fires the usual end hooks (flow triggers, alerts). You can also act on a `QUEUED` execution by hand: see [unqueue](../executions/actions.md#unqueue-a-queued-execution).
 
 ## Limits and known issues
 
-- The limit applies to **every** way an execution of the flow starts — a scheduled, manual, webhook or flow-trigger run, a **replay** or **restart**, and a **subflow child** — and each obeys the flow's `behavior` (`QUEUE` holds it `QUEUED`, `CANCEL`/`FAIL` makes it terminal at once). A subflow child is gated on its own flow's limit, not the parent's.
-- **A self-referential subflow can stall.** A flow that starts itself as a `Subflow` with `wait: true`, under a limit lower than its recursion depth, can deadlock: the parent holds a slot while it waits, and the child it spawned sits `QUEUED` forever because no slot frees. Use [unqueue or force-run](../executions/actions.md#unqueue-a-queued-execution) to break it, or raise the limit.
+- The limit applies to **every** way an execution of the flow starts — a scheduled, webhook or flow-trigger run, and a **subflow child** — and each obeys the flow's `behavior` (`QUEUE` holds it `QUEUED`, `CANCEL`/`FAIL` makes it terminal at once). A subflow child is gated on its own flow's limit, not the parent's.
+- **A self-referential subflow can stall.** A flow that starts itself as a `Subflow` with `wait: true`, under a limit lower than its recursion depth, can deadlock: the parent holds a slot while it waits, and the child it spawned sits `QUEUED` forever because no slot frees. Use [unqueue](../executions/actions.md#unqueue-a-queued-execution) to break it, or raise the limit.
 - One edge: a **restart that reopens a `Loop`** over a `QUEUE` limit runs at once rather than queuing — queuing it would lose the restart of its failing iteration — so it can briefly take the flow one over its limit.
 - `limit` below 1 is refused when you save.
 

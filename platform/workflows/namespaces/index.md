@@ -5,7 +5,7 @@ sidebar_position: 1
 # Namespaces
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 A namespace is a dotted name that groups flows and owns two things they share: **files** and a **key-value (KV) store**. `company.team` is a child of `company`, and `company.team.eu` is a child of `company.team`. The **Namespaces** page lists them all, and each namespace has its own page.
@@ -63,7 +63,7 @@ Kestra's namespace pages also hold namespace variables and secrets. Egret's name
 | Action | Needs |
 |---|---|
 | See namespaces, files and KV keys | `workflow:read` |
-| Create, edit, move or delete a file or a KV key | Disabled in the UI (legacy workflows are read-only); the API still checks `workflow:manage`. |
+| Create, edit, move or delete a file or a KV key | Disabled in the UI and refused by the API (`403` `legacy_workflows_read_only`). A flow's own KV and file tasks can still write its namespace. |
 
 Every namespace of the workspace can be read from any flow in the workspace. A running flow can write only to its own namespace through the KV and file tasks; the purge tasks reach its own namespace and the namespaces below it.
 

@@ -5,7 +5,7 @@ sidebar_position: 6
 # Flow control tasks
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 Flow control tasks decide which other tasks run, in what order, how often and when to wait. Each one holds a list of child tasks. This page shows every flowable task the engine runs, with YAML you can read in the read-only [flow editor](./editor.md) for existing flows. All examples use the namespace `docs.demo`; change it to a namespace you own.
@@ -334,11 +334,11 @@ A `retry:` on an `AllowFailure` block is supported. Like any flowable, the block
   pauseDuration: PT5S
 ```
 
-Without `pauseDuration` it waits until someone resumes it through the API (the **Resume** button is disabled: legacy workflows are read-only). With `pauseDuration` it resumes on its own after that time; in testing a 5-second pause went `PAUSED`, `RESTARTED`, `RUNNING`, `SUCCESS` without help.
+Without `pauseDuration` it waits until someone resumes it, and legacy workflows are read-only in the UI and in the API, so the **Resume** button is disabled and `POST …/resume` answers `403` with code `legacy_workflows_read_only`: the execution stays **Paused** until you kill it. With `pauseDuration` it resumes on its own after that time; in testing a 5-second pause went `PAUSED`, `RESTARTED`, `RUNNING`, `SUCCESS` without help.
 
 ![A paused execution with the Resume, Replay and Kill buttons](/img/platform/workflows/execution-paused.png)
 
-A pause can only be released through the page or the API (`POST /executions/{id}/resume`). Killing a paused execution ends it `KILLED` at once.
+A pause was released from the page or with `POST /executions/{id}/resume`; both are read-only now, so neither works. Killing a paused execution ends it `KILLED` at once.
 
 Beyond `pauseDuration` and `onResume`, a `Pause` can carry a body and hooks: `tasks:` that run after it resumes, `errors:` and `finally:` handlers for that body, an `onPause:` task that runs the moment it pauses, and a `behavior:` that decides what happens if its timer runs out. The one shape still refused when you save is a `Pause` with a `finally:` but no `tasks:`.
 
@@ -372,7 +372,7 @@ When the execution resumes, the `Pause` run ends `SUCCESS` and has two outputs:
 
 A `Pause` that ends on its `pauseDuration` or `timeout` is not resumed by anyone, so it gets no `onResume` or `resumed` outputs. Only a resume by hand writes them.
 
-To resume with inputs through the API, see [Resume with inputs](../executions/actions.md#onresume-inputs).
+Resuming with inputs was done through the API, which now answers `403` with code `legacy_workflows_read_only`; `resume/validate` still checks the values without resuming. See [Resume with inputs](../executions/actions.md#onresume-inputs).
 
 On a flow that has an `egret.sql` task, only the flow's creator can resume a `Pause` that declares `onResume`.
 

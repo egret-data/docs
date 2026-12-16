@@ -5,7 +5,7 @@ sidebar_position: 1
 # Triggers
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 A trigger starts a flow without a person pressing **Run**: on a schedule, when another flow ends, or when an outside system calls a URL. You declare triggers under `triggers:` in the flow's YAML, and the **Triggers** page lists them all, with their state and switches.
@@ -81,7 +81,7 @@ Headers and rows are one line each, and at 1440 px the whole table, **Details** 
 
 The **Enabled** switch stays available and turns a trigger off without editing the YAML. It works for all three kinds: a switched-off schedule stops firing, a switched-off flow trigger stops listening, and a switched-off webhook answers 409 *Cannot execute webhook: the trigger … is disabled.*
 
-- A trigger with `disabled: true` in the YAML has no switch: it says *Disabled in the flow's YAML*. Legacy workflows cannot be edited here, so it stays disabled and can be changed only outside the UI.
+- A trigger with `disabled: true` in the YAML has no switch: it says *Disabled in the flow's YAML*. Legacy workflows cannot be edited in the UI or through the API, so it stays disabled.
 - Switching a **schedule** back on asks what to do about the runs it missed. See [Schedule triggers](./schedule.md#switch-a-schedule-on-again).
 - To switch several at once, select rows and press **Enable** or **Disable** above the table (at most 100 at a time; each trigger gets its own result). On the **Triggers** page the same bar has **Pause backfills**, **Resume backfills** and **Delete backfills**. Until you select a row, one line beside the buttons says *Select triggers to switch them or change their backfills*; after, it counts the selection. The bar is shown only to people who can select, that is who hold `workflow:manage`.
 - Switching needs `workflow:manage`.

@@ -5,7 +5,7 @@ sidebar_position: 1
 # Flows
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 A flow is a YAML document that describes a job: its inputs, the tasks to run and what starts it. The **Flows** page lists every flow in the workspace, and each flow has its own page with a read-only source view, a version history, its executions and its triggers.
@@ -52,7 +52,7 @@ The header shows the flow id, a state chip (**Active**, or **Disabled** when the
 
 ## Run a flow
 
-There is no **Run** button on the flow page, and the run form is gone. Legacy workflows are read-only. To start an execution through the API, see [Start an execution](../executions/index.md#start-an-execution).
+There is no **Run** button on the flow page, and the run form is gone. Legacy workflows are read-only in the UI and in the API, so the start route answers `403` with code `legacy_workflows_read_only` too. Only a trigger starts a run; see [Start an execution](../executions/index.md#start-an-execution).
 
 ## Versions and revisions
 
@@ -64,7 +64,7 @@ A flow that has never had a version shows *No versions yet*, with *Legacy workfl
 
 ## Disable a flow
 
-A flow whose YAML has `disabled: true` shows the **Disabled** chip, cannot be run or replayed, and its triggers do not fire. Legacy workflows cannot be edited here, so the flag is changed only outside the UI.
+A flow whose YAML has `disabled: true` shows the **Disabled** chip, cannot be run or replayed, and its triggers do not fire. Legacy workflows cannot be edited in the UI or through the API, so the flag stays as it is.
 
 ## Trash
 

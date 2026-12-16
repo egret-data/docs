@@ -17,7 +17,7 @@ This page is for the person who runs the platform: which switches make workflows
 
 Run the worker and the scheduler together unless you want a replica that only serves. A scheduler without a worker creates executions nobody advances, and the **Triggers** page says so.
 
-When the worker is off, the flow page, the **Run** dialog, the **Executions** list and an execution that has not ended show the notice *The workflow worker is off on this server, so executions are created but do not run. An administrator turns it on with workflow.workerEnabled (EGRET_WORKFLOW__WORKER_ENABLED=true).* The **Triggers** page uses the same sentence. The API carries the same information as `worker_enabled` on a flow, on the executions list, on an execution and in the answer to **Run**, replay and restart.
+When the worker is off, the flow page, the **Executions** list and an execution that has not ended show the notice *The workflow worker is off on this server, so executions are created but do not run. An administrator turns it on with workflow.workerEnabled (EGRET_WORKFLOW__WORKER_ENABLED=true).* The **Triggers** page uses the same sentence. The API carries the same information as `worker_enabled` on a flow, on the executions list and on an execution.
 
 ## What runs on the Docker demo stack
 

@@ -5,7 +5,7 @@ sidebar_position: 3
 # KV store
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 The KV store holds small named values that flows share: a counter, the time of the last run, an email address, a threshold. Each namespace has its own store. Flows read a value with `kv('key')` or the `Get` task, and write it with `Set`. You can also edit the keys by hand on the **KV** tab of a namespace.
@@ -26,9 +26,9 @@ Go to **Manage → Workspace settings → Pipelines → Legacy workflows**, then
 
 **Filter keys** (*Key contains…*) narrows the table. The line above the table counts the keys, for example *5 keys*. A key that has expired no longer appears.
 
-## Add a key (disabled in the UI)
+## Add a key (disabled in the UI and the API)
 
-The **Add a key** button is disabled with *Legacy workflows are read-only. Build new jobs as pipelines.*, and the create drawer cannot be opened from the page. Creating keys is API-only; reading keys stays available.
+The **Add a key** button is disabled with *Legacy workflows are read-only. Build new jobs as pipelines.*, and the create drawer cannot be opened from the page. Creating keys through the API is refused too: the write routes answer `403` with code `legacy_workflows_read_only`. Reading keys stays available.
 
 ## View, copy and delete
 
@@ -41,9 +41,9 @@ Each row has a menu (**⋯**):
 | **Edit** | Disabled: legacy workflows are read-only. |
 | **Delete** | Disabled: legacy workflows are read-only. |
 
-There are no row check boxes in the read-only UI, and **Delete selected** is disabled. Reading needs `workflow:read`; the write API routes still need `workflow:manage`.
+There are no row check boxes in the read-only UI, and **Delete selected** is disabled. Reading needs `workflow:read`; the write API routes answer `403` with code `legacy_workflows_read_only`.
 
-Every write through the API writes a new **revision**; earlier values stay until the key is purged. Deleting a key hides it; writing it again continues the revision numbers.
+Every write through a flow's `Set` or `Put` task writes a new **revision**; earlier values stay until the key is purged. Deleting a key hides it; writing it again continues the revision numbers.
 
 ## Inherited keys
 
@@ -101,18 +101,13 @@ No plugin shipped with egret calls `namespaceKv()` yet, so this is a capability 
 
 ## Use the API
 
-```bash
-# write
-curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: text/plain" \
-  -H "description: Where escalations go" -H "ttl: PT24H" \
-  -X PUT --data 'support@example.com' \
-  "http://egret.localtest.me:8080/api/ws/default/workflows/namespaces/docs.demo/kv/support_email"
+Reading is a `GET` and still works:
 
-# list
+```bash
 curl -b cookies.txt "http://egret.localtest.me:8080/api/ws/default/workflows/namespaces/docs.demo/kv"
 ```
 
-The type is inferred from the body: `3` became a `NUMBER` and `P7D` a `DURATION` in testing. A `ttl` header is an ISO-8601 duration; a negative or malformed one is refused.
+Writing was a `PUT` with the value as the body and `description` and `ttl` headers. It answered `204` before the read-only change and now answers `403` with code `legacy_workflows_read_only`. The type was inferred from the body: `3` became a `NUMBER` and `P7D` a `DURATION` in testing. A `ttl` header was an ISO-8601 duration; a negative or malformed one was refused.
 
 ## Limits and known issues
 

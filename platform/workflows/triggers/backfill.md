@@ -5,14 +5,14 @@ sidebar_position: 4
 # Backfill
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 A backfill runs a schedule for ticks in the past: the nights the scheduler was off, or a window you want to reprocess. You give a start, an optional end and optional labels, and the engine fires one execution for every tick between them.
 
-## Start a backfill (disabled in the UI)
+## Start a backfill (disabled in the UI and the API)
 
-Legacy workflows are read-only. The **Backfill** button on a schedule is disabled with *Legacy workflows are read-only. Build new jobs as pipelines.*, and the backfill dialog can no longer be opened from the page. A new backfill can still be started through the API; existing backfills can be paused, resumed or deleted.
+Legacy workflows are read-only in the UI and in the API. The **Backfill** button on a schedule is disabled with *Legacy workflows are read-only. Build new jobs as pipelines.*, the backfill dialog can no longer be opened from the page, and `POST …/triggers/{id}/backfill` answers `403` with code `legacy_workflows_read_only`, so a new backfill cannot be started. An existing backfill can still be paused, resumed or deleted, in the UI and through the API.
 
 ## What happens
 
@@ -33,7 +33,7 @@ A trigger can have only one backfill at a time.
 
 ## Pause, resume or delete
 
-On the **Triggers** page or a flow's **Triggers** tab, select the schedule's row and use **Pause backfills**, **Resume backfills** or **Delete backfills** above the table. Deleting a backfill stops creating new executions; ones already created stay. These controls remain available while legacy workflows are read-only.
+On the **Triggers** page or a flow's **Triggers** tab, select the schedule's row and use **Pause backfills**, **Resume backfills** or **Delete backfills** above the table. Deleting a backfill stops creating new executions; ones already created stay. These controls, and their API routes, remain available while legacy workflows are read-only.
 
 ## Limits and known issues
 

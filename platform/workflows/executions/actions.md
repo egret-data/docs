@@ -5,14 +5,14 @@ sidebar_position: 3
 # Run actions: pause, resume, restart, replay, kill, change state, edit labels and delete
 
 :::note Legacy workflows are read-only
-Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+Legacy workflows are read-only in the UI and in the API: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, pausing, resuming or deleting a running backfill, and the read-only checks (`validate`, `graph`, `eval`, the flow export and source-replace previews, and the latest-execution lookup) remain. Every other write route answers `403` with code `legacy_workflows_read_only`, whatever permission the caller holds. Build new jobs as pipelines.
 :::
 
 > To act on many executions at once, see [Bulk actions](#bulk-actions).
 
-The action pages below describe the API behaviour. Legacy workflows are read-only in the UI: only **Kill** and **Unqueue** are enabled (and **Unqueue** only for a queued execution). **Pause**, **Resume**, **Restart**, **Change status**, **Change state**, **Replay**, **Replay from this task**, **Edit labels**, **Delete** and **Force run** are disabled with the read-only reason. Each still needs `workflow:manage` in the API; `workflow:read` is not enough. A button that does not apply is hidden, or disabled with the read-only reason.
+The action pages below describe the API behaviour. Legacy workflows are read-only in the UI and in the API: only **Kill** and **Unqueue** are enabled (and **Unqueue** only for a queued execution). **Pause**, **Resume**, **Restart**, **Change status**, **Change state**, **Replay**, **Replay from this task**, **Edit labels** and **Delete** are disabled with the read-only reason, and **Force run** is not offered at all. Their API routes answer `403` with code `legacy_workflows_read_only` and change nothing, even for a caller holding `workflow:manage`; `workflow:read` was never enough. A button that does not apply is hidden, or disabled with the read-only reason.
 
-| Action | API applies when | Result |
+| Action | API applied when | Result |
 |---|---|---|
 | **Pause** | The execution is **Running** (or **Restarted**) | Tasks that are running finish; nothing new starts until you resume. |
 | **Resume** | The execution is **Paused** | The paused `Pause` tasks end successfully and the execution goes on. A `Pause` with `onResume` takes its inputs first. |
@@ -27,9 +27,9 @@ The action pages below describe the API behaviour. Legacy workflows are read-onl
 
 ## Pause an execution by hand
 
-**API only in the read-only UI.** Legacy workflows are read-only, so the **Pause** button is disabled; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so the **Pause** button is disabled; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
-Use this to hold a running execution without changing the flow, for example while you fix a source or check a result. The execution waits until you resume it through the API.
+Use this to hold a running execution without changing the flow, for example while you fix a source or check a result. The execution waits until someone resumes it; with legacy workflows read-only there is no way to resume it, so it stays **Paused** until you kill it.
 
 A pause by hand sets the execution to **Paused** with `paused_by_hand: true`; the page shows the **Paused by hand** note beside the **Paused** badge.
 
@@ -40,7 +40,7 @@ What happens:
 - **A loop keeps going where it already is.** Iterations of a `Loop` are separate executions and may still start under a paused loop.
 - **Resume** sends the execution on: the tasks that were waiting start. A pause by hand has no `Pause` task, so it takes no inputs.
 
-The API route is `POST /api/ws/{workspace}/workflows/executions/{id}/pause`. It answers `200` with the execution, which has `paused_by_hand: true`.
+The route was `POST /api/ws/{workspace}/workflows/executions/{id}/pause`. It answered `200` with the execution, which had `paused_by_hand: true`.
 
 ```bash
 curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
@@ -55,7 +55,7 @@ A pause is refused, and nothing changes, when:
 
 ## Resume a paused execution
 
-**API only in the read-only UI.** Legacy workflows are read-only, so the **Resume** button is disabled; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so the **Resume** button is disabled; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 Resuming ends the waiting `Pause` task successfully: the execution moves through `RESTARTED` and `RUNNING`, and the tasks after the pause run.
 
@@ -99,13 +99,7 @@ On a flow that has an `egret.sql` task, which runs as the flow's creator, only i
 
 ### The API
 
-`POST /api/ws/{workspace}/workflows/executions/{id}/resume` answers `200` with the execution. With no body it resumes with no inputs. Send inputs as JSON, or as `multipart/form-data` with one part per input when an input is a `FILE`.
-
-```bash
-curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json" \
-  -d '{"inputs": {"reason": "checked by hand", "retries": 3}}' \
-  -X POST "http://egret.localtest.me:8080/api/ws/default/workflows/executions/$EXECUTION_ID/resume"
-```
+The resume route was `POST /api/ws/{workspace}/workflows/executions/{id}/resume`; it took no body for a resume with no inputs, or inputs as JSON, or `multipart/form-data` with one part per input when an input is a `FILE`. It is retired with the read-only change and now answers `403` with code `legacy_workflows_read_only`. The `resume/validate` route below still works.
 
 To check values without resuming, call `POST …/resume/validate` with the same body. It answers `200` with one entry for each `onResume` input of the waiting `Pause`: the value it would get, whether it is a default, and its errors. An empty body returns every input with its default. It stores nothing (a file is read and dropped) and writes no audit event. For a pause by hand, or a `Pause` without `onResume`, the list is empty. A `SECRET` value reads `******`.
 
@@ -125,7 +119,7 @@ A resume is refused, and nothing changes, in these cases. See also [Why an actio
 
 ## Restart a failed execution
 
-**API only in the read-only UI.** Legacy workflows are read-only, so **Restart** is disabled; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so **Restart** is disabled; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 Use restart when a task failed for a reason you have since fixed outside the flow (a source that was down, a file that arrived late) and you want the same execution to carry on.
 
@@ -143,7 +137,7 @@ Things to know:
 - **The flow must still be startable.** A restart is refused when the flow is in the trash or was deleted permanently (`404`), or is disabled (`409`), as for replay. If the flow has an `egret.sql` task, which runs as the flow's creator, only its creator can restart it (`400`).
 - **Flow triggers fire again.** The restart adds the states `RESTARTED`, `RUNNING` and the new end state to the history, and each one is an event for a flow trigger.
 
-The API route is `POST /api/ws/{workspace}/workflows/executions/{id}/restart`. It answers `200` with the execution. The `source` query parameter picks the version to restart on; see [Restart on another version](#restart-on-another-version).
+The route was `POST /api/ws/{workspace}/workflows/executions/{id}/restart`. It answered `200` with the execution. The `source` query parameter picked the version to restart on; see [Restart on another version](#restart-on-another-version).
 
 ```bash
 curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
@@ -152,7 +146,7 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
 
 ## Change the state of a task run
 
-**API only in the read-only UI.** Legacy workflows are read-only, so the task-run action menu and **Change state** are gone; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so the task-run action menu and **Change state** are gone; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 Use this to tell the engine that a task's result should count differently, for example to mark a failed task as a success so that the tasks after it run. In Kestra this is "mark as".
 
@@ -163,31 +157,31 @@ The route accepts **Success**, **Warning**, **Failed** and **Cancelled**, withou
 - The execution gets the label `system.restarted: true` and an extra attempt number, as for a restart, and the tasks of its `errors`, `finally` and `afterExecution` branches are cleared and run again. A task run inside one of those branches is cleared with them, so changing its state makes the branch run again rather than keeping the state you picked.
 - The same flow checks as restart apply: the flow must not be in the trash or disabled, and on a flow with an `egret.sql` task only its creator can change a task run's state. **Change status** runs no task and has neither check.
 
-The API route is `POST /api/ws/{workspace}/workflows/executions/{id}/task-runs/{task_run_id}/state` with the body `{"state": "SUCCESS"}`.
+The route was `POST /api/ws/{workspace}/workflows/executions/{id}/task-runs/{task_run_id}/state` with the body `{"state": "SUCCESS"}`.
 
 ## Change the status of an execution
 
-**API only in the read-only UI.** Legacy workflows are read-only, so **Change status** is disabled; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so **Change status** is disabled; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 Use this to correct the end state of an execution without running anything, for example to mark a failed run that you handled by hand as a success or a warning. Only the state of the execution changes: its task runs keep theirs, and nothing runs again.
 
 The route accepts **Success**, **Warning**, **Failed** and **Cancelled**, without the current state. A parent execution whose `Subflow` task has already ended does not follow a change of the child's status.
 
-The API route is `POST /api/ws/{workspace}/workflows/executions/{id}/status` with the body `{"state": "WARNING"}`. A body that is not valid is refused with `400`.
+The route was `POST /api/ws/{workspace}/workflows/executions/{id}/status` with the body `{"state": "WARNING"}`. A body that was not valid was refused with `400`.
 
 ## Restart on another version
 
-**API only in the read-only UI.** Legacy workflows are read-only, so **Restart** is disabled; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so **Restart** is disabled; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 Use this to run the failed tasks again on a fixed version of the flow, and to keep the failed run as it is. Instead of restarting in place, a restart can create a new execution on the version you pick. See [Choose the version](#choose-the-version).
 
 With **This run's version**, Restart works as described above, in place. With another version, the new execution has its own id and the label `system.restarted: true`. The execution you restarted is not changed. The tasks that succeeded keep their results and outputs, so a later task can still read them.
 
-The API route is the same, with `source`: `POST …/executions/{id}/restart?source=current` or `?source=version:3`. It answers `200` for a restart in place and `201` with the new execution when the source is not `frozen`. `revision=3` is an alias of `source=version:3`.
+The route was the same, with `source`: `POST …/executions/{id}/restart?source=current` or `?source=version:3`. It answered `200` for a restart in place and `201` with the new execution when the source was not `frozen`. `revision=3` was an alias of `source=version:3`.
 
 ## Replay from a task
 
-**API only in the read-only UI.** Legacy workflows are read-only, so the task-run action menu is gone; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so the task-run action menu is gone; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 Use this when the early tasks of a run were right and slow or costly, and you want to run again from a later task, for example after you updated the flow outside the UI.
 
@@ -201,7 +195,7 @@ Things to know:
 - **A `WorkingDirectory` block runs whole.** A task inside one cannot be picked on its own; pick the block.
 - **A task that moved or is missing is refused.** On another version, every task the new execution keeps or runs again must exist in that version under the same parent. Otherwise nothing is created; see [Why an action is refused](#why-an-action-is-refused).
 
-The API route is `POST /api/ws/{workspace}/workflows/executions/{id}/replay?taskRunId={task_run_id}`.
+The route was `POST /api/ws/{workspace}/workflows/executions/{id}/replay?taskRunId={task_run_id}`.
 
 ```bash
 curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json" -d '{}' \
@@ -210,7 +204,7 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json"
 
 ## Choose the version
 
-Replay and Restart choose which version of the flow the new execution runs on through the API `source` parameter:
+Replay and Restart chose which version of the flow the new execution runs on through the API `source` parameter:
 
 | Option | The new execution runs | API `source` |
 |---|---|---|
@@ -234,6 +228,7 @@ The API changes nothing and answers the refusal as a code.
 
 | Code | Status | Meaning |
 |---|---|---|
+| `legacy_workflows_read_only` | 403 | Every write route on this page except **Kill** and **Unqueue** is refused before any check; nothing is written. The codes below are what the route answered before it was retired. |
 | `not_running` | 409 | For **Pause**: the execution is not **Running** or **Restarted**, or a `Pause` or `LoopUntil` task is already waiting. |
 | `not_paused` | 409 | For **Resume** and `resume/validate`: the execution is not **Paused**, or its pause ended before the resume reached it. |
 | `resume_inputs_unexpected` | 400 | Inputs were sent to a resume that takes none: the execution is paused by hand, the waiting `Pause` declares no `onResume`, or no `Pause` waits. |
@@ -262,11 +257,11 @@ A state outside **Success**, **Warning**, **Failed** and **Cancelled** is refuse
 
 ## Permission and audit
 
-**Pause**, **Resume**, **Restart**, **Replay**, **Change status**, **Change state**, **Edit labels**, **Delete** and **Delete logs** need `workflow:manage`, and so does `resume/validate`; the API refuses a caller without it, and the legacy UI hides the execution actions. **Download** of the logs needs `workflow:read`. Each one is written to the audit log: `workflow_execution:pause`, `workflow_execution:resume`, `workflow_execution:restart`, `workflow_execution:replay`, `workflow_execution:set_status`, `workflow_execution:set_task_run_state`, `workflow_execution:delete`, `workflow_execution:labels` and `workflow_execution:logs_delete`. The pause event carries the state it left (`from_state`). The resume event carries `from_state`, `by_hand`, `task_run_id` and `inputs_given`, a yes or no, never the values. Replay and restart events carry `task_run_id`, `source`, `inputs_replaced` and `replayed_from`. The delete event carries what the execution was, since the row is gone afterwards: its namespace, flow, state, whether stored files were deleted, and the number of executions, files and detached Flow-trigger executions. The labels event carries the label keys before and after, never the values. The logs event carries the filters and the number of lines. No event carries inputs or outputs.
+**Pause**, **Resume**, **Restart**, **Replay**, **Change status**, **Change state**, **Edit labels**, **Delete** and **Delete logs** needed `workflow:manage`, and so did `resume/validate`; the read-only API now refuses them before any permission or state check. `resume/validate` remains available and still needs `workflow:manage`. **Download** of the logs needs `workflow:read`. Each one is written to the audit log: `workflow_execution:pause`, `workflow_execution:resume`, `workflow_execution:restart`, `workflow_execution:replay`, `workflow_execution:set_status`, `workflow_execution:set_task_run_state`, `workflow_execution:delete`, `workflow_execution:labels` and `workflow_execution:logs_delete`. The pause event carries the state it left (`from_state`). The resume event carries `from_state`, `by_hand`, `task_run_id` and `inputs_given`, a yes or no, never the values. Replay and restart events carry `task_run_id`, `source`, `inputs_replaced` and `replayed_from`. The delete event carries what the execution was, since the row is gone afterwards: its namespace, flow, state, whether stored files were deleted, and the number of executions, files and detached Flow-trigger executions. The labels event carries the label keys before and after, never the values. The logs event carries the filters and the number of lines. No event carries inputs or outputs.
 
 ## Replay an execution
 
-**API only in the read-only UI.** Legacy workflows are read-only, so **Replay** is disabled; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so **Replay** is disabled; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 Use replay to run a failed execution again, or to repeat a successful one, as a new execution. To start from one task, see [Replay from a task](#replay-from-a-task).
 
@@ -276,9 +271,9 @@ Things to know:
 
 - **It starts from the beginning.** Replay at the top runs all tasks again. To start from a task, call [Replay from a task](#replay-from-a-task).
 - **By default it uses the old text.** Pass `source=current` or `source=version:N` to use another version of the flow.
-- **It is not available** for an execution that has not finished, for a loop iteration (replay the loop's own execution), or when the flow is disabled. A flow in the trash cannot be replayed either; restore it through the API first. An execution of a flow that was deleted permanently cannot be replayed.
+- **It is not available** for an execution that has not finished, for a loop iteration (replay the loop's own execution), or when the flow is disabled. A flow in the trash could not be replayed either; it had to be restored first, and restoring is refused now too. An execution of a flow that was deleted permanently cannot be replayed.
 
-The API route is `POST /api/ws/{workspace}/workflows/executions/{id}/replay`. The body is `{}`, `{"inputs": {…}}`, or multipart when an input is a `FILE`; the optional `source` and `taskRunId` parameters pick the version and the task to start from.
+The route was `POST /api/ws/{workspace}/workflows/executions/{id}/replay`. The body was `{}`, `{"inputs": {…}}`, or multipart when an input is a `FILE`; the optional `source` and `taskRunId` parameters picked the version and the task to start from.
 
 ```bash
 curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json" -d '{}' \
@@ -304,7 +299,7 @@ A killed execution cannot be resumed; replay it to run it again. Killing an exec
 
 ## Edit the labels of an execution
 
-**API only in the read-only UI.** Legacy workflows are read-only, so **Edit labels** is disabled; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so **Edit labels** is disabled; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 Use this to add a ticket number to a run, or to take off a label that does not belong, after the run has ended. The labels you send replace the execution's labels. The flow's own `labels:` count as part of that list, so a flow label you remove from the list stays removed on this execution only; the flow is not changed.
 
@@ -328,7 +323,7 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json"
 
 ## Delete an execution
 
-**API only in the read-only UI.** Legacy workflows are read-only, so **Delete** is disabled; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so **Delete** is disabled; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 Use this to remove an execution you no longer need, for example a test run or one that holds files you must not keep. It cannot be undone.
 
@@ -366,7 +361,7 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
 
 ## Force-run a queued execution
 
-**API only in the read-only UI.** Legacy workflows are read-only, so **Force run** is disabled; the API route below still works.
+**Refused by the API.** Legacy workflows are read-only, so **Force run** is not offered in the UI; the route answers `403` with code `legacy_workflows_read_only` and changes nothing. The details below are what the route checked before it was retired.
 
 **Force run** starts a **`QUEUED`** execution now, **bypassing the flow's concurrency limit** — it runs even when the flow is already at its limit. Only a `QUEUED` execution can be force-run; otherwise `409 not_queued`. It needs `workflow:manage`.
 
@@ -379,7 +374,7 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
 
 ## Bulk actions
 
-Use bulk actions to apply one action to many executions at once, from the [executions list](./index.md#act-on-many-executions) or the API. There are ten: **restart**, **replay**, **change status**, **kill**, **pause**, **resume**, **edit labels**, **delete**, **unqueue** and **force-run**. Each needs `workflow:manage`. **Unqueue** and **force-run** act only on `QUEUED` executions. Legacy workflows are read-only in the UI, so only **kill** and **unqueue** are enabled there; all ten remain available through the API.
+Use bulk actions to apply one action to many executions at once, from the [executions list](./index.md#act-on-many-executions) or the API. There are ten: **restart**, **replay**, **change status**, **kill**, **pause**, **resume**, **edit labels**, **delete**, **unqueue** and **force-run**. Each needed `workflow:manage`. **Unqueue** and **force-run** act only on `QUEUED` executions. Legacy workflows are read-only in the UI and in the API, so the toolbar still lists all ten but only **kill** and **unqueue** are enabled; the other eight answer `403` with code `legacy_workflows_read_only`.
 
 <!-- TODO: screenshot -->
 
