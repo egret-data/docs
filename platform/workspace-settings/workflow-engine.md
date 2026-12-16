@@ -4,16 +4,34 @@ sidebar_position: 9
 
 # Legacy workflows
 
-The legacy workflow pages (flows, executions, namespaces, triggers) live under **Pipelines** in Workspace settings. They remain for existing multi-step flows; new jobs are built as pipelines.
+The legacy workflow pages (flows, executions, namespaces, triggers) are now **read-only**. They remain for browsing existing multi-step flows and their executions; new jobs are built as [pipelines](../explore/dbt-studio/pipelines).
 
 ![Legacy workflows under Pipelines](/img/platform/workspace-settings/workflow-engine-light.png)
 
 ## Open it
 
-Go to **Manage → Workspace settings → Pipelines → Legacy workflows**. The page opens on **Flows**.
+There are two ways in, and both open the same page:
 
-- The sidebar no longer has a **Workflows** group. **Pipelines** (the [Pipelines app](../explore/dbt-studio/pipelines-app)) replaces it for scheduled work.
-- A banner at the top says *Pipelines are managed from Data processing. Flows owned by releases are read-only here.* and links to **Pipelines**.
+- **Manage → Workspace settings → Pipelines → Legacy workflows**.
+- In the [Pipelines app](../explore/dbt-studio/pipelines-app), the **Legacy** group at the bottom of the menu has **Legacy workflows**.
+
+The page opens on **Flows**.
+
+- The sidebar no longer has a **Workflows** group. **Pipelines** replaces it for scheduled work.
+- A banner at the top says *Legacy workflows are read-only: you can look at flows and executions and switch triggers on or off, but not create or edit flows. Build new jobs as pipelines.* and links to **Pipelines**.
+
+## What you can still do
+
+- Browse flows and open one to read its source (the tab is called **Source**).
+- Switch a flow's triggers on or off (needs `workflow:manage`).
+- Open executions and see their logs and outputs.
+- Browse namespace files and KV keys; every write action is disabled with the read-only sentence.
+
+## What was removed
+
+- **New flow** is gone from the list and the empty state; `flows/new` redirects to the flow list.
+- The flow editor is read-only: no Save, Create version, Run or Delete.
+- Execution write actions (Restart, Pause, Replay, Edit labels, Delete, Force run), Trash restore and delete, trigger backfill, and namespace file and KV writes are disabled. Kill and Unqueue still work, as do trigger on/off switches.
 
 ## Addresses
 
