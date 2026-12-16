@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Permissions
 
-Egret authorizes actions with a catalog of named permissions. This page lists all 91 of them, grouped by area, with what each
+Egret authorizes actions with a catalog of named permissions. This page lists all 96 of them, grouped by area, with what each
 allows and which built-in roles hold it on a fresh install. The catalog is defined in code (`crates/egret-core/src/rbac.rs`)
 and every role's permission rows must name a key from it. The same list appears in the app under **Control Plane →
 Permissions**, with the number of roles each is granted to.
