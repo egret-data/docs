@@ -75,6 +75,8 @@ Create a folder
 | 401 | Not authenticated |
 | 403 | Missing the entity kind's manage permission |
 | 404 | Unknown entity kind |
+| 409 | A folder with this name (ignoring case) exists in the workspace (`code: folder_name_taken`) |
+| 422 | The name is blank after trimming (`code: folder_name_blank`) |
 | 500 | Internal error |
 
 ## PATCH `/api/ws/{workspace}/folders/{kind}/{id}`
@@ -109,6 +111,8 @@ Rename a folder
 | 401 | Not authenticated |
 | 403 | Missing the entity kind's manage permission |
 | 404 | Unknown entity kind, or no such folder in this workspace |
+| 409 | Another folder with this name (ignoring case) exists in the workspace (`code: folder_name_taken`) |
+| 422 | The name is blank after trimming (`code: folder_name_blank`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/folders/{kind}/{id}`

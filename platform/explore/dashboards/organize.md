@@ -17,7 +17,7 @@ A folder is a flat group of dashboards. Folders do not nest. A dashboard is in o
 1. In **Explore → Dashboards**, press the **New folder** button in the toolbar (a folder with a plus).
 2. Enter a **Folder name** and press **Create** (or Enter). A toast says "Folder created".
 
-Folder names must be unique in the workspace; a name that already exists is refused with the message "a folder with that name already exists". Names are compared exactly, so "Finance" and "finance" are different folders. Folders are separate for dashboards, charts, datasets and the other lists, so a "Finance" folder here does not exist for charts.
+Folder names are trimmed (leading and trailing spaces are removed), and a name that is empty or only spaces is refused. Names must be unique in the workspace for that list, ignoring case; a name that already exists is refused with the message "a folder with that name already exists", so "Finance" and "finance" are the same folder. Renaming a folder to a different capitalisation of its own name is allowed. Folders are separate for dashboards, charts, datasets and the other lists, so a "Finance" folder here does not exist for charts.
 
 The list shows folder headings only when at least one folder exists. Each heading has the folder name, the number of dashboards in it and a **⋯** menu. Click the name to collapse or expand the group; Egret remembers which groups you collapsed in this browser. While you search or filter by bookmarks, folders with no matching dashboards are hidden.
 
