@@ -36,8 +36,8 @@ Permissions**, with the number of roles each is granted to.
 |---|---|---|---|
 | `platform_admin` | platform | Full platform control | Everything, through the bypass above |
 | `data_steward` | platform | Manage catalog, policy, databases | 16 |
-| `ws_admin` | workspace | Manage workspace members and resources | 53 |
-| `ws_editor` | workspace | Create and edit workspace content | 17 |
+| `ws_admin` | workspace | Manage workspace members and resources | 54 |
+| `ws_editor` | workspace | Create and edit workspace content | 18 |
 | `ws_viewer` | workspace | View workspace content | 7 |
 | `data_api_invoker` | workspace | Call one published Data API endpoint. Granted object-scoped to a service account, never assigned as a workspace membership | 1 |
 
@@ -226,6 +226,7 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:design:read` | workspace | View designs, their comments and history (also needs `dbt:read`) | `ws_admin`, `ws_editor` |
 | `dbt:design:write` | workspace | Create, edit, submit and comment on designs (also needs `dbt:design:read`) | `ws_admin`, `ws_editor` |
 | `dbt:design:approve` | workspace | Approve or request changes on designs; never on a design you wrote or submitted (also needs `dbt:design:read`) | `ws_admin`, `ws_editor` |
+| `dbt:asset:publish` | workspace | Publish a partition of an external asset (also needs `dbt:read`). Workspace-wide: it covers every environment of every project, production included. Service accounts get it only by explicit grant | `ws_admin`, `ws_editor` |
 | `dbt:gate:override` | platform | Override an unmet merge gate with a recorded reason | none (only the `platform_admin` bypass) |
 | `dbt:gate:floor` | platform | Set the workspace floor of the dbt review and merge policy | none (only the `platform_admin` bypass) |
 | `pipeline:manage` | workspace | Run now, rerun, pause and resume a dbt pipeline (also needs `dbt:read`; running also needs `dbt:job:run`). Run now and rerun without a job executor (`dbt.job_executor = none`) answer `503` `dbt_not_configured` | `ws_admin` |

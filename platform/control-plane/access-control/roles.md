@@ -16,12 +16,12 @@ You need **role:read** to open the page; creating, editing and deleting need the
 |---|---|---|
 | `platform_admin` | Platform | Administration of the whole platform. |
 | `data_steward` | Platform | Governance work: create and edit policies (`policy:*`), manage classification tags, certify datasets and dashboards, and read engines, catalogs, storage, users, groups and roles. |
-| `ws_admin` | Workspace | The widest workspace role (53 permissions), including managing members and `pipeline:run_operation`. |
-| `ws_editor` | Workspace | Builds and edits content (17 permissions). |
+| `ws_admin` | Workspace | The widest workspace role (54 permissions), including managing members and `pipeline:run_operation`. |
+| `ws_editor` | Workspace | Builds and edits content (18 permissions). |
 | `ws_viewer` | Workspace | Reads content (7 read permissions). |
 | `data_api_invoker` | Workspace | One permission: call published Data API endpoints. |
 
-Built-in roles are labelled **built-in**. The permission counts on the demo instance are `data_steward` 16, `ws_admin` 53, `ws_editor` 17 and `ws_viewer` 7. `ws_admin` alone holds `pipeline:run_operation`, for pipelines with `dbt.run_operation` steps.
+Built-in roles are labelled **built-in**. The permission counts on the demo instance are `data_steward` 16, `ws_admin` 54, `ws_editor` 18 and `ws_viewer` 7. `ws_admin` alone holds `pipeline:run_operation`, for pipelines with `dbt.run_operation` steps.
 
 ## The role list
 

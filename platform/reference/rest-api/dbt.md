@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 168 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 173 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -102,6 +102,8 @@ This page lists 168 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | DELETE | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}` | `delete_environment` | Delete dbt environment |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/access` | `get_env_access` | Who may deploy to an environment |
 | PUT | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/access` | `put_env_access` | Replace the access list of an environment |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/assets/{name}/partitions` | `asset_partitions` | Publish history of an asset |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/assets/{name}/publish` | `publish_external_asset` | Publish a partition of an external asset |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/deployments` | `create_deployment` | Deploy a release to an environment |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/freshness/check` | `check_freshness` | Check freshness now |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/pipelines/{name}/pause` | `pause_pipeline` | Pause a pipeline's triggers in an environment |
@@ -110,6 +112,9 @@ This page lists 168 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | PATCH | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/promotion-policy` | `update_promotion_policy` | Change an environment's promotion policy |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/state` | `environment_state` | Get the state environments defer to |
 | PUT | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/wap` | `set_wap` | Turn write-audit-publish on or off for an environment |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/external-assets` | `list_external_assets` | List the external assets of a project |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/external-assets` | `create_external_asset` | Declare an external asset |
+| DELETE | `/api/ws/{workspace}/dbt/projects/{id}/external-assets/{name}` | `delete_external_asset` | Delete an external asset |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/freshness` | `list_freshness` | Freshness of every source and model with a policy |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/freshness/snippet` | `freshness_snippet` | YAML snippet for a freshness rule |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/git-host` | `get_git_host` | Get the git host connection |
@@ -3970,6 +3975,78 @@ Replaces the whole list. An empty `items` lifts the restriction. 400 for a dupli
 | 404 | Project or environment not found |
 | 500 | Internal error |
 
+## GET `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/assets/{name}/partitions`
+
+Operation id: `asset_partitions`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace.
+
+Publish history of an asset
+
+The partitions of the asset the environment has, newest publication first; a republish updates its partition's entry. Works for an external asset and for one a pipeline publishes. Needs `dbt:read` and `dbt:run:read`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `name` | path | string | yes | Asset name |
+| `limit` | query | integer (int32) | no | 1 to 500 (default 50) |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtAssetPartitionList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtAssetPartitionDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:run:read, or the dbt module is disabled for this workspace |
+| 404 | Project or environment not found (also another workspace's) |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/assets/{name}/publish`
+
+Operation id: `publish_external_asset`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:asset:publish, or the dbt module is disabled for this workspace.
+
+Publish a partition of an external asset
+
+Records that the environment has this partition of the asset, then starts the pipelines whose asset trigger it completes. Idempotent per (environment, asset, partition): publishing again updates `published_at` and `published_by`, leaves one row, and answers 202 as well. Whether it starts a run is decided per pipeline: a pipeline is started at most once for a partition, even if that run failed, so a republish never starts it a second time; to run it again after fixing the data, rerun or backfill that partition of the pipeline. Send `\{\}` for an asset without partitions. Needs `dbt:read` and `dbt:asset:publish` (`ws_admin` and `ws_editor` by default; a service account only by explicit grant). The grant is workspace-wide: it covers every environment of every project, including production. Audited as `dbt.asset.publish`; the publication and its publisher are also in `GET .../partitions`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `name` | path | string | yes | Asset name, `ext.` first |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPublishAssetRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `partition_key` | string, nullable | no | The partition being published, at most 200 characters, no control characters. Leave it out for an asset of a pipeline that is not partitioned (stored as `""`). |
+
+**Response 202 (application/json)**: `DbtPublishAssetResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `asset` | string | yes |  |
+| `partition_key` | string | yes | `""` when the asset has no partition. |
+| `published_at` | string (date-time) | yes |  |
+| `started_runs` | string (uuid)[] | yes | Runs this publication started, from asset triggers. Empty when none was ready, or when another publication of the same partition got there first. |
+
+| Status | Meaning |
+|---|---|
+| 202 | Accepted |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:asset:publish, or the dbt module is disabled for this workspace |
+| 404 | Project or environment not found (also another workspace's), or the asset is not declared (`asset_unknown`) |
+| 409 | `asset_not_external`: the name has no `ext.` prefix, so a pipeline publishes it |
+| 422 | `partition_key_invalid`: over 200 characters or a control character |
+| 500 | Internal error |
+
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/deployments`
 
 Operation id: `create_deployment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:deploy, or the dbt module is disabled for this workspace.
@@ -4358,6 +4435,97 @@ With WAP on, a deployment builds into `&lt;schema>__r&lt;release number>` and pu
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:policy:manage, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/external-assets`
+
+Operation id: `list_external_assets`. Auth: Session cookie. Forbidden (403): Missing dbt:read, or the dbt module is disabled for this workspace.
+
+List the external assets of a project
+
+Assets declared in the project that no pipeline step produces. `last_published_at` is the newest publication in any environment. Needs `dbt:read`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtExternalAssetList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtExternalAssetDto[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, or the dbt module is disabled for this workspace |
+| 404 | Project not found (also a project of another workspace) |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/external-assets`
+
+Operation id: `create_external_asset`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read and dbt:manage, or the dbt module is disabled for this workspace.
+
+Declare an external asset
+
+Declare the asset before anything publishes it or a pipeline waits for it. The name must start with `ext.` (`asset_name_invalid`). Needs `dbt:manage`. Audited as `dbt.external_asset.create`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtCreateExternalAssetRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Must match `^ext\.[a-z0-9_][a-z0-9_.]\{0,126\}$` (`asset_name_invalid` otherwise). |
+| `description` | string, nullable | no | At most 500 characters. Default empty. |
+
+**Response 201 (application/json)**: `DbtExternalAssetDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | `ext.` followed by 1 to 127 of `a-z`, `0-9`, `_` and `.` (the first not a dot), so 5 to 131 characters in all. |
+| `description` | string | yes |  |
+| `created_at` | string (date-time) | yes |  |
+| `last_published_at` | string (date-time), nullable | no | The newest publication of any partition of this asset in any environment of the project; `null` when nothing has published it. |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read and dbt:manage, or the dbt module is disabled for this workspace |
+| 404 | Project not found (also a project of another workspace) |
+| 409 | `asset_exists` |
+| 422 | `asset_name_invalid` |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/projects/{id}/external-assets/{name}`
+
+Operation id: `delete_external_asset`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read and dbt:manage, or the dbt module is disabled for this workspace.
+
+Delete an external asset
+
+Removes the declaration and the partitions published for it in every environment of the project. A pipeline that still names it fails `validate` with `asset_unknown` at its next release. Needs `dbt:manage`. Audited as `dbt.external_asset.delete`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `name` | path | string | yes | Asset name, `ext.` first |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Deleted |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read and dbt:manage, or the dbt module is disabled for this workspace |
+| 404 | Project or asset not found (`asset_unknown`) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/freshness`

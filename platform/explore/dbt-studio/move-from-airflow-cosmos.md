@@ -137,7 +137,7 @@ curl -X POST "$EGRET/api/ws/$WS/dbt/projects/$PROJECT/external-assets" \
   -d '{"name": "ext.sales_raw", "description": "Daily sales extract from the ingest job"}'
 ```
 
-Publish a partition from the outside system (needs `dbt:asset:publish`, held by `ws_admin` and `ws_editor`; give it to a service account with a role grant). Publishing the same partition again is safe: it answers `202` again and starts nothing new.
+Publish a partition from the outside system. It needs `dbt:read` and `dbt:asset:publish`. `ws_admin` and `ws_editor` hold it by default; a service account gets it only by an explicit role grant. The grant is workspace-wide: it covers every environment of every project, production included, so give it to a dedicated service account. Publishing the same partition again is safe: it answers `202` again, keeps one row and moves `published_by` to the latest publisher. It does not start a pipeline a second time (see the rule below).
 
 ```bash
 curl -X POST "$EGRET/api/ws/$WS/dbt/projects/$PROJECT/environments/$ENV/assets/ext.sales_raw/publish" \
@@ -166,7 +166,9 @@ triggers:
       any: [{asset: ext.sales_raw}, {asset: ext.sales_backfill}]
 ```
 
-An asset trigger with a condition starts the pipeline once per partition, the first time the condition is true. The publish history of an asset is `GET .../environments/{env}/assets/{name}/partitions`.
+An asset trigger with a `condition` starts the pipeline once per partition, the first time the condition is true. A partition triggers a given pipeline at most once, even if that run failed: publishing the partition again does not start it again. To run it again after you fix the data, use **Rerun** or a **Backfill** of that partition of the pipeline. The single-asset form `asset: <name>` is shorthand for a condition with one asset and keeps working as before.
+
+Errors the API returns: `403` without the permission, `404` for a project or environment that is not in your workspace or an asset that is not declared (`asset_unknown`), `409 asset_not_external` for a name without the `ext.` prefix (a dbt step publishes those), and `422` for a name that does not match `ext.` plus up to 127 lower-case letters, digits, `_` or `.` (131 characters at most), or a partition key over 200 characters or with a control character. Without a partition key the asset has no partitions. The publish history of an asset (`GET .../environments/{env}/assets/{name}/partitions`) needs `dbt:run:read`. See the [dbt API reference](../../reference/rest-api/dbt).
 
 ### 4. Run now and compare the results
 
