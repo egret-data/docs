@@ -4,6 +4,10 @@ sidebar_position: 8
 
 # Task catalogue
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 This page lists every task type the engine knows, grouped by what it does, with the properties you will use most and the outputs each one produces. The list is generated from the schema that the editor uses (`GET /api/ws/{workspace}/workflows/schema`), so it matches what the **Docs** tab shows on this server. Open the **Docs** tab in the editor for the full property list of a task.
 
 Task types are written with their full class name. A few have a short alias, for example `core.log` for `io.kestra.plugin.core.log.Log`. Properties in the tables are the main ones, not every property.
@@ -187,7 +191,7 @@ Script tasks run shell or Python in a container.
 ```
 
 :::note Not available on the Docker demo stack
-Script tasks are refused when the deployment has no container runner, and the demo stack has none. The editor reports *this egret deployment has no container runner (`workflow.container_runner`), so it cannot run `io.kestra.plugin.scripts.python.Script`*, and the flow cannot be started. They also need the **Workflow containers** feature on the workspace (a Control Plane setting, off by default) and the image on the platform's `allowed-images` list. This page documents them from the source; they were not run. On the demo stack the editor's **Problems** tab shows the message above and **Run** says *Fix 1 error to run*.
+Script tasks are refused when the deployment has no container runner, and the demo stack has none. The editor reports *this egret deployment has no container runner (`workflow.container_runner`), so it cannot run `io.kestra.plugin.scripts.python.Script`*, and the flow cannot be started. They also need the **Workflow containers** feature on the workspace (a Control Plane setting, off by default) and the image on the platform's `allowed-images` list. This page documents them from the source; they were not run. On the demo stack the **Problems** tab shows the message above; the flow cannot be started and there is no **Run** button.
 
 Where a container runner is configured, a script task also accepts a `taskRunner` (Docker or Kubernetes), Docker resource limits, and — for Python — a `dependencies` list installed with pip. The runner properties egret honours and the ones it refuses are on [Script task runners](./script-task-runners.md).
 :::

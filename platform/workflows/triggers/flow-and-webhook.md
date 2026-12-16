@@ -4,6 +4,10 @@ sidebar_position: 3
 
 # Flow and webhook triggers
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 A **Flow** trigger starts a flow when other flows end. A **Webhook** trigger starts a flow when an outside system calls a URL. Both are declared under `triggers:` and listed on the [Triggers](./index.md) page.
 
 ## Flow triggers

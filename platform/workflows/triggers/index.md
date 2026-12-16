@@ -4,6 +4,10 @@ sidebar_position: 1
 
 # Triggers
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 A trigger starts a flow without a person pressing **Run**: on a schedule, when another flow ends, or when an outside system calls a URL. You declare triggers under `triggers:` in the flow's YAML, and the **Triggers** page lists them all, with their state and switches.
 
 ![The Triggers page listing six triggers in three namespaces: a flow trigger, schedules that are on, one switched off, one disabled in YAML, and a webhook under the webhooks-off banner](/img/platform/workflows/triggers-list.png)
@@ -40,12 +44,12 @@ Three things must be on, and the **Triggers** page tells you which is missing:
 A disabled flow fires nothing: the page says *This flow is disabled, so none of its triggers fire.*
 
 :::note A flow does not have to be published
-A trigger fires from the flow's saved draft, so a flow with a schedule starts running as soon as you save it, before you create any version. A flow shows up on the **Triggers** page as soon as it has a trigger that parses.
+A trigger fires from the flow's saved draft, so a flow with a schedule runs from its saved draft, before any version exists. A flow shows up on the **Triggers** page as soon as it has a trigger that parses.
 :::
 
 ## Find a trigger
 
-Go to **Workflows → Triggers**.
+Go to **Manage → Workspace settings → Pipelines → Legacy workflows**, then open **Triggers** (`/explore/{workspace}/settings/pipelines/legacy-workflows/triggers`).
 
 | Control | What it does |
 |---|---|
@@ -68,16 +72,16 @@ The table's columns:
 | **Last execution** | The state and age of the execution the trigger last started, on one line. Select the time to open it; its id is in the link's name. |
 | **Status** | *Active*, or who switched it off and when (cut short when long; the full text is its tooltip). |
 | **Enabled** | The runtime switch. When it cannot be used, the reason is its tooltip; the **Status** column says it in words. |
-| **Backfill** | A **Backfill** button for a schedule, or the state of a running backfill. When the button cannot be used, the reason is its tooltip. See [Backfill](./backfill.md). |
+| **Backfill** | A disabled **Backfill** button for a schedule (legacy workflows are read-only), or the state of a running backfill. See [Backfill](./backfill.md). |
 | **Details** | Opens the trigger's drawer. |
 
 Headers and rows are one line each, and at 1440 px the whole table, **Details** included, fits the page without scrolling sideways. A long flow name is cut short; the full name is its tooltip.
 
 ## Switch a trigger on or off
 
-The **Enabled** switch turns a trigger off without editing the YAML. It works for all three kinds: a switched-off schedule stops firing, a switched-off flow trigger stops listening, and a switched-off webhook answers 409 *Cannot execute webhook: the trigger … is disabled.*
+The **Enabled** switch stays available and turns a trigger off without editing the YAML. It works for all three kinds: a switched-off schedule stops firing, a switched-off flow trigger stops listening, and a switched-off webhook answers 409 *Cannot execute webhook: the trigger … is disabled.*
 
-- A trigger with `disabled: true` in the YAML has no switch: it says *Disabled in the flow's YAML*. Remove the line in the editor to enable it.
+- A trigger with `disabled: true` in the YAML has no switch: it says *Disabled in the flow's YAML*. Legacy workflows cannot be edited here, so it stays disabled and can be changed only outside the UI.
 - Switching a **schedule** back on asks what to do about the runs it missed. See [Schedule triggers](./schedule.md#switch-a-schedule-on-again).
 - To switch several at once, select rows and press **Enable** or **Disable** above the table (at most 100 at a time; each trigger gets its own result). On the **Triggers** page the same bar has **Pause backfills**, **Resume backfills** and **Delete backfills**. Until you select a row, one line beside the buttons says *Select triggers to switch them or change their backfills*; after, it counts the selection. The bar is shown only to people who can select, that is who hold `workflow:manage`.
 - Switching needs `workflow:manage`.
@@ -107,7 +111,7 @@ Every flow page has a **Triggers** tab with the same table for that flow's trigg
 ## Limits and known issues
 
 - `trigger.date`, `trigger.body` and the other `trigger.*` values are not available inside task expressions, only in the trigger's own `inputs:`. See [Expressions](../flows/expressions.md).
-- A trigger id may be declared once per flow; a duplicate is an error when you save.
+- A trigger id may be declared once per flow; a duplicate is a validation error.
 - Changing a schedule's trigger `id` starts a new schedule from now.
 - The page does not show trigger logs; a schedule's failure is in its **Last error**.
 

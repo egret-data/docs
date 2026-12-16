@@ -27,11 +27,21 @@ The page opens on **Flows**.
 - Open executions and see their logs and outputs.
 - Browse namespace files and KV keys; every write action is disabled with the read-only sentence.
 
+## Read-only execution and Trash
+
+In an execution, the write actions are disabled with the read-only reason shown once under the buttons; **Kill** and **Unqueue** remain enabled.
+
+![An ended execution with the read-only reason printed once under the disabled actions](/img/platform/workspace-settings/legacy-execution-light.png)
+
+The Trash lists trashed flows with **Restore** and **Delete permanently** disabled:
+
+![The Trash with Restore and Delete permanently disabled](/img/platform/workspace-settings/legacy-trash-light.png)
+
 ## What was removed
 
 - **New flow** is gone from the list and the empty state; `flows/new` redirects to the flow list.
 - The flow editor is read-only: no Save, Create version, Run or Delete.
-- Execution write actions (Restart, Pause, Replay, Edit labels, Delete, Force run), Trash restore and delete, trigger backfill, and namespace file and KV writes are disabled. Kill and Unqueue still work, as do trigger on/off switches.
+- Execution write actions (Restart, Pause, Replay, Edit labels, Delete, Force run), task-run action menus, Delete logs, Trash restore and delete, starting a backfill, and namespace file and KV writes are disabled. **Kill** and **Unqueue** still work, as do trigger on/off switches and pausing, resuming or deleting a running backfill.
 
 ## Addresses
 

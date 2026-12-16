@@ -4,9 +4,13 @@ sidebar_position: 3
 
 # Run actions: pause, resume, restart, replay, kill, change state, edit labels and delete
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 > To act on many executions at once, see [Bulk actions](#bulk-actions).
 
-Actions work on an execution from its page: **Pause** holds a running execution by hand, **Resume** releases a paused run (and can answer questions the flow asks), **Restart** runs the failed tasks again in the same execution (or in a new one, on another version of the flow), **Replay** runs a finished execution again as a new one, from the start or from a task you pick, **Kill** stops one that has not ended, **Change status** and **Change state** set the state of an execution or of one of its task runs by hand, **Edit labels** replaces the labels of an ended execution, and **Delete** removes an ended execution. Each needs the `workflow:manage` permission; `workflow:read` is not enough. A button that does not apply is hidden, or disabled with the reason printed next to it.
+The action pages below describe the API behaviour. Legacy workflows are read-only in the UI: only **Kill** and **Unqueue** are enabled (and **Unqueue** only for a queued execution). **Pause**, **Resume**, **Restart**, **Change status**, **Change state**, **Replay**, **Replay from this task**, **Edit labels**, **Delete** and **Force run** are disabled with the read-only reason. Each still needs `workflow:manage` in the API; `workflow:read` is not enough. A button that does not apply is hidden, or disabled with the reason printed next to it.
 
 | Action | Shown when | Result |
 |---|---|---|
@@ -22,6 +26,8 @@ Actions work on an execution from its page: **Pause** holds a running execution 
 | **Delete** | Always; disabled until the execution has ended, and for a loop iteration | The execution is removed with its task runs, logs, loop iterations and retries, and optionally its stored files. |
 
 ## Pause an execution by hand
+
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
 
 Use this to hold a running execution without changing the flow, for example while you fix a source or check a result. The execution waits until you resume it.
 
@@ -58,6 +64,8 @@ A pause is refused, and nothing changes, when:
 - the execution is a loop iteration (`400`). Pause its loop's execution; the message names it.
 
 ## Resume a paused execution
+
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
 
 1. Open the paused execution.
 2. Press **Resume**.
@@ -146,6 +154,8 @@ A resume is refused, and nothing changes, in these cases. See also [Why an actio
 
 ## Restart a failed execution
 
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
+
 Use restart when a task failed for a reason you have since fixed outside the flow (a source that was down, a file that arrived late) and you want the same execution to carry on.
 
 1. Open a **Failed** or **Paused** execution.
@@ -179,6 +189,8 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
 
 ## Change the state of a task run
 
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
+
 Use this to tell the engine that a task's result should count differently, for example to mark a failed task as a success so that the tasks after it run. In Kestra this is "mark as".
 
 1. Open an execution that has ended (not **Killed**). On the **Overview** tab, each row of the **Task runs** table has an **Actions for *task*** menu.
@@ -198,6 +210,8 @@ The API route is `POST /api/ws/{workspace}/workflows/executions/{id}/task-runs/{
 
 ## Change the status of an execution
 
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
+
 Use this to correct the end state of an execution without running anything, for example to mark a failed run that you handled by hand as a success or a warning. Only the state of the execution changes: its task runs keep theirs, and nothing runs again.
 
 1. Open an execution that has ended (not **Killed**).
@@ -212,6 +226,8 @@ The API route is `POST /api/ws/{workspace}/workflows/executions/{id}/status` wit
 
 ## Restart on another version
 
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
+
 Use this to run the failed tasks again on a fixed version of the flow, and to keep the failed run as it is. Instead of restarting in place, Restart can create a new execution on the version you pick.
 
 1. Open a **Failed** or **Paused** execution and press **Restart**.
@@ -225,6 +241,8 @@ With **This run's version**, Restart works as described above, in place. With an
 The API route is the same, with `source`: `POST …/executions/{id}/restart?source=current` or `?source=version:3`. It answers `200` for a restart in place and `201` with the new execution when the source is not `frozen`. `revision=3` is an alias of `source=version:3`.
 
 ## Replay from a task
+
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
 
 Use this when the early tasks of a run were right and slow or costly, and you want to run again from a later task, for example after you fixed the flow.
 
@@ -320,6 +338,8 @@ A state outside **Success**, **Warning**, **Failed** and **Cancelled** is refuse
 
 ## Replay an execution
 
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
+
 Use replay to run a failed execution again, or to repeat a successful one, as a new execution. To start from one task, see [Replay from a task](#replay-from-a-task).
 
 1. Open a finished execution (any state that has ended).
@@ -355,6 +375,8 @@ A killed execution cannot be resumed; replay it to run it again. Killing an exec
 
 ## Edit the labels of an execution
 
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
+
 Use this to add a ticket number to a run, or to take off a label that does not belong, after the run has ended. The labels you save replace the execution's labels. The flow's own `labels:` count as part of that list, so a flow label you remove from the list stays removed on this execution only; the flow is not changed.
 
 1. Open an execution that has ended. **Edit labels** is disabled until then, and says *Labels can be edited once the execution has ended and its afterExecution tasks have finished*.
@@ -382,6 +404,8 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" -H "Content-Type: application/json"
 ```
 
 ## Delete an execution
+
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
 
 Use this to remove an execution you no longer need, for example a test run or one that holds files you must not keep. It cannot be undone.
 
@@ -425,6 +449,8 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
 
 ## Force-run a queued execution
 
+**UI: disabled.** Legacy workflows are read-only; the button and steps below no longer work. The API route is still available.
+
 **Force run** starts a **`QUEUED`** execution now, **bypassing the flow's concurrency limit** — it runs even when the flow is already at its limit. Only a `QUEUED` execution can be force-run; otherwise `409 not_queued`. It needs `workflow:manage`.
 
 The API route is `POST /api/ws/{workspace}/workflows/executions/{id}/force-run`.
@@ -436,7 +462,7 @@ curl -b cookies.txt -H "X-Egret-CSRF: $CSRF" \
 
 ## Bulk actions
 
-Use bulk actions to apply one action to many executions at once, from the [executions list](./index.md#act-on-many-executions) or the API. There are ten: **restart**, **replay**, **change status**, **kill**, **pause**, **resume**, **edit labels**, **delete**, **unqueue** and **force-run**. Each needs `workflow:manage`. **Unqueue** and **force-run** act only on `QUEUED` executions.
+Use bulk actions to apply one action to many executions at once, from the [executions list](./index.md#act-on-many-executions) or the API. There are ten: **restart**, **replay**, **change status**, **kill**, **pause**, **resume**, **edit labels**, **delete**, **unqueue** and **force-run**. Each needs `workflow:manage`. **Unqueue** and **force-run** act only on `QUEUED` executions. Legacy workflows are read-only in the UI, so only **kill** and **unqueue** are enabled there; all ten remain available through the API.
 
 <!-- TODO: screenshot -->
 

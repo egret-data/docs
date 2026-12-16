@@ -4,7 +4,11 @@ sidebar_position: 3
 
 # The flow editor
 
-The editor is where you write a flow. It is a code editor with documentation and a problem list beside it, and the panels are yours to arrange. This page covers the **Edit** tab of a flow and the page for a new flow.
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
+The flow's **Source** tab shows its YAML in a read-only code editor with documentation and a problem list beside it, and the panels are yours to arrange. The editor carries the banner *Read only. Legacy workflows are no longer edited here; build new jobs as pipelines.*
 
 ![The editor with the code panel on the left and the Docs panel on the right](/img/platform/workflows/flow-editor.png)
 
@@ -21,23 +25,21 @@ Two more tabs can be reopened from the **+** button at the right end of a panel'
 
 | Tab | What it shows |
 |---|---|
-| **Code** | The flow's YAML in a code editor. It cannot be closed. |
+| **Code** | The flow's YAML in a read-only code editor. It cannot be closed. |
 | **Docs** | Documentation for the task or trigger under the cursor, or for the flow itself outside any task. |
 | **Problems** | Everything wrong with the flow: errors from the server and mismatches with the schema. |
 | **Topology** | A graph of the flow's tasks. |
-| **Files** | The namespace's files, so you can open a script in a tab beside the flow. See [Namespace files](../namespaces/files.md). |
+| **Files** | The namespace's files, read-only. See [Namespace files](../namespaces/files.md). |
 
 Use the **⋮** menu of a panel (**Tab actions**) to **Move to panel…**, **Split left** or **Split right**, or **Close** the active tab. You can also drag a tab to another panel. The layout is remembered per flow in your browser.
 
-## Write YAML
+## Read the YAML
 
-The **Code** tab gives you completion, hover documentation and structure errors as you type. They come from the same JSON schema that the **Docs** tab shows, and the schema is built for your workspace, so it offers only the task types and properties that this deployment can run. For example it offers `io.kestra.plugin.core.flow.Loop` and not `ForEach`, and it offers script and plugin tasks only when the workspace and the deployment can run them.
+The **Code** tab gives you completion, hover documentation and structure errors. They come from the same JSON schema that the **Docs** tab shows, and the schema is built for your workspace, so it offers only the task types and properties that this deployment can run. For example it offers `io.kestra.plugin.core.flow.Loop` and not `ForEach`, and it offers script and plugin tasks only when the workspace and the deployment can run them.
 
 - Press **Ctrl+Space** for suggestions. Suggestions depend on where you are: top-level keys, task properties, or the `type:` values.
 - Hover a key to read its documentation.
-- Press **Ctrl/Cmd+S** to save.
-
-When the text has unsaved changes the **Save** button is enabled. Leaving the page with unsaved changes asks for confirmation.
+- There is no **Save** action and no save shortcut: the source is read-only.
 
 ### Docs
 
@@ -49,10 +51,10 @@ The **Docs** tab follows the cursor, 150 ms behind it. Put the cursor on a task 
 
 The **Problems** tab lists each finding with its message, its path and its line. Select a finding to move the cursor to its range in the code. The tab title carries the number of errors. Findings come from two places:
 
-- **Server validation** runs 600 ms after you stop typing. It catches things the schema cannot, such as a duplicate task id, an unknown task type, a task the deployment cannot run, or a `secret()` call outside a plugin task.
+- **Server validation** catches things the schema cannot, such as a duplicate task id, an unknown task type, a task the deployment cannot run, or a `secret()` call outside a plugin task.
 - **Schema checks** run in the browser and mark values that do not fit the schema, such as a type that is not one of the offered values.
 
-Errors are in red and warnings in grey. While any error exists, **Create version** and **Run** are disabled and say *Fix 3 errors to run*. A draft with errors can still be saved. Without `workflow:manage` the tab says *Only the schema is checked here*, because server validation needs that permission.
+Errors are in red and warnings in grey. Without `workflow:manage` the tab says *Only the schema is checked here*, because server validation needs that permission. There is no **Create version** or **Run** action.
 
 Typical messages:
 
@@ -63,7 +65,7 @@ Typical messages:
 | `task id '…' is declared more than once` | Two tasks in the flow share an id. |
 | `this egret deployment has no container runner` | A script task needs `workflow.container_runner`. The flow is fine; this deployment cannot run it. |
 | `` `concurrency.behavior` is … but is not yet enforced `` | A warning: `CANCEL` and `FAIL` are accepted and ignored; only `QUEUE` is enforced. See [Flow concurrency](./concurrency.md). |
-| `` …: `colour` is not a property of a flow; egret ignores it `` | A warning (`unknown_property`): a key the flow, a task, a retry or a trigger does not have, often a typo such as `mesage:`. The flow saves; the key does nothing. |
+| `` …: `colour` is not a property of a flow; egret ignores it `` | A warning (`unknown_property`): a key the flow, a task, a retry or a trigger does not have, often a typo such as `mesage:`. The key does nothing. |
 | `` …: `warningOnRetry` is accepted, but egret does not act on it `` | A warning (`ignored_property`): a Kestra property egret reads and ignores, such as a retry's `warningOnRetry` or `logLevel` on a task. `Pause` `onResume` is not one of them: it works, and its inputs are checked like flow inputs, with findings at paths such as `tasks.gate.onResume.retries`. |
 | `trigger '…' will never fire: …` | A warning (`schedule_not_resolvable`): the scheduler would refuse this schedule (a bad cron, an unknown time zone, an invalid `lateMaximumDelay`). See [Schedule triggers](../triggers/schedule.md). |
 | `trigger '…': inputs.… contains template syntax` | A warning (`schedule_input_templated`): a schedule input with `{{ }}`, which every tick would refuse. |
@@ -80,15 +82,11 @@ The same graph, coloured by state, appears on a finished run: see [Execution det
 
 ## Save, version and run
 
-The buttons at the top of the page work on the flow as a whole, not on the tab you are in. See [Flows](./index.md) for **Save**, **Create version**, **Run** and **Delete**. Two details matter while editing:
-
-- If somebody else saved the flow after you opened it, **Save** is refused and a dialog asks you to reload. Your text is kept until you choose.
-- A toast confirms a save: *Saved. New runs use this version of the flow.*
+These actions are gone from the legacy UI. See [Flows](./index.md) for what the page shows. There is no **Save**, **Create version**, **Run** or **Delete** action, and no unsaved-changes dialog.
 
 ## Limits and known issues
 
-- A read-only user sees the editor without actions and with a banner that explains why.
-- The **Problems** list can show many schema warnings next to a few real errors when a task type is wrong, because every allowed value is reported. Fix the errors in red first.
+- The **Problems** list can show many schema warnings next to a few real errors when a task type is wrong, because every allowed value is reported. Look at the errors in red first.
 
 ## Further reading
 

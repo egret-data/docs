@@ -4,6 +4,10 @@ sidebar_position: 5
 
 # HTTP trigger
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 `io.kestra.plugin.core.http.Trigger` is a **polling** trigger: on a fixed interval egret makes an HTTP request, checks the response against a condition, and starts the flow when the condition holds. Use it to start a flow when an external endpoint reports that something is ready.
 
 ```yaml

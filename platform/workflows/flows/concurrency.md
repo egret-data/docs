@@ -4,6 +4,10 @@ sidebar_position: 9
 
 # Flow concurrency
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 A flow can limit how many of its executions run at the same time. When a new execution would exceed the limit, it waits in the **Queued** state and starts when a running one finishes. Use it to protect a source or a destination that cannot take parallel runs, for example a flow that rewrites one table.
 
 ## Set a limit

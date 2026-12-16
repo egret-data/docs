@@ -4,21 +4,15 @@ sidebar_position: 4
 
 # Backfill
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 A backfill runs a schedule for ticks in the past: the nights the scheduler was off, or a window you want to reprocess. You give a start, an optional end and optional labels, and the engine fires one execution for every tick between them.
 
-## Start a backfill
+## Start a backfill (disabled in the UI)
 
-1. Open **Workflows → Triggers** (or the flow's **Triggers** tab).
-2. Make sure the schedule is **Enabled**. The **Backfill** button is disabled with *Enable the trigger to backfill it* otherwise.
-3. Press **Backfill** on the schedule's row.
-4. Choose **Start**. Optionally choose **End** (leave it empty to end now) and add **Labels**.
-5. Press **Start backfill**.
-
-![The Backfill dialog with Start, End and Labels](/img/platform/workflows/trigger-backfill.png)
-
-The dialog says *Runs this schedule for each of its ticks from start to end, both included, one about every second. Regular runs wait until it ends.* Times are read in the trigger's time zone (*In Asia/Ho_Chi_Minh: pick a start*). The button says what is missing: *Pick a start*, *The end is in the future; leave it empty to end now*, *The start must be before the end*, *Fix the labels*, or *Fix the inputs*. A label key may not start with `system.`, and a key needs a value.
-
-If the flow declares inputs the dialog offers them under **Inputs**, prefilled from the schedule's `inputs:`, so you can change values for the backfilled runs. The screenshot shows the `region` input of `daily-revenue`.
+Legacy workflows are read-only. The **Backfill** button on a schedule is disabled with *Legacy workflows are read-only. Build new jobs as pipelines.*, and the backfill dialog can no longer be opened from the page. A new backfill can still be started through the API; existing backfills can be paused, resumed or deleted.
 
 ## What happens
 
@@ -35,18 +29,18 @@ While the backfill runs, the schedule's regular ticks wait. When it ends the sch
 | Running, with progress (ticks done of total) | The **Backfill** column and the trigger's drawer (**Current tick**, regular runs resume time). |
 | Paused | The same, labelled **Paused**. |
 
-A trigger can have only one backfill at a time: the button says *This trigger already has a backfill*.
+A trigger can have only one backfill at a time.
 
 ## Pause, resume or delete
 
-Select the schedule's row and use **Pause backfills**, **Resume backfills** or **Delete backfills** above the table. Deleting a backfill stops creating new executions; ones already created stay.
+On the **Triggers** page or a flow's **Triggers** tab, select the schedule's row and use **Pause backfills**, **Resume backfills** or **Delete backfills** above the table. Deleting a backfill stops creating new executions; ones already created stay. These controls remain available while legacy workflows are read-only.
 
 ## Limits and known issues
 
 - Only schedules can be backfilled (*Only schedules can be backfilled*). A schedule that is off the queue because of an invalid cron says *Off the queue: …*.
 - The end must not be in the future.
 - Executions fire about one tick per second, so a large window takes time.
-- Each backfilled run uses the flow's saved draft at the moment it fires, not a version. On the demo stack the first backfill of `daily-revenue` ran a draft with a broken task and all five runs failed; a second backfill after the fix succeeded. Fix the flow before you backfill it.
+- Each backfilled run uses the flow's saved draft at the moment it fires, not a version. A broken draft fails its runs and cannot be fixed in the read-only legacy UI.
 
 ## Further reading
 

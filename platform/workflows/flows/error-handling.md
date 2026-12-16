@@ -4,6 +4,10 @@ sidebar_position: 7
 
 # Retries, errors and timeouts
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 Tasks fail: a source is down, a query times out, a value is missing. This page shows how to retry a task, stop one that takes too long, run a handler when something fails, and let a flow carry on after a failure. Every example was run on a demo instance and the results below are what the **Logs** and **Gantt** tabs showed. The `flaky-import`, `error-blocks`, `allow-failure-block` and `timeout-and-runif` flows were run again on the Docker demo stack and ended the same way (**Failed**, **Failed**, **Warning**, **Warning**).
 
 ## How a failure moves through a flow

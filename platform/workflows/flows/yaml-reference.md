@@ -4,6 +4,10 @@ sidebar_position: 2
 
 # Flow YAML reference
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 This page lists every key a flow document can hold, in the order the editor's **Docs** tab shows them, and says what the engine does with each one. The language is Kestra 2.0's flow language, so a key that is not listed here is either not part of it or is ignored.
 
 :::warning Accepted does not always mean enforced
@@ -150,7 +154,7 @@ Any string value can hold an expression written in `{{ }}`. The flow keys above 
 ## Limits and known issues
 
 - Flow-level `finally` and `afterExecution` (the **Not run yet** rows) produce no warning when you save.
-- A flow in the trash keeps its namespace and id reserved until it is restored or deleted permanently. See [Flows](./index.md#delete-restore-and-trash).
+- A flow in the trash keeps its namespace and id reserved until it is restored or deleted permanently. See [Flows](./index.md#trash).
 - The editor schema lists `ForEach`-style loops as `Loop`. A flow that uses `ForEach` is refused.
 
 ## Further reading

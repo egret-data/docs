@@ -4,6 +4,10 @@ sidebar_position: 1
 
 # Namespaces
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 A namespace is a dotted name that groups flows and owns two things they share: **files** and a **key-value (KV) store**. `company.team` is a child of `company`, and `company.team.eu` is a child of `company.team`. The **Namespaces** page lists them all, and each namespace has its own page.
 
 ![The Namespaces page: a tree of namespaces with counts of flows, files and KV keys](/img/platform/workflows/namespaces-list.png)
@@ -16,7 +20,7 @@ The `namespace:` of a flow follows the rule `^[a-z0-9][a-z0-9._-]*`, 1 to 150 ch
 
 ## Browse the namespaces
 
-Go to **Workflows → Namespaces**. The table is a tree: press a row's arrow to open or fold its children. With the keyboard, the arrow keys move through the rows, **Right** expands, **Left** collapses and **Enter** opens a namespace.
+Go to **Manage → Workspace settings → Pipelines → Legacy workflows**, then open **Namespaces**. The table is a tree: press a row's arrow to open or fold its children. With the keyboard, the arrow keys move through the rows, **Right** expands, **Left** collapses and **Enter** opens a namespace.
 
 | Column | Meaning |
 |---|---|
@@ -59,7 +63,7 @@ Kestra's namespace pages also hold namespace variables and secrets. Egret's name
 | Action | Needs |
 |---|---|
 | See namespaces, files and KV keys | `workflow:read` |
-| Create, edit, move or delete a file or a KV key | `workflow:manage` |
+| Create, edit, move or delete a file or a KV key | Disabled in the UI (legacy workflows are read-only); the API still checks `workflow:manage`. |
 
 Every namespace of the workspace can be read from any flow in the workspace. A running flow can write only to its own namespace through the KV and file tasks; the purge tasks reach its own namespace and the namespaces below it.
 

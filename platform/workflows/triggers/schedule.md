@@ -4,11 +4,15 @@ sidebar_position: 2
 
 # Schedule triggers
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 A schedule trigger starts a flow at times given by a cron expression: every 15 minutes, weekdays at 9:00, the first of the month. The scheduler (`EGRET_WORKFLOW__SCHEDULER_ENABLED`) evaluates every schedule and creates an execution for each tick that is due.
 
-## Add a schedule
+## Schedule YAML
 
-Add a trigger of type `io.kestra.plugin.core.trigger.Schedule` under `triggers:` and save the flow.
+A schedule trigger is declared under `triggers:` as `io.kestra.plugin.core.trigger.Schedule`. Legacy workflows are read-only, so it is not added or saved from the UI.
 
 ```yaml
 id: nightly-heartbeat
@@ -50,7 +54,7 @@ The screenshot is a run of `docs.demo.sales/daily-revenue`, whose `every_morning
 | `description` | Free text. | none |
 | `disabled` | `true` switches the trigger off in the YAML. | `false` |
 
-Accepted but inert: `failOnTriggerError` is accepted and not acted on — the engine consults it only for polling triggers, which a schedule is not (the editor warns `not_honoured`).
+Accepted but inert: `failOnTriggerError` is accepted and not acted on — the engine consults it only for polling triggers, which a schedule is not (validation warns `not_honoured`).
 
 ### Fire only on some ticks (`when`)
 
@@ -159,7 +163,7 @@ The expressions below were accepted and their next run was computed by a demo in
 | `@hourly`, `@daily` | Macros | next hour, next midnight |
 | `*/10 * * * * *` with `withSeconds: true` | Every 10 seconds | the next tenth second |
 
-A bad expression saves, with a warning in the editor's **Problems** panel: `schedule_not_resolvable`, *trigger 'every_minute' will never fire: invalid cron: …*. The same check covers an unknown time zone and an invalid `lateMaximumDelay`. If you save it anyway, the trigger goes off the queue and the **Triggers** drawer shows the **Last error**, for `cron: "60 * * * *"` `invalid cron: minutes: value 60 not in range [0, 59]`. Fix the flow and save it again.
+A bad expression is reported by validation as `schedule_not_resolvable`, *trigger 'every_minute' will never fire: invalid cron: …*. The same check covers an unknown time zone and an invalid `lateMaximumDelay`. The trigger goes off the queue and the **Triggers** drawer shows the **Last error**, for `cron: "60 * * * *"` `invalid cron: minutes: value 60 not in range [0, 59]`. Legacy workflows cannot be edited here to fix it.
 
 ### Time zones
 
@@ -169,7 +173,7 @@ A bad expression saves, with a warning in the editor's **Problems** panel: `sche
 
 ### Inputs
 
-`inputs:` takes plain values only. A value with `{{ }}` or `{% %}` in it is not rendered. The editor warns when you save (`schedule_input_templated`, *trigger 'nightly': inputs.stamp contains template syntax, which a scheduled execution cannot render; every tick of this schedule will be refused*), and each tick is refused with the error *inputs.stamp contains template syntax, which a scheduled execution cannot render*. Inputs the flow declares and the schedule leaves out use their `defaults:`.
+`inputs:` takes plain values only. A value with `{{ }}` or `{% %}` in it is not rendered. Validation warns (`schedule_input_templated`, *trigger 'nightly': inputs.stamp contains template syntax, which a scheduled execution cannot render; every tick of this schedule will be refused*), and each tick is refused with the error *inputs.stamp contains template syntax, which a scheduled execution cannot render*. Inputs the flow declares and the schedule leaves out use their `defaults:`.
 
 ```yaml
 triggers:
@@ -180,7 +184,7 @@ triggers:
       label: scheduled
 ```
 
-A schedule that omits an input with no default fails the save check `schedule_missing_inputs`.
+A schedule that omits an input with no default fails validation with `schedule_missing_inputs`.
 
 ## Fire on an explicit date list (ScheduleOnDates)
 
@@ -223,7 +227,7 @@ The dialog appears only when the schedule was switched off and its next tick has
 
 ## Triggers fire from the saved draft
 
-A schedule fires from the flow's saved draft, with or without a version. In testing, a flow that had been saved and never versioned started its first execution at the next minute. Creating a version does not change what the scheduler runs.
+A schedule fires from the flow's saved draft, with or without a version. A flow that was saved without a version still starts its first execution at the next minute. Creating a version does not change what the scheduler runs.
 
 ## Limits and known issues
 

@@ -4,6 +4,10 @@ sidebar_position: 4
 
 # Inputs and outputs
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 Inputs are the values a flow asks for when it starts. Outputs are what a task hands to the tasks after it. This page covers both: how to declare an input, every input type, how a value reaches your tasks, and how to read task outputs.
 
 ## Declare inputs
@@ -88,7 +92,7 @@ What is **not** masked, the same rule as for `secret()` values: the outputs of a
 
 ## Start with inputs
 
-- **From the page:** press **Run** and fill in the form. See [Flows](./index.md).
+- **Through the API:** there is no **Run** button on the legacy flow page (legacy workflows are read-only). See [Start an execution](../executions/index.md#start-an-execution).
 - **From a trigger:** a `Schedule` or `Webhook` trigger takes an `inputs:` map. See [Triggers](../triggers/index.md).
 - **From the API:** `POST /api/ws/{workspace}/workflows/flows/{id}/executions` with a JSON body `{"inputs": {...}}`. The body's `inputs` must be an object. A file input needs `multipart/form-data`, one part per input id.
 

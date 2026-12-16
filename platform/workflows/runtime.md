@@ -96,7 +96,7 @@ The host runs **runnable** plugin tasks only. The packaged plugins are the seven
 
 - Flow `sla:`, `checks:` and `quotas:` are accepted and not enforced. Flow `concurrency:` is enforced with `behavior: QUEUE` only; see [Flow concurrency](./flows/concurrency.md).
 - Flow-level `finally:` and `afterExecution:` do not run.
-- A flow in the trash keeps its namespace and id reserved until it is restored or deleted permanently (see [Flows](./flows/index.md#delete-restore-and-trash)).
+- A flow in the trash keeps its namespace and id reserved until it is restored or deleted permanently (see [Flows](./flows/index.md#trash)).
 - A replica runs at most `max_concurrent_runs` task runs at once (8 by default). With that many long tasks running, further ready tasks wait for a free slot or another replica.
 - Restarting Egret while a long task runs can leave the run in *Running* until the reaper takes it back after `working_timeout_s`, an hour by default (KI-237).
 - The webhook URL is served by the backend under `/workflows/v1/`, a path the frontend's web server and the Helm ingress do not forward to the backend. Route it yourself before you switch webhooks on.

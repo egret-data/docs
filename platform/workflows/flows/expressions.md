@@ -4,6 +4,10 @@ sidebar_position: 5
 
 # Expressions and templating
 
+:::note Legacy workflows are read-only
+Legacy workflows are read-only in the UI: you can browse flows, their source, executions, triggers, namespaces, files and KV keys. Only **Kill**, **Unqueue**, trigger on/off switches, and pausing, resuming or deleting a running backfill remain enabled. Build new jobs as pipelines.
+:::
+
 Almost every string in a flow can hold an expression: the text between `{{` and `}}`. Egret renders expressions with a port of Kestra's Pebble template language, so most Kestra expressions work unchanged. This page lists what is available, with the results seen when each was run on a demo instance, and what is not supported yet.
 
 ## Write an expression
@@ -211,7 +215,7 @@ Known limits:
 - **Errors.** A failing expression fails its task with a message such as `undefined value (in <string>:1)`, shown in the **Logs** tab.
 
 :::tip
-Test an expression before you build on it: put it in a `Log` task with `allowFailure: true`, run the flow, and read the line in the **Logs** tab.
+Test an expression before you build on it: put it in a `Log` task with `allowFailure: true` in a saved flow and start an execution through the API, then read the line in the **Logs** tab. Legacy workflows are read-only, so the **Run** button is gone.
 :::
 
 ## Limits and known issues
