@@ -24,7 +24,7 @@ The new column appears at the bottom of the table with a *calculated* tag and a 
 Before saving, Egret asks the engine to run `SELECT <your formula> AS _egret_expr FROM <the dataset's source>` with no rows, and uses the answer to learn the column's type.
 
 - An empty formula, or one with a semicolon outside quotes (a second statement), is refused with *expression must be a single statement*.
-- A formula the engine cannot parse or resolve is refused with a sentence naming the column, for example `calculated column "discount" is invalid: …` (API 422, code `calculated_column_invalid`); it is never left to fail later as a raw engine 502. The reason may quote the engine's message, whose position counts from the start of the check query (`SELECT <formula> …`).
+- A formula the engine cannot parse or resolve is refused with a sentence naming the column, for example `calculated column "discount" is invalid: the engine rejected the formula: …` (API 422, code `calculated_column_invalid`); it is never left to fail later as a raw engine 502. The reason may quote the engine's message, whose position counts from the start of the check query (`SELECT <formula> …`). The same wording is used when a saved formula is rejected at run time.
 - A formula that refers to itself, or forms a loop through other calculated columns (`a` → `b` → `a`), is refused with `calculated column cycle: a → b → a` (API 422, code `calculated_column_cycle`). A chain of calculated columns may be at most 8 deep.
 - A name that is already taken is refused with *column name already exists*.
 - An empty name or formula shows *Name and expression required* in the dialog. Through the API, a name that is empty or only spaces is refused with *column name is required*.
@@ -69,7 +69,7 @@ The dialog does not list the charts that use the column, so check the dataset's 
 
 ## How calculated columns behave
 
-- They are **kept across a refresh**. [Refresh](./refresh-and-sync) re-reads the source columns and leaves calculated columns and metrics alone, even if a formula now refers to a column that no longer exists. Unknown identifiers are not refused when a chart, dashboard card or Preview runs; they are passed through to the engine, whose error is then returned as the same coded 422 sentence naming the missing column. A saved chart therefore keeps working after the source adds a column and before a refresh.
+- They are **kept across a refresh**. [Refresh](./refresh-and-sync) re-reads the source columns and leaves calculated columns and metrics alone, even if a formula now refers to a column that no longer exists. Unknown identifiers are not refused when a chart, dashboard card, report render or Preview runs; they are passed through to the engine, whose error is then returned as the same coded 422 sentence naming the missing column. A saved chart therefore keeps working after the source adds a column and before a refresh.
 - They are **part of the Preview**. The [Preview](./usage-and-preview#preview) tab shows every dataset column, source and calculated alike, in order.
 - They are computed by the engine at query time, so they cost nothing to store and always reflect current data.
 - The formula text is stored as you typed it and the engine evaluates it as part of the query, so a calculated column inherits the identity and access rules of the connection.
