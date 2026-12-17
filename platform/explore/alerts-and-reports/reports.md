@@ -17,7 +17,7 @@ A report delivers a dashboard or a chart to a list of recipients on a schedule, 
 5. On **Notification**, add destinations and write the message. See [Notifications](./notifications).
 6. Press **Create**.
 
-The **General** tab is the same as for an [alert](./create-an-alert#general). A report has no condition: it delivers on every run. You can also start a report from a dashboard: **Subscribe…** in the dashboard's row menu opens this form with the dashboard already chosen.
+The **General** tab is the same as for an [alert](./create-an-alert#general). A report has no condition: it delivers on every run. You can also start a report from a dashboard: **Subscribe…** in the dashboard's row menu or the dashboard page's **⋯** menu opens this form with the dashboard already chosen.
 
 ## Contents
 

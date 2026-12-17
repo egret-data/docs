@@ -37,12 +37,12 @@ The download button is not shown while the card is loading, has an error, is blo
 
 To get a dashboard delivered regularly, create a **report** that targets it.
 
-1. In **Explore → Dashboards**, open the **⋯** menu of the dashboard and choose **Subscribe…**.
+1. In **Explore → Dashboards**, open the **⋯** menu of the dashboard — in the list, or on the dashboard page itself — and choose **Subscribe…**.
 2. The **New report** form opens in **Explore → Alerts & Reports** with the dashboard already chosen. Its sections are **General**, **Contents**, **Schedule** and **Notification**.
 3. In **Contents**, **Deliver** is set to **A dashboard**, **Dashboard** is the dashboard you came from, and **Format** is one of **PNG image**, **PDF**, **CSV data** or **Text**. **+ Add another** adds more dashboards or charts to the same report.
 4. Fill in the other sections and press **Create**.
 
-The form, its schedule and delivery settings, owners and run history belong to Alerts & reports and are described there: see [Alerts & reports](../alerts-and-reports). Subscribe… appears only for people who can manage the dashboard.
+The form, its schedule and delivery settings, owners and run history belong to Alerts & reports and are described there: see [Alerts & reports](../alerts-and-reports). Subscribe… appears only for people who can manage the dashboard; the dashboard page's **⋯** menu offers it only while **Alerts & reports** is switched on for the workspace.
 
 PNG and PDF reports are produced by a separate rendering service that opens the dashboard as a page and captures it; CSV and text reports read the query results directly. On the Docker demo stack, which runs the renderer and delivers mail to Mailpit, a PNG of **Executive summary** arrived inside the email and a PDF arrived as an attachment. See [Reports](../alerts-and-reports/reports#what-recipients-get) for what the email looks like.
 
