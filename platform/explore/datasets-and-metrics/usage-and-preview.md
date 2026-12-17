@@ -41,9 +41,12 @@ What Preview applies from the **Columns** tab:
 - Each column's **Format**: currency, percent, decimals, prefix or suffix for numbers; the date pattern for dates; link, email or image display for text.
 - The **Role** as a default when there is no explicit format: **Currency** shows money, **Email**, **URL** and **Image** show links and images.
 
+What Preview shows besides the source columns:
+
+- **Calculated columns.** Preview selects every dataset column in order, source and calculated alike, computing each calculated column from its formula.
+
 What Preview does not show:
 
-- **Calculated columns.** Preview runs `SELECT *` on the dataset's own source, which has none of them. To check a calculated column, build a chart or a table chart on it.
 - **Metrics.** They are aggregations and need a chart.
 
 Preview is bounded: it always reads at most 100 rows through a fixed query and cannot be given SQL. A reader who only has access to this dataset can still see Preview, because it runs on the dataset's own definition and not on free-form SQL.
