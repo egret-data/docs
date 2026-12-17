@@ -16,6 +16,7 @@ const config: Config = {
   trailingSlash: false,
 
   onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
   onBrokenMarkdownLinks: 'warn',
 
   // English is canonical; Vietnamese is a reference translation (docusaurus write-translations -l vi).
