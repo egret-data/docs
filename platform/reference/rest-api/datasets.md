@@ -961,6 +961,23 @@ List the charts and dashboards that use a dataset
 | `charts` | DatasetUsageDto[] | yes |  |
 | `dashboards` | DatasetDashboardUsageDto[] | yes | Empty when `dashboard:read` is missing, so dashboard names never leak. |
 
+**`DatasetUsageDto`**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `name` | string | yes |  |
+| `viz_type` | string | yes | The chart's viz type, for its icon. |
+| `trashed` | boolean | yes | The chart is in the trash (listed only with `include_trashed`). |
+
+**`DatasetDashboardUsageDto`**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `name` | string | yes |  |
+| `chart_ids` | string[] | yes | The ids of the dataset's charts placed on the dashboard, sorted. |
+
 | Status | Meaning |
 |---|---|
 | 200 | Charts built on this dataset and the live dashboards showing them |
