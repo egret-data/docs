@@ -121,7 +121,7 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 ## Resolved
 
-The 305 issues below were fixed in a platform release, or closed (by design, not reproduced, or no longer applicable), or fixed in the egret StarRocks fork image. They are kept for traceability — the narrative and cross-references above point here by KI id. The **Area** column preserves each row's original section.
+The 309 issues below were fixed in a platform release, or closed (by design, not reproduced, or no longer applicable), or fixed in the egret StarRocks fork image. They are kept for traceability — the narrative and cross-references above point here by KI id. The **Area** column preserves each row's original section.
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
