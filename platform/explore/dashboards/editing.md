@@ -19,7 +19,7 @@ Edit mode is where you add charts, arrange them on the grid, split a dashboard i
 
 ![The Discard your changes dialog over the editor](/img/platform/dashboards/edit-discard.png)
 
-While you are in edit mode the browser also warns you when you reload or close the tab. Each **Save** replaces the whole layout in one request and adds an entry to the dashboard [history](./info-and-history#history).
+While you are in edit mode the browser also warns you when you reload or close the tab. Each **Save** replaces the whole layout in one request and adds an entry to the dashboard [history](./info-and-history#history) only when the layout changed; saving an unchanged dashboard records nothing.
 
 ## The edit toolbar
 

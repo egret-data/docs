@@ -93,4 +93,4 @@ Turning the switch **off** is always allowed. See [Safe publish](./safe-publish.
 - A `;` inside a string literal, quoted identifier or SQL comment is part of that token and is accepted (for example `select 'a;b'`). In a `--` comment the `;` is accepted only when the dashes are followed by whitespace (`-- a;b`); `--a;b` is refused. A `;` outside them starts a second statement and is refused, because StarRocks would run both; a single trailing `;` is allowed.
 - The statement gate matches its refused words as bare words, so column names such as `task`, `files`, `load`, `catalog` or `cache` must be backticked (``select `task` from jobs``); a bare one is refused.
 - An integer above 9,223,372,036,854,775,807 (`BIGINT UNSIGNED`) is read as an unsigned number. Above 2^53 a browser can no longer show it exactly, so compare such values in SQL, not in the preview.
-- dbt is pinned to `dbt-starrocks` 1.12.3 in the dbt image.
+- Every dbt image (one per minor: `1.10`, `1.11`, `1.12`) pins `dbt-starrocks` 1.12.3; the minors differ only in their `dbt-core` / `dbt-trino` range.

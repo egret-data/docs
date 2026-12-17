@@ -57,7 +57,6 @@ How each resolved row was closed — the platform PR and the reason — is recor
 | KI-070 | dashboards / interactivity | Gap | S3 | "See these records" ignores the dashboard filters and shows the first 1000 rows of the whole dataset for the clicked value. *Steps:* Sales performance → click a pie slice → See these records (rows from 1992 shown while the date filter is 1995-1996). |
 | KI-073 | dashboards / export | Gap | S3 | The rendered print page (`/embed/print`) used for PNG/PDF reports draws chart cards only, with the chart's name and settings: card title and visualization overrides, text, heading and link cards, and tabs are ignored. *Steps:* `PrintObject.tsx`, `render/payload.rs` `build_dashboard`. *Docker demo stack (Oct 2026):* confirmed on a real PDF of Sales performance: "Top clerks" instead of the card title "Top 10 clerks", no heading or text card, the Orders tab stacked below. |
 | KI-077 | dashboards / page | Gap | S3 | "Subscribe…" exists only in the list row menu; the dashboard page's ⋯ menu has no subscribe item. There is no dashboard-level cache setting, public link or embed option. *Steps:* Dashboard page ⋯ menu. |
-| KI-174 | dashboards / API | Docs | S3 | `PUT /dashboards/{id}` with an unchanged body adds a new "edited this" revision every time, so re-running a seed or any idempotent client fills the 20-entry history with no-op versions. *Steps:* run `scripts/seed-dashboards.mjs` twice; History shows two identical "Administrator edited this" entries. |
 
 ### SQL Lab and Datasets
 

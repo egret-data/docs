@@ -39,7 +39,7 @@ dbt Studio needs two things: the workspace feature and the server configuration.
 | `dbt.start_timeout_secs` | `EGRET_DBT__START_TIMEOUT_SECS` | `60` | How long a starting session may take to answer. Must be greater than 0. |
 | `dbt.policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | How long session start waits for the engine's Ranger plugin to apply your personal-schema grant. The plugin polls about every 30 seconds, so keep this above that. Must be greater than 0. |
 | `dbt.engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token a dbt command runs with. dbt cannot refresh a token, so a command still running when it expires is stopped. From 1 to 14400 seconds. |
-| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How [job runs](environments-and-jobs.md#run-jobs-on-kubernetes) execute: `none` (runs answer `503` `dbt_not_configured`), `kubernetes` (production: one ephemeral pod per run) or `process` (development only, a host process per run; needs `dbt.allow_dev_launcher = true`). `kubernetes` needs `dbt.pod.image` and `dbt.instance_id`, and does not need `dbt.launcher`. |
+| `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How [job runs](environments-and-jobs.md#run-jobs-on-kubernetes) execute: `none` (runs answer `503` `dbt_not_configured`), `kubernetes` (production: one ephemeral pod per run) or `process` (development only, a host process per run; needs `dbt.allow_dev_launcher = true`; runs dbt `1.10` only, refusing other job versions with `dbt_version_unavailable`). `kubernetes` needs `dbt.pod.image` and `dbt.instance_id`, and does not need `dbt.launcher`. |
 | `dbt.preview_enabled` | `EGRET_DBT__PREVIEW_ENABLED` | `false` | Turns [change request Preview](preview.md) on. While `false` the preview route answers `404` and the tab is hidden. |
 | `dbt.ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open change request loses its CI schema (1 to 365). |
 | `dbt.job_namespace` | `EGRET_DBT__JOB_NAMESPACE` | `egret-dbt-jobs` | `kubernetes` job executor: the namespace of the job pods. Must differ from `dbt.pod.namespace`; `pods/exec` is granted only here. |
@@ -70,7 +70,9 @@ With the Helm chart, set these values (the chart renders the `EGRET_DBT__*` vari
 dbt:
   launcher: kubernetes
   pod:
-    image: ""                 # empty: ghcr.io/egret-data/egret-dbt:<appVersion>
+    image: ""                 # dbt 1.10 image; empty: ghcr.io/egret-data/egret-dbt:<appVersion>
+    image_1_11: ""            # optional dbt 1.11 image; empty = 1.11 is not offered
+    image_1_12: ""            # optional dbt 1.12 image; empty = 1.12 is not offered
     networkPolicy:
       podCidr: 10.244.0.0/16        # required
       serviceCidr: 10.96.0.0/12     # required
@@ -82,7 +84,9 @@ dbt:
 | `dbt.launcher` | `dbt.launcher` | `none` | `kubernetes` turns it on. Also enable the `dbt` workspace feature. |
 | `dbt.pod.namespace` | `dbt.pod.namespace` | `egret-dbt` | Namespace of the pods, PVCs and per-session Secrets. Chart-managed. Use it for this installation's dbt sessions only. |
 | `dbt.instanceId` | `dbt.instance_id` | `<release>-<namespace>` | Names this installation on the working-copy PVCs it creates (label `egret.io/dbt-instance`). The orphan clean-up removes only PVCs that carry it. Keep it stable. |
-| `dbt.pod.image` | `dbt.pod.image` | chart default | Session image. Required by the config when you do not use the chart. |
+| `dbt.pod.image` | `dbt.pod.image` | chart default | Image for dbt 1.10 (the default project version). Required by the config when you do not use the chart. |
+| `dbt.pod.image_1_11` | `dbt.pod.image_1_11` | empty | Image for dbt 1.11. Empty = 1.11 is not offered. Published as `ghcr.io/egret-data/egret-dbt-1.11:<appVersion>`. |
+| `dbt.pod.image_1_12` | `dbt.pod.image_1_12` | empty | Image for dbt 1.12. Empty = 1.12 is not offered. Published as `ghcr.io/egret-data/egret-dbt-1.12:<appVersion>`. |
 | `dbt.pod.imagePullPolicy` | `dbt.pod.image_pull_policy` | `IfNotPresent` | `Always`, `IfNotPresent` or `Never`. |
 | `dbt.pod.imagePullSecret` | `dbt.pod.pull_secret` | none | Existing `dockerconfigjson` Secret in the dbt namespace. |
 | `dbt.pod.resources.*` | `dbt.pod.cpu_request`, `mem_request`, `cpu_limit`, `mem_limit` | `250m`, `512Mi`, `2`, `2Gi` | Per session pod. |
@@ -210,7 +214,9 @@ Keep `ca-new.key` out of git and out of shared drives; delete it once it is in t
 ## Create a project
 
 1. Open **dbt** in the sidebar and press **+ Project**. You need `dbt:manage`.
-2. Fill in the name, **Repository URL**, **Default branch**, optional **Subdirectory** (the dbt project root inside the repo), the **Engine** and the **Development catalog**. The **Engine** picker offers **Trino** and **StarRocks** connections; connections of any other engine are left out with the note "Only Trino and StarRocks connections can be bound to a dbt project." A Trino connection must be Ranger-managed; a StarRocks connection binds with any profile and shows the Studio-session and safe-publish limits on the form (see [StarRocks as the dbt engine](./dbt-studio/starrocks-engine)).
+2. Fill in the name, **Repository URL**, **Default branch**, optional **Subdirectory** (the dbt project root inside the repo), the **Engine**, the **Development catalog** and the **dbt version**. The **Engine** picker offers **Trino** and **StarRocks** connections; connections of any other engine are left out with the note "Only Trino and StarRocks connections can be bound to a dbt project." A Trino connection must be Ranger-managed; a StarRocks connection binds with any profile and shows the Studio-session and safe-publish limits on the form (see [StarRocks as the dbt engine](./dbt-studio/starrocks-engine)).
+   - **dbt version** defaults to `1.10`. `1.11` and `1.12` are accepted only when the operator configured their image (`dbt.pod.image_1_11`, `dbt.pod.image_1_12`); the value is not trimmed, so `" 1.10"` and other spellings are refused. A stored version whose image is later removed is refused when you start a session, with `409 dbt_version_unavailable` naming the version and the config key.
+   - A session always uses the project's dbt version. Job runs use the environment's dbt version (falling back to the project's when it is empty). See [Environments and jobs](./environments-and-jobs.md#environments).
 3. Optionally choose a **Git credential**.
 4. Press **Test connection**. It does a dry-run clone with the credential and checks the engine; the result lists the engine's capabilities (`Studio sessions`, `Write-audit-publish`, `Data diff`, `Preview`).
 5. Save the project. A refusal from the server is shown inline in the form: `400 engine_database_id: dbt supports Trino and StarRocks, not <kind>` for another engine, the `422 personal_schema_unsupported` sentence for a Trino connection without a Ranger profile, and the `422 wap_unsupported_engine` sentence when the engine changes on a project with safe publish on.

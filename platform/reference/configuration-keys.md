@@ -308,7 +308,7 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open change request loses its CI schema. 1 to 365. |
 | `instance_id` | `EGRET_DBT__INSTANCE_ID` | `default` | `kubernetes` (launcher or job executor): names this installation on the working-copy PVCs (label `egret.io/dbt-instance`) and on job pods; the clean-up removes only PVCs and job pods with its own id. Required (1 to 253 characters). Keep it stable; Helm sets `<release>-<namespace>`. |
 | `max_concurrent_runs_per_workspace` | `EGRET_DBT__MAX_CONCURRENT_RUNS_PER_WORKSPACE` | `4` | Job runs executing at once in one workspace; more wait as queued. 1 to 64. |
-| `job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How job runs execute: `none`, `kubernetes` (one ephemeral pod per run; needs `pod.image` and `instance_id`) or `process` (development only; needs `allow_dev_launcher`). With `none`, "Run now" answers `503` (`dbt_not_configured`) and a schedule creates no run. See [Run jobs on Kubernetes](../explore/dbt-studio/environments-and-jobs.md#run-jobs-on-kubernetes). |
+| `job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How job runs execute: `none`, `kubernetes` (one ephemeral pod per run; needs `pod.image` and `instance_id`) or `process` (development only; needs `allow_dev_launcher`; runs dbt `1.10` only, refusing other versions). With `none`, "Run now" answers `503` (`dbt_not_configured`) and a schedule creates no run. See [Run jobs on Kubernetes](../explore/dbt-studio/environments-and-jobs.md#run-jobs-on-kubernetes). |
 | `job_namespace` | `EGRET_DBT__JOB_NAMESPACE` | `egret-dbt-jobs` | `kubernetes` job executor: namespace of the job pods; must differ from `pod.namespace`. Egret may exec into pods only here (`get` and `create` on `pods/exec`). |
 | `job_service_account` | `EGRET_DBT__JOB_SERVICE_ACCOUNT` | `egret-dbt-job` | `kubernetes` job executor: the permission-less account job pods run as (no token mounted). |
 | `job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process`: parent of the per-run checkouts. Must not be empty with `process`. |
@@ -320,7 +320,9 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | Key | Environment variable | Default | What it does |
 |---|---|---|---|
 | `pod.namespace` | `EGRET_DBT__POD__NAMESPACE` | `egret-dbt` | Namespace of the session pods, PVCs and Secrets. |
-| `pod.image` | `EGRET_DBT__POD__IMAGE` | empty | Session image. Required for `kubernetes`. |
+| `pod.image` | `EGRET_DBT__POD__IMAGE` | empty | Image for dbt 1.10 (`dbt_version = "1.10"`, the default). Required for `kubernetes`. |
+| `pod.image_1_11` | `EGRET_DBT__POD__IMAGE_1_11` | unset | Optional image for dbt 1.11. Unset or blank = 1.11 is not offered. Must not contain whitespace or a newline. |
+| `pod.image_1_12` | `EGRET_DBT__POD__IMAGE_1_12` | unset | Optional image for dbt 1.12. Unset or blank = 1.12 is not offered. Must not contain whitespace or a newline. |
 | `pod.image_pull_policy` | `EGRET_DBT__POD__IMAGE_PULL_POLICY` | `IfNotPresent` | `Always`, `IfNotPresent` or `Never`. |
 | `pod.pull_secret` | `EGRET_DBT__POD__PULL_SECRET` | unset | Existing `dockerconfigjson` Secret for the image. |
 | `pod.cpu_request`, `pod.mem_request` | `EGRET_DBT__POD__CPU_REQUEST`, `..._MEM_REQUEST` | `250m`, `512Mi` | Kubernetes quantities. |
@@ -333,6 +335,8 @@ See [dbt Studio](../explore/dbt-studio/index.md#turn-on-dbt-studio) for what eac
 | `pod.tls.ca_key_file` | `EGRET_DBT__POD__TLS__CA_KEY_FILE` | empty | PKCS#8 PEM key of that CA. Required with `required`. Never copied into a pod. |
 | `pod.tls.ca_prev_cert_file` | `EGRET_DBT__POD__TLS__CA_PREV_CERT_FILE` | empty | A second trusted CA certificate, only while you [rotate the CA](../explore/dbt-studio/index.md#rotate-the-ca). |
 | `pod.tls.cert_ttl_hours` | `EGRET_DBT__POD__TLS__CERT_TTL_HOURS` | `72` | Lifetime of a pod certificate, 2 to 720. A session whose certificate ends within an hour is stopped. |
+
+The supported dbt minors are `1.10` plus each minor whose `pod.image_1_1x` is set (Helm: `dbt.pod.image_1_11` / `image_1_12`). The dev `subprocess` launcher supports `1.10` only, even when the other images are set. Project and environment `dbt_version` values are validated against that set; a stored version whose image is later removed is refused at session or job start with `409` and the code `dbt_version_unavailable`, naming the version and the config key — Egret never silently runs the `1.10` image for it. The dev `job_executor = "process"` also supports `1.10` only (sessions keep the launcher's set): a manual job start on another version answers `409 dbt_version_unavailable`, and a pipeline or scheduled run on another version ends in error before any process starts.
 
 ## apps
 
