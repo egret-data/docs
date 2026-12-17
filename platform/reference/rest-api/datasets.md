@@ -34,7 +34,7 @@ This page lists 23 endpoints (OpenAPI tag `datasets`). It is generated from `ope
 | POST | `/api/ws/{workspace}/datasets/{id}/refresh` | `ds_refresh` | Refresh a dataset's columns from its source |
 | POST | `/api/ws/{workspace}/datasets/{id}/restore` | `ds_restore` | Restore a dataset from the trash |
 | POST | `/api/ws/{workspace}/datasets/{id}/trash` | `ds_trash` | Move a dataset to the trash |
-| GET | `/api/ws/{workspace}/datasets/{id}/usage` | `ds_usage` | List the charts that use a dataset |
+| GET | `/api/ws/{workspace}/datasets/{id}/usage` | `ds_usage` | List the charts and dashboards that use a dataset |
 
 ## GET `/api/ws/{workspace}/datasets`
 
@@ -945,7 +945,7 @@ Move a dataset to the trash
 
 Operation id: `ds_usage`. Auth: Session cookie. Forbidden (403): Missing dataset:read permission.
 
-List the charts that use a dataset
+List the charts and dashboards that use a dataset
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -954,7 +954,14 @@ List the charts that use a dataset
 | `include_trashed` | query | boolean | no | Also list charts in the trash: every chart a delete of the dataset would delete with it |
 | `workspace` | path | string | yes |  |
 
-**Response 200 (application/json)**: array of `DatasetUsageDto`
+**Response 200 (application/json)**: `DatasetUsageResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `charts` | DatasetUsageDto[] | yes |  |
+| `dashboards` | DatasetDashboardUsageDto[] | yes | Empty when `dashboard:read` is missing, so dashboard names never leak. |
+
+**`DatasetUsageDto`**
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -963,9 +970,17 @@ List the charts that use a dataset
 | `viz_type` | string | yes | The chart's viz type, for its icon. |
 | `trashed` | boolean | yes | The chart is in the trash (listed only with `include_trashed`). |
 
+**`DatasetDashboardUsageDto`**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `name` | string | yes |  |
+| `chart_ids` | string[] | yes | The ids of the dataset's charts placed on the dashboard, sorted. |
+
 | Status | Meaning |
 |---|---|
-| 200 | Charts that use this dataset, live ones first |
+| 200 | Charts built on this dataset and the live dashboards showing them |
 | 403 | Missing dataset:read permission |
 | 404 | No such dataset in this workspace |
 

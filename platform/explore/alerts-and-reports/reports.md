@@ -17,7 +17,7 @@ A report delivers a dashboard or a chart to a list of recipients on a schedule, 
 5. On **Notification**, add destinations and write the message. See [Notifications](./notifications).
 6. Press **Create**.
 
-The **General** tab is the same as for an [alert](./create-an-alert#general). A report has no condition: it delivers on every run. You can also start a report from a dashboard: **Subscribe…** in the dashboard's row menu opens this form with the dashboard already chosen.
+The **General** tab is the same as for an [alert](./create-an-alert#general). A report has no condition: it delivers on every run. You can also start a report from a dashboard: **Subscribe…** in the dashboard's row menu or the dashboard page's **⋯** menu opens this form with the dashboard already chosen.
 
 ## Contents
 
@@ -90,7 +90,6 @@ Reports ignore the grace period. A report that runs on its schedule always deliv
 
 ## Limits and known issues
 
-- The rendered pages show chart cards only, each under its chart's own name. Text and heading cards, card title overrides and tabs are not reproduced; see [Export, reports and print](../dashboards/export-and-reports#scheduled-report-rendering) (KI-073).
 - CSV and text reports apply the table's default number format, not a column's own format settings (KI-266).
 - The opening and closing notes appear in the HTML part of the email only; the plain-text part has the result line alone (KI-170).
 - Report subjects accept the same placeholders as alerts, for example `Weekly sales overview - {{date}}`.

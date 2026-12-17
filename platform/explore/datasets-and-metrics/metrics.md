@@ -33,7 +33,7 @@ A dataset with no metrics shows *No metrics yet.*
 
 ![The Add metric dialog](/img/platform/sql-datasets/ds-metric-dialog.png)
 
-Egret checks the expression in two steps. First, the same way as for a [calculated column](./calculated-columns#what-egret-checks): the engine runs it against the dataset's source and returns its type. If the engine rejects it, an error toast shows the message, for example `engine: line 1:12: Column 'nonexistent' cannot be resolved`, and nothing is saved. Second, the engine runs it next to `count(*)` with no grouping, the way a chart uses a metric. An expression that is not an aggregate fails this step and is refused with *metric expression must be an aggregate, such as SUM(column) or COUNT(\*):* followed by the engine's message. A name that already exists is refused with *metric name already exists*. An empty name or expression shows *Name and expression required*.
+Egret checks the expression in two steps. First, the same way as for a [calculated column](./calculated-columns#what-egret-checks): the engine runs it against the dataset's source and returns its type. If the engine rejects it, an error toast shows a sentence naming the metric, for example `metric "revenue" is invalid: check the formula: …` (API 422 `calculated_column_invalid`), and nothing is saved. Second, the engine runs it next to `count(*)` with no grouping, the way a chart uses a metric. An expression that is not an aggregate fails this step and is refused with *metric expression must be an aggregate, such as SUM(column) or COUNT(\*):* followed by the engine's message. A name that already exists is refused with *metric name already exists*. An empty name or expression shows *Name and expression required*.
 
 ### Write the expression
 
@@ -44,7 +44,7 @@ The expression is a single SQL expression in the database's dialect. It may use:
 - `CASE` expressions inside an aggregate to make conditional measures.
 - Arithmetic between aggregates, such as `SUM(a) / SUM(b)`.
 
-It cannot use [calculated columns](./calculated-columns), because the check runs against the source columns only; repeat the calculated column's formula inside the metric instead. A semicolon outside quotes is refused.
+It may use [calculated columns](./calculated-columns) of the same dataset; their formulas are expanded before the check, with the same cycle and 8-level depth rules. A reference to a missing or deleted column, or a cycle, is refused **on save** with 422 (`calculated_column_invalid` / `calculated_column_cycle`) naming the column. A semicolon outside quotes is refused. Lambda expressions and SQL comments in a metric are checked like any other formula, and the metric is wrapped on its own lines when inlined into chart SQL. When a saved chart, dashboard card or Preview runs, an unknown identifier is passed through to the engine unchanged and the engine's rejection is returned as the same 422 sentence.
 
 A plain column such as `totalprice` is therefore refused when you save, with the engine's message `'totalprice' must be an aggregate expression or appear in GROUP BY clause` after the sentence above. Wrap it in an aggregate such as `SUM(totalprice)`.
 

@@ -93,7 +93,7 @@ From left to right the header holds:
 - a **clock** button for **Refresh now** and **Auto Refresh** ([Fullscreen and auto refresh](./view-options.md));
 - **Fullscreen**;
 - an **info** button that opens the sidebar with the description and history (shortcut `]`);
-- a **⋯** menu with **Reset all filters**, folder moves, **Duplicate** and **Move to trash**;
+- a **⋯** menu with **Reset all filters**, folder moves, **Subscribe…**, **Duplicate** and **Move to trash**;
 - **Edit**, for people who can manage the dashboard (shortcut `e`).
 
 Under the header you find, in order: the tab bar (only when the dashboard has two or more tabs), the filter bar, and the card grid.

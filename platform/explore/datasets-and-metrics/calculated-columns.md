@@ -24,9 +24,11 @@ The new column appears at the bottom of the table with a *calculated* tag and a 
 Before saving, Egret asks the engine to run `SELECT <your formula> AS _egret_expr FROM <the dataset's source>` with no rows, and uses the answer to learn the column's type.
 
 - An empty formula, or one with a semicolon outside quotes (a second statement), is refused with *expression must be a single statement*.
-- A formula the engine cannot parse or resolve is refused with the engine's message, shown in an error toast, for example `engine: line 1:24: mismatched input '*'. Expecting: <expression>`. The position counts from the start of the check query (`SELECT <formula> …`), so the column number is larger than the position in your formula.
+- A formula the engine cannot parse or resolve is refused with a sentence naming the column, for example `calculated column "discount" is invalid: …` (API 422, code `calculated_column_invalid`); it is never left to fail later as a raw engine 502. The reason may quote the engine's message, whose position counts from the start of the check query (`SELECT <formula> …`).
+- A formula that refers to itself, or forms a loop through other calculated columns (`a` → `b` → `a`), is refused with `calculated column cycle: a → b → a` (API 422, code `calculated_column_cycle`). A chain of calculated columns may be at most 8 deep.
 - A name that is already taken is refused with *column name already exists*.
 - An empty name or formula shows *Name and expression required* in the dialog. Through the API, a name that is empty or only spaces is refused with *column name is required*.
+- References are checked strictly **at save time only**: an unknown column, a name from another dataset, or a deleted calculated column is refused with `calculated_column_invalid` (422) naming the column, without asking the engine.
 
 The inferred type decides the icon and the format choices. A formula that returns a date or timestamp turns **Time** on automatically.
 
@@ -35,7 +37,10 @@ The inferred type decides the icon and the format choices. A formula that return
 The formula runs against the dataset's source, so:
 
 - It can use any **source column**: the columns of the table for a physical dataset, or the columns your SQL returns for a virtual dataset.
-- It **cannot use another calculated column**. With `net_price` defined, a second formula `net_price * 2` fails with `Column 'net_price' cannot be resolved`. Repeat the original expression in the second formula, or put the logic in the SQL of a virtual dataset.
+- It **can use another calculated column** of the same dataset: with `net_price` defined, a second formula `net_price * 2` uses `net_price`'s formula, expanded with parentheses so precedence is kept. Self-references and cycles are refused, and a chain may be at most 8 calculated columns deep. A name from another dataset, or one whose calculated column was deleted, is refused on save with `calculated_column_invalid` (422) naming the column.
+- It can use engine **lambda expressions** such as `transform(arr, x -> x + 1)` or `filter(arr, (x, y) -> x > y)`. A parameter bound before `->` is in scope inside the lambda body and is never replaced by a calculated column of the same name.
+- It can contain SQL **comments** (`-- …` or `/* … */`). When a formula is inlined into a chart, metric, metric expression or Preview SQL it is wrapped on its own lines, so a trailing `--` comment never swallows the closing parenthesis or a later column.
+- A calculated column whose name is a typed-literal keyword (`date`, `time`, `timestamp`, `interval`, `decimal`, …) does not rewrite `DATE '2020-01-01'`, `TIMESTAMP '…'`, `DECIMAL '10.3'`, or the unit in `INTERVAL '1' DAY` / `INTERVAL '1' DAY TO HOUR`. A quoted identifier such as `"day"` still names the column. Quoted and bare column names match case-insensitively (`"PRICE"` means `price`), as the engine does.
 - It must be a scalar expression. Aggregates belong in [metrics](./metrics).
 - It uses the SQL dialect of the database (Trino or StarRocks).
 
@@ -64,15 +69,15 @@ The dialog does not list the charts that use the column, so check the dataset's 
 
 ## How calculated columns behave
 
-- They are **kept across a refresh**. [Refresh](./refresh-and-sync) re-reads the source columns and leaves calculated columns and metrics alone, even if a formula now refers to a column that no longer exists; such a formula breaks only when a chart uses it.
-- They are **not part of the Preview**. The [Preview](./usage-and-preview#preview) tab shows the source columns only.
+- They are **kept across a refresh**. [Refresh](./refresh-and-sync) re-reads the source columns and leaves calculated columns and metrics alone, even if a formula now refers to a column that no longer exists. Unknown identifiers are not refused when a chart, dashboard card or Preview runs; they are passed through to the engine, whose error is then returned as the same coded 422 sentence naming the missing column. A saved chart therefore keeps working after the source adds a column and before a refresh.
+- They are **part of the Preview**. The [Preview](./usage-and-preview#preview) tab shows every dataset column, source and calculated alike, in order.
 - They are computed by the engine at query time, so they cost nothing to store and always reflect current data.
 - The formula text is stored as you typed it and the engine evaluates it as part of the query, so a calculated column inherits the identity and access rules of the connection.
 
 ## Limits and known issues
 
 - A formula can only be a single line in the **Add** dialog. The **Edit** dialog is multi-line.
-- Calculated columns cannot reference each other.
+- Calculated columns cannot refer to themselves or form a cycle, and a reference chain may be at most 8 deep.
 - Deleting one asks for confirmation but does not name the charts that use it.
 
 ## Further reading
