@@ -24,10 +24,10 @@ Unlike most charts, a box plot's query aggregates each category on the database:
 | **Dataset** | The dataset to read. |
 | **Category** | The column to group the boxes by. Required. Placeholder **Pick a column…**. |
 | **Value column** | The numeric column to summarise. Required. Placeholder **Pick a numeric column…**. |
-| **Sort**, **Row limit** | Query controls. **Row limit** caps the returned category and outlier rows, not the rows summarised. |
+| **Sort**, **Row limit** | Query controls. **Row limit** caps the rows returned by the query; the box statistics still summarise every matching row. The one summary row per category comes first, then outliers use what is left of **Row limit**. |
 
 :::note
-The query summarises **every row** that matches the chart's filters, however large the table. **Row limit** (at most 10,000) limits the rows returned to the chart — one row per category plus one row per outlier — not the rows summarised.
+The query summarises **every row** that matches the chart's filters, however large the table. **Row limit** (at most 10,000) limits the rows returned to the chart, not the rows summarised: one summary row per category is always returned first, and outliers fill the remaining budget. If the limit leaves no room for every outlier, the chart shows **N outliers not shown** above the plot.
 
 Quartiles on Trino and StarRocks come from the engine's approximate percentile functions (`approx_percentile` and `percentile_approx`), so **Q1**, **median** and **Q3** are estimates. The minimum, maximum and mean are exact.
 :::
@@ -40,7 +40,11 @@ Older saved charts and cached results that still return raw rows work out the qu
 
 ![A box plot with the Row limit notice above it](/img/platform/charts/boxplot-row-limit-warning.png)
 
-The number in the notice is the number of rows the chart received. A result that is exactly as long as the limit also shows the notice, because Egret cannot tell it from a cut-off result. Current charts aggregate in the query, so they summarise the whole table and never show this notice ([KI-048](../../known-issues)).
+The number in the notice is the number of rows the chart received. A result that is exactly as long as the limit also shows the notice, because Egret cannot tell it from a cut-off result. Current charts aggregate in the query, so they summarise the whole table and never show this raw-row notice ([KI-048](../../known-issues)). When the Row limit leaves no room for every outlier, the chart instead shows how many outliers were dropped:
+
+> 12 outliers not shown. The Row limit is filled by the box rows first, so some outliers were left out. Raise the Row limit or filter the data down to see them.
+
+**Min/Max** whiskers use the true minimum and maximum from the summary row, so they stay exact even when outlier rows are capped.
 
 ## Display
 
@@ -55,7 +59,7 @@ A radio group.
 
 ### Show points
 
-A radio group: **None**, **Outliers only** (not offered with **Min/Max**) and **All points**. The default is **Outliers only**; with **Min/Max** whiskers it becomes **None**. Current aggregated results return only the outlier values as points, so **All points** draws the same points as **Outliers only**; older raw-row results still draw every row.
+A radio group: **None**, **Outliers only** (not offered with **Min/Max**) and **All points**. The default is **Outliers only**; with **Min/Max** whiskers it becomes **None**. Current server-aggregated results return only the outlier values as points, so **All points** is disabled with the hint *Only outliers are available for server-computed box plots*; older raw-row results still draw every row.
 
 ### Show mean
 
@@ -97,12 +101,13 @@ One row for the category and one for the value column. See [Column formatting an
 
 ![The box plot with every point drawn and the values printed](/img/platform/charts/boxplot-points.png)
 
-With **Show points** set to **All points**, an older raw-row result draws every row as a dot over its box, which shows how the values cluster; an aggregated result only returns the outliers, so this mode draws those. With **Show values on data points**, the median is printed on each box; choose **All** under **Values to display** to print the whisker ends and quartiles too.
+With **Show points** set to **All points**, an older raw-row result draws every row as a dot over its box, which shows how the values cluster; a server-aggregated result disables **All points**, because only outlier values are returned. With **Show values on data points**, the median is printed on each box; choose **All** under **Values to display** to print the whisker ends and quartiles too.
 
 ## Limits and known issues
 
 - **Q1**, **median** and **Q3** are approximate on Trino and StarRocks (`approx_percentile` / `percentile_approx`); the whisker ends and mean are exact.
-- The query summarises the whole filtered table; **Row limit** caps the returned rows (categories and outliers), not the rows counted.
+- The query summarises the whole filtered table; **Row limit** caps the returned rows, not the rows counted. One summary row per category comes first, then outliers up to the remaining budget; outliers left out are reported in the **N outliers not shown** notice.
+- **Min/Max** whiskers take the true minimum and maximum from the summary row, so they stay exact even when outlier rows are capped.
 - Rows whose value is NULL or not a number are ignored; a non-numeric **Value column** is refused.
 - A category needs at least one numeric value to get a box.
 - The **Axes** tab has no **Compact** option for category names.
