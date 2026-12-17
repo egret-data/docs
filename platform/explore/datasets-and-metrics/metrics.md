@@ -44,7 +44,7 @@ The expression is a single SQL expression in the database's dialect. It may use:
 - `CASE` expressions inside an aggregate to make conditional measures.
 - Arithmetic between aggregates, such as `SUM(a) / SUM(b)`.
 
-It may use [calculated columns](./calculated-columns) of the same dataset; their formulas are expanded before the check, with the same cycle and 8-level depth rules. A reference to a missing or deleted column, or a cycle, is refused with 422 (`calculated_column_invalid` / `calculated_column_cycle`) naming the column. A semicolon outside quotes is refused.
+It may use [calculated columns](./calculated-columns) of the same dataset; their formulas are expanded before the check, with the same cycle and 8-level depth rules. A reference to a missing or deleted column, or a cycle, is refused **on save** with 422 (`calculated_column_invalid` / `calculated_column_cycle`) naming the column. A semicolon outside quotes is refused. Lambda expressions and SQL comments in a metric are checked like any other formula, and the metric is wrapped on its own lines when inlined into chart SQL. When a saved chart, dashboard card or Preview runs, an unknown identifier is passed through to the engine unchanged and the engine's rejection is returned as the same 422 sentence.
 
 A plain column such as `totalprice` is therefore refused when you save, with the engine's message `'totalprice' must be an aggregate expression or appear in GROUP BY clause` after the sentence above. Wrap it in an aggregate such as `SUM(totalprice)`.
 
