@@ -37,7 +37,7 @@ tests/conformance/run.sh <project>
 
 ## What is compared
 
-- **Tables.** Row count and an order-independent checksum. The same rows in a different order match. Columns listed under `ignored_columns` in `scenario.yaml` are dropped first. Tables are collected from every non-system schema of the engine catalog; system schemas such as `information_schema`, `_statistics_` and `sys` are excluded on StarRocks as well as Trino.
+- **Tables.** Row count and an order-independent checksum. The same rows in a different order match. Columns listed under `ignored_columns` in `scenario.yaml` are dropped first. Tables are collected from every non-system schema of the engine catalog; system schemas such as `information_schema`, `_statistics_` and `sys` are excluded on StarRocks as well as Trino. On both engines, a table name that appears in more than one schema fails the run instead of being compared against the wrong table.
 - **Nodes.** The outcome of each node: `success`, `fail` or `skip`. A missing or extra node is a difference.
 - **Assets.** The emitted asset events, as a multiset. A missing event or an extra one on the Egret side is a difference.
 
