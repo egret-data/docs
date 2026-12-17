@@ -8,7 +8,7 @@ description: REST endpoints in the workflow group.
 
 Flow drafts and published versions (W1).
 
-This page lists 118 endpoints (OpenAPI tag `workflow`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 120 endpoints (OpenAPI tag `workflow`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -121,6 +121,8 @@ This page lists 118 endpoints (OpenAPI tag `workflow`). It is generated from `op
 | GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv` | `list_kv` | List a namespace's key-value entries |
 | DELETE | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv` | `delete_kv_values` | Delete several key-value entries |
 | GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/inheritance` | `list_inherited_kv` | List key-value entries inherited from parent namespaces |
+| PUT | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/inheritance` | `put_kv_inheritance_key` | Set the inheritance key-value entry |
+| DELETE | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/inheritance` | `delete_kv_inheritance_key` | Delete the inheritance key-value entry |
 | GET | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}` | `get_kv_value` | Get a key-value entry |
 | PUT | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}` | `put_kv_value` | Set a key-value entry |
 | DELETE | `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}` | `delete_kv_value` | Delete a key-value entry |
@@ -173,7 +175,7 @@ List executions
 
 ## DELETE `/api/ws/{workspace}/workflows/executions/by-ids`
 
-Operation id: `delete_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `delete_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete executions by IDs
 
@@ -201,12 +203,12 @@ Delete executions by IDs
 | 200 | Every listed execution was deleted, each as the single route does (its family, logs and, with `deleteStorage`, files). |
 | 400 | Nothing was deleted: `delete_logs_required` (`deleteLogs=false`), `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, not terminated, not a root or has dependents. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/workflows/executions/by-query`
 
-Operation id: `delete_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `delete_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete executions matching a filter
 
@@ -237,12 +239,12 @@ Delete executions matching a filter
 | 200 | Every matched execution was deleted. |
 | 400 | Nothing was deleted: `delete_logs_required`, `too_many` (the filter matches more than 1000) or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/change-status/by-ids`
 
-Operation id: `change_status_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `change_status_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Change the status of executions by IDs
 
@@ -268,12 +270,12 @@ Change the status of executions by IDs
 | 200 | Every listed execution took the status. |
 | 400 | Nothing was changed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, a loop iteration, not ended (or KILLED), still running its afterExecution tasks, or already in that state. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/change-status/by-query`
 
-Operation id: `change_status_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `change_status_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Change the status of executions matching a filter
 
@@ -307,7 +309,7 @@ Change the status of executions matching a filter
 | 200 | Every matched execution took the status. |
 | 400 | Nothing was changed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/workflows/executions/export.csv`
@@ -342,7 +344,7 @@ Export executions as CSV
 
 ## POST `/api/ws/{workspace}/workflows/executions/force-run/by-ids`
 
-Operation id: `force_run_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `force_run_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Force run executions by IDs
 
@@ -367,12 +369,12 @@ Force run executions by IDs
 | 200 | Every listed execution started now, bypassing the flow's limit. |
 | 400 | Nothing was started: `too_many` (more than 1000 ids), or an `invalids` list naming every id that is missing, not yours to manage, or not `QUEUED`. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/force-run/by-query`
 
-Operation id: `force_run_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `force_run_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Force run executions matching a filter
 
@@ -400,7 +402,7 @@ Force run executions matching a filter
 | 200 | Every matched execution started now, bypassing the flow's limit. |
 | 400 | Nothing was started: `too_many` (the filter matches more than 1000) or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/workflows/executions/kill/by-ids`
@@ -470,7 +472,7 @@ Kill executions matching a filter
 
 ## POST `/api/ws/{workspace}/workflows/executions/labels/by-ids`
 
-Operation id: `labels_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `labels_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Set labels on executions by IDs
 
@@ -496,12 +498,12 @@ Set labels on executions by IDs
 | 200 | Every listed execution's labels were replaced. |
 | 400 | Nothing was changed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, not ended, or whose labels break the rules. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/labels/by-query`
 
-Operation id: `labels_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `labels_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Set labels on executions matching a filter
 
@@ -536,7 +538,7 @@ Set labels on executions matching a filter
 | 200 | Every matched execution's labels were replaced. |
 | 400 | Nothing was changed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/latest`
@@ -644,7 +646,7 @@ Get a flow's average execution duration
 
 ## POST `/api/ws/{workspace}/workflows/executions/pause/by-ids`
 
-Operation id: `pause_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `pause_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Pause executions by IDs
 
@@ -669,12 +671,12 @@ Pause executions by IDs
 | 200 | Every listed execution is `PAUSED`. |
 | 400 | Nothing was paused: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, not yours to manage, a loop iteration, not `RUNNING`/`RESTARTED`, or already has a `Pause`/`LoopUntil` waiting. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/pause/by-query`
 
-Operation id: `pause_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `pause_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Pause executions matching a filter
 
@@ -702,12 +704,12 @@ Pause executions matching a filter
 | 200 | Every matched execution is `PAUSED`. |
 | 400 | Nothing was paused: `too_many` (the filter matches more than 1000) or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/replay/by-ids`
 
-Operation id: `replay_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `replay_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Replay executions by IDs
 
@@ -735,12 +737,12 @@ Replay executions by IDs
 | 200 | Every listed execution was replayed from the start into a NEW execution, with its own inputs (the default replay of the single route; no `taskRunId`). |
 | 400 | Nothing was replayed: `too_many` (more than 1000 ids), an invalid `source`/`revision`/`latestRevision`, or an `invalids` list naming every id that is missing, not yours to manage, a loop iteration, not finished, or that the chosen source... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/replay/by-query`
 
-Operation id: `replay_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `replay_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Replay executions matching a filter
 
@@ -771,12 +773,12 @@ Replay executions matching a filter
 | 200 | Every matched execution was replayed into a new execution. |
 | 400 | Nothing was replayed: `too_many` (the filter matches more than 1000), an invalid source, or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/restart/by-ids`
 
-Operation id: `restart_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `restart_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Restart executions by IDs
 
@@ -804,12 +806,12 @@ Restart executions by IDs
 | 200 | Every listed execution was restarted, as the single route does (in place on its frozen source by default, else into a new execution of the chosen source). |
 | 400 | Nothing was restarted: `too_many` (more than 1000 ids), an invalid `source`/`revision`/`latestRevision`, or an `invalids` list naming every id that is missing, not yours to manage, a loop iteration, not `FAILED`/`PAUSED`, with nothing to... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/restart/by-query`
 
-Operation id: `restart_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `restart_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Restart executions matching a filter
 
@@ -840,12 +842,12 @@ Restart executions matching a filter
 | 200 | Every matched execution was restarted. |
 | 400 | Nothing was restarted: `too_many` (the filter matches more than 1000), an invalid source, or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/resume/by-ids`
 
-Operation id: `resume_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `resume_executions_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Resume executions by IDs
 
@@ -871,12 +873,12 @@ Resume executions by IDs
 | 200 | Every listed execution was resumed. |
 | 400 | Nothing was resumed: `too_many` (more than 1000 ids), `inputs` that is not a JSON object, or an `invalids` list naming every id that is missing, not yours to manage, not `PAUSED`, waiting only on a `LoopUntil`, or whose waiting Pause... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/resume/by-query`
 
-Operation id: `resume_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission.
+Operation id: `resume_executions_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Resume executions matching a filter
 
@@ -910,7 +912,7 @@ Resume executions matching a filter
 | 200 | Every matched execution was resumed. |
 | 400 | Nothing was resumed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission |
+| 403 | Missing workflow:manage permission; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/unqueue/by-ids`
@@ -1038,7 +1040,7 @@ Get execution
 
 ## DELETE `/api/ws/{workspace}/workflows/executions/{id}`
 
-Operation id: `delete_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `delete_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete execution
 
@@ -1058,7 +1060,7 @@ Every check is the worker's, under the execution's lock (`worker::delete_executi
 | 204 | Deleted, with its loop iterations and retries, their task runs, logs and file index; with `deleteStorage` (the default) their stored files too. Executions its Flow triggers fired are kept, their link to it cleared. Nothing is killed: only... |
 | 400 | `delete_logs_required`: `deleteLogs=false` (an execution's logs always go with it); or a flag that is not `true`/`false`, or a malformed `\{id\}` (no code) |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed. A flow in the trash or deleted does not matter. |
 | 409 | `not_terminated`: the execution, or a loop iteration or retry of it, has not ended or still runs `afterExecution:` tasks; or its Flow triggers have not all heard it ended (try again in a minute). `has_dependents`: subflow children, replays... |
 | 500 | Internal error, including the file store failing: nothing was deleted, and the call can be repeated |
@@ -1235,7 +1237,7 @@ Stream an execution's updates
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/force-run`
 
-Operation id: `force_run_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace..
+Operation id: `force_run_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Force run execution
 
@@ -1286,7 +1288,7 @@ Force run execution
 |---|---|
 | 200 | The queued execution started now, bypassing the flow's concurrency limit. The body is its detail afterwards. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed. |
 | 409 | `not_queued`: the execution is not `QUEUED` (the message names the state). Nothing is written. |
 | 500 | Internal error |
@@ -1385,7 +1387,7 @@ Tasks retrying, paused or not yet started end `KILLED` at once; a running task i
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/labels`
 
-Operation id: `set_execution_labels`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `set_execution_labels`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Set execution labels
 
@@ -1444,7 +1446,7 @@ Set execution labels
 | 200 | Its detail afterwards; `effective_labels` is the new list. |
 | 400 | `invalid_labels`, naming the label; or a body that is not a list of `\{key, value\}` (no code) |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed. A flow in the trash or deleted does not matter. |
 | 409 | `not_terminated`: it has not ended, or still runs `afterExecution:` tasks. Nothing is written. |
 | 500 | Internal error |
@@ -1488,7 +1490,7 @@ Returns the logs of a workflow execution, optionally filtered by node.
 
 ## DELETE `/api/ws/{workspace}/workflows/executions/{id}/logs`
 
-Operation id: `delete_execution_logs`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `delete_execution_logs`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete execution logs
 
@@ -1507,7 +1509,7 @@ Delete execution logs
 | 204 | The matching lines are deleted; a line written after this call stays. Allowed while the execution runs. |
 | 400 | A `min_level` that is not one of TRACE/DEBUG/INFO/WARN/ERROR, or a malformed `\{id\}`/`task_run_id`/`attempt` |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed. |
 | 500 | Internal error |
 
@@ -1571,7 +1573,7 @@ Streams new log lines of a running workflow execution as server-sent events.
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/pause`
 
-Operation id: `pause_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `pause_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Pause execution
 
@@ -1625,14 +1627,14 @@ One `SetExecutionState \{ PAUSED \}` under the execution's lock (`worker::pause_
 | 200 | The execution is `PAUSED`. Runs already running finish and record their results; no run is created or started until it is resumed. The body is its detail afterwards, with `paused_by_hand: true`. |
 | 400 | The execution is a loop iteration: pause its loop root instead (the message names it). Nothing is written. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed; or its flow is in the trash, or no longer exists at all. |
 | 409 | `not_running`: the execution is not `RUNNING` or `RESTARTED` (`KILLING`, `PAUSED` and every terminal state included; the message names the state), or a `Pause` or `LoopUntil` task is already waiting (resume that task instead). Nothing is... |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/replay`
 
-Operation id: `replay_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `replay_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Replay execution
 
@@ -1696,7 +1698,7 @@ Replays a finished execution with the same input, creating a new execution.
 | 201 | A NEW execution of the chosen source, linked by `replayed_from_execution_id`, with the label `system.replay: true` and `attempt_number + 1`. Without `taskRunId` it runs from the start. With `taskRunId`, the runs before that task run are... |
 | 400 | `invalid_source`: `source` is not `frozen`, `current` or `version:N` (N ≥ 1), `revision` is not an integer ≥ 1, or both are given. `replay_breakpoints_unsupported`: `breakpoints` was given (not supported yet). `replay_task_not_in_source`: a... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | `task_run_not_found`: `taskRunId` is not a run of this execution (another execution's, another workspace's, one a restart removed, or not a UUID). `flow_version_not_found`: the flow has no published version N. No code: no such execution in... |
 | 409 | Nothing is written. No code: the execution has not finished, **or its flow is disabled** (by the `state` column or by its own YAML's `disabled: true`), or the chosen source (`current` or `version:N`) itself says `disabled: true`, as Kestra... |
 | 413 | An uploaded file is over `workflow.storage.max_file_bytes`, a text part is over 1 MiB, or the JSON body is over 2 MiB. Nothing is created. |
@@ -1706,7 +1708,7 @@ Replays a finished execution with the same input, creating a new execution.
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/restart`
 
-Operation id: `restart_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `restart_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Restart execution
 
@@ -1763,14 +1765,14 @@ The scoped read keeps a foreign id from reaching the worker, which is unscoped; 
 | 201 | `source=current`, `source=version:N` or `revision=N`: the restart runs in a NEW execution of the chosen source (Kestra's restart with a revision). The old execution is untouched. Its runs are copied with their outputs, the `FAILED` and... |
 | 400 | `invalid_source`: `source` is not `frozen`, `current` or `version:N` (N ≥ 1), `revision` is not an integer ≥ 1, or both are given. `replay_task_not_in_source`: a task the new execution keeps or runs again is missing from the chosen source,... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed; or its flow is in the trash or was deleted (as for a replay). `flow_version_not_found`: the flow has no published version N. |
 | 409 | Nothing is written. The flow is disabled, or the chosen source (`current` or `version:N`) itself says `disabled: true` (no code, as for a replay). `not_restartable`: the execution is not `FAILED` or `PAUSED` (the message names its state).... |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/resume`
 
-Operation id: `resume_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `resume_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Resume execution
 
@@ -1830,7 +1832,7 @@ The `PAUSED` check is made twice: here off the scoped read (so a foreign id neve
 | 200 | Paused by hand: the execution is `RUNNING` again and runs on. A `Pause` waiting: the first one in run order ends `SUCCESS` with `outputs.onResume` (the checked values; a SECRET value is `******`, a FILE value the URI of the file stored... |
 | 400 | `resume_inputs_unexpected`: inputs (or any multipart part) were sent, and the execution is paused by hand, the waiting Pause declares no `onResume`, or no Pause waits (only a `LoopUntil`). No code: `inputs` is not a JSON object; an input is... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed; or its flow is in the trash, or no longer exists at all. A disabled flow is not refused. |
 | 409 | `not_paused`: the execution is not PAUSED, or its pause ended before the resume took the execution's lock. No code: it is PAUSED only because a `LoopUntil` waits for its next iteration and no `Pause` task is waiting; or what waits changed... |
 | 413 | An uploaded file is over `workflow.storage.max_file_bytes`, a text part is over 1 MiB, or the JSON body is over 2 MiB. Nothing is written. |
@@ -1879,7 +1881,7 @@ Validate resume inputs
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/status`
 
-Operation id: `set_execution_status`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `set_execution_status`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Change an execution's status
 
@@ -1937,7 +1939,7 @@ Change an execution's status
 | 200 | The execution took the status (Kestra's change-state): the state is appended to its history and the execution settles on from it; no task run is touched and no label is added. The body is its detail afterwards. |
 | 400 | The body is not valid JSON, is not `\{"state": ...\}` with exactly one of `SUCCESS`, `WARNING`, `FAILED`, `CANCELLED` (upper case), or has another field (always 400, never 422); or the execution is a **loop iteration** (no code; the message... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such execution in this workspace, indistinguishably from one that never existed |
 | 409 | Nothing is written. The worker checks, in this order: loop iteration (the 400 above), `not_restartable` (the execution has not ended, or ended `KILLED`; the message names its state), `after_execution_running` (the execution has ended but... |
 | 500 | Internal error |
@@ -1975,7 +1977,7 @@ Evaluate an expression against a task run
 
 ## POST `/api/ws/{workspace}/workflows/executions/{id}/task-runs/{task_run_id}/state`
 
-Operation id: `set_task_run_state`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `set_task_run_state`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Set a task run's state
 
@@ -2036,7 +2038,7 @@ The scoped read keeps a foreign execution, and a run that is not this execution'
 | 200 | The task run took the state (Kestra's mark-as): its outputs are kept, its ancestors are reopened and the execution runs on from `RESTARTED` (or ends `CANCELLED` for a `CANCELLED` target), with the label `system.restarted: true`. The body is... |
 | 400 | The body is not valid JSON, is not `\{"state": ...\}` with exactly one of `SUCCESS`, `WARNING`, `FAILED`, `CANCELLED` (upper case), or has another field (always 400, never 422); or the execution is a **loop iteration** (no code; the message... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such execution in this workspace, or no task run of it with this id (one removed by a restart counts as none); or its flow is in the trash or was deleted (as for a replay) |
 | 409 | Nothing is written. The flow is disabled (no code, as for a replay). The worker then checks, in this order: loop iteration (the 400 above), `files_pruned`, `after_execution_running` (the execution has ended but its `afterExecution:` still... |
 | 500 | Internal error |
@@ -2141,7 +2143,7 @@ List flows
 
 ## POST `/api/ws/{workspace}/workflows/flows`
 
-Operation id: `create_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets.
+Operation id: `create_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Create flow
 
@@ -2184,13 +2186,13 @@ Create flow
 | 201 | Draft created, with its validation report |
 | 400 | The YAML does not parse, or holds a task only egret's own flow of a dbt job may hold (`io.egret.dbt.RunJob`, or a `Subflow` into the `egret.dbt` namespace): `flow_system_managed` |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code... |
 | 409 | A flow with this namespace and id already exists in the workspace |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/delete/by-ids`
 
-Operation id: `delete_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `delete_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete flows by IDs
 
@@ -2211,12 +2213,12 @@ Delete flows by IDs
 | 200 | Every listed flow was moved to the trash, as `DELETE /flows/\{id\}` does (restorable). |
 | 400 | Nothing was deleted: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, in another workspace, already in the trash or not yours to manage. A divergence from Kestra, which reports a per-flow count. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/delete/by-query`
 
-Operation id: `delete_flows_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `delete_flows_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete flows matching a filter
 
@@ -2238,12 +2240,12 @@ Delete flows matching a filter
 | 200 | Every flow the filter matches (outside the trash) was moved to the trash. |
 | 400 | Nothing was deleted: `too_many` (the filter matches more than 1000) or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/disable/by-ids`
 
-Operation id: `disable_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `disable_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Disable flows by IDs
 
@@ -2264,12 +2266,12 @@ Disable flows by IDs
 | 200 | Every listed flow is disabled: its draft source now says `disabled: true`. Saves the DRAFT; nothing is published, so a published version keeps running until the flow is published again. |
 | 400 | Nothing was changed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, in another workspace, in the trash or not yours to manage. A divergence from Kestra, which reports a per-flow count. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/disable/by-query`
 
-Operation id: `disable_flows_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `disable_flows_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Disable flows matching a filter
 
@@ -2291,12 +2293,12 @@ Disable flows matching a filter
 | 200 | Every flow the filter matches (outside the trash) is disabled, as `disable/by-ids`. |
 | 400 | Nothing was changed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/enable/by-ids`
 
-Operation id: `enable_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `enable_flows_by_ids`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Enable flows by IDs
 
@@ -2317,12 +2319,12 @@ Enable flows by IDs
 | 200 | Every listed flow is enabled: its draft source no longer says `disabled: true` (the key is removed). A flow already enabled is left untouched. Saves the DRAFT; nothing is published. |
 | 400 | Nothing was changed: `too_many` (more than 1000 ids) or an `invalids` list naming every id that is missing, in another workspace, in the trash or not yours to manage. A divergence from Kestra, which reports a per-flow count. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/enable/by-query`
 
-Operation id: `enable_flows_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `enable_flows_by_query`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Enable flows matching a filter
 
@@ -2344,7 +2346,7 @@ Enable flows matching a filter
 | 200 | Every flow the filter matches (outside the trash) is enabled, as `enable/by-ids`. |
 | 400 | Nothing was changed: `too_many` (the filter matches more than 1000) or an `invalids` list. |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/export/by-ids`
@@ -2428,7 +2430,7 @@ Get the graph of an unsaved flow
 
 ## POST `/api/ws/{workspace}/workflows/flows/import`
 
-Operation id: `import_flows`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `import_flows`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Import flows
 
@@ -2455,7 +2457,7 @@ Import flows
 | 200 | Each valid document was created (new namespace + id) or its draft updated (existing). DRAFTS only: nothing is published. `failed` lists the documents refused when `failOnError=false`. |
 | 400 | Nothing was written: the upload is not a readable multipart file, has no documents, has more than 1000, or (with `failOnError=true`, the default) an `invalids` list names every document that does not parse, is a duplicate identity, calls... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/workflows/flows/source`
@@ -2495,7 +2497,7 @@ Search flow sources
 
 ## POST `/api/ws/{workspace}/workflows/flows/source/replace`
 
-Operation id: `apply_flow_source_replace`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `apply_flow_source_replace`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Replace text across flow sources
 
@@ -2529,12 +2531,12 @@ Replace text across flow sources
 | 200 | Every targeted flow's draft source was rewritten (`count` flows). DRAFTS only: nothing is published, so a published version keeps running until the flow is published again. |
 | 400 | Nothing was changed: `too_many` (more than 1000 ids), an invalid query, or an `invalids` list naming every id that is missing, trashed, not yours to manage, has no match, or would not be a valid flow after the replacement. A divergence from... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/source/replace/line`
 
-Operation id: `apply_flow_source_replace_line`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `apply_flow_source_replace_line`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Replace one match in a flow source
 
@@ -2569,7 +2571,7 @@ Replace one match in a flow source
 | 200 | Replaces the ONE match that starts at `line`/`column` (1-based) of the flow's draft source. Always 200: when nothing is written the flow is listed in `skipped` with a reason (unknown flow, in the trash, not yours to manage, no match at that... |
 | 400 | `query` is empty or not a valid pattern, or `line` is 0 |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/source/replace/preview`
@@ -2742,7 +2744,7 @@ Get flow
 
 ## PUT `/api/ws/{workspace}/workflows/flows/{id}`
 
-Operation id: `update_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets.
+Operation id: `update_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Update flow
 
@@ -2790,14 +2792,14 @@ With `if_updated_at`, the save happens only if the draft is still the one the ed
 | 200 | Draft updated, with its validation report |
 | 400 | The YAML does not parse, or holds a task only egret's own flow of a dbt job may hold (`io.egret.dbt.RunJob`, or a `Subflow` into the `egret.dbt` namespace): `flow_system_managed` |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code... |
 | 404 | No such flow in this workspace |
 | 409 | Another flow already claims this namespace and id in the workspace, or `if_updated_at` was sent and the draft was changed since (`code` is `draft_changed`; the other conflict carries no code); nothing was written; or the flow is managed by... |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/workflows/flows/{id}`
 
-Operation id: `delete_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `delete_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete flow
 
@@ -2817,14 +2819,14 @@ Delete flow
 |---|---|
 | 200 | Draft soft-deleted |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such flow in this workspace |
 | 409 | The flow is managed by egret (`managed_by` is set, as the flow of a dbt job schedule is): `code: flow_system_managed`, nothing is written |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/{id}/executions`
 
-Operation id: `start_flow_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough** — starting an execution is a write..
+Operation id: `start_flow_execution`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough** — starting an execution is a write; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Start a flow execution
 
@@ -2882,7 +2884,7 @@ Start a flow execution
 | 201 | The execution was created and driven as far as it goes without a worker; the body is its detail, read back after the start committed. Its uploaded files and its row were committed in one transaction. |
 | 400 | `inputs` is not a JSON object; the flow's stored source does not parse or plan, or uses a task type this deployment does not serve; a declared input is refused by the start check (the first one in declared order, in Kestra's words: `Missing... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough** — starting an execution is a write. |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough** — starting an execution is a write; the legacy workflow API is read-only (403 with code... |
 | 404 | No such flow in this workspace, or it is in the trash. **A flow belonging to another workspace answers exactly this**, indistinguishably from one that never existed. |
 | 409 | The flow is disabled — by its `state` column or by its own YAML's `disabled: true`; or the flow is managed by egret (the flow of a dbt job schedule): `code: flow_system_managed`, start the job from the dbt API instead |
 | 413 | An uploaded file is over `workflow.storage.max_file_bytes` (the message names the input and the cap), a text part is over 1 MiB, or the JSON body is over 2 MiB. Nothing is created. |
@@ -2962,7 +2964,7 @@ Get flow graph
 
 ## DELETE `/api/ws/{workspace}/workflows/flows/{id}/permanent`
 
-Operation id: `purge_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `purge_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Permanently delete a flow
 
@@ -2982,14 +2984,14 @@ Permanently delete a flow
 |---|---|
 | 200 | A flow in the trash deleted permanently, with its versions and trigger state; its namespace and id are free again. Its executions are kept |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such flow in this workspace |
 | 409 | The flow is not in the trash; move it there first; or the flow is managed by egret (`managed_by` is set, as the flow of a dbt job schedule is): `code: flow_system_managed`, nothing is written |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/{id}/publish`
 
-Operation id: `publish_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets.
+Operation id: `publish_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Publish flow
 
@@ -3023,14 +3025,14 @@ Publish flow
 | 200 | A new immutable version was frozen and is now live |
 | 400 | The draft does not parse or validate, a task names an unknown type or a type this deployment does not serve (`task_type_not_served`), or a script task is refused by the container gate (workflow_containers off, no or empty allowed-images for... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code... |
 | 404 | No such flow in this workspace, or a task references an object that does not exist or belongs to another workspace |
 | 409 | The flow is managed by egret (`managed_by` is set, as the flow of a dbt job schedule is): `code: flow_system_managed`, nothing is written |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/workflows/flows/{id}/restore`
 
-Operation id: `restore_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `restore_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Restore flow
 
@@ -3067,14 +3069,14 @@ Restore flow
 |---|---|
 | 200 | Flow restored from the trash, with its source, state and versions; its schedules start at their next tick |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such flow in this workspace |
 | 409 | The flow is not in the trash; or the flow is managed by egret (`managed_by` is set, as the flow of a dbt job schedule is): `code: flow_system_managed`, nothing is written |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/workflows/flows/{id}/revisions`
 
-Operation id: `delete_flow_revisions`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `delete_flow_revisions`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete flow revisions
 
@@ -3090,7 +3092,7 @@ Delete flow revisions
 | 204 | The named revisions are deleted |
 | 400 | No revision given, or one is not a number |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such flow in this workspace |
 | 409 | One of the revisions is the flow's live revision; nothing was deleted |
 | 500 | Internal error |
@@ -3129,7 +3131,7 @@ List flow triggers
 
 ## POST `/api/ws/{workspace}/workflows/flows/{id}/triggers/{trigger_id}/backfill`
 
-Operation id: `create_trigger_backfill`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `create_trigger_backfill`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Start a trigger backfill
 
@@ -3178,7 +3180,7 @@ Start a trigger backfill
 | 201 | Created. The window `[start, end]` is inclusive at both ends; the trigger's next date moves to the window's first tick, so the scheduler fires the window one tick per pass, then resumes the regular schedule from where it stood under its... |
 | 400 | `code: source_does_not_parse`, `invalid_body`, `backfill_window_invalid` (start not before end), `backfill_end_in_future` (the message gives the server's time), `backfill_start_too_early` (more than ten years back), `backfill_no_ticks`,... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | No such flow in this workspace, the flow is in the trash, or its source declares no trigger with this id (`code: not_found`) |
 | 409 | `code: backfill_not_supported` (not a Schedule), `trigger_disabled` (the trigger is effective-disabled), `trigger_off_queue` (the schedule has no next date; the message gives why) or `backfill_exists` |
 | 413 | The body is over 64 KiB (`code: body_too_large`) |
@@ -3723,7 +3725,7 @@ Download namespace file
 
 ## POST `/api/ws/{workspace}/workflows/namespaces/{namespace}/files`
 
-Operation id: `upload_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `upload_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Upload namespace file
 
@@ -3746,7 +3748,7 @@ Upload namespace file
 | 200 | Stored, as the path's next revision. No content and no content type (Kestra's answer). |
 | 400 | A path rule (named), a refused namespace, `/_flows`, no `fileContent` part or another part before it (named), a malformed multipart body, headers over the budget, or an `if_revision` that is not a whole number from 0 |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 408 | No byte of the body arrived for 30 seconds, or the body took longer than 12 hours in all; nothing was stored. |
 | 409 | A directory is at `path`, a file is where one of its parent directories goes, or a soft-deleted entry of the other kind still holds history there (named; only a flow's `PurgeFiles` task removes history -- the API has no purge route). Also... |
 | 413 | The file is over `workflow.storage.max_file_bytes`, or the body over its limit (named) |
@@ -3755,7 +3757,7 @@ Upload namespace file
 
 ## PUT `/api/ws/{workspace}/workflows/namespaces/{namespace}/files`
 
-Operation id: `move_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `move_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Move namespace file
 
@@ -3772,7 +3774,7 @@ Move namespace file
 | 200 | Moved: every revision of the file (or of every path under the directory), numbers kept; the source is gone, `to`'s missing parents exist. No content and no content type (Kestra's answer). **A move runs to completion once it has started:**... |
 | 400 | A path rule (named) for either path, a refused namespace, `/_flows`, or a move onto or under itself |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 404 | Nothing live at `from` in this workspace's namespace (named); nothing is written |
 | 409 | `to` has any history -- a live entry, or a soft-deleted path's revisions at it, under it, of the other kind, or a file where one of its parents goes (named); nothing is moved and nothing purged (only a flow's `PurgeFiles` task removes... |
 | 413 | Refused before anything is copied: `from` holds more rows -- revisions and directories -- than one move may copy (`workflow.storage.max_namespace_files`), or its revisions hold more bytes in all than one move may copy... |
@@ -3780,7 +3782,7 @@ Move namespace file
 
 ## DELETE `/api/ws/{workspace}/workflows/namespaces/{namespace}/files`
 
-Operation id: `delete_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `delete_namespace_file`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete namespace file
 
@@ -3796,7 +3798,7 @@ Delete namespace file
 | 200 | Soft-deleted: the path and, for a directory, every path under it; parents left empty stay. Revisions are kept (listed by `revisions`, served by `?revision=N`) until a flow's `PurgeFiles` removes them. A path with nothing live is not an... |
 | 400 | A path rule (named), the root, a refused namespace, or `/_flows` |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 409 | The path is busy: a move or another write holds its lock for longer than the API waits (5 s); nothing was deleted, try again. |
 | 503 | The database is unavailable; the request can be retried. |
 
@@ -3835,7 +3837,7 @@ List namespace directory
 
 ## POST `/api/ws/{workspace}/workflows/namespaces/{namespace}/files/directory`
 
-Operation id: `create_namespace_directory`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `create_namespace_directory`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Create namespace directory
 
@@ -3851,7 +3853,7 @@ Create namespace directory
 | 200 | The directory and each missing parent exist (an existing live directory is not an error). No content and no content type (Kestra's answer). |
 | 400 | A path rule (named), the root, a refused namespace, or `/_flows` |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 409 | A file is at `path` or where one of its parents goes, live or soft-deleted with its history (named; only a flow's `PurgeFiles` task removes history -- the API has no purge route). Also 409 when the path is busy: a move or another write... |
 | 503 | The database is unavailable; the request can be retried. |
 
@@ -4000,7 +4002,7 @@ List a namespace's key-value entries
 
 ## DELETE `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv`
 
-Operation id: `delete_kv_values`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `delete_kv_values`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete several key-value entries
 
@@ -4027,7 +4029,7 @@ Delete several key-value entries
 | 200 | `\{"keys": [...]\}`: the keys that were live and are now soft-deleted, ascending; a key that was not live is left out. One transaction: all or nothing. |
 | 400 | A malformed or missing body, a key that breaks the key rule (named; nothing is deleted), or a refused namespace |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 409 | A key is busy (named), or other bulk deletes are running, for longer than the API waits (5 s); nothing was deleted, try again. |
 | 413 | More than 1,000 keys, or a body over 1 MiB (each cap is named); nothing was deleted. Send several requests. |
 | 503 | Internal storage is not configured, or the database is unavailable; nothing was deleted and the request can be retried. |
@@ -4066,6 +4068,58 @@ List key-value entries inherited from parent namespaces
 | 413 | The ancestors hold more live keys in all than one answer may hold (`workflow.storage.max_namespace_files`, named). |
 | 503 | Internal storage is not configured, or the database is unavailable; the request can be retried. |
 
+## PUT `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/inheritance`
+
+Operation id: `put_kv_inheritance_key`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
+
+Set the inheritance key-value entry
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `namespace` | path | string | yes | The namespace; it needs no flow |
+| `description` | header | string | no | The key's description, stored with this revision (`""` is kept as given). |
+| `ttl` | header | string | no | An ISO-8601 duration (`PT1H`, `P1D`): the key expires that long after the write. `PT0S` is accepted (expired at once); a negative one, a malformed one, or one over 1,000 years is 400. |
+| `If-None-Match` | header | string | no | `*` makes the write a create: it is refused (409 `kv_exists`) when the key exists, that is when its latest revision is live (neither deleted nor expired, judged under the key's lock). Absent, the write overwrites. Only `*` is accepted; any... |
+| `workspace` | path | string | yes |  |
+
+**Request body (text/plain)**: `string`
+
+| Status | Meaning |
+|---|---|
+| 200 | Stored as the `inheritance` key's next revision. |
+| 400 | A refused namespace, an `If-None-Match` other than `*`, a malformed or negative `ttl`, an empty body, a body that is a single Ion value containing a blob, clob or s-expression at any depth, a timestamp outside years 1-9999 in UTC, a... |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
+| 408 | No byte of the body arrived for 30 seconds, or the body took longer than 12 hours in all; nothing was stored. |
+| 409 | `code` `kv_exists`: `If-None-Match: *` was sent and the key exists; nothing was written. Without a `code`: the key is busy for longer than the API waits (5 s); nothing was written, try again. |
+| 413 | The body, or the value as stored, is over `workflow.storage.max_read_bytes`; nothing was stored. |
+| 415 | A `Content-Type` other than `text/plain` |
+| 503 | Internal storage or the database is unavailable or not configured; nothing was stored and the request can be retried. |
+
+## DELETE `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/inheritance`
+
+Operation id: `delete_kv_inheritance_key`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
+
+Delete the inheritance key-value entry
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `namespace` | path | string | yes | The namespace |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (text/plain)**: `boolean`
+
+| Status | Meaning |
+|---|---|
+| 200 | `true`: the `inheritance` key was live and is now soft-deleted; `false`: there was no live key, nothing done. |
+| 400 | A refused namespace |
+| 401 | Not authenticated |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
+| 409 | The key is busy for longer than the API waits (5 s); nothing was deleted, try again. |
+| 503 | Internal storage is not configured, or the database is unavailable; nothing was deleted and the request can be retried. |
+
 ## GET `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}`
 
 Operation id: `get_kv_value`. Auth: Session cookie. Forbidden (403): Missing workflow:read permission, or the workflows module is disabled for this workspace.
@@ -4103,7 +4157,7 @@ Get a key-value entry
 
 ## PUT `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}`
 
-Operation id: `put_kv_value`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**.
+Operation id: `put_kv_value`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Set a key-value entry
 
@@ -4124,7 +4178,7 @@ Set a key-value entry
 | 200 | Stored as the key's next revision (it overwrites unless `If-None-Match: *`). No content and no content type (Kestra's answer). |
 | 400 | The key rule, a refused namespace, an `If-None-Match` other than `*`, a malformed or negative `ttl` (`Cannot convert value 'x' to Duration`, `ttl cannot be negative`), an empty or whitespace-only body (`empty body`), a body that is a single... |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.** |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace. **workflow:read is not enough.**; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 408 | No byte of the body arrived for 30 seconds, or the body took longer than 12 hours in all; nothing was stored. |
 | 409 | `code` `kv_exists`: `If-None-Match: *` was sent and the key exists (its latest revision is live); nothing was written. Without a `code`: the key is busy, another write holds its lock for longer than the API waits (5 s); nothing was written,... |
 | 413 | The body, or the value as stored, is over `workflow.storage.max_read_bytes`; or the value holds more values than the dense-value limit (`max_read_bytes`/64), or a number of more than 1,000 digits (each named). Nothing was stored. |
@@ -4133,7 +4187,7 @@ Set a key-value entry
 
 ## DELETE `/api/ws/{workspace}/workflows/namespaces/{namespace}/kv/{key}`
 
-Operation id: `delete_kv_value`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace.
+Operation id: `delete_kv_value`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
 
 Delete a key-value entry
 
@@ -4151,7 +4205,7 @@ Delete a key-value entry
 | 200 | `true`: the key was live and is now soft-deleted (its revisions are kept, listed by `…/revisions` and served by `?revision=N`); `false`: there was no live key (never written, already deleted, or expired), nothing done. |
 | 400 | The key rule, or a refused namespace |
 | 401 | Not authenticated |
-| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace |
+| 403 | Missing workflow:manage permission, or the workflows module is disabled for this workspace; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`) |
 | 409 | The key is busy: another write holds its lock for longer than the API waits (5 s); nothing was deleted, try again. |
 | 503 | Internal storage is not configured, or the database is unavailable; the request can be retried. |
 
