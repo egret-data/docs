@@ -59,10 +59,11 @@ This page is for the rendering service, not for people. It has no navigation and
 
 What the page draws:
 
-- the dashboard name as the page title, then **one block per chart card**, in the dashboard's card order, each with the chart's name and the chart. A chart is drawn in a box 384 px high and cut off at its bottom edge if it is taller; a table, pivot table or object detail card gets a box as tall as its rows, so it never runs into the next card. The table itself still stops at its own maximum height (60 % of the renderer's window) and shows its *Showing N rows* line, so a long table is cut off inside its card;
-- the chart as saved, with filters set to each filter's **default value** (a report has nobody to choose values), including date windows relative to the moment of rendering;
-- nothing for heading, text, link and iframe cards, and nothing for tabs: all tabs' chart cards are stacked together;
-- the chart's name and settings, not the card's title override or visualization override. Columns are named and formatted as on the dashboard: the dataset's **Display names** and column formats apply under the chart's own settings, and a **Column title** set in the chart still wins. A chart whose dataset is outside the report's workspace is drawn with its own settings only.
+- the dashboard name as the page title, then the tabs in their tab order, each with its own heading (an empty tab still shows its heading) and its cards in card order. Each chart card is one block, headed by the card's **Title** when set, otherwise the chart's name. A chart is drawn in a box 384 px high and cut off at its bottom edge if it is taller; a table, pivot table or object detail card gets a box as tall as its rows, so it never runs into the next card. The table itself still stops at its own maximum height (60 % of the renderer's window) and shows its *Showing N rows* line, so a long table is cut off inside its card;
+- text, heading and link cards, drawn as on the dashboard, with `{{filter}}` values set to each filter's default;
+- the chart as saved, with the card's visualization override applied as on the dashboard, and filters set to each filter's **default value** (a report has nobody to choose values), including date windows relative to the moment of rendering;
+- an iframe card is not embedded: it shows the card's title or, when there is none, its address as a link;
+- columns are named and formatted as on the dashboard: the dataset's **Display names** and column formats apply under the chart's own settings, and a **Column title** set in the chart still wins. A chart whose dataset is outside the report's workspace is drawn with its own settings only.
 
 The size of the page depends on the format:
 
@@ -71,12 +72,11 @@ The size of the page depends on the format:
 
 The page tells the renderer it is ready only when every chart has finished drawing and fonts have loaded, so images are not captured half-drawn. If a chart fails to draw or the data cannot be fetched, the page stays blank and the render is reported as failed rather than delivering a partial image.
 
-This is what a PDF of **Sales performance** (two tabs, a heading, a text card and six chart cards, filters with defaults) looked like on the demo stack before platform #754 laid PDFs out at the sheet's width (where the sheets break and how many table rows fit has changed since): the title *Sales performance*; the cards **Revenue trend**, **Revenue by priority** and **Priority mix** on the first sheet and **Top clerks** and **Largest orders** (from the **Orders** tab) on the second; the line chart starting in January 1995 because the **Order date** filter defaults to 1995–1996; no heading or text card; and **Top clerks** under the chart's name, not the card title "Top 10 clerks". The **Largest orders** table had a sheet of its own, inside its card, with the first 26 of its 50 rows and the line *Showing 50 rows*. The whole render took about 20 seconds.
+For the **Sales performance** dashboard (two tabs, heading and text cards, five chart cards, filters with defaults), the print page lays out: the title *Sales performance*; the **Overview** tab with its heading **Revenue**, the text card, **Revenue trend**, **Revenue by priority**, **Priority mix** and **Top 10 clerks** (the card title, not the chart's name **Top clerks**); the **Orders** tab with its heading **Order detail** and **Largest orders**; and the line chart starting in January 1995 because the **Order date** filter defaults to 1995–1996. The **Largest orders** table stops at its own maximum height and shows its *Showing 50 rows* line.
 
 ## Limits and known issues
 
 - There is no whole-dashboard export button; reports (PNG, PDF) are the way to get the dashboard as one file.
-- Rendered reports ignore card title and visualization overrides, text cards and tabs.
 - The download popover's row limit text does not match the real limit (10,000 rows).
 - PNG and PDF report rendering needs the rendering service. A large dashboard takes about 20 seconds to render. Egret allows 30 seconds per dashboard plus 30 seconds for the whole render, and a page that does not finish drawing within 20 seconds fails.
 - A table card in a PNG or PDF report shows only the rows that fit the table's own maximum height; use a CSV report for every row.
