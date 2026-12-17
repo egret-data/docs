@@ -60,7 +60,7 @@ Suggestions appear as you type, and you can open them at any time with **Ctrl Sp
 
 Autocomplete knows what the [Explorer](./schema-browser) has loaded for the current database. Switching database resets the list. When an alias points to a table you have not expanded in the Explorer yet, Egret loads its columns on first use through the same cached columns request the Explorer uses, so you do not have to expand the table first. A bare table whose schema the Explorer has not listed yet cannot be resolved that way: qualify it in the SQL (`schema.t` or `catalog.schema.t`).
 
-Aliases belong to the statement under the cursor: a `;` ends them, and an alias from another statement is not suggested. Text inside comments and string literals never declares an alias. A subquery alias (`FROM (SELECT …) s`) is not a table and gets no column suggestions.
+Aliases belong to the statement under the cursor: a `;` ends them, and an alias from another statement is not suggested. Text inside comments and string literals never declares an alias. A subquery alias (`FROM (SELECT …) s`) is not a table and gets no column suggestions. Aliases declared inside a CTE or subquery resolve while the cursor is in that scope: enclosing scopes are visible inward, an inner alias shadows an outer alias with the same name, and aliases in sibling subqueries do not leak.
 
 ### Format
 
@@ -156,6 +156,7 @@ The **Run** shortcut belongs to the editor it was pressed in, so it never runs a
 ## Limits and known issues
 
 - A bare table that the Explorer has not listed yet gets no column suggestions from an alias; qualify it with its schema or catalog.
+- Alias resolution is scoped to enclosing parentheses: an alias declared in a sibling subquery or outside the statement is not suggested.
 - On Trino, `ORDER BY` without `LIMIT` is not guaranteed to be kept for SQL that Egret cannot read and therefore wraps (see [Row limit](#row-limit)).
 - Editor chords that start with **⌘ K** are not available (see [The command palette](#the-command-palette)).
 
