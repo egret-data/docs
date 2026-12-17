@@ -87,7 +87,7 @@ The tree shows what the connection's identity may see. With a connection that us
 
 - Each browse request (catalogs, schemas, tables, columns, search) reads at most 10,000 rows and gives up after 15 seconds; a slower engine shows the *Couldn’t load* message.
 - Search matches table names only, never column names.
-- Autocomplete and the Explorer share one data source, so only objects you have expanded are suggested while typing.
+- Autocomplete and the Explorer share one data source, so tables and schemas are suggested as you expand the Explorer. Columns of a table referenced through a table alias are loaded on demand even before you expand that table.
 
 ## Further reading
 
