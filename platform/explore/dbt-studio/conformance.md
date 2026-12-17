@@ -21,7 +21,7 @@ tests/conformance/run.sh <project>
 3. **Provision.** A fresh stack with a unique name and schema prefix per run.
 4. **Scenario.** Each step in `scenario.yaml` runs under its own `timeout_s` (default 600 s). A step that fails or times out ends the run with exit code 5 and is named in the report.
 5. **Collect, compare, report.** Nodes, assets and tables go to `out/<project>/actual/`, are compared with `golden/`, and `out/<project>/report.md` is written.
-6. **Teardown.** Always, also after a failure halfway through.
+6. **Teardown.** Always, also after a failure halfway through. `CONFORMANCE_KEEP_STACK=1` leaves the stack up for debugging; the final report is still written and records the skipped teardown.
 
 ### Exit codes
 
@@ -37,7 +37,7 @@ tests/conformance/run.sh <project>
 
 ## What is compared
 
-- **Tables.** Row count and an order-independent checksum. The same rows in a different order match. Columns listed under `ignored_columns` in `scenario.yaml` are dropped first.
+- **Tables.** Row count and an order-independent checksum. The same rows in a different order match. Columns listed under `ignored_columns` in `scenario.yaml` are dropped first. Tables are collected from every non-system schema of the engine catalog; system schemas such as `information_schema`, `_statistics_` and `sys` are excluded on StarRocks as well as Trino. On both engines, a table name that appears in more than one schema fails the run instead of being compared against the wrong table.
 - **Nodes.** The outcome of each node: `success`, `fail` or `skip`. A missing or extra node is a difference.
 - **Assets.** The emitted asset events, as a multiset. A missing event or an extra one on the Egret side is a difference.
 
@@ -57,7 +57,7 @@ This is the only mode that may start Airflow. Golden files are deterministic: so
 
 ```sh
 make -C tests/conformance test     # compare and harness tests
-make -C tests/conformance mutate   # breaks the harness in 16 places; every one must turn a test red
+make -C tests/conformance mutate   # breaks the harness in 65 places; every one must turn a test red
 ```
 
 ## CI
