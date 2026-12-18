@@ -117,6 +117,7 @@ Ingress to the pods is allowed only from Egret's own pods, on TCP **8080** (sess
 | `networkPolicy.apiServerCidrs` | API server endpoint addresses. Looked up at install; set them for `helm template`. |
 | `networkPolicy.deniedCidrs` | Addresses the pods may never reach. Default: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` (private), `100.64.0.0/10` (CGNAT) and `169.254.0.0/16` (link-local, including cloud metadata). A dbt pod runs user code, so the node network and other hosts of your VPC stay unreachable. Narrow the list only on purpose: it also applies to a git server on a private address. |
 | `networkPolicy.engineCidrs` | Default empty. CIDRs of engines that run on a private address **outside** the cluster; the pods may reach exactly these on TCP **8443**, nothing else. Engines inside the cluster need nothing here. |
+| `networkPolicy.starrocks` | Default `enabled: false`, `port: 9030`, `cidrs: []`. Turn on when dbt uses a StarRocks connection: pods and jobs may reach the FE query port (TCP 9030) in the engine namespace and in the listed private `cidrs`; the engine namespace policy admits them on that port. The CA in the connection's `tls_cert` is passed to the pod inline, so no volume is needed. |
 | `networkPolicy.extraPorts` | More TCP ports on public addresses. |
 
 The engine namespace needs an ingress rule that admits pods labelled `app: egret-dbt` on port **8443** (the Trino HTTPS port). The chart adds it for the bundled engines; for an engine you run yourself, add the equivalent rule.
