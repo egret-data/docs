@@ -18,7 +18,7 @@ A signed-in user who is not a member of a workspace asks from the workspace swit
 2. Choose **Request access…**.
 3. In **Request access**, pick the **Workspace** from the list of workspaces you are not in (*Select a workspace…*). With none: *You're a member of every workspace.*
 4. Choose the **Role**: `ws_viewer` (default) or `ws_editor`.
-5. Write a **Reason**.
+5. Write a **Reason** (up to 1000 characters; a longer one is refused with *reason is longer than 1000 characters*, HTTP 422, code `reason_too_long`).
 6. Press **Submit request**. A toast says *Access request sent*.
 
 ![The Request access dialog as member-sso, with her approved request under Your requests](/img/platform/admin/ws-request-dialog.png)
@@ -58,7 +58,7 @@ When the workspace has SMTP settings (see [Notifications](./notifications.md)), 
 - **To the workspace admins**, when someone files a request: one mail naming the person, the requested role and their reason, with a pointer to this page. Only people who are `ws_admin` of that workspace receive it, not viewers, editors or the requester.
 - **To the requester**, when a request is approved (with the role granted) or denied (with the admin's note, if any).
 
-Mail is sent after the request or decision is saved and never changes the result: with no SMTP settings nothing is sent, and if the mail server is down or refuses the mail, the request or decision still goes through and the failure is only written to the server log. A refused call (a duplicate request, a decision on a request that is already decided, a non-admin) sends nothing. Group admins are not expanded: a `ws_admin` held only through a group does not get the mail, so the queue is still the place to check.
+Mail is sent after the request or decision is saved and never changes the result: with no SMTP settings nothing is sent, and if the mail server is down or refuses the mail, the request or decision still goes through and the failure is only written to the server log. A refused call (a duplicate request, a decision on a request that is already decided, a non-admin) sends nothing. To keep a requester from flooding the admins, the mail to admins is sent at most once per hour for the same person and workspace: if that person already filed a request for the same workspace in the last 60 minutes (whatever became of it), a new request is still created and appears in the queue, but the admins get no mail for it. The 60 minutes is fixed, not a setting. The reason is cut to 1000 characters in the mail. Group admins are not expanded: a `ws_admin` held only through a group does not get the mail, so the queue is still the place to check.
 
 ## Where else requests appear
 

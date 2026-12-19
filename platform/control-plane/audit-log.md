@@ -55,7 +55,7 @@ These changes record a mutation entry. The detail holds names and ids only, neve
 |---|---|---|
 | `secret:create`, `secret:update`, `secret:delete` | A secret is created, changed (a rename shows `renamed_from`; `rotated` says the value changed) or deleted. | `name`, `type` |
 | `storage:create`, `storage:update`, `storage:delete` | A storage connection changes. | `name`, `provider`, `bucket`, `key_prefix`, `secret_ref` |
-| `workspace:create`, `workspace:update`, `workspace:archive`, `workspace:restore` | A workspace is created, edited, archived or restored. Archiving or restoring is recorded only when the status really changes. | name, slug |
+| `workspace:create`, `workspace:update`, `workspace:archive`, `workspace:restore` | A workspace is created, edited, archived or restored. Archiving or restoring is recorded only when the status really changes. | create: `name`, `slug`; update: `name`; archive and restore: none (the entry's target is the workspace) |
 | `group:create`, `group:update`, `group:delete` | A group changes (an update shows the old and new name). | `name` |
 | `role:create`, `role:update`, `role:delete`, `role:set_permissions` | A role changes. | `name`, sorted `permissions` |
 | `user:create` | An admin creates a user. | `email`, `name`, `username` |

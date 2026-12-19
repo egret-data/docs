@@ -29,7 +29,7 @@ Create access request
 |---|---|---|---|
 | `workspace_id` | string (uuid) | yes |  |
 | `role` | string, nullable | no |  |
-| `reason` | string, nullable | no |  |
+| `reason` | string, nullable | no | Why access is needed. At most 1000 characters (422 `reason_too_long`). |
 
 **Response 201 (application/json)**: `AccessRequestDto`
 
@@ -55,6 +55,7 @@ Create access request
 | 400 | The requested role is `data_api_invoker` (granted on one Data API endpoint, never workspace-wide) |
 | 401 | Not authenticated |
 | 409 | A pending request for this workspace already exists |
+| 422 | `reason` is longer than 1000 characters (code `reason_too_long`) |
 | 500 | Internal error |
 
 ## GET `/api/access-requests/joinable`
