@@ -158,7 +158,7 @@ Secret templates (or override the variables on the Deployment) yourself.
 
 | Value | Default | Meaning |
 |---|---|---|
-| `workflow.webhooksEnabled` | `false` | Mount the anonymous webhook routes. The key in the URL is the only credential. |
+| `workflow.webhooksEnabled` | `false` | Mount the anonymous webhook routes **and** route only `/workflows/v1` to the backend (Helm ingress and frontend nginx), never `/workflows/` broadly. The key in the URL is the only credential; the backend bounds attempts (60 per 60 s per workspace/namespace/flow) and concurrent requests (16), per replica. Off leaves both edges unchanged. |
 | `workflow.workerEnabled` | `false` | Run the claim loop. **Without it executions never advance.** |
 | `workflow.schedulerEnabled` | `false` | Fire `cron:` triggers. Needs the worker. |
 | `workflow.containerRunner` | `none` | `none` or `kubernetes`. `docker` is refused by the chart, because a Docker socket in the server is root on the node. |

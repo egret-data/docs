@@ -88,10 +88,17 @@ The trigger's URL path is `/workflows/v1/{workspace}/executions/webhook/{namespa
 
 ![The details drawer of a webhook trigger with the key hidden and the Reveal and Copy buttons](/img/platform/workflows/trigger-webhook-details.png) The key in the path is the only credential and the endpoint needs no login, so treat the key as a secret.
 
-:::note Off by default, not run on the Docker demo stack
-Webhooks are disabled unless the operator sets `EGRET_WORKFLOW__WEBHOOKS_ENABLED=true`. When off, the routes are not mounted: the URL answers 404, and the **Triggers** page says *Webhooks are off on this server; their URLs answer 404.* The Docker demo stack runs with webhooks off, so what follows comes from the source and the API, not from a live call.
+:::note Off by default, opt-in route for the Helm chart
+Webhooks are disabled unless the operator sets `EGRET_WORKFLOW__WEBHOOKS_ENABLED=true` (the Helm value `workflow.webhooksEnabled=true` sets that variable and the edge route). When off, the routes are not mounted: the URL answers 404, and the **Triggers** page says *Webhooks are off on this server; their URLs answer 404.* The Docker demo stack runs with webhooks off, so what follows comes from the source and the API, not from a live call.
 
-The route lives on the backend under `/workflows/v1/`, and neither the frontend's web server nor the Helm ingress forwards that path to the backend: on the demo stack a `POST` to the URL is answered by the web server with 405. Before you switch webhooks on, add a route for `/workflows/v1/` to the backend service in your ingress or proxy.
+When `workflow.webhooksEnabled` is true, the chart routes **only** `/workflows/v1/` to the backend — on the Helm ingress and on the frontend nginx — and never the broader `/workflows/` path. With the ingress disabled, the frontend Pod mounts a location snippet only for that value. For a proxy of your own, route `/workflows/v1/` to the backend service and nothing wider. When the value is off, neither edge changes.
+
+The endpoint is anonymous by design: this route adds no authentication. The **key in the URL** is the only credential, so treat the key as a secret. The backend protects the surface with:
+
+- a **rate limit** of 60 attempts per 60 s per `(workspace, namespace, flow)` target, counting every attempt whether the key matches or not and answering 429 when the budget is spent;
+- a **concurrency bulkhead** of 16 in-flight webhook requests and a 256 KiB body cap.
+
+Both limits are in-process: with N replicas a caller gets N times the stated rate, and both reset when the process restarts.
 :::
 
 | Property | What it does | Default |
