@@ -44,6 +44,9 @@ const list = [
     prepare: async (page) => {
       await page.getByRole('button', {name: '+ App'}).click();
       await page.getByLabel('Name', {exact: true}).fill('Shipping costs');
+      await page.getByLabel(/Description/).fill('Order shipping costs by region and month');
+      await page.getByRole('combobox', {name: /Connection/}).click();
+      await page.getByRole('option', {name: 'trino-demo'}).click();
     },
     settle: 800,
   },
