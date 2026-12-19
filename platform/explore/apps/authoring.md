@@ -89,7 +89,7 @@ Changing the dropdown re-runs the query cell and everything that depends on it, 
 
 ### Charts
 
-The image includes `altair` and `plotly`, but not `numpy` or `pandas`. Use Altair, which reads a Polars `DataFrame` directly, and wrap the chart in `mo.ui.altair_chart`:
+The image includes `altair` and `plotly`, with `numpy` and `pandas` installed for Plotly Express and `.to_pandas()`. Use Altair, which reads a Polars `DataFrame` directly, and wrap the chart in `mo.ui.altair_chart`:
 
 ```python
 import altair as alt
@@ -103,7 +103,7 @@ chart = (
 mo.ui.altair_chart(chart)
 ```
 
-`plotly.express` cannot be imported (*Plotly Express requires numpy to be installed*); `plotly.graph_objects` works with plain lists, for example `go.Bar(x=df["priority"].to_list(), y=df["revenue"].to_list())`.
+`plotly.express` works too; convert the Polars frame with `df.to_pandas()`, for example `px.bar(df.to_pandas(), x="priority", y="revenue")`. `plotly.graph_objects` accepts plain lists, for example `go.Bar(x=df["priority"].to_list(), y=df["revenue"].to_list())`.
 
 ### Errors
 
@@ -146,7 +146,7 @@ These are operator settings under `[apps]` (`max_rows`, `timeout_secs`, `rate_ma
 ## Limits and known issues
 
 - No autocomplete: the language server is refused by design (see the note above).
-- No packages can be installed from an app; the image is fixed and has no `numpy` or `pandas`, so `plotly.express` does not work.
+- No packages can be installed from an app; the image is a fixed set that includes `plotly` (with `numpy` and `pandas`) and `altair`, so packages outside it cannot be added.
 - There is no real-time co-editing; the second author to save gets a `409`.
 - **Publish draft rev N** right after Ctrl+S can answer `409` because the header refreshes the revision only every 5 seconds; see [Publish and version an app](./publishing#publish-a-draft).
 
