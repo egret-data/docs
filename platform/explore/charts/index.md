@@ -130,6 +130,8 @@ If you change anything and try to close or reload the tab without saving, the br
 
 Every chart can restrict its query with fixed filters. In the editor, the **Data** tab has a **Filters** section under the dimension and metric fields, with the current chips and a **+ Add filter** button.
 
+![The Filters section with filter chips and the Add filter popover open, showing the Column, Operator and Value fields](/img/platform/charts/chart-filter-builder.png)
+
 - **+ Add filter** opens a popover: **Column** → **Operator** → **Value** → **Apply**. The column picker lists every column of the dataset, including calculated columns; metrics are not filterable here. **Apply** is disabled until the value is valid, and **Cancel** discards the edit.
 - **Apply** adds the filter (ANDed with the existing filters) and saves it with the chart in `params.spec.filters`. Changing a filter marks the query stale; with **Auto** on it re-runs, otherwise press **Run**. Switching the dataset clears the filters.
 - Clicking a chip in the **Filters** section opens the same popover prefilled. **Apply** replaces only that chip; the chips shown above the preview are display and remove only.
