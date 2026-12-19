@@ -201,10 +201,7 @@ The value is masked (`******`) in the task's stdout and stderr logs. How it reac
 On the Docker runner the value **is still visible with `docker inspect`** on the container, to anyone who can reach the Docker daemon (KI-365). A secret value that contains a newline is **refused** on the Docker runner. Use the Kubernetes runner for multi-line secrets such as PEM keys or JSON credentials.
 :::
 
-Known limits:
-
-- A `secret()` in an input default resolves only when a run starts from a Schedule or a Webhook trigger. On a `Subflow` child, a **Replay** with replaced inputs, a Pause `onResume` and a Flow-trigger fire, the default stays raw and the run fails at render with the `secret()` refusal. Nothing leaks (KI-363).
-- If the secret store is unavailable, a Flow trigger whose `when:` calls `secret()` cannot render, and the event is skipped instead of retried. Nothing leaks (KI-364).
+A `secret()` in an input default resolves on every start path: a Schedule or Webhook trigger, a `Subflow` child, a **Replay** with replaced inputs, a Pause `onResume` and a Flow-trigger fire. It is sealed like any other `secret()` input. If the secret store is unavailable, a Flow trigger whose `when:` calls `secret()` keeps its event and retries it, up to 5 attempts.
 
 ## How rendering behaves
 
