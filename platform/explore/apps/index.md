@@ -59,13 +59,14 @@ Each row's **⋯** button is named after its app (*Actions for Revenue explorer*
 
 1. Go to **Explore → Apps** and press **+ App** (or **Create your first app** in an empty list).
 2. Type a **Name**, for example `Shipping costs`.
-3. Press **Create**.
+3. Optionally add a **Description** and pick a **Connection** from the workspace's databases.
+4. Press **Create**.
 
-![The Create app dialog with the name Shipping costs](/img/platform/apps/create-dialog.png)
+![The Create app dialog with the name Shipping costs, a description and a connection](/img/platform/apps/create-dialog.png)
 
-Egret creates the app with a starter notebook and takes you straight to the editor. The dialog explains it in one line: *A data app is a marimo notebook that runs SQL as whoever is looking at it. You edit a draft; publishing it makes it the version people open.* The dialog asks only for a name; add a description later with **Rename…**.
+Egret creates the app with a starter notebook and takes you straight to the editor. The dialog explains it in one line: *A data app is a marimo notebook that runs SQL as whoever is looking at it. You edit a draft; publishing it makes it the version people open.* The **Description** and **Connection** fields are optional, so a name alone still creates an app; a description can also be changed later with **Rename…**. The **Connection** picker lists the workspace's databases and sends the chosen database's name. If the list cannot be loaded, the field says *Couldn't load connections.* with **Retry**; if the workspace has no connections it says *No connections*, and the app can still be created without one. The default is **No connection**.
 
-The starter source is written the way marimo saves a notebook, so opening the editor leaves it unchanged. An app created through the API with a database also gets a cell with `db = egret.connect("<database>")`. Until you change and save it, the draft cannot be published (see [Publish and version an app](./apps/publishing)). The starter source is:
+The starter source is written the way marimo saves a notebook, so opening the editor leaves it unchanged. An app created with a connection (in the dialog or through the API) also gets a cell with `db = egret.connect("<database>")`. Until you change and save it, the draft cannot be published (see [Publish and version an app](./apps/publishing)). The starter source is:
 
 ```python
 import marimo
@@ -110,7 +111,6 @@ The workspace must have the **Apps** feature enabled, and an operator must have 
 
 - The app source is limited to 1 MiB.
 - An app cannot be opened until it has been published once.
-- The Create app dialog sets only the name; the description and a starting database cell cannot be set there (KI-041).
 - The **Trash** view still shows **+ App**, while the Charts, Dashboards and Alerts & Reports Trash views offer no create button (KI-300).
 
 ## Further reading
