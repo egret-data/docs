@@ -18,7 +18,7 @@ A signed-in user who is not a member of a workspace asks from the workspace swit
 2. Choose **Request access…**.
 3. In **Request access**, pick the **Workspace** from the list of workspaces you are not in (*Select a workspace…*). With none: *You're a member of every workspace.*
 4. Choose the **Role**: `ws_viewer` (default) or `ws_editor`.
-5. Write a **Reason** (up to 1000 characters; a longer one is refused with *reason is longer than 1000 characters*, HTTP 422, code `reason_too_long`).
+5. Write a **Reason** (up to 1000 characters; the dialog caps input at 1000 characters and shows a live counter, and a longer one is refused with *reason is longer than 1000 characters*, HTTP 422, code `reason_too_long`).
 6. Press **Submit request**. A toast says *Access request sent*.
 
 ![The Request access dialog as member-sso, with her approved request under Your requests](/img/platform/admin/ws-request-dialog.png)
