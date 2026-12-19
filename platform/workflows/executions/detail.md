@@ -164,7 +164,7 @@ The **Outputs** tab lists the task runs that produced outputs. Select one to see
 
 ## Metrics
 
-The **Metrics** tab lists the numbers the execution's tasks recorded — one row per metric, with the **Task**, the metric **Name** and **Type** (`counter`, `gauge` or `timer`), its **Value**, any **Tags** and the **Timestamp**. Filter by task or by one run of a task; the table is paged and, while the execution is still running, refreshes every few seconds. Only `egret.sql` records metrics today, so most executions show an empty tab. See [Metrics](../metrics.md).
+The **Metrics** tab lists the numbers the execution's tasks recorded — one row per metric, with the **Task**, the metric **Name** and **Type** (`counter`, `gauge` or `timer`), its **Value**, any **Tags** and the **Timestamp**. Filter by task or by one run of a task; the table is paged and, while the execution is still running, refreshes every few seconds. Every task attempt records a `task.duration` timer (tagged `status=success` or `status=failed`), and an `egret.sql` task also records `rows` and `query.duration`. See [Metrics](../metrics.md).
 
 *No outputs* means no task run of the execution produced any. The tab lists task runs only: the flow's own [outputs](../flows/inputs-and-outputs.md#flow-outputs) are not shown here. `GET /api/ws/{workspace}/workflows/executions/{id}` returns them in an `outputs` field (a `SECRET` value is `******`); the executions list does not carry it.
 
