@@ -240,6 +240,14 @@ On a project whose capabilities say `personal_schema: false`, the web app hides 
 
 The field descriptions are in the [dbt REST API reference](../../reference/rest-api/dbt.md).
 
+### StarRocks: run-as grants and large integers
+
+A deployment environment's jobs run as `svc_dbt_<workspace>_<environment>`. On a StarRocks connection that account gets only what an admin grants it under that name, through the same permission model as any user. Grant it **Read**, **Write**, **Create** and **Build** on the environment's target schema: that reaches the tables of that one StarRocks database and no other database, catalog, prefix or suffix of its name, and never carries `grant`, `revoke`, `operate`, `export`, `file`, `plugin` or `impersonate`. **Build** is `drop` and `alter` only; **Manage**, which adds `grant`, is not needed. A scope written with `*` over a named level is refused.
+
+Whether a schema-scoped **Create** grant lets dbt create a missing target schema was not checked on a live StarRocks. Create the target schema as an admin first.
+
+Preview and data diff results from a StarRocks engine return integers as JSON numbers up to 2^53 (9007199254740992) in magnitude and as decimal strings beyond it, for `BIGINT` and `BIGINT UNSIGNED` alike, so a browser or script that reads numbers as doubles never rounds them. Decimals, `LARGEINT` and dates were already text. Trino projects still return large `BIGINT` values as JSON numbers.
+
 ### The git credential
 
 A credential is a workspace secret of type `kubernetes.io/basic-auth` (a personal access token) or `kubernetes.io/ssh-auth` (a deploy key). Public repositories need none.
