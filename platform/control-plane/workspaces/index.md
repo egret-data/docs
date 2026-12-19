@@ -12,7 +12,7 @@ The page is available to platform admins only. Workspace owners and admins manag
 
 ## The workspace list
 
-The strip counts **total**, **active** and **archived** workspaces. **Status** filters the list: **All**, **Active** or **Archived**.
+The strip counts **all workspaces**, **active** and **archived** workspaces. **Status** filters the list: **All**, **Active** or **Archived**.
 
 | Column | Meaning |
 |---|---|
