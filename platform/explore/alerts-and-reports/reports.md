@@ -90,7 +90,7 @@ Reports ignore the grace period. A report that runs on its schedule always deliv
 
 ## Limits and known issues
 
-- A report that delivers a dashboard cannot be **CSV data** or **Text**, because a dashboard has no single table. Creating or updating one through the form or the API answers `422` with code `report_format_invalid`. Reports saved before this rule with a dashboard and CSV or text never rendered (every run failed with *report is missing its chart*); an upgrade moves them to **PDF** (KI-186).
+- A report that delivers a dashboard cannot be **CSV data** or **Text**, because a dashboard has no single table. Creating or updating one through the form or the API answers `422` with code `report_format_invalid`. Reports saved before this rule with a dashboard and CSV or text never rendered (every run failed with *report is missing its chart*); an upgrade moves them to **PDF** and **pauses** them so a previously failing schedule does not start mailing PDFs, so check the format and re-enable each one by hand (KI-186).
 - CSV and text reports apply the table's default number format, not a column's own format settings (KI-266).
 - The opening and closing notes appear in the HTML part of the email only; the plain-text part has the result line alone (KI-170).
 - Report subjects accept the same placeholders as alerts, for example `Weekly sales overview - {{date}}`.
