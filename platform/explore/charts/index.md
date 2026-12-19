@@ -126,9 +126,43 @@ Saving fails with a message in these cases:
 
 If you change anything and try to close or reload the tab without saving, the browser shows its own "leave site?" prompt. Moving to another page inside Egret does not prompt.
 
-:::note
-Charts do not have a separate filter builder. Filters come from drilling into a chart: clicking a value and choosing **Filter by …** adds a filter chip above the chart, and the chip is saved with the chart. See [The chart editor](./the-chart-editor.md#drill-through).
-:::
+## Filters
+
+Every chart can restrict its query with fixed filters. In the editor, the **Data** tab has a **Filters** section under the dimension and metric fields, with the current chips and a **+ Add filter** button.
+
+- **+ Add filter** opens a popover: **Column** → **Operator** → **Value** → **Apply**. The column picker lists every column of the dataset, including calculated columns; metrics are not filterable here. **Apply** is disabled until the value is valid, and **Cancel** discards the edit.
+- **Apply** adds the filter (ANDed with the existing filters) and saves it with the chart in `params.spec.filters`. Changing a filter marks the query stale; with **Auto** on it re-runs, otherwise press **Run**. Switching the dataset clears the filters.
+- Clicking a chip in the **Filters** section opens the same popover prefilled. **Apply** replaces only that chip; the chips shown above the preview are display and remove only.
+- A chip shows the operator and value, for example `amount ≥ 100`, `country is one of DE, FR`, `name contains "acme"`, `created_at between 2026-01-01 and 2026-01-31`.
+
+The operators offered depend on the column type (`is_temporal` first, then `type_generic` `numeric` or `boolean`; any other type is text):
+
+| Column type | UI label | Stored as |
+|---|---|---|
+| Text | is / is not | `eq` / `ne` |
+| Text | contains / does not contain | `like` / `not_like`, value `%v%` |
+| Text | starts with / ends with | `like`, value `v%` / `%v` |
+| Text | is one of / is not one of | `in` / `not_in`, value list of strings |
+| Number | = ≠ > ≥ < ≤ | `eq ne gt ge lt le`, number |
+| Number | between (inclusive) | two filters on the column: `ge a` + `le b` (requires `a ≤ b`) |
+| Number | is one of / is not one of | `in` / `not_in`, value list of numbers |
+| Date / time | on / before / after / on or before / on or after | `on` is stored as `ge d` + `lt d+1` (not `eq`); the others are `lt`, `gt`, `le`, `ge` with `YYYY-MM-DD` |
+| Date / time | between (both days inclusive) | `ge start` + `lt end+1` (requires `start ≤ end`) |
+| Boolean | is true / is false | `eq true` / `eq false` |
+| Any | is empty / is not empty | `is_null` / `is_not_null` (no value) |
+
+Dates are entered and stored as `YYYY-MM-DD`. A date/time **on** or **between** is stored half-open (`ge` the first day, `lt` the day after the last) so a timestamp on the last day is included; that is the same shape a drilled bucket produces.
+
+`%` and `_` typed into **contains**, **does not contain**, **starts with**, **ends with** or a raw **matches** pattern are SQL wildcards (there is no portable `ESCAPE`). The popover says so under those operators. Use **is one of** to match exact text values; **is one of** never matches NULL, so use **is empty** for NULLs.
+
+Validation before **Apply**: a value is required except for **is empty** / **is not empty**; numbers must be finite; an **is one of** list is trimmed, blanks are ignored and duplicates dropped; **between** bounds must be ordered; dates must be valid `YYYY-MM-DD` dates. The server still validates the saved filter and answers **400** for an unknown column or bad value.
+
+### Filters with drill and dashboards
+
+- **Drill** replaces every filter on the drilled column (a time bucket drills to a half-open range). **+ Add filter** always appends, even on a column that already has one; both are ANDed, so a chart can combine a drilled range with a fixed condition.
+- Saved filters are read back into chips: a number column with one `ge` and one `le` shows as one **between** chip, and a date column with one `ge` and one `lt` shows as **between** (or **on** when the range is one day). A drilled hour bucket whose bounds carry times does not pair and stays as two separate chips. A `like`/`not_like` pattern that is not `%v%`, `v%` or `%v` shows as **matches "pattern"** and is edited as a raw pattern.
+- A saved filter on a column removed from the dataset shows as a destructive error chip with the tooltip *Column no longer in dataset — remove this filter*, and can only be removed. The run still returns the server's **400** until the chip is removed.
+- On a [dashboard](../dashboards/index.md), a chart's saved filters are fixed: dashboard filters are ANDed on top and cannot loosen them.
 
 ## Create a chart through the API
 
