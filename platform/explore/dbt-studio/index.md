@@ -246,8 +246,7 @@ A deployment environment's jobs run as `svc_dbt_<workspace>_<environment>`. On a
 
 Whether a schema-scoped **Create** grant lets dbt create a missing target schema was not checked on a live StarRocks. Create the target schema as an admin first.
 
-Preview and data diff results from a StarRocks engine return integers as JSON numbers up to 2^53 (9007199254740992) in magnitude and as decimal strings beyond it, for `BIGINT` and `BIGINT UNSIGNED` alike, so a browser or script that reads numbers as doubles never rounds them. Decimals, `LARGEINT` and dates were already text.
-
+Preview and data diff results from a StarRocks engine return integers as JSON numbers up to 2^53 (9007199254740992) in magnitude and as decimal strings beyond it, for `BIGINT` and `BIGINT UNSIGNED` alike, so a browser or script that reads numbers as doubles never rounds them. Decimals, `LARGEINT` and dates were already text. Trino projects still return large `BIGINT` values as JSON numbers.
 
 ### The git credential
 
