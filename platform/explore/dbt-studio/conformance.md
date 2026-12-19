@@ -57,12 +57,14 @@ This is the only mode that may start Airflow. Golden files are deterministic: so
 
 ```sh
 make -C tests/conformance test     # compare and harness tests
-make -C tests/conformance mutate   # breaks the harness in 65 places; every one must turn a test red
+make -C tests/conformance mutate   # breaks the harness in 69 places; every one must turn a test red
 ```
 
 ## CI
 
 The `conformance` workflow runs nightly and on demand on the self-hosted runner, and on a pull request with the `run-conformance` label. It uploads `report.md`, `steps.tsv` and `compare.json`. A provision error is a red run, never a skip.
+
+Before the harness runs, the workflow builds the stack images for the matrix project with `tests/conformance/ci-build-images.sh`: it pulls the base images pinned in `lib/stack` and builds `egret-demo-egret-dbt`, `egret-demo-trino-tls` and `egret-demo-githost-stub` from the checked-out commit with the same Compose build as `just demo-dbt-up` (build-only; it never starts the demo stack). The runner keeps those images and the BuildKit caches between runs, and the builder's cargo jobs are capped for the runner's memory limit. After the harness, also on failure, the workflow removes dangling images and prunes the BuildKit cache to 20 GB; tagged base images and volumes are kept.
 
 ## Further reading
 
