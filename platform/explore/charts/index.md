@@ -146,21 +146,23 @@ The operators offered depend on the column type (`is_temporal` first, then `type
 | Number | = ≠ > ≥ < ≤ | `eq ne gt ge lt le`, number |
 | Number | between (inclusive) | two filters on the column: `ge a` + `le b` (requires `a ≤ b`) |
 | Number | is one of / is not one of | `in` / `not_in`, value list of numbers |
-| Date / time | on / before / after / on or before / on or after | `on` is stored as `ge d` + `lt d+1` (not `eq`); the others are `lt`, `gt`, `le`, `ge` with `YYYY-MM-DD` |
+| Date / time | on | `ge d` + `lt d+1` (not `eq`) |
+| Date / time | before / after | `lt d` / `ge d+1` |
+| Date / time | on or before / on or after | `lt d+1` / `ge d` |
 | Date / time | between (both days inclusive) | `ge start` + `lt end+1` (requires `start ≤ end`) |
 | Boolean | is true / is false | `eq true` / `eq false` |
 | Any | is empty / is not empty | `is_null` / `is_not_null` (no value) |
 
-Dates are entered and stored as `YYYY-MM-DD`. A date/time **on** or **between** is stored half-open (`ge` the first day, `lt` the day after the last) so a timestamp on the last day is included; that is the same shape a drilled bucket produces.
+Dates are entered and stored as `YYYY-MM-DD`. Every date/time range is stored half-open over whole days: **on** is `ge d` + `lt d+1`, **before** is `lt d`, **after** is `ge d+1`, **on or before** is `lt d+1`, **on or after** is `ge d`, and **between** is `ge start` + `lt end+1`. That keeps a timestamp on day d on the right side of the boundary (included by **on or before d**, excluded by **after d**) and is the same shape a drilled bucket produces.
 
 `%` and `_` typed into **contains**, **does not contain**, **starts with**, **ends with** or a raw **matches** pattern are SQL wildcards (there is no portable `ESCAPE`). The popover says so under those operators. Use **is one of** to match exact text values; **is one of** never matches NULL, so use **is empty** for NULLs.
 
-Validation before **Apply**: a value is required except for **is empty** / **is not empty**; numbers must be finite; an **is one of** list is trimmed, blanks are ignored and duplicates dropped; **between** bounds must be ordered; dates must be valid `YYYY-MM-DD` dates. The server still validates the saved filter and answers **400** for an unknown column or bad value.
+Validation before **Apply**: a value is required except for **is empty** / **is not empty**; numbers must be finite; an **is one of** list is trimmed, blanks are ignored and duplicates dropped; **between** bounds must be ordered; dates must be valid `YYYY-MM-DD` dates. Numeric filter values above 2^53 are rounded by the browser. The server still validates the saved filter and answers **400** for an unknown column or bad value.
 
 ### Filters with drill and dashboards
 
 - **Drill** replaces every filter on the drilled column (a time bucket drills to a half-open range). **+ Add filter** always appends, even on a column that already has one; both are ANDed, so a chart can combine a drilled range with a fixed condition.
-- Saved filters are read back into chips: a number column with one `ge` and one `le` shows as one **between** chip, and a date column with one `ge` and one `lt` shows as **between** (or **on** when the range is one day). A drilled hour bucket whose bounds carry times does not pair and stays as two separate chips. A `like`/`not_like` pattern that is not `%v%`, `v%` or `%v` shows as **matches "pattern"** and is edited as a raw pattern.
+- Saved filters are read back into chips: a number column with one `ge` and one `le` shows as one **between** chip, and a date column with one `ge` and one `lt` shows as **between** (or **on** when the range is one day); a conflicting pair (end before start) does not pair and stays as two separate chips. A drilled hour bucket whose bounds carry times does not pair and stays as two separate chips. A single date `lt d` reads as **before d** and `ge d` as **on or after d**; a saved **after d** (`ge d+1`) and **on or before d** (`lt d+1`) read back as **on or after d+1** / **before d+1**, the same range when applied. A `like`/`not_like` pattern that is not `%v%`, `v%` or `%v` shows as **matches "pattern"** and is edited as a raw pattern.
 - A saved filter on a column removed from the dataset shows as a destructive error chip with the tooltip *Column no longer in dataset — remove this filter*, and can only be removed. The run still returns the server's **400** until the chip is removed.
 - On a [dashboard](../dashboards/index.md), a chart's saved filters are fixed: dashboard filters are ANDed on top and cannot loosen them.
 
