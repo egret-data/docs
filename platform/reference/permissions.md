@@ -26,6 +26,13 @@ Permissions**, with the number of roles each is granted to.
   permission that no other built-in role holds is, in practice, an administrator's permission.
 - A person's effective permissions come from every role they hold directly and through groups. **Access Explorer** in the
   Control Plane shows what a user can reach and which grant gives it.
+- **Write controls follow your permissions.** On the Control Plane **Secrets**, **Storage**, **Users**, **Groups**,
+  **Engine monitor** and **Warehouse** pages, and on **Governance → Service accounts**, the buttons that change something
+  (**Add secret**, **Add connection**, **New user**, **New group**, **Create service account**, **Create credential**, **Rotate**,
+  **Kill**, **Edit**, **Delete** and similar) appear only when you hold the permission the action needs, for example
+  `secret:create`, `storage:delete`, `user:update` or `engine:kill`. With read access alone you can still open the page
+  and see its data, but the write buttons are hidden instead of failing with `403 Forbidden`. Hiding is a convenience; the
+  server still checks every request.
 - Permissions that guard **changes to the authorization graph itself** (creating roles, assigning permissions to roles, putting
   users in groups, assigning platform roles, reading the audit log) are not in the catalog. They are reserved to
   `platform_admin`, so nobody can delegate the power to give themselves more power.
