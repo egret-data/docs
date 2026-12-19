@@ -79,7 +79,7 @@ In the run log a webhook is named by its host only (`webhook example.com: …`),
 | **Opening note** | Plain text above the result, at the top of the notification. Say why the alert exists and who to ask. | Empty |
 | **Closing note** | Plain text below the result, before the **Open in egret** button. Say what to do about it. | Empty |
 
-The notes appear in both the HTML and the plain-text part of the email. In the plain-text part, which some mail clients show, the opening note comes first, then the result line, then the closing note. An empty note is left out.
+The notes appear in both the HTML and the plain-text part of the email, for every kind of alert — an engine alert with or without a chart or dashboard attachment, a dbt alert and a Data API alert — and for reports. In the plain-text part, which some mail clients show, the opening note comes first, then the result line, then the closing note. An empty note is left out.
 
 ## Attachment
 
