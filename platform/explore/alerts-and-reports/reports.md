@@ -28,7 +28,9 @@ The **General** tab is the same as for an [alert](./create-an-alert#general). A 
 | **Deliver** | **A dashboard** or **A chart**. |
 | **Dashboard** or **Chart** | The object to deliver. The label follows the choice above. |
 | **Also include dashboard** or **Also include chart** (via **+ Add another**) | Adds another object of the same kind as an extra page of the same document. One report cannot mix dashboards and charts. |
-| **Format** | **PNG image**, **PDF**, **CSV data** or **Text**. |
+| **Format** | **PNG image**, **PDF**, **CSV data** or **Text**. A dashboard can only be **PNG image** or **PDF**: the picker hides **CSV data** and **Text** once **Deliver** is **A dashboard**. |
+
+![The Format picker for a dashboard report: only PNG image and PDF are offered, with the rule under Format](/img/platform/alerts/editor-report-format.png)
 
 ### Formats
 
@@ -36,8 +38,8 @@ The **General** tab is the same as for an [alert](./create-an-alert#general). A 
 |---|---|---|
 | **PNG image** | The picture inside the email body, not as a file. | Yes |
 | **PDF** | A file attached to the email and named after the report, for example `leadership-weekly-pack.pdf`. Several objects are always delivered as one PDF with one sheet per object, so the format switches to PDF when you add a second object. The sheets are A4, and the page is laid out at the sheet's width, so text and charts print at full size. | Yes |
-| **CSV data** | The data behind the chart as an attached `.csv` file with a header row. | No |
-| **Text** | The data as a plain table in the message body, one row per line, for example `F \| 1,035,681,023.49`. | No |
+| **CSV data** | The data behind the chart as an attached `.csv` file with a header row. Charts only. | No |
+| **Text** | The data as a plain table in the message body, one row per line, for example `F \| 1,035,681,023.49`. Charts only. | No |
 
 CSV and text read the chart's query result directly and write numbers the way the chart's table shows them by default: rounded to at most three decimals, with trailing zeros dropped. Integers keep every digit.
 
@@ -50,7 +52,7 @@ A column's own format settings (decimals, currency, prefix and so on) are not ap
 
 ## What recipients get
 
-A report sends one email to all the addresses of an email destination. The subject is your **Email subject**, or `[egret] <report name> report` when you leave it blank. When the name already ends in the word *report*, the subject is `[egret] <report name>`, so `Weekly report` does not mail as `Weekly report report`. The body has the report name as a heading, your **Opening note**, the result (the picture for PNG, a line saying the file is attached for PDF and CSV, the table for text), your **Closing note**, and an **Open in egret** button that links to the first object.
+A report sends one email to all the addresses of an email destination. The subject is your **Email subject**, or `[egret] <report name> report` when you leave it blank. When the name already ends in the word *report*, the subject is `[egret] <report name>`, so `Weekly report` does not mail as `Weekly report report`. The body has the report name as a heading, your **Opening note**, the result (the picture for PNG, a line saying the file is attached for PDF and CSV, the table for text), your **Closing note**, and an **Open in egret** button that links to the first object. The plain-text part of the email carries the opening note, the result and the closing note in that order, leaving out an empty note.
 
 ![A PNG report of the Executive summary dashboard as it arrives, in the demo stack's Mailpit inbox](/img/platform/alerts/mail-report-png.png)
 
@@ -90,8 +92,8 @@ Reports ignore the grace period. A report that runs on its schedule always deliv
 
 ## Limits and known issues
 
+- A report that delivers a dashboard cannot be **CSV data** or **Text**, because a dashboard has no single table. Creating or updating one through the form or the API answers `422` with code `report_format_invalid`. Reports saved before this rule with a dashboard and CSV or text never rendered (every run failed with *report is missing its chart*); an upgrade moves them to **PDF** and **pauses** them so a previously failing schedule does not start mailing PDFs, so check the format and re-enable each one by hand (KI-186).
 - CSV and text reports apply the table's default number format, not a column's own format settings (KI-266).
-- The opening and closing notes appear in the HTML part of the email only; the plain-text part has the result line alone (KI-170).
 - Report subjects accept the same placeholders as alerts, for example `Weekly sales overview - {{date}}`.
 
 ## Further reading

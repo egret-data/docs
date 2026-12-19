@@ -337,7 +337,6 @@ A project can have **deployment environments** and **jobs** that run its dbt com
 
 ![The Environments tab; the sidebar shows Sources and Destinations with a Soon badge](/img/platform/dbt-studio/environments-soon-badge-light.png)
 
-
 ### Runs
 
 - **Start.** `POST .../jobs/{job}/run` answers `202` with the run. A job has one active run: a second start while one is queued or running creates no run. Overriding the git ref or the steps needs `dbt:job:manage`; with only `dbt:job:run` the request is refused `403`.

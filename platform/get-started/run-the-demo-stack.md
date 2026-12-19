@@ -162,7 +162,7 @@ Everything in the user docs except the items under [Not available on Docker](#no
 - **Data Apps**: **Explore → Apps → + App** opens the marimo editor in the page. Each author and viewer gets their own marimo
   process inside the Egret container. The first editor load after a start took about 30 seconds on the machine these docs were
   written on; later loads are faster. The editor has no autocomplete: Egret's proxy refuses marimo's language server by design,
-  so a *403* on `/api/lsp/health` in the browser console is expected. See [Apps](../explore/apps).
+  so a *403* on `/api/lsp/health` in the browser console is expected, and the editor says so in a notice. While marimo connects, the editor shows *Connecting to the runtime…* for about 30 seconds. See [Apps](../explore/apps).
 - **Reports and alerts**: the renderer produces PNG and PDF reports, and every mail lands in Mailpit. A PNG report of a two-card
   dashboard took 23 seconds from **Run now** to the inbox.
 
@@ -222,7 +222,7 @@ Production installs use the Kubernetes launcher for apps and the Kubernetes engi
 | The page does not load, or `wait.sh` times out | Check the services with `docker compose … ps` (above) and read the log of the unhealthy one with `just demo-logs <service>`. `curl http://egret.localtest.me:8080/readyz` does not help here: the edge sends that path to the web app, which answers with its HTML page. |
 | The sign-in form answers *Too many failed sign-in attempts* | 5 failed attempts within 5 minutes per address and email. Wait the time it gives. |
 | An SSO user sees *No workspaces yet* | Expected for a new SSO user nobody has added. Add their email to a workspace as the local administrator, then press **Check again**. |
-| The app editor is blank or says *Not connected to a runtime* | Wait for the first start (about 30 seconds), then **Reload editor**. Check that you are on `egret.localtest.me`, then read `just demo-logs egret`. |
+| The app editor is blank or says *Not connected to a runtime* | The editor shows *Connecting to the runtime…* for about 30 seconds after it loads; wait for it, then **Reload editor** if the message stays. Check that you are on `egret.localtest.me`, then read `just demo-logs egret`. |
 | An engine stays `provisioning` | After `just demo-down` and `just demo-up`, press **Restart** on the engine. Otherwise `docker ps -a --filter label=egret.engine=<name>` lists its containers and `docker logs egret-engine-egret-engines-<name>-coordinator` shows why. A container that exited is often short of memory: give Docker 1.5 to 2 GB per engine and prefer single-node engines. |
 | No mail arrives | Open Mailpit at `http://localhost:8025`. The seed points the `default` workspace's mail server at it; another workspace needs its own **Notifications** settings. |
 

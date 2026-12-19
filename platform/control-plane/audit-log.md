@@ -42,10 +42,26 @@ The filter bar sits above the table.
 |---|---|
 | **Kind** | **Changes and denials** (the default: mutations and denied decisions), **All**, **Decision**, **Mutation**. |
 | **Decision** | **All**, **Allow**, **Deny**. |
-| **Action** | An exact action, for example `secret:read`. A partial word such as `secret` matches nothing. |
+| **Action** | An exact action, for example `secret:read`, or a prefix ending in `*`, for example `secret:*` for every secret action. A partial word without `*`, such as `secret`, matches nothing. The box suggests the known actions. |
 | **From** and **To** | A date and time range, in your browser's local time. Each box reads `YYYY-MM-DD HH:mm`, or *Any time* when empty. Click it to pick a day on the month grid and type the **Time** as `HH:mm` (*Enter a time as HH:mm, from 00:00 to 23:59.* otherwise); **Clear** empties it. A day picked in **From** starts at 00:00, in **To** at 23:59. |
 
-The same filters work in the API: `GET /api/control-plane/audit` accepts `kind`, `decision`, `hideAllowed`, `action`, `actor`, `workspace`, `from`, `to`, `cursor` and `limit`. `hideAllowed=true` is what **Changes and denials** sends. Each entry carries `actorEmail` next to `actorUserId`.
+The same filters work in the API: `GET /api/control-plane/audit` accepts `kind`, `decision`, `hideAllowed`, `action` (exact, or a prefix when it ends in `*`), `actor`, `workspace`, `from`, `to`, `cursor` and `limit`. `GET /api/control-plane/audit/actions` lists the known actions (it needs `audit:read`). `hideAllowed=true` is what **Changes and denials** sends. Each entry carries `actorEmail` next to `actorUserId`.
+
+### Audited changes
+
+These changes record a mutation entry. The detail holds names and ids only, never a secret value, password or access key.
+
+| Action | When | Detail |
+|---|---|---|
+| `secret:create`, `secret:update`, `secret:delete` | A secret is created, changed (a rename shows `renamed_from`; `rotated` says the value changed) or deleted. | `name`, `type` |
+| `storage:create`, `storage:update`, `storage:delete` | A storage connection changes. | `name`, `provider`, `bucket`, `key_prefix`, `secret_ref` |
+| `workspace:create`, `workspace:update`, `workspace:archive`, `workspace:restore` | A workspace is created, edited, archived or restored. Archiving or restoring is recorded only when the status really changes. | create: `name`, `slug`; update: `name`; archive and restore: none (the entry's target is the workspace) |
+| `group:create`, `group:update`, `group:delete` | A group changes (an update shows the old and new name). | `name` |
+| `role:create`, `role:update`, `role:delete`, `role:set_permissions` | A role changes. | `name`, sorted `permissions` |
+| `user:create` | An admin creates a user. | `email`, `name`, `username` |
+| `smtp:save`, `smtp:delete` | A workspace's SMTP settings are saved or removed. | `host`, `port`, `username`, `from_address`, `password_changed` |
+
+A refused call (for example a missing permission) records no change. Not yet audited as a change: registering a catalog or warehouse, provisioning, restarting, reconfiguring or deleting an engine, adding or removing group members, SMTP test sends and Slack settings.
 
 ### Find out who did something
 

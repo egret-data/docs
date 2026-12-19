@@ -27,6 +27,10 @@ Open the change request, choose **Preview**, select a model and press **Show fir
 
 Each preview is written to the audit log without the data: `dbt_cr:preview` when rows were returned and `dbt_cr:preview_denied` when the preview was refused.
 
+:::note Large integers
+On a **StarRocks** project, preview results return `BIGINT` and `LARGEINT` values beyond ±2^53 (9007199254740992) as decimal strings, while values within ±2^53 stay JSON numbers, so a browser or script that reads numbers as doubles never rounds them. Decimals and dates are already text. On a **Trino** project, large `BIGINT` values still come back as JSON numbers, so the browser rounds values above 2^53; compare those in SQL instead.
+:::
+
 ## Masked columns
 
 When a mask rule applies to a column, the column is not refused: its values show as empty (`null`) and the header carries a **masked** label with a tooltip saying that a data policy hides it. A note above the table lists the masked columns. See [Merge gate](./merge-gate#preview-and-masks) for which rules still refuse the whole preview.

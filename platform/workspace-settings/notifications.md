@@ -8,7 +8,7 @@ sidebar_position: 7
 
 ![The Notifications page with SMTP settings for the demo mail catcher and the Slack section](/img/platform/admin/ws-notifications.png)
 
-*Alerts and reports in this workspace send mail through this relay, as this from-address.* Reading and changing the settings needs `workspace:manage_members` in the workspace, which workspace admins hold (the API checks it on every request); the page is not listed for anyone else. Over the API, `GET /api/ws/{ws}/notifications/smtp` and `GET /api/ws/{ws}/notifications/slack` answer `200` with the stored settings, or `204` with no body while nothing is configured (before platform #748 they answered `404`). The destinations themselves (an email recipient list, a Slack channel) are chosen on each alert or report in [Alerts & Reports](../explore/alerts-and-reports).
+*Alerts and reports in this workspace send mail through this relay, as this from-address.* Reading and changing the settings needs `workspace:manage_members` in the workspace, which workspace admins hold (the API checks it on every request); the page is not listed for anyone else. Over the API, `GET /api/ws/{ws}/notifications/smtp` and `GET /api/ws/{ws}/notifications/slack` answer `200` with the stored settings, or `204` with no body while nothing is configured (before platform #748 they answered `404`). The destinations themselves (an email recipient list, a Slack channel) are chosen on each alert or report in [Alerts & Reports](../explore/alerts-and-reports). If the stored settings cannot be read, the page shows a load error with **Retry** and keeps **Save** disabled until they load, rather than rendering an empty form that could overwrite them.
 
 ## Email (SMTP)
 

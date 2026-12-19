@@ -9,12 +9,13 @@ took. Egret stores each metric with the execution that produced it and shows the
 the **Metrics** tab of an execution, and the **Metrics** tab of a flow, where the same metric is
 charted over time across runs.
 
-:::note Only SQL tasks record metrics today
-The `egret.sql` task is the only task type that records metrics so far. Every other task type —
-core tasks, script tasks, plugin tasks — runs without recording any, so their executions show an
-empty **Metrics** tab. There is no task for publishing a metric of your own: Kestra's
-`metric.Publish` is not available (see [Task catalogue](./flows/task-catalogue.md#tasks-kestra-has-that-egret-does-not)),
-and `Assert` records no metric (it logs its `N succeeded, M failed` line instead).
+:::note Every task records its duration
+Every task attempt records one `task.duration` timer, tagged `status=success` or
+`status=failed`. A failed attempt records it too. The `egret.sql` task additionally records a
+`rows` counter and a `query.duration` timer when it succeeds. There is no task for publishing a
+metric of your own: Kestra's `metric.Publish` is not available (see
+[Task catalogue](./flows/task-catalogue.md#tasks-kestra-has-that-egret-does-not)), and `Assert`
+records no `success`/`failed` counters (it logs its `N succeeded, M failed` line instead).
 :::
 
 ## What a task records
@@ -24,12 +25,13 @@ Each metric has a **name**, a **kind**, a numeric **value**, an optional set of 
 
 | Kind | Value | Example |
 |---|---|---|
-| `counter` | A count. | `rows` — the number of rows a query returned. |
+| `counter` | A count. | `rows` — the number of rows a query returned (`egret.sql` only). |
 | `gauge` | A point-in-time measurement. | None is recorded yet; the kind is read and charted if one appears. |
-| `timer` | A duration, stored in seconds. | `query.duration` — how long a statement took. |
+| `timer` | A duration, stored in seconds. | `task.duration` — how long a task attempt took, tagged `status=success` or `status=failed`; `query.duration` — how long an `egret.sql` statement took. |
 
-An `egret.sql` task that succeeds records two metrics: a `rows` counter and a `query.duration`
-timer, both with no tags. A failed query records nothing.
+Every task attempt records a `task.duration` timer, tagged `status=success` when the run
+succeeded and `status=failed` when it failed. An `egret.sql` task that succeeds also records two
+metrics: a `rows` counter and a `query.duration` timer, both with no tags.
 
 ## The execution Metrics tab
 
@@ -99,9 +101,11 @@ after the end answers `400`.
 
 ## Limits and known issues
 
-- Only `egret.sql` records metrics; every other task type records none (KI-366).
+- Every task attempt records `task.duration` only; `egret.sql` is the only task type with its own
+  metrics (`rows` and `query.duration`). Per-handler counters for storage, http and script tasks
+  are not recorded.
 - There is no way to record a custom metric from a flow: `metric.Publish` is not available.
-- `Assert` records no metric; it writes its counts to the logs.
+- `Assert` records no `success`/`failed` counters; it writes its counts to the logs.
 - Metrics recorded inside a Kestra plugin task (the plugin host's own `metric()`) are not kept.
 
 ## Further reading
