@@ -4,13 +4,36 @@ sidebar_position: 6
 
 # Lineage
 
-Lineage tells you which tables a view reads and which views read a table. Egret records it for the views in its own catalogs, because [view exposure](./classifications/view-exposure.md) depends on it. There are two places lineage appears, and only one of them is finished.
+Lineage tells you which tables a view reads and which views read a table. Egret records it for the views in its own catalogs, because [view exposure](./classifications/view-exposure.md) depends on it. It appears in two places: the **Data Lineage** page and the **Lineage** tab on a table.
 
-## Data Lineage in the sidebar
+## The Data Lineage page
 
-:::caution Not available yet
-**Governance → Data Lineage** is a placeholder. It is listed in the sidebar for platform admins, but the page has no functionality yet. It is meant for platform-wide (cross-workspace) lineage once the feature and its permission exist.
-:::
+**Governance → Data Lineage** shows the lineage of one object as a graph. It is open to a reader with `policy:read` or `tag:read`, the same access as [Data](./data/index.md). A reader with neither does not see the item, and the address shows the 403 page.
+
+![The Data Lineage page: orders is read by v_orders and v_refunds, which v_revenue reads](/img/platform/governance/lineage.png)
+
+1. Pick a **Catalog**, **Schema** and **Object**. The object is the starting point of the graph.
+2. Egret reads one hop: the views that read the object and, for a view with recorded lineage, the tables it reads.
+3. Choose **Expand** on a node to read its lineage and add the next hop. A node you have already read is not read again.
+4. Select a node to see its details and a **Downstream impact** list: every object that reads it, directly or through other views, with the number of hops.
+
+Limits, shown on the page where they apply:
+
+- The graph goes up to **3 hops** from the starting object and reads up to **20 objects** on one page. **Expand** says which limit applies when it is off.
+- A catalog that is not in egret's registry cannot be read. Its nodes say so.
+- A node egret has not read says *Not expanded*, and the impact list says what reads it is not known.
+
+Each node carries flags:
+
+| Flag | Meaning |
+|---|---|
+| **DEFINER** / **INVOKER** | The view's security mode. |
+| **Owner cleared** / **Owner not cleared** | For a DEFINER view, whether the owner is cleared for the classifications of what it reads. |
+| **May be incomplete** | Egret has views in this catalog whose lineage it does not know, so a reader may be missing. |
+
+**List** shows the same graph as a table, for keyboard and screen-reader use. The page keeps the object and the selection in the address (`catalog`, `schema`, `table`, `selCatalog`, `selSchema`, `selTable`, `view=list`), so you can share a link to a selected object.
+
+The page does not cover datasets, charts, dashboards, Data API endpoints or pipelines that read an object, and it does not show column-level lineage. Both are not available yet.
 
 ## The Lineage tab on a table
 

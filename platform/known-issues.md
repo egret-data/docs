@@ -12,7 +12,6 @@ and missing pieces. Entries are **recorded, not fixed**; they feed the product r
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
-| KI-015 | Governance | Missing | S2 | **Data Lineage** is in the sidebar but is a placeholder page with no functionality. |
 
 ## Findings from the detailed pages
 
@@ -86,10 +85,11 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 ## Resolved
 
-The 339 issues below were fixed in a platform release, or closed (by design, not reproduced, or no longer applicable), or fixed in the egret StarRocks fork image. They are kept for traceability — the narrative and cross-references above point here by KI id. The **Area** column preserves each row's original section.
+The 340 issues below were fixed in a platform release, or closed (by design, not reproduced, or no longer applicable), or fixed in the egret StarRocks fork image. They are kept for traceability — the narrative and cross-references above point here by KI id. The **Area** column preserves each row's original section.
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
+| KI-015 | Governance | Missing | S2 | **Data Lineage** was in the sidebar but was a placeholder page with no functionality. *Status:* fixed in the governance lineage page change (December 2026): **Governance → Data Lineage** now opens a real page for readers with `policy:read` or `tag:read`. Pick an object to see what reads it, expand a node to follow lineage up to 3 hops, see DEFINER and classification flags, and read a downstream impact list. Datasets, charts, dashboards, Data API endpoints, pipelines and column-level lineage are not covered. See [Lineage](./data-governance/lineage.md). |
 | KI-208 | Control plane / Catalogs | Gap | S3 | A second egret warehouse on the same bucket is refused (*Storage profile overlaps with existing warehouse demo-warehouse*), also through a connection with another key prefix (`sandbox/`); the New catalog form does not say a warehouse needs its own bucket. Related: KI-129. *Status:* fixed in platform (December 2026): the New catalog form's egret-warehouse branch now says *Use a bucket or key prefix that no other catalog warehouse uses, even one reached through a different connection.* before the submit. The create route's own refusal is unchanged. |
 | KI-001 | Databases | UX | S2 | Registering a dataset against a Trino without `http-server.process-forwarded=true` fails with a generic *502 Bad Gateway*. Egret always sends `X-Forwarded-Proto` and Trino answers HTTP 406. The UI should say what is wrong. *Status:* fixed in platform #748 (October 2026): **Test**, SQL Lab and dataset creation say *Trino refused the X-Forwarded-Proto header egret sends over plain HTTP (HTTP 406). Set http-server.process-forwarded=true in the coordinator's config.properties, or connect over https.* The connections page shows the failed test's detail (it said only *Failed* before), wrapped beside the row's buttons. |
 | KI-002 | Auth | UX | S3 | Local sign-in is limited to 5 attempts per 5 minutes and rejected (429) attempts keep the window open. There is no message telling the user when they can retry. *Status:* fixed in platform #727 (October 2026): a refused sign-in answers 429 with `Retry-After` and `{"code":"rate_limited","retry_after_secs":…}`, and the page says *Too many failed sign-in attempts. Try again in 5 minutes.* Refused attempts do not extend the lockout. |
