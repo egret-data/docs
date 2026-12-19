@@ -50,7 +50,7 @@ A column's own format settings (decimals, currency, prefix and so on) are not ap
 
 ## What recipients get
 
-A report sends one email to all the addresses of an email destination. The subject is your **Email subject**, or `[egret] <report name> report` when you leave it blank. When the name already ends in the word *report*, the subject is `[egret] <report name>`, so `Weekly report` does not mail as `Weekly report report`. The body has the report name as a heading, your **Opening note**, the result (the picture for PNG, a line saying the file is attached for PDF and CSV, the table for text), your **Closing note**, and an **Open in egret** button that links to the first object.
+A report sends one email to all the addresses of an email destination. The subject is your **Email subject**, or `[egret] <report name> report` when you leave it blank. When the name already ends in the word *report*, the subject is `[egret] <report name>`, so `Weekly report` does not mail as `Weekly report report`. The body has the report name as a heading, your **Opening note**, the result (the picture for PNG, a line saying the file is attached for PDF and CSV, the table for text), your **Closing note**, and an **Open in egret** button that links to the first object. The plain-text part of the email carries the opening note, the result and the closing note in that order, leaving out an empty note.
 
 ![A PNG report of the Executive summary dashboard as it arrives, in the demo stack's Mailpit inbox](/img/platform/alerts/mail-report-png.png)
 
@@ -91,7 +91,6 @@ Reports ignore the grace period. A report that runs on its schedule always deliv
 ## Limits and known issues
 
 - CSV and text reports apply the table's default number format, not a column's own format settings (KI-266).
-- The opening and closing notes appear in the HTML part of the email only; the plain-text part has the result line alone (KI-170).
 - Report subjects accept the same placeholders as alerts, for example `Weekly sales overview - {{date}}`.
 
 ## Further reading

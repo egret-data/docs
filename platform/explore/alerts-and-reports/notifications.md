@@ -66,7 +66,7 @@ printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET"
 Webhook delivery has guard rails:
 
 - The request times out after 10 seconds, and redirects are **not** followed, because a redirect would be a second destination that bypasses the checks.
-- A destination that resolves to a private, loopback or link-local address is refused before any request is sent: `webhook host resolves to a blocked address (127.0.0.1): loopback`, or for a container on the same Docker network `webhook host resolves to a blocked address (172.24.0.5): private`. An operator can allow specific in-cluster hosts with the `automation.webhook_allow_hosts` setting.
+- A destination that resolves to a private, loopback or link-local address is refused before any request is sent: `webhook host resolves to a blocked address (127.0.0.1): loopback`, or for a container on the same Docker network `webhook host resolves to a blocked address (172.24.0.5): private`. An operator can allow specific in-cluster hosts with the `automation.webhook_allow_hosts` setting. The editor says so under the webhook **URL** field; the allowlist itself stays an operator setting.
 - A response that is not `2xx` is recorded with its status, for example `webhook example.com: webhook returned 405`.
 
 In the run log a webhook is named by its host only (`webhook example.com: …`), never by its full URL, because the path or query of a webhook URL often carries its secret.
@@ -79,7 +79,7 @@ In the run log a webhook is named by its host only (`webhook example.com: …`),
 | **Opening note** | Plain text above the result, at the top of the notification. Say why the alert exists and who to ask. | Empty |
 | **Closing note** | Plain text below the result, before the **Open in egret** button. Say what to do about it. | Empty |
 
-The notes appear in the HTML part of the email. The plain-text part, which some mail clients show, carries only the result line (KI-170).
+The notes appear in both the HTML and the plain-text part of the email. In the plain-text part, which some mail clients show, the opening note comes first, then the result line, then the closing note. An empty note is left out.
 
 ## Attachment
 
@@ -120,7 +120,7 @@ An item with no destination at all counts as delivered. A note about a message t
 
 ## Limits and known issues
 
-- Webhooks to loopback and private addresses are blocked unless an operator allow-lists the host, so a local receiver cannot be used for testing without that setting (KI-035). The demo stack does not set it.
+- Webhooks to loopback and private addresses are blocked unless an operator allow-lists the host, so a local receiver cannot be used for testing without that setting; the editor says so under the URL field. The demo stack does not set it.
 - Slack messages do not carry the rows. Slack delivery was not observed on the demo stack (no Slack app).
 
 ## Further reading
