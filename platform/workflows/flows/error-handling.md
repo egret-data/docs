@@ -178,10 +178,10 @@ a flow that Kestra accepts is never rejected. A missing `behavior`, a missing `d
 `MAX_DURATION`, or a `duration` that is not a duration at all is refused when you save
 (`sla_behavior_required`, `sla_duration_required`, `sla_duration_invalid`).
 
-:::note One deadline a run
-When a flow has more than one `MAX_DURATION` SLA, egret enforces the **shortest** one. If that
-shortest SLA has `behavior: NONE`, a longer `FAIL` or `CANCEL` SLA on the same flow does not fire.
-See KI-367.
+:::note Several MAX_DURATION SLAs
+Each `MAX_DURATION` SLA fires at its own limit. A breach with `behavior: NONE` is noted in the
+logs and the next, longer SLA still applies. If two are already past their limit at the same
+moment, a `FAIL` or `CANCEL` one is applied before a `NONE` one, shortest first.
 :::
 
 ## Kill, resume and replay
