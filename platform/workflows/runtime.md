@@ -12,7 +12,7 @@ This page is for the person who runs the platform: which switches make workflows
 |---|---|---|
 | `worker_enabled` | Starts the claim loop and the lease reaper. Without it an execution is created and then waits in *Running* for ever; the pages say so (see below). | `false` |
 | `scheduler_enabled` | Starts the trigger loop that fires schedules and flow triggers. Independent of the worker. | `false` |
-| `webhooks_enabled` | Mounts the unauthenticated webhook routes. Off, they answer 404. | `false` |
+| `webhooks_enabled` | Mounts the unauthenticated webhook routes. In the Helm chart, `workflow.webhooksEnabled=true` also routes only `/workflows/v1/` on the ingress and frontend nginx. Off, they answer 404. | `false` |
 | `container_runner` | `none`, `docker` or `kubernetes`. Needed for script tasks and the plugin host. | `none` |
 
 Run the worker and the scheduler together unless you want a replica that only serves. A scheduler without a worker creates executions nobody advances, and the **Triggers** page says so.
@@ -30,7 +30,7 @@ The Docker demo stack (`just demo-up`) sets `EGRET_WORKFLOW__WORKER_ENABLED=true
 | Retries, timeouts, `errors:` handlers | Run. Flow-level `finally:` and `afterExecution:` do not run anywhere (see [Retries, errors and timeouts](./flows/error-handling.md)). |
 | Pause, resume (with `onResume` inputs), restart, change state, kill, replay, edit labels, delete, log download and delete | Work. A kill of a sleeping task ended `KILLED` about 4 seconds later. |
 | Schedule triggers, backfills, flow triggers | Fire. |
-| Webhook triggers | Not reachable: webhooks are off (the routes answer 404), and the frontend's web server does not forward `/workflows/v1/` to the backend. |
+| Webhook triggers | Not reachable on the demo stack: webhooks are off (the routes answer 404), and the Helm chart's opt-in `/workflows/v1/` proxy does not apply to the compose stack. |
 | Script tasks (`scripts.shell.*`, `scripts.python.*`) and `WorkingDirectory` with them | Refused before they start: no container runner is configured. Egret reaches Docker only through a socket proxy that is used to start engines. |
 | Kestra plugin tasks (JDBC MySQL, PostgreSQL, Trino) | Refused: they need the container runner and the plugin host. The Trino engine `trino-demo` cannot be queried from a flow. |
 | `egret.sql`, `egret.dataapi.call`, `egret.dataset.refresh`, `egret.report.send`, `core.http`, `core.slack` | Refused on every deployment: *this egret deployment has no handler for …*. |
@@ -99,7 +99,7 @@ The host runs **runnable** plugin tasks only. The packaged plugins are the seven
 - A flow in the trash keeps its namespace and id reserved until it is restored or deleted permanently (see [Flows](./flows/index.md#trash)).
 - A replica runs at most `max_concurrent_runs` task runs at once (8 by default). With that many long tasks running, further ready tasks wait for a free slot or another replica.
 - Restarting Egret while a long task runs can leave the run in *Running* until the reaper takes it back after `working_timeout_s`, an hour by default (KI-237).
-- The webhook URL is served by the backend under `/workflows/v1/`, a path the frontend's web server and the Helm ingress do not forward to the backend. Route it yourself before you switch webhooks on.
+- The webhook URL is served by the backend under `/workflows/v1/`. The Helm chart forwards **only** that prefix (on the ingress and the frontend nginx) when `workflow.webhooksEnabled` is true, never `/workflows/` broadly, and adds no authentication (the key in the URL is the only credential). With the value off, neither edge routes it; for a proxy of your own, route `/workflows/v1/` before you switch webhooks on. See [Flow and webhook triggers](./triggers/flow-and-webhook.md#webhook-triggers).
 - Deleting an execution detaches the executions its Flow triggers started from it; one that is still running loses read access to the deleted execution's files. See [Run actions](./executions/actions.md#limits-and-known-issues).
 - A plugin that renders at run time evaluates against a secret-masked snapshot of the execution variables. `secret()` is not available to such a host render: a plugin that calls it there is refused by the plugin host (`the plugin host refused the task: secret(): a plugin host render has no secret source; egret resolves secret() in its pre-render`), never a leak. A value Egret has already rendered that still holds a literal `{{`, `{%` or `{#` is rendered again in the host, and a per-row template placed inside a property is pre-rendered away before it reaches the host raw; the JDBC plugins egret ships hit neither (KI-370).
 - Script tasks, plugin tasks and webhook calls were not run on the Docker demo stack; see the table above.

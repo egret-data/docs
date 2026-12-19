@@ -230,7 +230,7 @@ Switches and limits for the workflow engine. Both loops default to **off**.
 
 | Key | Environment variable | Default | Meaning |
 |---|---|---|---|
-| `webhooks_enabled` | `EGRET_WORKFLOW__WEBHOOKS_ENABLED` | `false` | Mount the anonymous webhook routes (`POST /workflows/v1/{ws}/executions/webhook/...`). The key in the URL is the only credential. When false the routes are not mounted at all. |
+| `webhooks_enabled` | `EGRET_WORKFLOW__WEBHOOKS_ENABLED` | `false` | Mount the anonymous webhook routes (`POST /workflows/v1/{ws}/executions/webhook/...`). The key in the URL is the only credential. When false the routes are not mounted at all. In the Helm chart, `workflow.webhooksEnabled=true` also routes only `/workflows/v1` on the ingress and frontend nginx. |
 | `worker_enabled` | `EGRET_WORKFLOW__WORKER_ENABLED` | `false` | Start the claim loop and the lease reaper. With it off, an execution is created and nothing advances it. |
 | `scheduler_enabled` | `EGRET_WORKFLOW__SCHEDULER_ENABLED` | `false` | Start the trigger loop, so `cron:` schedule and flow triggers fire. It needs the worker on to be useful. |
 | `tick_interval_secs` | `EGRET_WORKFLOW__TICK_INTERVAL_SECS` | `1` | Seconds between claim ticks. |
