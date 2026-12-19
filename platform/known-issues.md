@@ -24,7 +24,7 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 **Open S1 items:** none.
 
-**Known limitations.** Fourteen rows that are decided design trade-offs, not defects waiting for a fix (for example, how long a classified rename waits, how long vended storage credentials live, what Migrate refuses to convert), moved to **[Known limitations](./known-limitations.md)** with their KI ids and text unchanged.
+**Known limitations.** Fifteen rows that are decided design trade-offs, not defects waiting for a fix (for example, how long a classified rename waits, how long vended storage credentials live, what Migrate refuses to convert), moved to **[Known limitations](./known-limitations.md)** with their KI ids kept.
 
 ### Data API, Alerts and Apps
 
@@ -84,10 +84,8 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
-| KI-133 | Control plane / Workspaces | Gap | S3 | No way to delete a workspace, only archive; archived workspaces still count in the summary strip. *Steps:* /control-plane/workspaces |
 | KI-134 | Control plane / Audit log | Gap | S3 | The Action filter is an exact match (`secret` matches nothing; `secret:read` does). Creating a secret, workspace, catalog or engine registration did not show as a mutation entry when filtered by kind. *Steps:* /control-plane/audit-log, API `kind=mutation` *Docker demo stack (Oct 2026):* wider than written: Kind = Mutation lists no entry for creating users, groups, roles, workspaces, secrets, storage connections, catalogs or tags, for provisioning, restarting, reconfiguring or deleting an engine, for declaring a catalog or for saving SMTP settings. Action is still an exact match. |
 | KI-202 | Governance / Migrate | Limitation | S3 | A one-policy migration cannot be proved when its catalog is also served by a provisioned engine: *proving this migration needs 48735 probe evaluations across 2 profile(s), 2697570 units of work … over the limit of 1300000*. On a catalog only the external engine serves, the same policy proved with 1575 probes. *Steps:* `select` on `tpch_bench.*.*.*` in `docs-legacy-trino` (also served by docs-trino, 28 policies) → Preview migration. *Status:* kept as a limitation (October 2026): the proof has a fixed work limit; keep such a policy hand-written. |
-| KI-208 | Control plane / Catalogs | Gap | S3 | A second egret warehouse on the same bucket is refused (*Storage profile overlaps with existing warehouse demo-warehouse*), also through a connection with another key prefix (`sandbox/`); the New catalog form does not say a warehouse needs its own bucket. Related: KI-129. |
 | KI-210 | Access requests | Gap | S3 | No mail is sent when someone requests access or when a request is approved or denied, although the workspace has working SMTP (Mailpit received nothing); admins only see the queue when they open it. |
 
 ### Install, configuration, security and operations
@@ -118,10 +116,11 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 ## Resolved
 
-The 312 issues below were fixed in a platform release, or closed (by design, not reproduced, or no longer applicable), or fixed in the egret StarRocks fork image. They are kept for traceability — the narrative and cross-references above point here by KI id. The **Area** column preserves each row's original section.
+The 313 issues below were fixed in a platform release, or closed (by design, not reproduced, or no longer applicable), or fixed in the egret StarRocks fork image. They are kept for traceability — the narrative and cross-references above point here by KI id. The **Area** column preserves each row's original section.
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
+| KI-208 | Control plane / Catalogs | Gap | S3 | A second egret warehouse on the same bucket is refused (*Storage profile overlaps with existing warehouse demo-warehouse*), also through a connection with another key prefix (`sandbox/`); the New catalog form does not say a warehouse needs its own bucket. Related: KI-129. *Status:* fixed in platform (December 2026): the New catalog form's egret-warehouse branch now says *Each warehouse needs its own bucket or key prefix* before the submit, including that a different key prefix on the same store does not keep two warehouses apart. The create route's own refusal is unchanged. |
 | KI-001 | Databases | UX | S2 | Registering a dataset against a Trino without `http-server.process-forwarded=true` fails with a generic *502 Bad Gateway*. Egret always sends `X-Forwarded-Proto` and Trino answers HTTP 406. The UI should say what is wrong. *Status:* fixed in platform #748 (October 2026): **Test**, SQL Lab and dataset creation say *Trino refused the X-Forwarded-Proto header egret sends over plain HTTP (HTTP 406). Set http-server.process-forwarded=true in the coordinator's config.properties, or connect over https.* The connections page shows the failed test's detail (it said only *Failed* before), wrapped beside the row's buttons. |
 | KI-002 | Auth | UX | S3 | Local sign-in is limited to 5 attempts per 5 minutes and rejected (429) attempts keep the window open. There is no message telling the user when they can retry. *Status:* fixed in platform #727 (October 2026): a refused sign-in answers 429 with `Retry-After` and `{"code":"rate_limited","retry_after_secs":…}`, and the page says *Too many failed sign-in attempts. Try again in 5 minutes.* Refused attempts do not extend the lockout. |
 | KI-003 | Dashboards | UX | S2 | A chart that is not fully configured (no X-axis) renders as an **empty card** on a dashboard, with no hint, while the chart editor says *Set up your Bar*. *Status:* fixed in platform #739 (October 2026): a chart card whose chart is not fully set up shows *This chart is not set up yet* and what the chart editor still asks for (*Add: X-axis*), in view and edit mode. |
