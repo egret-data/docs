@@ -30,6 +30,8 @@ The **General** tab is the same as for an [alert](./create-an-alert#general). A 
 | **Also include dashboard** or **Also include chart** (via **+ Add another**) | Adds another object of the same kind as an extra page of the same document. One report cannot mix dashboards and charts. |
 | **Format** | **PNG image**, **PDF**, **CSV data** or **Text**. A dashboard can only be **PNG image** or **PDF**: the picker hides **CSV data** and **Text** once **Deliver** is **A dashboard**. |
 
+![The Format picker for a dashboard report: only PNG image and PDF are offered, with the rule under Format](/img/platform/alerts/editor-report-format.png)
+
 ### Formats
 
 | Format | What recipients get | Needs the renderer |
