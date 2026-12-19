@@ -28,7 +28,7 @@ The **General** tab is the same as for an [alert](./create-an-alert#general). A 
 | **Deliver** | **A dashboard** or **A chart**. |
 | **Dashboard** or **Chart** | The object to deliver. The label follows the choice above. |
 | **Also include dashboard** or **Also include chart** (via **+ Add another**) | Adds another object of the same kind as an extra page of the same document. One report cannot mix dashboards and charts. |
-| **Format** | **PNG image**, **PDF**, **CSV data** or **Text**. |
+| **Format** | **PNG image**, **PDF**, **CSV data** or **Text**. A dashboard can only be **PNG image** or **PDF**: the picker hides **CSV data** and **Text** once **Deliver** is **A dashboard**. |
 
 ### Formats
 
@@ -36,8 +36,8 @@ The **General** tab is the same as for an [alert](./create-an-alert#general). A 
 |---|---|---|
 | **PNG image** | The picture inside the email body, not as a file. | Yes |
 | **PDF** | A file attached to the email and named after the report, for example `leadership-weekly-pack.pdf`. Several objects are always delivered as one PDF with one sheet per object, so the format switches to PDF when you add a second object. The sheets are A4, and the page is laid out at the sheet's width, so text and charts print at full size. | Yes |
-| **CSV data** | The data behind the chart as an attached `.csv` file with a header row. | No |
-| **Text** | The data as a plain table in the message body, one row per line, for example `F \| 1,035,681,023.49`. | No |
+| **CSV data** | The data behind the chart as an attached `.csv` file with a header row. Charts only. | No |
+| **Text** | The data as a plain table in the message body, one row per line, for example `F \| 1,035,681,023.49`. Charts only. | No |
 
 CSV and text read the chart's query result directly and write numbers the way the chart's table shows them by default: rounded to at most three decimals, with trailing zeros dropped. Integers keep every digit.
 
@@ -90,6 +90,7 @@ Reports ignore the grace period. A report that runs on its schedule always deliv
 
 ## Limits and known issues
 
+- A report that delivers a dashboard cannot be **CSV data** or **Text**, because a dashboard has no single table. Creating or updating one through the form or the API answers `422` with code `report_format_invalid`. Reports saved before this rule with a dashboard and CSV or text never rendered (every run failed with *report is missing its chart*); an upgrade moves them to **PDF** and **pauses** them so a previously failing schedule does not start mailing PDFs, so check the format and re-enable each one by hand (KI-186).
 - CSV and text reports apply the table's default number format, not a column's own format settings (KI-266).
 - Report subjects accept the same placeholders as alerts, for example `Weekly sales overview - {{date}}`.
 
