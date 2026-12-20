@@ -12,7 +12,7 @@ You need **engine:read** to open the page. Registering and creating engines need
 
 ## The engine list
 
-A summary strip counts **engines**, how many are **running** and **not running**, and how many are **external**. Tabs filter by engine type: **Trino** and **StarRocks**, the types egret provisions. Another type gets a tab only when the registry holds an engine of that type, so every engine is listed under a tab. **Search Trino engines…** filters the list by name.
+A summary strip counts **engines**, how many are **running** and **not running**, and how many are **external**. Tabs filter by engine type: **Trino** and **StarRocks**, the types egret provisions. Another type gets a tab only when the registry holds an engine of that type, so every engine is listed under a tab. **Search Trino engines…** filters the list by name. If the list read fails, the error is shown, the summary strip is hidden rather than showing zeroes, and **Add engine** and **Register external engine** are disabled until a reload succeeds. The same summary-hiding and create-disabling applies to the Catalogs, Storage, Secrets and Users lists when their read fails.
 
 | Column | Meaning |
 |---|---|

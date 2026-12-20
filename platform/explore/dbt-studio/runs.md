@@ -95,7 +95,7 @@ On a run that kept the files, the **Artifacts** header has two links:
   ![The docs of a run, light](/img/platform/dbt-studio/run-docs-light.png)
   ![The docs of a run, dark](/img/platform/dbt-studio/run-docs-dark.png)
 
-**Project docs** on the Runs tab opens the same viewer for the newest successful run that has a `catalog.json`; before there is one it says **No docs yet**.
+**Project docs** on the Runs tab opens the same viewer for the newest successful run that has a `catalog.json`; before there is one it says **No docs yet**. Both viewers need `dbt:run:read`: without it the page shows the shared **403 — Forbidden** panel naming the permission, not a missing-artifact message.
 
 The viewer is built from the two JSON files and shows every value as plain text, so a description cannot run markup or script. When the run also stored dbt's own `index.html` site (a job with **Generate docs after the run**), a **dbt docs site** button switches to it. It opens in a frame that may run scripts but has no access to Egret: the frame has no same-origin rights, and the server sends the file with a Content-Security-Policy that blocks every request it would make. A run without `index.html` has no such button.
 
