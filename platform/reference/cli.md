@@ -22,7 +22,8 @@ Options:
   -V, --version  Print version
 ```
 
-From a source checkout, run it as `cargo run -p egret-bin -- <command>`; the `just` recipes `serve` and `migrate` do that.
+From a source checkout, run it as `cargo run -p egret-bin -- <command>`; the `just` recipes `serve`, `migrate` and
+`init` do that and load `.env` through just. A direct `cargo run` needs the variables exported in the shell.
 
 ## serve
 
@@ -51,6 +52,8 @@ migrations](../deploy-operate/upgrade).
 ```bash
 egret init [--force]
 ```
+
+`just init` runs the same command with `.env` loaded.
 
 Creates the first local administrator, grants it the `platform_admin` role, creates a workspace called `default` (if absent)
 and makes the administrator its `ws_admin`. It runs migrations first.

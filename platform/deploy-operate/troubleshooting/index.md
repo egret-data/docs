@@ -20,9 +20,9 @@ docs.
 ## First checks for anything
 
 1. **Is the server healthy?** `curl http://<host>/readyz` answers `{"status":"ok","db":"up"}` when the database is
-   reachable. `/healthz` answers as long as the process is up. On the [demo stack](../get-started/run-the-demo-stack) these
-   paths are not routed to Egret (the edge answers with the web app's HTML page); use `docker compose --env-file
-   deploy/demo/demo.env -f deploy/docker-compose.demo.yml ps`, which shows each service's health check.
+   reachable. `/healthz` answers as long as the process is up. On the [demo stack](../get-started/run-the-demo-stack) the
+   edge routes both paths to Egret too (`curl http://egret.localtest.me:8080/readyz`); `docker compose --env-file
+   deploy/demo/demo.env -f deploy/docker-compose.demo.yml ps` also shows each service's health check.
 2. **What does the log say?** The server logs to standard output. Raise detail with `EGRET_LOG__FILTER=info,egret=debug`.
    At start it prints one line for every disabled subsystem: `workflow worker disabled by config`,
    `workflow scheduler disabled by config`, `kubernetes unavailable; engine provisioning disabled`. With the Docker
