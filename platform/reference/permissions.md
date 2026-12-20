@@ -89,7 +89,7 @@ The last column is what a fresh install grants; your roles may differ.
 
 | Permission | Scope | What it allows | Built-in roles that hold it |
 |---|---|---|---|
-| `storage:read` | platform | View storage registrations | `data_steward` |
+| `storage:read` | platform | View storage registrations and browse and download any object of a storage connection, including files that table-level policy hides (see [Known limitations](../known-limitations.md), KI-425) | `data_steward` |
 | `storage:create` | platform | Create storage registrations | none (only the `platform_admin` bypass) |
 | `storage:update` | platform | Update storage registrations | none (only the `platform_admin` bypass) |
 | `storage:delete` | platform | Delete storage registrations | none (only the `platform_admin` bypass) |
