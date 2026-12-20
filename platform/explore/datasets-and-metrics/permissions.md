@@ -47,6 +47,7 @@ The checks on every dataset action use the dataset itself, so a share, a folder 
 | **Duplicate** | `dataset:read` on the source dataset, plus `dataset:manage` on the workspace and a granted database |
 | **Edit** (name, description, SQL) | `dataset:manage` on the dataset |
 | **Refresh**, column settings, **+ Calculated column**, **+ Metric**, metric edit and delete | `dataset:manage` on the dataset |
+| **Create chart** (dataset header, **Usage**) | `chart:manage` |
 | **Move to Trash**, **Restore**, **Delete permanently**, header **Delete** | `dataset:manage` on the dataset |
 | **New folder**, **Rename**, folder **Delete**, moving datasets | `dataset:manage` |
 | **Share…** | `dataset:manage` on the dataset |
@@ -73,7 +74,14 @@ See [Connections](../../workspace-settings/databases) and [Data Governance](../.
 
 ## What the interface shows
 
-The Datasets pages do not hide buttons according to your role. **Create**, **Edit**, **Refresh**, **Move to Trash** and **Delete** are shown to everyone who can open the page, and the server refuses the action when you lack `dataset:manage`; an error toast shows the refusal. The only controls that are withheld are the certification ones: the certification button and the **Certified** switches on the Metrics tab appear only for people who may certify.
+The interface withholds the controls the caller cannot use, reading the workspace permissions from `/me/workspaces`:
+
+- The **Datasets list** hides **Create**, **New folder** and **Bulk select** from a reader, and the row menu keeps **Open** only. Folders are not dragged or renamed.
+- On a **dataset page**, **Edit**, **Refresh columns**, **Delete** and **+ Calculated column** / **+ Metric** are withheld, the column and metric edit controls are disabled, and the page says *Read-only — you need the dataset:manage permission*. **Create chart** is shown only with `chart:manage`, and the certification button and **Certified** switches only for people who may certify.
+
+![The dataset page read-only for a Viewer, with the read-only notice and no edit controls](/img/platform/sql-datasets/ds-readonly-viewer.png)
+
+The check is the workspace-level `dataset:manage` / `chart:manage` decision: someone with only a per-dataset **Editor** share still sees the read-only view, though the server accepts their writes. The same shortcut is used on the Dashboards list.
 
 This comes from the interface code and the role definitions; it was not exercised with a viewer account on the demo instance.
 
