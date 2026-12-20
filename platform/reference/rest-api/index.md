@@ -65,6 +65,17 @@ curl -s -b jar.txt -H "X-Egret-CSRF: $CSRF" -H 'Content-Type: application/json' 
 Most of the application API lives under `/api/ws/{workspace}/...`, where `{workspace}` is the workspace **slug** (`default`),
 not its id. Control-plane routes live under `/api/control-plane/...` and need platform permissions.
 
+### Request ids
+
+Every HTTP response carries an `x-request-id` header. The server generates a UUID for each request, or echoes an
+`x-request-id` the caller sent when it is a single value of at most 64 characters drawn from `[A-Za-z0-9._-]` (anything
+else is replaced with a fresh UUID).
+
+Quote that id when you report an error, for example *Request id: 5e0c1f…*. The same id is the `request_id` field of the
+request's span in the server log, so an operator can grep the log for it and read everything that happened while handling
+the request, including the detail behind a generic `500`. Data API serving responses also put it in `error.request_id`
+and record it in the Data API activity log.
+
 ### Errors
 
 An error answers with the matching HTTP status and a JSON body with one field:
@@ -82,7 +93,7 @@ An error answers with the matching HTTP status and a JSON body with one field:
 | `409` | A conflict, for example a name that is already taken: `conflict: a chart with that name already exists`. A write that recompiles policy profiles (a classification's clearance, a classification added to or removed from a catalog object, a classification deleted, a grant or rule write under `/api/control-plane/perm`) answers `{"error": "the policy profiles this write recompiles changed while it ran (profile(s) 12 were bound or created meanwhile); nothing was written, retry", "code": "profile_set_changed", "retryable": true}` when an engine was bound to another profile while it ran. Nothing was written: send it again. |
 | `422` | The JSON body does not match the schema; the text names the field, for example ``source.kind: unknown variant `table`, expected `physical` or `virtual` ``. |
 | `429` | Rate limited: `{"error":"too many requests"}`. |
-| `500` | An internal error. The body is generic; the server log has the detail. |
+| `500` | An internal error. The body is generic; the server log has the detail. Quote the response's `x-request-id` header to find the matching log lines. |
 | `502` | An engine call failed in a way the API cannot represent, for example `engine: engine: http 406 Not Acceptable`. See [Engine 406 and 502 errors](../deploy-operate/troubleshooting/engine-406-502). |
 
 Long-running work is asynchronous: for example `POST /api/ws/{workspace}/queries` answers `202` with an id, and you poll
