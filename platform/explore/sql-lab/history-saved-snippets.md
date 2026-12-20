@@ -57,7 +57,7 @@ A saved query is a named SQL text with an optional description and the database 
 
 ![The Save query dialog](/img/platform/sql-datasets/sqllab-save-dialog.png)
 
-A tab that is not from a saved query has one **Save**, and it creates a new saved query. It stores the editor text exactly as it is, placeholders included, together with the tab's database. Two saved queries can have the same name.
+A tab that is not from a saved query has one **Save**, and it creates a new saved query. It stores the editor text exactly as it is, placeholders included, together with the tab's database. Two saved queries can have the same name. A saved query's name is trimmed and must be non-blank and at most 255 characters (`422 saved_query_name_blank` / `saved_query_name_too_long`), and its SQL must not be empty or whitespace-only (`422 saved_query_sql_empty`).
 
 ### Overwrite a saved query
 

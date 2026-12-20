@@ -29,7 +29,7 @@ The right side has the toolbar and the preview.
 
 | Control | What it does |
 |---|---|
-| Chart name | A text box with the placeholder **Untitled chart**. It is the name the chart is saved under. |
+| Chart name | A text box with the placeholder **Untitled chart**. It is the name the chart is saved under; it is trimmed, must not be blank, and is at most 255 characters (`422 chart_name_blank` / `chart_name_too_long`). |
 | Description | The line under the name, with the placeholder *Add a description*. It is the description the chart is saved with. |
 | **Auto** | When on (the default), the chart re-runs 500 ms after you stop changing the query settings. When off, press **Run**. |
 | **Run** | Runs the query now. Disabled while a run is in progress (it reads **Running…**). If a required field is missing it shows a message such as **This chart needs X-axis and a metric**. |
