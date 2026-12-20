@@ -30,7 +30,7 @@ The strip counts **all workspaces**, **active** and **archived** workspaces. **S
 
 ![The New workspace dialog with a name and its slug](/img/platform/admin/cp-workspace-new.png)
 
-The new workspace appears in the list, owned by you, with no members. As a platform admin you can open it at once; everybody else needs to be added as a member (see [Members](../../workspace-settings/members.md)).
+The new workspace appears in the list, owned by you, with no members. As a platform admin you can open it at once; everybody else needs to be added as a member (see [Members](../../workspace-settings/members.md)). A new workspace starts with the default modules on (SQL Lab through Workflows) and the optional ones off (dbt Studio, Workflow containers and Workflow Kestra plugins); `POST /api/admin/workspaces` returns that same effective `features` list the workspaces list shows (see [Workspace details](./workspace-detail.md#features)).
 
 The **⋯** menu on a row offers **Open**, **Rename** and **Archive**.
 
