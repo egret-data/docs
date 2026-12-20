@@ -29,8 +29,9 @@ is equivalent to `EGRET_SERVER__PORT=8080` and `EGRET_DATABASE__URL=postgres://.
 `[workflow.storage] max_file_bytes` is `EGRET_WORKFLOW__STORAGE__MAX_FILE_BYTES`.
 
 :::tip Local development: `.env`
-`just` loads `.env` into the environment of every recipe it runs, so `just serve` sees it. A binary you start yourself
-does not: run `set -a; source .env; set +a` first. The server does not read `.env` on its own.
+`just` loads `.env` into the environment of every recipe it runs, so `just serve`, `just migrate` and `just init` see
+it. The server does not read `.env` on its own: a binary you start yourself needs the variables exported first
+(`set -a; source .env; set +a`), and a direct `cargo run -p egret-bin -- ...` sees only what the shell exported.
 :::
 
 The server validates the result before it listens. A missing or malformed required value stops the process with one line

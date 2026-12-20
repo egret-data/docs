@@ -61,13 +61,12 @@ AWS_ACCESS_KEY_ID=egret AWS_SECRET_ACCESS_KEY=egretsecret AWS_DEFAULT_REGION=us-
 
 ## Create the administrator and start the server
 
-`just` loads `.env` for its own recipes, but running the binary directly does not, so export the file into your shell
-first:
+`just` loads `.env` into every recipe it runs, so `just migrate`, `just init` and `just serve` see it. A direct
+`cargo run -p egret-bin -- ...` does not read `.env`; export the variables first (`set -a; source .env; set +a`).
 
 ```bash
-set -a; source .env; set +a   # export the variables from .env into this shell
 just migrate                  # applies the database migrations (about 15 seconds the first time)
-cargo run -p egret-bin -- init
+just init                     # creates the administrator and default workspace, with .env loaded
 ```
 
 `init` creates the first administrator and a workspace called `default`, and prints the result once:
