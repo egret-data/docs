@@ -32,10 +32,11 @@ A **Deny** share (a blocked share) removes the principal's access to that one ob
 |---|---|
 | Dataset | `403` on the dataset, its preview and its usage tab, and the dataset is missing from the dataset list. |
 | Anything that runs a query on the dataset | `403` from `POST /charts/run`, `POST /charts/data`, a saved chart's data and a dashboard card's data. A chart cannot be created on, or moved to, a blocked dataset. |
-| Chart, dashboard, saved query | `403` on the object, and it is missing from its list. |
+| Chart, dashboard, saved query | `403` on the object, and it is missing from its list. A chart whose dataset is blocked for you stays listed, but its settings (the column names of the blocked dataset) are not returned, and you cannot duplicate it. |
+| Scheduled reports and alerts | A report or alert whose chart or dashboard reads a blocked dataset cannot be saved for a blocked owner (`403`). A schedule saved earlier stops at its next run: the run is recorded as an error ("owner is Blocked on a dataset this schedule reads") and nothing is queried, rendered or sent, including by **Run now** and for PNG and PDF reports. |
 | Folder | Everything in the folder is treated as blocked. |
 
-A person who has only a share on a chart or a dashboard (and no access to its dataset) still reads that chart or dashboard. A block on the dataset is the one thing that stops it.
+A person who has only a share on a chart or a dashboard (and no access to its dataset) still reads that chart or dashboard. A block on the dataset is the one thing that stops it. A block counts when the person is blocked directly or through a group, and stops counting when its expiry passes.
 
 ## Share an object
 
