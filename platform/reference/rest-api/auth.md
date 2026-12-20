@@ -53,10 +53,11 @@ Get the sign-in options
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `oidc_enabled` | boolean | yes |  |
+| `local_login` | boolean | yes | False when `auth.local_login = "disabled"`: the sign-in page hides the local form and the break-glass link, and `POST /api/auth/login` answers 403. |
 
 | Status | Meaning |
 |---|---|
-| 200 | Pre-login capability probe (is OIDC enabled?) |
+| 200 | Pre-login capability probe (SSO and local sign-in availability) |
 | 500 | Internal error |
 
 ## POST `/api/auth/impersonation/exit`
@@ -79,7 +80,7 @@ Stop impersonating
 
 ## POST `/api/auth/login`
 
-Operation id: `login`. Auth: None (public).
+Operation id: `login`. Auth: None (public). Forbidden (403): Local sign-in is disabled (`auth.local_login = "disabled"`); use SSO.
 
 Sign in with email and password
 
@@ -104,6 +105,7 @@ Sign in with email and password
 |---|---|
 | 200 | Logged in; sets session + CSRF cookies |
 | 401 | Invalid email or password |
+| 403 | Local sign-in is disabled (`auth.local_login = "disabled"`); use SSO |
 | 429 | Too many failed attempts; `Retry-After` says when to try again |
 | 500 | Internal error |
 
