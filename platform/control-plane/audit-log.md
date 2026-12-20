@@ -85,6 +85,9 @@ A refused call (for example a missing permission) records no change. Not yet aud
 - The **Action** filter is an exact match.
 - Some changes, such as role assignments and catalog tags, are recorded after they commit and can be missing if the audit writer was overloaded.
 - The log is read-only. There is no export in the UI.
+- When the feed fails to load, the page shows a short sentence and **Retry**. The status, error code and server message are behind **Details**; the raw response body is never the headline.
+
+![The Audit log error panel with Retry and Details opened](/img/platform/admin/cp-audit-log-error.png)
 
 ## Further reading
 
