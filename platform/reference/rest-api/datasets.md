@@ -119,6 +119,7 @@ Create a dataset
 | 400 | Invalid source or introspection failed |
 | 401 | Not authenticated |
 | 403 | Missing dataset:manage permission (or the database is not granted) |
+| 422 | The name is blank or over 255 characters (`dataset_name_blank` / `dataset_name_too_long`), or the source table does not exist (`source_table_missing`, with `table`) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/datasets/{id}`
@@ -209,6 +210,7 @@ Update a dataset
 | 401 | Not authenticated |
 | 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
+| 422 | The name is blank or over 255 characters (`dataset_name_blank` / `dataset_name_too_long`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/datasets/{id}`
@@ -563,6 +565,7 @@ Preview a dataset's data
 | 401 | Not authenticated |
 | 403 | No dataset:read grant on this dataset |
 | 404 | No such dataset in this workspace |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
 | 500 | Internal error |
 | 502 | Query engine error |
 
@@ -608,11 +611,11 @@ Duplicate a dataset
 | Status | Meaning |
 |---|---|
 | 200 | The copy: same source, every column setting and metric (not the certification) |
-| 400 | Empty name |
 | 401 | Not authenticated |
 | 403 | No dataset:read on the source, or no dataset:manage (or the database is not granted) |
 | 404 | No such dataset in this workspace |
 | 409 | A dataset with this name already exists |
+| 422 | The name is blank or over 255 characters (`dataset_name_blank` / `dataset_name_too_long`) |
 | 500 | Internal error |
 
 ## PATCH `/api/ws/{workspace}/datasets/{id}/folder`
@@ -887,6 +890,7 @@ Refresh a dataset's columns from its source
 | 401 | Not authenticated |
 | 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
+| 422 | The source table does not exist (`source_table_missing`, with `table`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/datasets/{id}/restore`

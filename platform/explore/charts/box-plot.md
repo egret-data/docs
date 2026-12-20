@@ -29,7 +29,7 @@ Unlike most charts, a box plot's query aggregates each category on the database:
 :::note
 The query summarises **every row** that matches the chart's filters, however large the table. **Row limit** (at most 10,000) limits the rows returned to the chart, not the rows summarised: one summary row per category is always returned first, and outliers fill the remaining budget. If the limit leaves no room for every outlier, the chart shows **N outliers not shown** above the plot.
 
-Quartiles on Trino and StarRocks come from the engine's approximate percentile functions (`approx_percentile` and `percentile_approx`), so **Q1**, **median** and **Q3** are estimates. The minimum, maximum and mean are exact.
+Quartiles on Trino and StarRocks come from the engine's approximate percentile functions (`approx_percentile` and `percentile_approx`), so **Q1**, **median** and **Q3** are estimates. The minimum, maximum and mean are exact. Because the whisker fences are derived from those approximate quartiles, the outlier set can differ slightly from an exact calculation.
 :::
 
 ### The Row limit notice
@@ -105,12 +105,13 @@ With **Show points** set to **All points**, an older raw-row result draws every 
 
 ## Limits and known issues
 
-- **Q1**, **median** and **Q3** are approximate on Trino and StarRocks (`approx_percentile` / `percentile_approx`); the whisker ends and mean are exact.
+- **Q1**, **median** and **Q3** are approximate on Trino and StarRocks (`approx_percentile` / `percentile_approx`); the whisker ends and mean are exact. The outlier set can differ slightly from an exact calculation because its fences come from the approximate quartiles.
 - The query summarises the whole filtered table; **Row limit** caps the returned rows, not the rows counted. One summary row per category comes first, then outliers up to the remaining budget; outliers left out are reported in the **N outliers not shown** notice.
 - **Min/Max** whiskers take the true minimum and maximum from the summary row, so they stay exact even when outlier rows are capped.
 - Rows whose value is NULL or not a number are ignored; a non-numeric **Value column** is refused.
 - A category needs at least one numeric value to get a box.
 - The **Axes** tab has no **Compact** option for category names.
+- Long or unicode axis titles are shortened with an ellipsis to fit the plot edge; the chart tooltip names the full title on hover.
 
 ## Further reading
 

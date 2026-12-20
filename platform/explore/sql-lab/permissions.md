@@ -34,10 +34,12 @@ You can see the real list for your workspace in **Manage → Workspace settings 
 
 What this means in practice:
 
-- A **viewer** can read saved queries and snippets but cannot run SQL, browse schemas or see history. The SQL Lab page opens for a viewer (the module is on), but the Explorer shows *Couldn’t load — no access or engine error.* and **Run** is refused with a `forbidden` toast. Viewers use dashboards, charts and datasets instead.
+- A **viewer** can read saved queries and snippets but cannot run SQL, browse schemas or see history. The SQL Lab page opens for a viewer (the module is on), and the Explorer, History and **Run** explain that SQL Lab needs the `query:run` permission: *SQL Lab needs the query:run permission, which your workspace role does not have. Ask a workspace admin for the Editor role.* Viewers use dashboards, charts and datasets instead.
 - An **editor** or **admin** can do everything in SQL Lab.
 - **Saved queries** can also be shared one by one: **Actions → Share…** gives a user or group access to that query only, whatever their workspace role. See [Shared objects](../../workspace-settings/shared-objects).
 - **Save as dataset** also needs the **Datasets** module to be on; with it off, the dialog fails with a feature-disabled error.
+
+![SQL Lab refused for a Viewer, with the query:run permission message in the Explorer and Results](/img/platform/sql-lab/viewer-permission.png)
 
 (The viewer behaviour above comes from the role definitions and the server code. It was not reproduced on the demo stack: its `default` workspace has only the local admin as a member, and adding a viewer would change the workspace membership that other demo users rely on.)
 
@@ -76,7 +78,7 @@ The Explorer and the search use the same identity as running queries, so a table
 
 ## Limits and known issues
 
-- The SQL Lab page itself is reachable by a viewer even though most of it does not work for them.
+- The SQL Lab page itself opens for a viewer, but browsing schemas, running SQL and reading history need `query:run`; the page says which permission is missing.
 - There is no per-database permission inside SQL Lab; use the connection's grants and the engine's policies.
 
 ## Further reading

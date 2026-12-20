@@ -13,7 +13,7 @@ Edit mode is where you add charts, arrange them on the grid, split a dashboard i
 1. Open a dashboard and press **Edit** (or press `e`). The **Edit** button appears only if you can manage the dashboard.
 2. A green bar reads "You're editing this dashboard" and holds **Cancel** and **Save**. The dashboard name becomes an input; click it to rename the dashboard.
 3. Change the dashboard.
-4. Press **Save** (or press `s`). A toast says "Saved". An empty name is refused with "Dashboard name can't be empty".
+4. Press **Save** (or press `s`). A toast says "Saved". A blank name is refused with "Dashboard name can't be empty" (`422 dashboard_name_blank`), and names over 255 characters are refused with `422 dashboard_name_too_long`. A save that leaves the existing name unchanged is accepted as it is, so an older name over 255 characters or not in NFC stays editable.
 
 **Cancel** (or `e` again) leaves edit mode. If you changed anything, Egret first asks "Discard your changes?" and offers **Cancel** and **Discard changes**. If you changed nothing, it closes without asking.
 

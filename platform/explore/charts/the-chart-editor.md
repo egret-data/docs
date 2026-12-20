@@ -12,10 +12,13 @@ The editor is where you build and change a chart. Settings are on the left, a li
 
 - **New chart**: **Explore → Charts → + Chart**, then pick a type. The address is `/explore/<workspace>/charts/new?type=<type>`.
 - **Existing chart**: click its name in the list. Opening a chart you have saved shows its preview straight away.
+- **Read-only**: without `chart:manage`, opening a saved chart shows the chart and its description with **Run** and **Export chart** only — the builder panel and **Update** are not shown — and the page says *Read-only — you need the chart:manage permission to edit this chart.* `/charts/new` sends you back to the Charts list. A per-chart **Editor** share alone still opens read-only ([KI-402](../../known-limitations.md)).
+
+![The chart editor read-only for a Viewer, with the preview, Run and Export only](/img/platform/charts/editor-readonly-viewer.png)
 
 ## The editor layout
 
-The left panel is 400 px wide and scrolls on its own. From top to bottom it has:
+The left panel is 400 px wide and scrolls on its own. Below 1024 px the panel stacks above the preview and takes the width it has, so the toolbar actions stay visible and the preview keeps the full width; at 1440 px the two columns sit side by side. From top to bottom the left panel has:
 
 1. **Charts**, with an arrow: the back link to the list.
 2. The current chart type with a **Change** button. **Change** opens **Change visualization**, the same gallery you see when you create a chart. Between bar, row, line, area, combo and scatter, which share one set of settings, the change keeps the fields, the display settings and the sort. A change to any other type keeps the dataset but clears the fields and the sort, so pick the type first.
@@ -25,11 +28,13 @@ The left panel is 400 px wide and scrolls on its own. From top to bottom it has:
 
 The right side has the toolbar and the preview.
 
+![The chart editor at 768 px: the settings panel stacked above the preview, header actions in view](/img/platform/charts/editor-768.png)
+
 ### The toolbar
 
 | Control | What it does |
 |---|---|
-| Chart name | A text box with the placeholder **Untitled chart**. It is the name the chart is saved under. |
+| Chart name | A text box with the placeholder **Untitled chart**. It is the name the chart is saved under; it is trimmed, must not be blank, and is at most 255 characters (`422 chart_name_blank` / `chart_name_too_long`). An edit that leaves the existing name unchanged is accepted as it is, so an older name over 255 characters or not in NFC stays editable. |
 | Description | The line under the name, with the placeholder *Add a description*. It is the description the chart is saved with. |
 | **Auto** | When on (the default), the chart re-runs 500 ms after you stop changing the query settings. When off, press **Run**. |
 | **Run** | Runs the query now. Disabled while a run is in progress (it reads **Running…**). If a required field is missing it shows a message such as **This chart needs X-axis and a metric**. |

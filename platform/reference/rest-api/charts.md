@@ -104,6 +104,7 @@ Create a chart
 | 401 | Not authenticated |
 | 403 | Missing chart:manage permission |
 | 404 | Referenced dataset not in this workspace |
+| 422 | The name is blank or over 255 characters (`chart_name_blank` / `chart_name_too_long`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/charts/data`
@@ -137,6 +138,7 @@ Run a chart query without saving
 | 401 | Not authenticated |
 | 403 | Missing chart:read permission |
 | 404 | Referenced dataset not in this workspace |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/charts/run`
@@ -172,6 +174,7 @@ Runs a chart query and returns its result rows.
 | 401 | Not authenticated |
 | 403 | Missing chart:read permission, or the charts module is disabled |
 | 404 | Referenced dataset not in this workspace |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
 | 500 | Internal error |
 | 502 | Query engine error |
 
@@ -256,6 +259,7 @@ Update a chart
 | 401 | Not authenticated |
 | 403 | Missing chart:manage permission |
 | 404 | No such chart, or referenced dataset not in this workspace |
+| 422 | The name is blank or over 255 characters (`chart_name_blank` / `chart_name_too_long`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/charts/{id}`
@@ -362,6 +366,7 @@ Run a saved chart's query
 | 401 | Not authenticated |
 | 403 | No chart:read grant on this chart |
 | 404 | No such chart in this workspace, or its dataset is gone |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
 | 500 | Internal error |
 | 502 | Query engine error |
 
@@ -399,6 +404,7 @@ Duplicate a chart
 | 401 | Not authenticated |
 | 403 | Missing chart:manage permission |
 | 404 | No such chart in this workspace |
+| 422 | The copy's name is blank or over 255 characters (`chart_name_blank` / `chart_name_too_long`) |
 | 500 | Internal error |
 
 ## PATCH `/api/ws/{workspace}/charts/{id}/folder`

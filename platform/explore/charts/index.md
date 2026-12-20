@@ -27,12 +27,20 @@ Go to **Explore → Charts**. The list shows one row per chart with its **Name**
 
 The star beside a chart name toggles its bookmark. Bookmarks belong to you, not to the workspace.
 
+### Who can change charts
+
+Charts are read with `chart:read` and changed with `chart:manage` (both built-in **Editor** and **Admin** roles hold `chart:manage`; **Viewer** does not). The interface reads your workspace permissions from `/me/workspaces`: without `chart:manage`, **+ Chart**, **New folder** and **Bulk select** are withheld, the row menu keeps **Open** only, and folders are not renamed or dragged. **Bookmarks** and the **Trash** view still work.
+
+![The Charts list for a Viewer: no + Chart, New folder or Bulk select, and an Open-only row menu](/img/platform/charts/list-readonly-viewer.png)
+
+The check is the workspace-level `chart:manage` decision: someone with only a per-chart **Editor** share still sees the read-only controls, though the server accepts their writes ([KI-402](../../known-limitations.md)).
+
 ### Row actions
 
 The **⋯** menu at the end of a row offers:
 
 - **Open**: the same as clicking the name.
-- **Duplicate**: creates a copy named *name* **(copy)** in the same workspace, and shows a **Duplicated** toast.
+- **Duplicate**: creates a copy named *name* **(copy)** in the same workspace, and shows a **Duplicated** toast. The copy's name follows the same rules as a new chart, so a source name whose copy would exceed 255 characters is refused (`422 chart_name_too_long`).
 - **Move to "*folder*"**: one item per folder, disabled for the folder the chart is already in. **Remove from folder** appears for a chart that is in a folder.
 - **Move to new folder…**: asks for a name, creates the folder and moves the chart into it.
 - **Share…**: opens the sharing dialog for the chart.
