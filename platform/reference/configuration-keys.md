@@ -81,6 +81,14 @@ Two limiters, both in memory per replica. The window and the lockout are in seco
 | `token_window_secs` | `EGRET_RATE_LIMIT__TOKEN_WINDOW_SECS` | `60` | Length of the token window. |
 | `token_lockout_secs` | `EGRET_RATE_LIMIT__TOKEN_LOCKOUT_SECS` | `60` | How long a key stays blocked after exceeding the token limit. |
 
+## auth
+
+Local sign-in (email and password).
+
+| Key | Environment variable | Default | Meaning |
+|---|---|---|---|
+| `local_login` | `EGRET_AUTH__LOCAL_LOGIN` | `enabled` | `enabled`: email/password sign-in works and the sign-in page offers the local form (behind **Admin sign-in (break-glass)** when SSO is on). `disabled`: hides the local form and the break-glass link, and `POST /api/auth/login` answers 403 `{"error":"local sign-in is disabled; use SSO"}`. Requires `oidc.enabled = true` at startup, so nobody can lock themselves out. Recovery is to set it back to `enabled` and restart. |
+
 ## oidc
 
 External single sign-on. See [Authentication setup](../deploy-operate/authentication).
@@ -405,6 +413,7 @@ same check. A failure prints one line and exits. These are the rules:
 |---|---|
 | `oidc.enabled` needs `security.secret_key` (base64, at least 64 bytes) | `oidc.enabled requires security.secret_key (base64, >=64 bytes)` |
 | `oidc.enabled` needs an issuer and a client id | `oidc.enabled requires issuer_url and client_id` |
+| `auth.local_login = disabled` needs `oidc.enabled = true` | `auth.local_login = "disabled" requires oidc.enabled = true: refusing to start with no way to sign in ...` |
 | `catalog.enabled` needs a warehouse and a token | `catalog.enabled requires warehouse and auth_token` |
 | `catalog.enabled` needs the storage credentials | `catalog.enabled requires storage access_key/secret_key/bucket` |
 | Always: `catalog.sts_token_validity_seconds` is 900 to 43200 | `catalog.sts_token_validity_seconds must be between 900 and 43200, got ...` |

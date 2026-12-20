@@ -38,7 +38,8 @@ request. The provider can end it earlier with OIDC back-channel logout; see belo
 | `session.secure` | `EGRET_SESSION__SECURE` | `true` when Egret is served over HTTPS. |
 
 With `oidc.enabled = true`, the server refuses to start unless `security.secret_key` decodes to at least 64 bytes and both
-`issuer_url` and `client_id` are set. The sign-in page then offers **Sign in with SSO** next to the break-glass link; see
+`issuer_url` and `client_id` are set. The sign-in page then offers **Sign in with SSO** next to the break-glass link
+(unless `auth.local_login = disabled`; see [Switching local sign-in off](#switching-local-sign-in-off)); see
 the [First login tour](../get-started/first-login-tour).
 
 ## Keycloak
@@ -125,6 +126,23 @@ EGRET_ADMIN_EMAIL=ops@example.com EGRET_ADMIN_PASSWORD='a long random password' 
   password guessing.
 
 See the [security checklist](./security-hardening) for how to protect and monitor it.
+
+## Switching local sign-in off
+
+When SSO is on, set `auth.local_login` to `disabled` (`EGRET_AUTH__LOCAL_LOGIN=disabled`) to retire the local
+email/password login:
+
+- The sign-in page shows only **Sign in with SSO**. The **Admin sign-in (break-glass)** link and the local form
+  are hidden.
+- `POST /api/auth/login` answers 403 `{"error":"local sign-in is disabled; use SSO"}` before any user lookup or
+  password check, with the same body for every email, so it does not reveal whether an account exists.
+- `GET /api/auth/config` reports `local_login: false`.
+- Existing sessions keep working; only new local sign-ins are refused.
+
+`disabled` requires `oidc.enabled = true`. Starting with local sign-in off and SSO off is refused with
+`auth.local_login = "disabled" requires oidc.enabled = true: refusing to start with no way to sign in ...`, so nobody
+can lock themselves out. There are no per-user exceptions and no CLI recovery path: to get back in, set
+`EGRET_AUTH__LOCAL_LOGIN=enabled` (or remove the key) and restart the server.
 
 ## Back-channel logout
 
