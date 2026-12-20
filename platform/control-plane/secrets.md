@@ -14,9 +14,9 @@ You need **secret:read** to open the page; creating, rotating and deleting need 
 
 A strip counts the **secrets**.
 
-The list also shows the secrets egret creates and manages itself: `engine-internal-<engine id>-…` (the Trino internal-communication secret), `engine-monitor-…` (the egret-monitor password for the native Trino monitor), `engine-tls-…` (the coordinator keystore) for every provisioned engine, the StarRocks root and Trino delegator passwords, and `catalog-client-…` (a Catalog Client credential an engine presents to egret's catalog). The page says *Secrets marked System are created by egret for engines and catalogs and are managed with them.* A long system-generated name such as `engine-ranger-…` is truncated in the list (the full name is in the tooltip), and **Delete** stays pinned at the right edge on a narrow screen.
+The list also shows the secrets egret creates and manages itself: `engine-internal-<engine id>-…` (the Trino internal-communication secret), `engine-monitor-…` (the egret-monitor password for the native Trino monitor), `engine-tls-…` (the coordinator keystore) for every provisioned engine, the StarRocks root and Trino delegator passwords, and `catalog-client-…` (a Catalog Client credential an engine presents to egret's catalog). The page says *Secrets marked System are created by egret for engines and catalogs and are managed with them.* A long system-generated name such as `engine-ranger-…` is truncated in the list (the full name is in the tooltip) while the **Name** column takes whatever width the table leaves, and **Delete** stays pinned at the right edge on a narrow screen. Below `sm` the list keeps **Name**, **Used by** and **Delete**; **Type**, **Description** and **Created** are hidden there — the search still matches them, and the secret's own page (which the name opens) shows them.
 
-![The Secrets list at 390 px: the long system secret name truncates and Delete stays in view](/img/platform/admin/cp-secrets-390.png)
+![The Secrets list at 390 px: the long system secret name truncates, with Used by and Delete in view](/img/platform/admin/cp-secrets-390.png)
 
 ### System secrets
 
