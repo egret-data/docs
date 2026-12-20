@@ -24,6 +24,20 @@ There is one row per **object and principal** pair. A summary strip counts the *
 
 Columns are sortable. A null expiry sorts last.
 
+## What a block covers
+
+A **Deny** share (a blocked share) removes the principal's access to that one object, and to the objects inside it when the object is a folder. It wins over any role the person holds in the workspace, and over any other share.
+
+| Where | What a blocked person sees |
+|---|---|
+| Dataset | `403` on the dataset, its preview and its usage tab, and the dataset is missing from the dataset list. |
+| Anything that runs a query on the dataset | `403` from `POST /charts/run`, `POST /charts/data`, a saved chart's data and a dashboard card's data. A chart cannot be created on, or moved to, a blocked dataset. |
+| Chart, dashboard, saved query | `403` on the object, and it is missing from its list. A chart whose dataset is blocked for you stays listed, but its settings (the column names of the blocked dataset) are not returned, and you cannot duplicate it. |
+| Scheduled reports and alerts | A report or alert whose chart, dashboard or target reads a blocked dataset cannot be saved (`403`) if **any** of its owners is blocked. A schedule saved earlier is checked at each run against the **run owner** only, which is the first owner by email. If that owner is blocked, the run is recorded as an error ("owner is Blocked on a dataset this schedule reads") and nothing is queried, rendered or sent, including by **Run now** and for PNG and PDF reports. A schedule with several owners where only a later owner is blocked still runs as the first owner. Data API and dbt alerts read no dataset and are not affected. |
+| Folder | Everything in the folder is treated as blocked. |
+
+A person who has only a share on a chart or a dashboard (and no access to its dataset) still reads that chart or dashboard. A block on the dataset is the one thing that stops it. A block counts when the person is blocked directly or through a group, and stops counting when its expiry passes.
+
 ## Share an object
 
 Sharing is done on the object, not on this page: open the object's **Share** control (for a dataset, chart, dashboard, folder, saved query, data app, workflow or alert), choose a user or group, a role, and optionally an expiry. The share then appears here. Sharing a workflow or an alert grants that one object to the recipient even if they have no workspace-wide workflow or alert permission; a shared `dataapi_alert` still requires the recipient to be able to read its Data API endpoint.
