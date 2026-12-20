@@ -81,7 +81,7 @@ The interface withholds the controls the caller cannot use, reading the workspac
 
 ![The dataset page read-only for a Viewer, with the read-only notice and no edit controls](/img/platform/sql-datasets/ds-readonly-viewer.png)
 
-The check is the workspace-level `dataset:manage` / `chart:manage` decision: someone with only a per-dataset **Editor** share still sees the read-only view, though the server accepts their writes. The same shortcut is used on the Dashboards list.
+The check is the workspace-level `dataset:manage` / `chart:manage` decision: someone with only a per-dataset **Editor** share still sees the read-only view, though the server accepts their writes. The same shortcut is used on the Dashboards list. This is recorded as [KI-402 in Known limitations](../../known-limitations.md); per-object shares would need the server to answer a per-object `can_manage`.
 
 This comes from the interface code and the role definitions; it was not exercised with a viewer account on the demo instance.
 

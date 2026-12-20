@@ -12,7 +12,7 @@ The editor is where you build and change a chart. Settings are on the left, a li
 
 - **New chart**: **Explore → Charts → + Chart**, then pick a type. The address is `/explore/<workspace>/charts/new?type=<type>`.
 - **Existing chart**: click its name in the list. Opening a chart you have saved shows its preview straight away.
-- **Read-only**: without `chart:manage`, opening a saved chart shows the chart and its description with **Run** and **Export chart** only — the builder panel and **Update** are not shown — and the page says *Read-only — you need the chart:manage permission to edit this chart.* `/charts/new` sends you back to the Charts list.
+- **Read-only**: without `chart:manage`, opening a saved chart shows the chart and its description with **Run** and **Export chart** only — the builder panel and **Update** are not shown — and the page says *Read-only — you need the chart:manage permission to edit this chart.* `/charts/new` sends you back to the Charts list. A per-chart **Editor** share alone still opens read-only ([KI-402](../../known-limitations.md)).
 
 ![The chart editor read-only for a Viewer, with the preview, Run and Export only](/img/platform/charts/editor-readonly-viewer.png)
 

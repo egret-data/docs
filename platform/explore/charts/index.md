@@ -33,7 +33,7 @@ Charts are read with `chart:read` and changed with `chart:manage` (both built-in
 
 ![The Charts list for a Viewer: no + Chart, New folder or Bulk select, and an Open-only row menu](/img/platform/charts/list-readonly-viewer.png)
 
-The check is the workspace-level `chart:manage` decision: someone with only a per-chart **Editor** share still sees the read-only controls, though the server accepts their writes.
+The check is the workspace-level `chart:manage` decision: someone with only a per-chart **Editor** share still sees the read-only controls, though the server accepts their writes ([KI-402](../../known-limitations.md)).
 
 ### Row actions
 
