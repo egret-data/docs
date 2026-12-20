@@ -18,7 +18,7 @@ The strip counts **groups** and **members**. **Source** filters the list: **All*
 |---|---|
 | **Group** | The group name, with a label *Synced from OIDC* for synced groups. |
 | **Members** | The member count. |
-| **Roles** | Platform roles granted to the group, or a dash. |
+| **Roles** | Platform roles granted to the group, or a dash. The column is hidden below the `sm` breakpoint (640 px); the group's own page shows its roles. |
 
 ## Synced groups
 
