@@ -24,6 +24,10 @@ The page has an Egret header and the marimo notebook in an iframe below it.
 | **Reload editor** | Reloads the iframe with a fresh session. Use it if the editor stops responding. |
 | **Publish draft rev N** | Publishes the saved draft as a new version. |
 
+On narrow screens the header wraps and its actions move to their own wrapping row below the title, so **Versions**, **Reload editor** and **Publish draft** stay on screen at 390, 768 and 1440 px without sideways page scrolling.
+
+![The app editor header at 768 px: the title row on top and Versions, Reload editor and Publish draft on their own wrapping row below](/img/platform/apps/editor-header-768.png)
+
 While the editor starts you see *Starting your editor…* and *The first open after a while can take up to a minute.* When the page has loaded, a strip at the top reads *Connecting to the runtime…* for about 30 seconds. The editor may say *Not connected to a runtime* during that time; it connects by itself, and you can ignore the message. Egret cannot see marimo's state from the page, so the strip is a fixed wait, not a readiness check. The first time an author opens an edit session Egret starts one marimo process for that author in that workspace; it is shared by every app that author edits there and stopped after 30 minutes of inactivity by default. Opening the editor again within that time shows marimo's *Reconnected — You have reconnected to an existing session.* banner.
 
 Opening the editor does **not** run the notebook. Cells that have not run are marked stale; press marimo's run button (bottom right) to run them all, or run one cell with its own ▶ button. The editor is marimo's own interface, not Egret's, so it does not use Egret's theme beyond light or dark.

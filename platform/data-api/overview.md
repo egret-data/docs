@@ -12,7 +12,7 @@ Use it when a consumer that is not a person (a nightly job, a partner's backend,
 
 ## The pieces
 
-Everything lives under **Data API** in the Explore sidebar. Each workspace has its own endpoints, service accounts and activity. The sidebar lists **Endpoints** and **Activity** only for readers who hold `data_api_endpoint:read` in the workspace, and **Clients** only for those who hold `service_account:read`. Opened by its address without that permission, the page shows *You don't have access to this page.* with the permission it needs, and none of its buttons.
+Everything lives under **Data API** in the Explore sidebar. Each workspace has its own endpoints, service accounts and activity. The sidebar lists **Endpoints** and **Activity** only for readers who hold `data_api_endpoint:read` in the workspace, and **Clients** only for those who hold `service_account:read`. Opened by its address without that permission, the list, an endpoint detail, and the create pages show *You don't have access to this page.* with the permission it needs, and none of its buttons or form. Creating an endpoint needs `data_api_endpoint:manage`; **New endpoint** and **+ Endpoint** are withheld without it. Creating a service account needs `service_account:manage`; **New service account** and **+ Service account** are withheld without it.
 
 | Piece | What it is | Page |
 |---|---|---|
