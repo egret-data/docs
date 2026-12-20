@@ -35,7 +35,7 @@ The Governance area uses step 2: grants and rules on a catalog reach only the po
 
 ## Delete a catalog
 
-Press **Delete** on a row. The dialog *Delete «\<catalog\>»?* asks you to type `delete`. A catalog that is still attached to an engine or assigned to a workspace is refused: the dialog says *The server refuses a catalog that anything still uses, so this delete cannot go ahead yet. Detach it from every engine and unassign it from every workspace first.* and lists what it still has, for example *Attached to engine trino-demo-ext*. For an egret warehouse the **Settings** tab holds a soft-delete retention (see [Catalog detail](./catalog-detail.md#settings-warehouse)).
+Press **Delete** on a row. The dialog *Delete «\<catalog\>»?* asks you to type `delete`. A catalog that is still attached to an engine or assigned to a workspace is refused: the dialog says *The server refuses a catalog that anything still uses, so this delete cannot go ahead yet. Detach it from every engine and unassign it from every workspace first.* and lists what it still has, for example *Attached to engine trino-demo-ext*. For an egret warehouse the **Settings** tab holds a soft-delete retention (see [Catalog detail](./catalog-detail.md#settings-warehouse)). Deleting a warehouse that does not exist (an unknown id over the API) answers `404` and writes no audit row; a real delete still answers `204` and records `warehouse:delete`.
 
 ## Egret warehouses and external catalogs
 

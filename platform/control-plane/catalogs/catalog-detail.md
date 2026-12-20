@@ -159,6 +159,8 @@ A dropped table keeps its classifications in the **Recycle bin**, and **Undrop**
 
 **Background tasks** lists the catalog's garbage-collection queues (tabular expiry, purge and task-log cleanup) that reclaim storage from dropped tables, with the **Queue**, **Entity** and **Status** (for example `tabular_expiration` of a dropped table, **SCHEDULED**).
 
+If the settings read fails, the tab shows the error and says the settings are unavailable until the configuration can be read; it does not show fallback values, and **Edit** and **Save** are unavailable, so a failed read can never let a save write default retention or format policy over the stored ones.
+
 ## Limits and known issues
 
 - A catalog test before attaching checks only that the host answers on its port; a TPC-H catalog has no host to check.

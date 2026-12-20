@@ -55,6 +55,10 @@ keys](../reference/configuration-keys); the ones that matter for the compose sta
 `.env.example` sets all of these, and a test in the repository keeps it passing the server's startup checks. The bucket
 itself is not created for you; the Quick start shows how.
 
+`just` recipes load `.env` into their environment (`set dotenv-load`), so `just init`, `just migrate` and `just serve`
+see these values. The `egret` binary itself never reads `.env`: a direct `cargo run -p egret-bin -- ...` needs the
+variables exported in the shell first (`set -a; source .env; set +a`).
+
 The OIDC redirect URL must be on the origin the browser uses. With the Vite dev server that is port 5173, so the session
 cookie is set for the app and not for port 8080.
 
@@ -100,6 +104,7 @@ A recreated container regenerates `fe.conf`, so the setting is lost without any 
 |---|---|
 | `just up`, `just down` | Start and stop the compose stack. |
 | `just migrate` | Apply database migrations (`egret migrate`). |
+| `just init` | Create the first local administrator and the `default` workspace (`egret init`); `just` loads `.env` for it. |
 | `just serve` | Run the server (`egret serve`). `serve` also runs migrations at start. |
 | `just seed-demo` | With a running server, provision a demo catalog in the `demo` workspace: a RustFS storage connection, a warehouse, an engine role and client, five Iceberg tables, and a reader role that sees only two of them. |
 | `just seed-alerts` | Seed ten alert and report schedules that cover every state of the UI. |

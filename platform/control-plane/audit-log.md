@@ -64,6 +64,7 @@ These changes record a mutation entry. The detail holds names and ids only, neve
 | `slack:save`, `slack:delete` | A workspace's Slack settings are saved or removed. | `channel`, `default_channel`, `token_changed` (save only) |
 | `group:add_member`, `group:remove_member` | A user is added to or removed from a group. Removing a user who is not a member still succeeds and is recorded. | `group_name`, `user_id` |
 | `engine:create`, `engine:update`, `engine:delete`, `engine:restart` | An engine is created, reconfigured, deleted or restarted. | create: `name`, `kind`, `origin`, `catalog_ids`; update: `name`, `kind`, `fields` (the names of the fields sent, never their values); delete: `name`, `kind`, `external`; restart: `name`, `kind` |
+| `engine:pod_exec` | An interactive shell session is opened in an engine pod over WebSocket (Kubernetes engines only). A refused call (missing `engine:provision`) or a failure before the WebSocket upgrade records nothing. | `name`, `kind`, `pod`, `actor` (the commands typed and the output are never recorded) |
 | `catalog:create`, `catalog:update`, `catalog:delete` | A registry catalog is registered, changed or deleted. | `name`, `kind`, `config_keys`, `advanced_keys` (key names only, never values), `description_changed` (update) |
 | `warehouse:create`, `warehouse:delete` | A warehouse is created or deleted. | `name`, `workspace_id`, `storage_connection_id` (create) |
 
