@@ -60,8 +60,14 @@ These changes record a mutation entry. The detail holds names and ids only, neve
 | `role:create`, `role:update`, `role:delete`, `role:set_permissions` | A role changes. | `name`, sorted `permissions` |
 | `user:create` | An admin creates a user. | `email`, `name`, `username` |
 | `smtp:save`, `smtp:delete` | A workspace's SMTP settings are saved or removed. | `host`, `port`, `username`, `from_address`, `password_changed` |
+| `smtp:test` | A test send is accepted by the relay (a failed test records nothing). | `channel`, `host`, `port`, `to` |
+| `slack:save`, `slack:delete` | A workspace's Slack settings are saved or removed. | `channel`, `default_channel`, `token_changed` (save only) |
+| `group:add_member`, `group:remove_member` | A user is added to or removed from a group. Removing a user who is not a member still succeeds and is recorded. | `group_name`, `user_id` |
+| `engine:create`, `engine:update`, `engine:delete`, `engine:restart` | An engine is created, reconfigured, deleted or restarted. | create: `name`, `kind`, `origin`, `catalog_ids`; update: `name`, `kind`, `fields` (the names of the fields sent, never their values); delete: `name`, `kind`, `external`; restart: `name`, `kind` |
+| `catalog:create`, `catalog:update`, `catalog:delete` | A registry catalog is registered, changed or deleted. | `name`, `kind`, `config_keys`, `advanced_keys` (key names only, never values), `description_changed` (update) |
+| `warehouse:create`, `warehouse:delete` | A warehouse is created or deleted. | `name`, `workspace_id`, `storage_connection_id` (create) |
 
-A refused call (for example a missing permission) records no change. Not yet audited as a change: registering a catalog or warehouse, provisioning, restarting, reconfiguring or deleting an engine, adding or removing group members, SMTP test sends and Slack settings.
+A refused or failed call (for example a missing permission, or a name that already exists) records no change. Not yet audited as a change: registering an external engine, attaching a catalog to an engine, detaching a catalog from an engine, the other engine settings routes, updating or disabling a user, a failed SMTP test, and an engine update whose final read fails after it was applied (tracked as [KI-401](../known-issues.md#governance-control-plane-and-workspace-settings)).
 
 ### Find out who did something
 

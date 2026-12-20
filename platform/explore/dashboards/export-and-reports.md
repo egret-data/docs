@@ -19,7 +19,7 @@ You can take a dashboard's data out of Egret in three ways: download the data of
 | **.csv** | A comma-separated file with a header row. Values that contain commas, quotes or line breaks are quoted. |
 | **.xlsx** | An Excel workbook. Numbers and dates keep their types. |
 | **.json** | A list with one object per row, keyed by the column headers. |
-| **.png** | A picture of the chart as it is drawn on the card. Offered only for cards drawn as one chart image: not for a table, pivot table, Big number, Progress, Trend, Object detail or the default funnel. See [Export](../charts/the-chart-editor#export) for the full list. |
+| **.png** | A picture of the chart as it is drawn on the card. Offered only for cards drawn as one chart image: not for a table, pivot table, Big number, Progress, Trend or Object detail. See [Export](../charts/the-chart-editor#export) for the full list. |
 
 **Keep the data formatted** is on by default. On, the file has the values as the card shows them, for example "September 6, 2026" and "$187.50". Off, it has the raw values, for example `2026-09-06` and `187.50`. The hint under the checkbox changes with the choice. The checkbox does not apply to PNG.
 

@@ -137,7 +137,7 @@ The menu names a column by the title the chart draws it under: your own **Column
 
 The download icon opens **Download data**:
 
-1. Choose a format: **.csv**, **.xlsx** or **.json**. **.png** is also offered for the charts that are drawn as one chart image: bar, row, line, area, scatter, combo, pie, gauge, waterfall, box plot, Sankey, map, and a funnel with **Funnel type** = **Bar — a column per step**. It is not offered for Big number, Progress, Trend, Table, Pivot Table, Object detail or the default funnel.
+1. Choose a format: **.csv**, **.xlsx** or **.json**. **.png** is also offered for the charts that are drawn as one chart image: bar, row, line, area, scatter, combo, pie, gauge, waterfall, box plot, Sankey, map, and funnel (both **Funnel — one narrowing band** and **Bar — a column per step**). It is not offered for Big number, Progress, Trend, Table, Pivot Table or Object detail.
 2. For the table formats, tick or clear **Keep the data formatted**. When ticked (the default), values are exported the way they appear on screen, for example **September 6, 2026** or **$187.50**. When cleared, they are exported as stored, for example **2026-09-06** or **187.50**.
 3. Press **Download**. The file is named after the chart.
 
