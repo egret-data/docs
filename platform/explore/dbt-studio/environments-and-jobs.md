@@ -21,7 +21,7 @@ Both tabs are on the project page, next to **Overview**. A tab is shown only to 
 ![The Environments tab, light](/img/platform/dbt-studio/environments-light.png)
 ![The Environments tab, dark](/img/platform/dbt-studio/environments-dark.png)
 
-The table shows each environment's name, type (**staging** or **production**), git ref, target (`catalog.schema`), the service account it **Runs as**, the number of jobs that run in it, and the last successful run.
+The table shows each environment's name, type (**staging** or **production**), git ref, target (`catalog.schema`), the service account it **Runs as**, the number of jobs that run in it, and the last successful run. The row actions are pinned to the right edge on a narrow screen, and the **Release** cell wraps so the table fits at 1440 px.
 
 To create or edit one you need `dbt:environment:manage`. Press **+ Environment** (or the pencil on a row):
 
@@ -86,7 +86,9 @@ Press the trash icon and type the environment's name. An environment that still 
 ![The Jobs tab, light](/img/platform/dbt-studio/jobs-light.png)
 ![The Jobs tab, dark](/img/platform/dbt-studio/jobs-dark.png)
 
-The table shows each job's environment, schedule (or **Manual or API**), last run (or **Never run**), next run and an enable switch. **+ Job** is disabled until the project has an environment. Creating, editing, deleting and the switch need `dbt:job:manage`; with only `dbt:job:read` the tab is read-only.
+The table shows each job's environment, schedule (or **Manual or API**), last run (or **Never run**), next run and an enable switch. **+ Job** is disabled until the project has an environment. Creating, editing, deleting and the switch need `dbt:job:manage`; with only `dbt:job:read` the tab is read-only. At 768 and 390 px the row actions stay pinned to the right edge.
+
+![The Jobs tab at 390 px: the row actions stay pinned to the right edge](/img/platform/dbt-studio/jobs-390.png)
 
 ![The job form with a schedule](/img/platform/dbt-studio/job-form-light.png)
 

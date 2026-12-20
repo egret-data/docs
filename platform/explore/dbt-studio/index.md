@@ -12,6 +12,10 @@ dbt Studio is being built in phases. This page documents what is merged on `main
 
 ![dbt Studio with a project open: file explorer, editor and Results tab](/img/platform/dbt-studio/studio.png)
 
+On a phone (below 640 px) the file explorer stacks above the editor and console, so file names are not truncated; the console tab strip scrolls with an edge cue and the status bar stays on one line.
+
+![dbt Studio at 390 px: the file explorer stacked above the editor and console, with full file names and a scrolling status bar](/img/platform/dbt-studio/studio-390.png)
+
 dbt work has its own app: see [Pipelines app](./dbt-studio/pipelines-app) for the menu and addresses. Moving a project from Airflow + Cosmos? See [Move from Airflow + Cosmos](./dbt-studio/move-from-airflow-cosmos).
 
 ## How it works

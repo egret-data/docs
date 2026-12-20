@@ -94,6 +94,12 @@ export const shots = [
     },
     settle: 1000,
   },
+  {
+    id: 'ops/get-started/top-bar-768',
+    path: `${ws}/sql-lab`,
+    settle: 1000,
+    prepare: async (page) => page.setViewportSize({width: 768, height: 1024}),
+  },
   {id: 'ops/get-started/sql-lab-run', path: `${ws}/sql-lab`, prepare: runSql, settle: 800},
   {
     id: 'ops/get-started/save-as-dataset',

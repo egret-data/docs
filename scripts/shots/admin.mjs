@@ -370,6 +370,12 @@ export const shots = [
   {id: 'admin/cp-role-detail', path: `${cp}/roles`, settle: 2000, prepare: seq(click('finance_reporter'))},
   {id: 'admin/cp-permissions', path: `${cp}/permissions`, settle: 1500},
   {
+    id: 'admin/cp-permissions-390',
+    path: `${cp}/permissions`,
+    settle: 1500,
+    prepare: async (page) => page.setViewportSize({width: 390, height: 844}),
+  },
+  {
     id: 'admin/cp-explorer-user',
     path: `${cp}/access-explorer`,
     settle: 2500,
@@ -439,6 +445,12 @@ export const shots = [
   {id: 'admin/cp-engine-catalogs', path: `${cp}/engines`, settle: 2000, prepare: seq(engine(DOCS_ENGINE), tab('Catalogs'))},
   {id: 'admin/cp-engine-workspaces', path: `${cp}/engines`, settle: 2000, prepare: seq(engine(DOCS_ENGINE), tab('Workspaces'))},
   {id: 'admin/cp-engine-settings', path: `${cp}/engines`, settle: 2000, prepare: seq(engine(DOCS_ENGINE), tab('Settings'))},
+  {
+    id: 'admin/cp-engine-settings-768',
+    path: `${cp}/engines`,
+    settle: 2000,
+    prepare: seq(async (page) => page.setViewportSize({width: 768, height: 1024}), engine(DOCS_ENGINE), tab('Settings')),
+  },
   {id: 'admin/cp-engine-monitor', path: `${cp}/engines`, settle: 4000, prepare: seq(engine(DOCS_ENGINE), tab('Monitor'))},
   {
     id: 'admin/cp-engine-logs',
@@ -492,6 +504,12 @@ export const shots = [
   },
   {id: 'admin/cp-catalogs', path: `${cp}/catalogs`, settle: 1500},
   {
+    id: 'admin/cp-catalogs-390',
+    path: `${cp}/catalogs`,
+    settle: 1500,
+    prepare: async (page) => page.setViewportSize({width: 390, height: 844}),
+  },
+  {
     id: 'admin/cp-catalog-new',
     path: `${cp}/catalogs/new`,
     settle: 800,
@@ -521,6 +539,12 @@ export const shots = [
   {id: 'admin/cp-storage-browse', path: `${cp}/storage`, settle: 2500, prepare: seq(click('demo-rustfs'), tab('Browse'))},
   {id: 'admin/cp-secrets', path: `${cp}/secrets`, settle: 1500},
   {
+    id: 'admin/cp-secrets-390',
+    path: `${cp}/secrets`,
+    settle: 1500,
+    prepare: async (page) => page.setViewportSize({width: 390, height: 844}),
+  },
+  {
     id: 'admin/cp-secret-add',
     path: `${cp}/secrets`,
     settle: 600,
@@ -548,6 +572,18 @@ export const shots = [
   // ---- Workspace settings (Docs sandbox / Finance analytics are created by scripts/seed-admin.mjs)
   {id: 'admin/ws-general', path: '/explore/docs-sandbox/settings/general', settle: 1500},
   {id: 'admin/ws-members', path: '/explore/docs-sandbox/settings/members', settle: 1500},
+  {
+    id: 'admin/ws-members-390',
+    path: '/explore/docs-sandbox/settings/members',
+    settle: 1500,
+    prepare: async (page) => page.setViewportSize({width: 390, height: 844}),
+  },
+  {
+    id: 'admin/ws-settings-strip-390',
+    path: '/explore/docs-sandbox/settings/general',
+    settle: 1500,
+    prepare: async (page) => page.setViewportSize({width: 390, height: 844}),
+  },
   {
     id: 'admin/ws-add-member',
     path: '/explore/docs-sandbox/settings/members',

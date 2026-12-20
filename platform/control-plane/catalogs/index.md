@@ -21,7 +21,7 @@ A strip counts **catalogs**, how many are **attached to an engine** and how many
 | **Engines** | How many engines it is attached to, and their names. |
 | **Workspaces** | How many workspaces it is assigned to, and their names. |
 | **Status** | Shows a state when the catalog needs attention, for example an attachment that could not be applied; a dash otherwise. |
-| Actions | **Delete**. |
+| Actions | **Delete**, pinned to the right edge on a narrow screen. |
 
 ## How catalogs become usable
 
