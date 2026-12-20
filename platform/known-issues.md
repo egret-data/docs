@@ -58,7 +58,7 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
-| KI-381 | Control plane / Audit log | Gap | S3 | Remaining gaps left by KI-134: these changes still record no mutation entry in the [audit log](./control-plane/audit-log.md#audited-changes): registering an external engine, attaching or detaching a catalog on an engine, the other engine settings routes (query log setup, resource groups, assignments and similar), updating or disabling a user, and a failed SMTP test (a failed test records nothing by design today). Everything else control-plane that KI-134 lists is audited. |
+| <a id="ki-381"></a>KI-381 | Control plane / Audit log | Gap | S3 | Remaining gaps left by KI-134: these changes still record no mutation entry in the [audit log](./control-plane/audit-log.md#audited-changes): registering an external engine, attaching a catalog to an engine, detaching a catalog from an engine, the other engine settings routes (query log setup, resource groups, assignments and similar), updating or disabling a user, a failed SMTP test (a failed test records nothing by design today), and an engine update that is applied but whose final read of the engine then fails (the request answers 500 and no entry is recorded). Everything else control-plane that KI-134 lists is audited. |
 
 ### Install, configuration, security and operations
 
