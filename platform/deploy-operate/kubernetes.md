@@ -49,7 +49,7 @@ Optional objects appear with these values:
 | `apps.pod.launcher=kubernetes` | `Namespace/egret-apps` and `NetworkPolicy/egret-app-pod-isolation`. With `apps.origin` and `ingress.enabled` also set, `Ingress/egret-apps`. |
 | `postgresql.enabled=false` | No `Deployment/postgres`, `PersistentVolumeClaim/postgres-data` or `Service/postgres`; requires `externalDatabase.*`. |
 | `rustfs.enabled=false` | No `Deployment/rustfs`, `PersistentVolumeClaim/rustfs-data`, `Service/rustfs` or bucket Job; requires `externalS3.*`. |
-| `deps.enabled=false` | None of the bundled objects (PostgreSQL, RustFS, Mailpit), so it needs the `externalDatabase.*` and `externalS3.*` values too: the render fails otherwise. |
+| `deps.enabled=false` | None of the bundled objects (PostgreSQL, RustFS, Mailpit), so it needs the `externalDatabase.*` and `externalS3.*` values too: **on its own it now fails at render** (it used to render a config pointing at services that did not exist). Set `postgresql.enabled=false` with `externalDatabase.host` and `externalDatabase.existingSecret`, and `rustfs.enabled=false` with `externalS3.endpoint`, `bucket` and `existingSecret`. |
 
 ## Install on a local kind cluster
 
@@ -157,7 +157,7 @@ external issuer.
 | `externalDatabase.host`, `.port`, `.database`, `.user`, `.sslmode` | `""`, `5432`, `egret`, `egret`, `require` | The external server. |
 | `externalDatabase.existingSecret`, `.existingSecretPasswordKey` | `""`, `password` | The Secret (in the release namespace) holding the password, read through `secretKeyRef`. |
 | `externalDatabase.existingSecretUrlKey` | `""` | Key holding the whole `postgres://` URL; the host, user and database values are then ignored. Use it when the password needs URL-encoding. |
-| `externalDatabase.networkPolicy.cidrs` | `[]` | Addresses of the database, added to the script-task NetworkPolicy's `except` list so task pods cannot reach it. |
+| `externalDatabase.networkPolicy.cidrs` | `[]` | IPv4 CIDRs of the database, added to the script-task NetworkPolicy's `except` list so task pods cannot reach it. **While empty, task pods can reach the external database.** A DNS-named database (RDS, Cloud SQL) can change IP, so re-check the list after a failover. A database running in-cluster in another namespace is covered with `workflow.tasks.networkPolicy.deniedNamespaces` instead. |
 | `rustfs.enabled` | `true` | Deploy the bundled RustFS and its bucket Job. Set `false` to use `externalS3`. |
 | `externalS3.endpoint`, `.region`, `.bucket`, `.pathStyle` | `""`, `""` (`storage.region`), `""`, `false` | The external store. The bucket must already exist. |
 | `externalS3.existingSecret`, `.accessKeyKey`, `.secretKeyKey` | `""`, `access-key`, `secret-key` | The Secret holding the access and secret keys. |
