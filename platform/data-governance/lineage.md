@@ -10,7 +10,7 @@ Lineage tells you which tables a view reads and which views read a table. Egret 
 
 **Governance → Data Lineage** shows the lineage of one object as a graph. It is open to a reader with `policy:read` or `tag:read`, the same access as [Data](./data/index.md). A reader with neither does not see the item, and the address shows the 403 page.
 
-![The Data Lineage page: orders is read by v_orders and v_refunds, which v_revenue reads](/img/platform/governance/lineage.png)
+![The Data Lineage page: orders is read by v_orders and v_refunds, and v_revenue reads v_orders](/img/platform/governance/lineage.png)
 
 1. Pick a **Catalog**, **Schema** and **Object**. The object is the starting point of the graph.
 2. Egret reads one hop: the views that read the object and, for a view with recorded lineage, the tables it reads.
