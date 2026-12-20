@@ -62,7 +62,10 @@ The Trash view's summary line counts only the trashed datasets (*1 dataset*), no
 What trashing does, as tested on the demo:
 
 - The dataset disappears from the main list and can be restored with all its settings.
-- Charts built on it **keep working** and keep running queries; they are not trashed with it. Each of them shows a notice in the chart editor: *This chart's dataset “name” is in the Trash. The chart keeps working until the dataset is deleted; restore the dataset from the Trash to keep it.* The chart editor's **Dataset** picker lists live datasets only, so it is empty for such a chart.
+- Charts built on it are not trashed with it, but they stop serving data to anyone who cannot manage the dataset. Each chart shows a notice in the chart editor: *This chart's dataset “name” is in the Trash. The chart keeps working until the dataset is deleted; restore the dataset from the Trash to keep it.* A **Viewer** gets `404` on the chart's data (`charts/{id}/data`, dashboard card data, `charts/run`, `charts/data`) and on the trashed dataset's preview and usage; a holder of `dataset:manage` (**Editor** or **Admin**) can still run the chart until the dataset is deleted. The chart editor's **Dataset** picker lists live datasets only, so it is empty for such a chart.
+- Duplicating a trashed dataset is refused with `404` (the same `not found: dataset` answer as any other hidden trashed object); restore it first.
+- A scheduled report or alert that targets a chart, dashboard or dataset in the Trash fails its run with an `error` saying the item is in the trash: nothing is queried, rendered or delivered until the target is restored.
+- The Trash list itself (`GET /api/ws/{workspace}/datasets?trashed=true`, `/charts?trashed=true`, `/dashboards?trashed=true`) is manager-only: a caller without the object's `:manage` permission (for example a **Viewer**) gets `403`; **Editors** and **Admins** still list the trash. The normal live list is unchanged and still needs only `:read`.
 - Nothing is purged automatically. A trashed dataset stays until someone restores it or deletes it permanently.
 
 ### Delete a dataset
