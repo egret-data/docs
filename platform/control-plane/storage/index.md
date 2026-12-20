@@ -102,6 +102,7 @@ Press **Delete**. The dialog *Delete «\<connection\>»?* says *This storage con
 
 - Only S3-compatible stores work; Google Cloud Storage and Azure Blob are not available yet.
 - **storage:read** still lets a holder (for example the built-in `data_steward` role) download the raw Iceberg data files of every warehouse in the bucket, which bypasses column masks and row filters (KI-236). Keep **storage:read** for administrators.
+- **storage:read** lets a holder browse and download any object of a storage connection, including files that table-level Ranger/Trino policy hides; do not grant it to people who must not see the data (KI-425).
 - A key prefix does not keep two egret warehouses apart: a warehouse on `sandbox-lake` was refused with *Storage profile overlaps with existing warehouse demo-warehouse*. Use a separate bucket for each warehouse.
 
 ## Further reading
