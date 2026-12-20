@@ -29,7 +29,7 @@ The star beside a chart name toggles its bookmark. Bookmarks belong to you, not 
 
 ### Who can change charts
 
-Charts are read with `chart:read` and changed with `chart:manage` (both built-in **Editor** and **Admin** roles hold `chart:manage`; **Viewer** does not). The interface reads your workspace permissions from `/me/workspaces`: without `chart:manage`, **+ Chart**, **New folder** and **Bulk select** are withheld, the row menu keeps **Open** only, and folders are not renamed or dragged. **Bookmarks** and the **Trash** view still work.
+Charts are read with `chart:read` and changed with `chart:manage` (both built-in **Editor** and **Admin** roles hold `chart:manage`; **Viewer** does not). The interface reads your workspace permissions from `/me/workspaces`: without `chart:manage`, **+ Chart**, **New folder** and **Bulk select** are withheld, the row menu keeps **Open** only, and folders are not renamed or dragged. **Bookmarks** still work; the **Trash** view needs the workspace-level `chart:manage` permission (see [Trash](#trash)).
 
 ![The Charts list for a Viewer: no + Chart, New folder or Bulk select, and an Open-only row menu](/img/platform/charts/list-readonly-viewer.png)
 
@@ -63,7 +63,7 @@ The checklist toolbar button turns on a checkbox column. Tick charts (the header
 
 ### Trash
 
-**Move to Trash** is reversible. The trash toolbar button switches the page to the **Trash** view, with its own search box. Each trashed chart has **Restore** and **Delete permanently** in its menu. The Trash view has no folders, bookmarks or bulk select, and its summary counts only the trashed charts (*1 chart*), not the folders. **+ Chart** is not shown there.
+**Move to Trash** is reversible. The trash toolbar button switches the page to the **Trash** view, with its own search box. Each trashed chart has **Restore** and **Delete permanently** in its menu. The Trash view has no folders, bookmarks or bulk select, and its summary counts only the trashed charts (*1 chart*), not the folders. **+ Chart** is not shown there. The Trash view needs the workspace-level `chart:manage` permission: a **Viewer** gets `403`, while a per-object `:manage` grant can still restore a chart by id. Duplicating a trashed chart, or a live chart whose dataset is trashed, is refused with `404`; restore first.
 
 ![The Trash view with one trashed chart and its Restore and Delete permanently menu](/img/platform/charts/list-trash.png)
 

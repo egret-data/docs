@@ -61,6 +61,8 @@ Choose **Duplicate** in the row menu or the dashboard page's **⋯** menu. Egret
 
 The copy is named "*name* (copy)", is created by you, and has the same description, filters, tabs, width and cards. It references the same charts as the original, and it starts **Uncategorized**, uncertified and without any grants. Edit it, rename it and move it as you like.
 
+Duplicating a trashed dashboard is refused with `404`; restore it first.
+
 ## Select several dashboards
 
 1. Press **Bulk select** in the toolbar. A checkbox appears on every row, and the header checkbox selects every visible row.
@@ -80,7 +82,7 @@ Trashing takes a dashboard out of the list but keeps it, so you can bring it bac
 
    ![The Move to Trash? dialog for Sales performance](/img/platform/dashboards/confirm-trash.png)
 
-3. Press the **Trash** button in the toolbar to see trashed dashboards. The page title becomes **Trash**, rows are listed flat, the summary line counts only dashboards, there is no **+ Dashboard** button, and "Trash is empty." shows when there are none.
+3. Press the **Trash** button in the toolbar to see trashed dashboards. The page title becomes **Trash**, rows are listed flat, the summary line counts only dashboards, there is no **+ Dashboard** button, and "Trash is empty." shows when there are none. The Trash view needs the workspace-level `dashboard:manage` permission: a **Viewer** gets `403`, while a per-object `:manage` grant can still restore a dashboard by id.
 4. In the trash, open **⋯** on a row and choose **Restore** to bring it back, or **Delete permanently**, which asks "Permanently delete "*name*"? This cannot be undone." and then removes it, with its cards, tabs and bookmarks.
 
 ![The Trash view with one trashed dashboard](/img/platform/dashboards/trash.png)
