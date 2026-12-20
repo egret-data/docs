@@ -78,7 +78,9 @@ curl -s -X POST "$BASE/oauth/token" \
 ## Revoke a client
 
 1. Open the **⋯** menu on the client and choose **Revoke…**.
-2. Confirm. The dialog says *Any consumer using this client immediately loses the ability to mint new tokens. This cannot be undone.*
+2. Confirm. The dialog says *Any consumer using this client immediately loses the ability to mint new tokens. This cannot be undone.* and *Tokens already issued stay valid for up to 10 minutes after revoking.*
+
+![The Revoke client dialog, including the sentence that tokens already issued stay valid for up to 10 minutes after revoking](/img/platform/data-api/client-revoke-dialog.png)
 
 The status becomes **Revoked**. A request for a token with a revoked secret is answered `{"error":"invalid_client"}`, exactly as for a wrong secret or an unknown client, so the response does not tell an attacker which of them it was.
 
@@ -96,6 +98,8 @@ Choose **Delete** from the account's menu. The dialog says *This takes its grant
 
 Viewing accounts and clients needs `service_account:read`. Creating and deleting accounts and issuing clients needs `service_account:manage`. Issuing is gated on manage, never on read, because a client is a bearer credential for the account's data access. The built-in **ws_admin** role holds both; **ws_editor** and **ws_viewer** do not.
 
+Without `service_account:manage`, **+ Service account** and the New service account route show the shared 403 panel instead of the form.
+
 A platform administrator can also stop a compromised account at the source by disabling its user (`PATCH /api/control-plane/users/{id}` with `{"status":"disabled"}`, see [Access control](../control-plane/access-control)): it can then mint no further tokens. Archiving the workspace has the same effect.
 
 ## Limits and known issues
@@ -103,6 +107,7 @@ A platform administrator can also stop a compromised account at the source by di
 - A secret is never retrievable after creation.
 - There is no secret rotation; issue a new client, move the consumer, then revoke the old one.
 - Tokens last 600 seconds and cannot be refreshed. A consumer requests a new one when it expires; there is no refresh token.
+- A token already issued stays valid for up to 10 minutes after its client is revoked. This is known behaviour, not a defect; remove the endpoint **grant** to cut a consumer off at once.
 
 ## Further reading
 

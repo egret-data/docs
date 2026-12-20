@@ -55,6 +55,10 @@ The **Calls** list shows individual requests, newest first, fifty at a time. Pre
 | **Request ID** | Look up one call from an error body. Paste the `request_id` a consumer gives you. |
 | **Include trial runs** | Also show calls made from the endpoint editor's **Try it** tab. Off by default, so the page shows real consumer traffic. A trial is marked with a **Trial** badge and the person who ran it: their profile name, else their email (a shortened user id only when that account no longer exists). |
 
+On narrow screens the table scrolls sideways inside its box while the **Copy** column stays pinned to the right edge, so **Copy client id** and **Copy request id** remain reachable at 390 px instead of sitting off screen.
+
+![The Activity call list at 390 px, with the Copy column pinned at the right edge showing both copy buttons](/img/platform/data-api/activity-narrow-390.png)
+
 When the filters match nothing the page says so; with no calls at all it offers **View endpoints**.
 
 ## Find the call behind an error

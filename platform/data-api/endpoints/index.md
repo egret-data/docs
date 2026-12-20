@@ -67,6 +67,8 @@ The create page collects only what an endpoint cannot exist without. Parameters,
 
 The page also shows a warning under **Connection** when you pick a governed connection that does not run queries as the caller. Both running and publishing are refused until that is fixed.
 
+Without `data_api_endpoint:manage` the create page shows the shared 403 panel instead of the form, and **+ Endpoint** is not shown on the list.
+
 ### Path rules
 
 Paths are validated, not rewritten. A leading slash is optional and one trailing slash is dropped, so `orders/by-status` is stored as `/orders/by-status`. Anything else out of shape is refused with a message that names the reason:

@@ -48,6 +48,10 @@ The **⋯** menu on a row:
 
 Creating, editing and deleting alerts and reports needs the `alert:manage` permission, which the built-in **ws_editor** and **ws_admin** roles hold. Viewing the list needs only workspace membership. A single permission covers alerts, Data API alerts and reports.
 
+Without `alert:manage`, `/alerts/new` redirects to the list and an alert or report page opens read-only, with a note *Read-only — you need the alert:manage permission to edit this alert.* (or *report*): there is no **Save**, owner removal, active toggle or **Run now**. A write the server refuses with 403 says *You don't have permission to change this alert.* (or *report*) rather than a bare *forbidden*.
+
+![An alert opened by a workspace viewer: a Read-only banner, a read-only owner chip and no Save button](/img/platform/alerts/alert-readonly-1440.png)
+
 An alert **runs as its owner**. The query is executed with the owner's permissions, so row filters and column masks that apply to the owner apply to the alert. Leave **Owners** empty and you become the owner; naming several owners keeps the alert running when one person leaves.
 
 ## What the pages cover

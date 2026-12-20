@@ -47,6 +47,8 @@ What to know:
 3. Under **Parameter values**, fill in the parameters. Each row shows the name, type and a value box; required parameters have an asterisk.
 4. Press **Run**, or Ctrl+Enter or ⌘+Enter.
 
+![The Try it tab with the line under Run: A trial counts toward this endpoint's rate limit and, with a shared cache, can fill the cache consumers read.](/img/platform/data-api/endpoint-try-copy.png)
+
 Egret mints a real 60-second token for that service account on the server and drives the call through the actual serving path. The answer is the answer that account would get.
 
 The **Result** section shows:
@@ -81,7 +83,7 @@ The body is the real error body:
 ```
 
 :::note A trial is a real call
-A trial runs as the service account, not as you. It uses the endpoint-wide rate-limit bucket for real (its per-client bucket is its own, so a click cannot throttle a live consumer), writes to the access log, and on a cached endpoint can populate the cache, including the per-account entry for that account. In [Activity](../activity) a trial is shown with a **Trial** badge and is hidden unless you tick **Include trial runs**. Data API alerts never count trials.
+A trial runs as the service account, not as you. The line under **Run** says: *A trial counts toward this endpoint's rate limit and, with a shared cache, can fill the cache consumers read.* It uses the endpoint-wide rate-limit bucket for real — its per-client bucket is its own, but the endpoint-wide bucket is shared, so a burst of trials can cause real consumers `429 rate_limited` — writes to the access log, and on a cached endpoint can populate the cache, including the per-account entry for that account. In [Activity](../activity) a trial is shown with a **Trial** badge and is hidden unless you tick **Include trial runs**. Data API alerts never count trials.
 :::
 
 ## Limits and known issues
@@ -89,6 +91,7 @@ A trial runs as the service account, not as you. It uses the endpoint-wide rate-
 - **Try it** runs the published version at its live URL. Draft edits, saved or not, are not part of it, including a new method or path.
 - A result too large to display shows *This result is too large to display here. The call still ran for real*; check Activity.
 - **Try it** needs at least one service account. With none, it says *This workspace has no service accounts yet* and links to **Create one in Clients**.
+- A trial counts toward the endpoint's rate limit and, with a shared cache, can fill the cache consumers read. This is known behaviour, not a defect — the line under **Run** says so before you press it.
 
 ## Further reading
 
