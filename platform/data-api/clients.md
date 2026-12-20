@@ -107,6 +107,7 @@ A platform administrator can also stop a compromised account at the source by di
 - A secret is never retrievable after creation.
 - There is no secret rotation; issue a new client, move the consumer, then revoke the old one.
 - Tokens last 600 seconds and cannot be refreshed. A consumer requests a new one when it expires; there is no refresh token.
+- A token already issued stays valid for up to 10 minutes after its client is revoked. This is known behaviour, not a defect; remove the endpoint **grant** to cut a consumer off at once.
 
 ## Further reading
 

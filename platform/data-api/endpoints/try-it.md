@@ -91,6 +91,7 @@ A trial runs as the service account, not as you. The line under **Run** says: *A
 - **Try it** runs the published version at its live URL. Draft edits, saved or not, are not part of it, including a new method or path.
 - A result too large to display shows *This result is too large to display here. The call still ran for real*; check Activity.
 - **Try it** needs at least one service account. With none, it says *This workspace has no service accounts yet* and links to **Create one in Clients**.
+- A trial counts toward the endpoint's rate limit and, with a shared cache, can fill the cache consumers read. This is known behaviour, not a defect — the line under **Run** says so before you press it.
 
 ## Further reading
 
