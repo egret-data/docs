@@ -67,7 +67,7 @@ These changes record a mutation entry. The detail holds names and ids only, neve
 | `catalog:create`, `catalog:update`, `catalog:delete` | A registry catalog is registered, changed or deleted. | `name`, `kind`, `config_keys`, `advanced_keys` (key names only, never values), `description_changed` (update) |
 | `warehouse:create`, `warehouse:delete` | A warehouse is created or deleted. | `name`, `workspace_id`, `storage_connection_id` (create) |
 
-A refused or failed call (for example a missing permission, or a name that already exists) records no change. Not yet audited as a change: registering an external engine, attaching a catalog to an engine, detaching a catalog from an engine, the other engine settings routes, updating or disabling a user, a failed SMTP test, and an engine update whose final read fails after it was applied (tracked as [KI-381](../known-issues.md#ki-381)).
+A refused or failed call (for example a missing permission, or a name that already exists) records no change. Not yet audited as a change: registering an external engine, attaching a catalog to an engine, detaching a catalog from an engine, the other engine settings routes, updating or disabling a user, a failed SMTP test, and an engine update whose final read fails after it was applied (tracked as [KI-401](../known-issues.md#ki-401)).
 
 ### Find out who did something
 
