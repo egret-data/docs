@@ -154,6 +154,14 @@ Bar charts only. A switch at the top of the tab that turns the columns into hori
 To compare a count and an amount, set one metric to **Right** under the value axis. The chart then has a scale on each side.
 :::
 
+### Long axis titles
+
+When an axis title is too long for the edge it is drawn on — for example a 102-character column name or a long unicode metric name — Egret shortens it with an ellipsis so it stays inside the plot, and the chart tooltip names the full title. This applies to the category and value axes of bar, row, line, area, combo, scatter, waterfall and box plot charts.
+
+![Long and unicode axis titles shortened with an ellipsis](/img/platform/charts/axis-title-unicode.png)
+
+![The chart tooltip naming the full axis titles](/img/platform/charts/axis-title-tooltip.png)
+
 ## Limits and known issues
 
 - A chart with a **Series** plots one metric. Use several metrics without a series, or a series without extra metrics.

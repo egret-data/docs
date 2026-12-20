@@ -12,9 +12,11 @@ The **Results** panel below the editor shows what the last run returned. You can
 
 After a successful run, the panel shows:
 
-- A toolbar with a **Filter rows…** box, the row count (*3 rows*, or *1 row*), **Copy** and **Export**.
+- A toolbar with a **Filter rows…** box, the row count (*3 rows*, or *1 row*), **Copy** and **Export**. At narrow widths the toolbar wraps and **Copy** and **Export** stay reachable on a row of their own.
 - A **Table** / **Chart** switch in the tab bar.
 - The grid itself, with a **#** column of row numbers, then one column per result column. Each header shows the column name and, in small type, the column's SQL type as the engine reported it (`varchar(1)`, `bigint`, `double`, `date`).
+
+![The SQL Lab results toolbar wrapped at 390 px, with Copy and Export visible](/img/platform/sql-lab/results-390.png)
 
 The run status (*Done in 397 ms · 3 rows*) is shown once, in the editor toolbar next to **Run**; see [The query editor](./editor#the-toolbar).
 

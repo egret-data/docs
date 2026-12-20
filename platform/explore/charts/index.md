@@ -27,6 +27,14 @@ Go to **Explore → Charts**. The list shows one row per chart with its **Name**
 
 The star beside a chart name toggles its bookmark. Bookmarks belong to you, not to the workspace.
 
+### Who can change charts
+
+Charts are read with `chart:read` and changed with `chart:manage` (both built-in **Editor** and **Admin** roles hold `chart:manage`; **Viewer** does not). The interface reads your workspace permissions from `/me/workspaces`: without `chart:manage`, **+ Chart**, **New folder** and **Bulk select** are withheld, the row menu keeps **Open** only, and folders are not renamed or dragged. **Bookmarks** and the **Trash** view still work.
+
+![The Charts list for a Viewer: no + Chart, New folder or Bulk select, and an Open-only row menu](/img/platform/charts/list-readonly-viewer.png)
+
+The check is the workspace-level `chart:manage` decision: someone with only a per-chart **Editor** share still sees the read-only controls, though the server accepts their writes ([KI-402](../../known-limitations.md)).
+
 ### Row actions
 
 The **⋯** menu at the end of a row offers:
