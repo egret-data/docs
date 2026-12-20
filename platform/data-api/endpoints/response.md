@@ -135,7 +135,7 @@ How column names are written in the response.
 | **camelCase** | `orderCount` |
 | **snake_case** | `order_count` |
 
-Two columns that collapse onto one name make the endpoint refuse to serve until it is re-published: `503 output_naming_collision`. The `columns` list in `meta` still shows the engine's own column names.
+Two columns that collapse onto one name make the endpoint refuse to serve until it is re-published: `503 output_naming_collision`. The `columns` list in `meta` follows the same naming, so it names the keys the response carries.
 
 ### Envelope
 
@@ -164,7 +164,6 @@ At the bottom of the tab, **Download OpenAPI** downloads this endpoint's contrac
 
 - The script is capped at 8,192 bytes and 64 declared returns.
 - Types in **Declared returns** are documentation: they are not enforced against the script's output.
-- With **Naming** set to camelCase or snake_case, `meta.columns` keeps the engine's names.
 
 ## Further reading
 

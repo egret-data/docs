@@ -94,6 +94,10 @@ The row limit applies to the grouped result, not to the underlying table. A bar 
 
 **Row limit** is not shown for [Big number](./number), [Progress](./progress) and [Gauge](./gauge): their query always returns one row.
 
+### Filters
+
+Below the type's fields, the **Data** tab has a **Filters** section: the chart's filter chips and **+ Add filter**. Click a chip to edit it, or its **×** to remove it. A date/time or number **between** filter is one chip backed by two filters. The operator table, validation rules and how filters combine with drilling and dashboard filters are on [Charts → Filters](./index.md#filters).
+
 ## The Display and Axes tabs
 
 **Display** holds the settings that change how the chart looks: legends, labels, colors, number formats. For most types it ends with a **Formatting** section, one row per column the chart uses. Clicking a row opens that column's number or date format. See [Column formatting and number formats](./column-formatting).
@@ -114,13 +118,13 @@ In the editor you can click a chart value to explore it:
 
 1. Click a bar, a point, a pie slice, a table cell, a pivot cell or a map region. The click opens a small menu.
 2. Choose one of:
-   - **Filter by *column* is *value***: adds a filter chip above the chart and re-runs the query. For a time column grouped by a period the filter is a range, shown as **column ≥ start and < end**.
+   - **Filter by *column* is *value***: adds a filter chip above the chart and re-runs the query. For a time column grouped by a period the filter is a range, shown as **column between start and end** (stored as `column ≥ start` and `column < end`).
    - **See these records**: opens a dialog titled **Records where …** with the underlying rows of the dataset that match, using your **Row limit**. The dialog title is **All records** when there are no filters.
-3. To remove a filter, click the **×** on its chip. Filter chips are saved with the chart.
+3. To remove a filter, click the **×** on its chip; to edit it, click the chip in the **Filters** section of the **Data** tab. Filter chips are saved with the chart.
 
 ![The drill menu after clicking a bar](/img/platform/charts/editor-drill-menu.png)
 
-A single-value chart ([Big number](./number), [Gauge](./gauge), [Progress](./progress)) offers only **See these records**, because it has no dimension to filter by.
+A single-value chart ([Big number](./number), [Gauge](./gauge), [Progress](./progress)) offers only **See these records**, because it has no dimension to filter by; it still accepts fixed filters from the **Data** tab's **Filters** section.
 
 The menu names a column by the title the chart draws it under: your own **Column title**, else the dataset's **Display name**, else the database name. Dashboard cards have the same click menu and name columns the same way.
 
@@ -143,7 +147,7 @@ Use **Duplicate** on the Charts list to try a different chart type or setting on
 ## Limits and known issues
 
 - The editor has no undo. Close the tab without saving to discard changes.
-- Filters can only be created by drilling in. There is no filter builder, and filters do not exist for single-value charts.
+- Filters are added and edited in the **Data** tab's **Filters** section (see [Charts → Filters](./index.md#filters)); a single-value chart has nothing to drill into but still accepts fixed filters.
 
 ## Further reading
 

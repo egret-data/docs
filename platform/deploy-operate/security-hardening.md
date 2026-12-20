@@ -103,7 +103,9 @@ Expose only what clients need.
 
 - [ ] **Leave workflow webhooks off** (`workflow.webhooks_enabled = false`, the default). The routes are anonymous and the
   key in the URL is the only credential; the surface's own security review says it is not approved for exposure, and its
-  bounds are per replica.
+  bounds are per replica. If you turn on the Helm value `workflow.webhooksEnabled`, the chart routes only `/workflows/v1/`
+  through the ingress and frontend nginx (never `/workflows/` broadly); the route adds no authentication, and the backend
+  still bounds attempts (60 per 60 s per target) and concurrency (16).
 - [ ] **Do not use `workflow.container_runner = docker` outside development.** A Docker socket in the server is root on the
   node; the Helm chart refuses it. With `kubernetes`, task pods run as a non-root user in a Pod Security `restricted`
   namespace; restrict `allowed-images` and the metadata-service range.

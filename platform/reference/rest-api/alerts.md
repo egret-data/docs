@@ -188,6 +188,7 @@ Create an alert
 | 200 | Created |
 | 400 | Invalid body |
 | 409 | Name already used by a schedule of this type |
+| 422 | `report_format_invalid`: a dashboard report can only be png or pdf, or `dbt_condition_invalid`: the dbt alert condition does not make sense |
 
 ## GET `/api/ws/{workspace}/alerts/{id}`
 
@@ -343,6 +344,7 @@ Update an alert
 | 200 | Updated |
 | 400 | Invalid body |
 | 404 | No such schedule in this workspace |
+| 422 | `report_format_invalid`: a dashboard report can only be png or pdf, or `dbt_condition_invalid`: the dbt alert condition does not make sense |
 
 ## DELETE `/api/ws/{workspace}/alerts/{id}`
 

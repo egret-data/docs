@@ -26,6 +26,20 @@ Permissions**, with the number of roles each is granted to.
   permission that no other built-in role holds is, in practice, an administrator's permission.
 - A person's effective permissions come from every role they hold directly and through groups. **Access Explorer** in the
   Control Plane shows what a user can reach and which grant gives it.
+- **Write controls follow your platform permissions.** On the Control Plane **Secrets**, **Storage**, **Users**, **Groups**,
+  **Engine monitor** and **Warehouse** pages, and on **Governance → Service accounts**, a button that changes something
+  (**Add secret**, **Add connection**, **New user**, **New group**, **Create service account**, **Kill**, **Edit**,
+  **Delete** and similar) is hidden unless you hold the platform-scoped permission the action needs, for example
+  `secret:create`, `storage:delete`, `user:update` or `engine:kill`. With read access alone you can still open the page and
+  see its data; the write buttons are hidden instead of failing with `403 Forbidden`.
+- **Workspace permissions on a workspace service account.** The page only learns your platform-scoped
+  grants from `/auth/me`, so it reads your workspace-scoped permissions from the workspace list for that account's
+  workspace. On a workspace service account, **Create credential** and **Rotate** for a Data API credential follow
+  `service_account:manage` in that workspace: they appear when you hold it there, and `platform_admin` always sees
+  them. Before the workspace list loads, for a workspace not in it, or from a server that does not report workspace
+  permissions, they stay hidden. Catalog credentials still follow `catalog_registry:create`. If the server still
+  refuses — for example the permission changed after the page loaded — the page shows the refusal in a message next
+  to the action instead of failing silently. Hiding is a convenience; the server checks every request.
 - Permissions that guard **changes to the authorization graph itself** (creating roles, assigning permissions to roles, putting
   users in groups, assigning platform roles, reading the audit log) are not in the catalog. They are reserved to
   `platform_admin`, so nobody can delegate the power to give themselves more power.

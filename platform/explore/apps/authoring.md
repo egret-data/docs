@@ -18,13 +18,13 @@ The page has an Egret header and the marimo notebook in an iframe below it.
 |---|---|
 | **Apps** (back link, with an arrow) | Returns to the Apps list. |
 | App name and badge | **Draft only** until the first publish, then **Published vN**. |
-| **Draft revision N** | The draft's revision number. It increases every time the draft is saved. The header re-reads it every 5 seconds. |
+| **Draft revision N** | The draft's revision number. It increases every time the draft is saved with a change; saving identical content does not change it, and a new app stays at revision 1 when marimo writes the starter back on first open. The header re-reads it every 5 seconds. |
 | *Save in the editor (Ctrl/⌘+S) before publishing.* | A reminder: publishing freezes the **saved** draft. |
 | **Versions** | Opens the version history. See [Publish and version an app](./publishing). |
 | **Reload editor** | Reloads the iframe with a fresh session. Use it if the editor stops responding. |
 | **Publish draft rev N** | Publishes the saved draft as a new version. |
 
-While the editor starts you see *Starting your editor…* and *The first open after a while can take up to a minute.* The first time an author opens an edit session Egret starts one marimo process for that author in that workspace; it is shared by every app that author edits there and stopped after 30 minutes of inactivity by default. Opening the editor again within that time shows marimo's *Reconnected — You have reconnected to an existing session.* banner.
+While the editor starts you see *Starting your editor…* and *The first open after a while can take up to a minute.* When the page has loaded, a strip at the top reads *Connecting to the runtime…* for about 30 seconds. The editor may say *Not connected to a runtime* during that time; it connects by itself, and you can ignore the message. Egret cannot see marimo's state from the page, so the strip is a fixed wait, not a readiness check. The first time an author opens an edit session Egret starts one marimo process for that author in that workspace; it is shared by every app that author edits there and stopped after 30 minutes of inactivity by default. Opening the editor again within that time shows marimo's *Reconnected — You have reconnected to an existing session.* banner.
 
 Opening the editor does **not** run the notebook. Cells that have not run are marked stale; press marimo's run button (bottom right) to run them all, or run one cell with its own ▶ button. The editor is marimo's own interface, not Egret's, so it does not use Egret's theme beyond light or dark.
 
@@ -38,12 +38,12 @@ If the editor cannot open, the page shows one of these messages instead:
 | *Apps are not set up on this deployment* | The apps origin is not configured. An operator needs to set `apps.origin`. |
 
 :::note What the editor does not offer
-Egret's proxy in front of marimo refuses some of marimo's own endpoints on purpose: the language server (`/api/lsp`), the package manager (`/api/packages`), data-source discovery (`/api/datasources`) and usage reporting (`/api/usage`) answer `403`. So there is **no autocomplete or hover help**, and marimo's package and data-source panels do not work. The browser console shows these `403`s and *Language server initialization failed*; they are expected.
+Egret's proxy in front of marimo refuses some of marimo's own endpoints on purpose: the language server (`/api/lsp`), the package manager (`/api/packages`), data-source discovery (`/api/datasources`) and usage reporting (`/api/usage`) answer `403`. So there is **no autocomplete or hover help**, and marimo's package and data-source panels do not work. The browser console shows these `403`s and *Language server initialization failed*; they are expected. The editor shows a dismissible notice about this above the notebook, with a link to this page. It comes back the next time you open the editor.
 :::
 
 ## The draft
 
-The source of an app is one Python file, stored as the **draft** in the database. Saving in marimo (Ctrl+S or ⌘+S) updates the draft and increases its revision. Two rules protect it:
+The source of an app is one Python file, stored as the **draft** in the database. Saving in marimo (Ctrl+S or ⌘+S) updates the draft and increases its revision. A save whose source and layout are identical to the current draft changes nothing and keeps the revision (a stale revision still answers `409`, even if the content is identical). Two rules protect it:
 
 - **One author at a time per revision.** A save names the revision it started from. If someone else saved in between, Egret answers `409` with `the draft changed since it was read` and the current revision, instead of overwriting. Reload the editor and merge by hand. There is no real-time collaboration and no locking.
 - **1 MiB of source at most.** A larger save is refused with `413`.
@@ -89,7 +89,7 @@ Changing the dropdown re-runs the query cell and everything that depends on it, 
 
 ### Charts
 
-The image includes `altair` and `plotly`, but not `numpy` or `pandas`. Use Altair, which reads a Polars `DataFrame` directly, and wrap the chart in `mo.ui.altair_chart`:
+The image includes `altair` and `plotly`, with `numpy` and `pandas` installed for Plotly Express and `.to_pandas()`. Use Altair, which reads a Polars `DataFrame` directly, and wrap the chart in `mo.ui.altair_chart`:
 
 ```python
 import altair as alt
@@ -103,7 +103,7 @@ chart = (
 mo.ui.altair_chart(chart)
 ```
 
-`plotly.express` cannot be imported (*Plotly Express requires numpy to be installed*); `plotly.graph_objects` works with plain lists, for example `go.Bar(x=df["priority"].to_list(), y=df["revenue"].to_list())`.
+`plotly.express` works too; convert the Polars frame with `df.to_pandas()`, for example `px.bar(df.to_pandas(), x="priority", y="revenue")`. `plotly.graph_objects` accepts plain lists, for example `go.Bar(x=df["priority"].to_list(), y=df["revenue"].to_list())`.
 
 ### Errors
 
@@ -146,7 +146,7 @@ These are operator settings under `[apps]` (`max_rows`, `timeout_secs`, `rate_ma
 ## Limits and known issues
 
 - No autocomplete: the language server is refused by design (see the note above).
-- No packages can be installed from an app; the image is fixed and has no `numpy` or `pandas`, so `plotly.express` does not work.
+- No packages can be installed from an app; the image is a fixed set that includes `plotly` (with `numpy` and `pandas`) and `altair`, so packages outside it cannot be added.
 - There is no real-time co-editing; the second author to save gets a `409`.
 - **Publish draft rev N** right after Ctrl+S can answer `409` because the header refreshes the revision only every 5 seconds; see [Publish and version an app](./publishing#publish-a-draft).
 

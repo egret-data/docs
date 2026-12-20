@@ -49,9 +49,9 @@ Write the SQL so that its first column is the number you care about, for example
 | Option | Fires when |
 |---|---|
 | **Value is not null and not zero** | The value exists and is not `0`. Zero is the "nothing to report" answer for a `count(*)`, so this is the right choice for "alert me if anything shows up". |
-| **Value meets a comparison** | The value passes the **Operator** and **Threshold** you choose. |
+| **Value meets a comparison** | The value passes the **Operator** you choose, against a **Threshold** or a **Low**/**High** range. |
 
-The operators are `<`, `<=`, `>`, `>=`, `==` and `!=`, compared against a number in **Threshold**.
+The operators are `<`, `<=`, `>`, `>=`, `==`, `!=`, `between` and `not between`. The first six compare against a number in **Threshold**. `between` and `not between` take a **Low** and a **High** bound instead and are inclusive at both ends; **Low** must be less than or equal to **High**. The same operator picker is used for a Data API alert's condition.
 
 ## A worked example
 
@@ -74,7 +74,7 @@ A second alert, **Cancelled orders spike**, counts orders with status `X`. There
 
 ![The alert email in the demo stack's Mailpit inbox: opening note, the attached dashboard picture, the observed value](/img/platform/alerts/mail-alert.png)
 
-The email has the alert name as a heading, the **Opening note**, the attached chart or dashboard as a picture (when **Also show a chart or dashboard** is set), the line *The alert "Pending orders above 100" fired. Observed value: 363*, the **Closing note** and an **Open in egret** button. The triggering rows are attached as a CSV file named after the alert (`pending-orders-above-100.csv`, holding the header `n` and the value `363`). Without a subject of your own it reads `[egret] Pending orders above 100 triggered`.
+The email has the alert name as a heading, the **Opening note**, the attached chart or dashboard as a picture (when **Also show a chart or dashboard** is set), the line *The alert "Pending orders above 100" fired. Observed value: 363*, the **Closing note** and an **Open in egret** button. The plain-text part of the email carries the opening note, that result line and the closing note in the same order, leaving out an empty note. The triggering rows are attached as a CSV file named after the alert (`pending-orders-above-100.csv`, holding the header `n` and the value `363`). Without a subject of your own it reads `[egret] Pending orders above 100 triggered`.
 
 ## What happens when it fires
 
@@ -92,7 +92,6 @@ Use **Run now** on a new alert before relying on the schedule. It shows the valu
 ## Limits and known issues
 
 - The condition tests a single number. To alert on several measurements, create several alerts.
-- The editor offers six comparison operators. The API also accepts `between` and `not between`, which the editor does not.
 - The first column must be a number or `NULL`. Text fails the run with `alert query must return a number or NULL in its first column, got "O"`.
 - An alert whose query fails records **Error** with the engine's message in the run log, for example `Column 'nope' cannot be resolved`.
 
