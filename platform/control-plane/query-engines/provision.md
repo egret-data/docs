@@ -8,7 +8,9 @@ sidebar_position: 2
 
 ![The New engine form: engine type, name, two catalogs with demo_warehouse primary, and the Worker section with Replicas set to 0](/img/platform/admin/cp-engine-new.png)
 
-You need **engine:create** and **engine:provision**. Egret runs the engine where its provisioner points: on Kubernetes (Deployments and Services in the engine namespace) or, with the Docker provisioner, as containers on the Docker host.
+You need **engine:create** and **engine:provision**. Without **engine:create** (a data steward, for example) the Engines page lists engines read-only and **Add engine** is not shown.
+
+![The Engines page for a user without engine:create: the engine list and Details, no Add engine button](/img/platform/admin/cp-engines-no-create.png) Egret runs the engine where its provisioner points: on Kubernetes (Deployments and Services in the engine namespace) or, with the Docker provisioner, as containers on the Docker host.
 
 ## Create an engine
 
