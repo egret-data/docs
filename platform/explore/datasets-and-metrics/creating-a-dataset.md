@@ -18,7 +18,7 @@ You can create a dataset in three ways: from a table in one of your databases (a
 
 1. Go to **Explore → Datasets** and press **Create**. (On an empty workspace the button reads **Create your first dataset**.)
 2. In **New dataset**, choose a **Connection**. The list shows each connection as *name (engine)*.
-3. Type a **Name**. Names are trimmed, at most 255 characters, and must be unique in the workspace; an existing name is refused with *a dataset with this name already exists*. A blank name is refused with `422 dataset_name_blank`, an over-long one with `422 dataset_name_too_long`.
+3. Type a **Name**. Names are trimmed, at most 255 characters, and must be unique in the workspace; an existing name is refused with *a dataset with this name already exists*. A blank name is refused with `422 dataset_name_blank`, an over-long one with `422 dataset_name_too_long`. An edit that leaves the existing name unchanged is accepted as it is, so an older name over 255 characters or not in NFC stays editable.
 4. Optionally type a **Description**.
 5. On Trino, choose a **Catalog**. The list stays disabled until you pick a connection (it says *Pick a connection first*).
 6. Choose a **Schema**, then a **Table**. Each list stays disabled until the one before it has a value.
@@ -104,7 +104,7 @@ For a virtual dataset use `"source": {"kind": "virtual", "sql": "SELECT ..."}`. 
 | *Name required* | The name is empty (`422 dataset_name_blank`); over 255 characters is `422 dataset_name_too_long`. |
 | *a dataset with this name already exists* | Names are unique per workspace. |
 | ``the query returns more than one column named `x`; give each column its own name with AS`` | A virtual dataset's query returns two columns with the same name. Alias one of them. |
-| `422 source_table_missing` (*source table "…" does not exist*) | The table was dropped or renamed after you opened the dialog (or the dataset's source table was dropped before a preview/refresh/run). The response names the table; the raw engine message is not returned. |
+| `422 source_table_missing` (*line L:C: source table "…" does not exist*) | The table was dropped or renamed after you opened the dialog (or the dataset's source table was dropped before a preview/refresh/run). The response names the table; the raw engine message is not returned. When the engine reports a position (Trino `errorLocation`), `line L:C:` stays in front of the sentence. |
 | An engine syntax error | For a virtual dataset, the SQL is not a single query. See [Save a query as a dataset](../sql-lab/save-as-dataset). |
 
 ## Limits and known issues

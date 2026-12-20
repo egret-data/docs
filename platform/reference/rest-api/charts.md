@@ -404,6 +404,7 @@ Duplicate a chart
 | 401 | Not authenticated |
 | 403 | Missing chart:manage permission |
 | 404 | No such chart in this workspace |
+| 422 | The copy's name is blank or over 255 characters (`chart_name_blank` / `chart_name_too_long`) |
 | 500 | Internal error |
 
 ## PATCH `/api/ws/{workspace}/charts/{id}/folder`
