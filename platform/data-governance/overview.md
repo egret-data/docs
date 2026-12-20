@@ -125,7 +125,7 @@ The sidebar has one group, **Governance**, with six items. Each item shows only 
 | **Data** | Browse catalogs and see who can read an object. See [Data](./data/index.md). | `policy:read` or `tag:read` |
 | **People & groups** | See what reaches each person, group or role. See [People & groups](./people-and-groups/index.md). | `policy:read` |
 | **Classifications** | Define tags and clearances. See [Classifications](./classifications/index.md). | `tag:read` |
-| **Data Lineage** | A placeholder. See [Lineage](./lineage.md). | Platform admin |
+| **Data Lineage** | Follow what reads an object and what it reads, across views. See [Lineage](./lineage.md). | `policy:read` or `tag:read` |
 | **Engine & policy** | Bind policy profiles to engines and manage engine permissions. See [Engines and policy](./engines-and-policy/index.md). | `policy:read` |
 
 If you are new to the area, read [How permissions work](./concepts.md) first.

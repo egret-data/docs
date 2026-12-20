@@ -34,7 +34,7 @@ This page lists 19 endpoints (OpenAPI tag `apps`). It is generated from `openapi
 
 ## GET `/api/ws/{workspace}/apps`
 
-Operation id: `list`. Auth: Session cookie. Forbidden (403): Missing app:read, or the apps feature is disabled.
+Operation id: `list`. Auth: Session cookie. Forbidden (403): Neither app:read nor a share of an app, or the apps feature is disabled.
 
 List data apps
 
@@ -65,7 +65,7 @@ List data apps
 |---|---|
 | 200 | Apps in the workspace, most recently updated first |
 | 401 | Not authenticated |
-| 403 | Missing app:read, or the apps feature is disabled |
+| 403 | Neither app:read nor a share of an app, or the apps feature is disabled |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/apps`

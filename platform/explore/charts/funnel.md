@@ -55,6 +55,12 @@ One row for the dimension and one for the metric. See [Column formatting and num
 
 With **Bar — a column per step**, each stage is a column on a bar chart with its own legend entry, which is easier to read when stages are many or the values very different. The stage names under the columns follow the same fit rule as a bar chart's X axis: all of them are drawn, upright or rotated, or none when they cannot all fit.
 
+## Export
+
+The download icon opens **Download data** with **.csv**, **.xlsx**, **.json** and **.png** for both funnel types. **.png** exports the funnel as it is shown on the card — each stage in its column with its name, value and share, and the narrowing bands — as one image. See [Export](./the-chart-editor#export).
+
+![The default funnel exported as a PNG](/img/platform/charts/funnel-export.png)
+
 ## Settings at a glance
 
 | Setting | Where | Notes |
@@ -72,7 +78,6 @@ There is no **Axes** tab.
 - The percentage under each stage is relative to the **first stage in the displayed order**, not to the previous stage.
 - Stage names cannot be renamed here; rename or alias them in the dataset or the query.
 - Clicking a stage opens the drill menu for that stage.
-- **.png** export is offered only with **Bar — a column per step**. The default funnel is not drawn as one image, so it offers **.csv**, **.xlsx** and **.json** only.
 
 ## Further reading
 

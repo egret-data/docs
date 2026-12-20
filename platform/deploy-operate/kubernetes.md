@@ -47,7 +47,9 @@ Optional objects appear with these values:
 | `sharedStore.enabled=true` | `Deployment/valkey` and `Service/valkey`. |
 | `workflow.containerRunner=kubernetes` | `Namespace/egret-tasks` (Pod Security `restricted`), `Role` and `RoleBinding` `egret-task-runner`, `NetworkPolicy/egret-task-isolation`. |
 | `apps.pod.launcher=kubernetes` | `Namespace/egret-apps` and `NetworkPolicy/egret-app-pod-isolation`. With `apps.origin` and `ingress.enabled` also set, `Ingress/egret-apps`. |
-| `deps.enabled=false` | None of the bundled PostgreSQL, RustFS, Mailpit objects; see the limitation below. |
+| `postgresql.enabled=false` | No `Deployment/postgres`, `PersistentVolumeClaim/postgres-data` or `Service/postgres`; requires `externalDatabase.*`. |
+| `rustfs.enabled=false` | No `Deployment/rustfs`, `PersistentVolumeClaim/rustfs-data`, `Service/rustfs` or bucket Job; requires `externalS3.*`. |
+| `deps.enabled=false` | None of the bundled objects (PostgreSQL, RustFS, Mailpit), so it needs the `externalDatabase.*` and `externalS3.*` values too: **on its own it now fails at render** (it used to render a config pointing at services that did not exist). Set `postgresql.enabled=false` with `externalDatabase.host` and `externalDatabase.existingSecret`, and `rustfs.enabled=false` with `externalS3.endpoint`, `bucket` and `existingSecret`. |
 
 ## Install on a local kind cluster
 
@@ -147,12 +149,40 @@ external issuer.
 | `deps.rustfs.image`, `.rootUser`, `.rootPassword`, `.bucket` | `rustfs/rustfs:1.0.1`, `egret`, `egretsecret`, `warehouse` | Bundled object store. |
 | `storage.region`, `storage.pathStyle` | `us-east-1`, `true` | Passed to `EGRET_STORAGE__*`. |
 
-:::caution External PostgreSQL and S3 need more than a values change
-The README says to set `deps.enabled=false` and point the `EGRET_*` connection values at your services. The chart has no
-value for either address: the ConfigMap hardcodes `postgres:5432` and `http://rustfs:9000`, and the storage credentials in
-the Secret come from `deps.rustfs.rootUser` and `rootPassword`. With `deps.enabled=false` you must patch the ConfigMap and
-Secret templates (or override the variables on the Deployment) yourself.
-:::
+### External PostgreSQL and S3
+
+| Value | Default | Meaning |
+|---|---|---|
+| `postgresql.enabled` | `true` | Deploy the bundled PostgreSQL (when `deps.enabled` is also true). Set `false` to use `externalDatabase`. |
+| `externalDatabase.host`, `.port`, `.database`, `.user`, `.sslmode` | `""`, `5432`, `egret`, `egret`, `require` | The external server. |
+| `externalDatabase.existingSecret`, `.existingSecretPasswordKey` | `""`, `password` | The Secret (in the release namespace) holding the password, read through `secretKeyRef`. |
+| `externalDatabase.existingSecretUrlKey` | `""` | Key holding the whole `postgres://` URL; the host, user and database values are then ignored. Use it when the password needs URL-encoding. |
+| `externalDatabase.networkPolicy.cidrs` | `[]` | IPv4 CIDRs of the database, added to the script-task NetworkPolicy's `except` list so task pods cannot reach it. **While empty, task pods can reach the external database.** A DNS-named database (RDS, Cloud SQL) can change IP, so re-check the list after a failover. A database running in-cluster in another namespace is covered with `workflow.tasks.networkPolicy.deniedNamespaces` instead. |
+| `rustfs.enabled` | `true` | Deploy the bundled RustFS and its bucket Job. Set `false` to use `externalS3`. |
+| `externalS3.endpoint`, `.region`, `.bucket`, `.pathStyle` | `""`, `""` (`storage.region`), `""`, `false` | The external store. The bucket must already exist. |
+| `externalS3.existingSecret`, `.accessKeyKey`, `.secretKeyKey` | `""`, `access-key`, `secret-key` | The Secret holding the access and secret keys. |
+
+Credentials of an external dependency are never written into the ConfigMap or the chart's `egret-secrets`. The render fails
+with a message naming the missing value when an external dependency is chosen without its required values.
+
+```bash
+kubectl -n egret create secret generic egret-pg --from-literal=password='<db password>'
+kubectl -n egret create secret generic egret-s3 --from-literal=access-key='<key id>' --from-literal=secret-key='<secret>'
+
+helm upgrade --install egret deploy/helm/egret -n egret \
+  --set postgresql.enabled=false \
+  --set externalDatabase.host=db.internal.example.com \
+  --set externalDatabase.existingSecret=egret-pg \
+  --set rustfs.enabled=false \
+  --set externalS3.endpoint=https://s3.eu-west-1.amazonaws.com \
+  --set externalS3.region=eu-west-1 \
+  --set externalS3.bucket=my-warehouse \
+  --set externalS3.existingSecret=egret-s3
+```
+
+Either dependency can be external on its own. The chart does not create the bucket. The embedded catalog vends credentials
+through STS `AssumeRole`, so check that your S3 provider supports it. This was checked by rendering the chart (`helm lint`,
+`helm template`) only; it was not installed on a cluster.
 
 ### Workflow engine
 

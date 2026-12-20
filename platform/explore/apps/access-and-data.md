@@ -41,7 +41,7 @@ The dialog says *Grant people and groups access to this app.* and lists everyone
 Sharing needs `app:manage` on the app. Shares work as on other objects; see [Shared objects](../../workspace-settings/shared-objects).
 
 :::note
-Viewers are signed-in Egret users. There are no public links and no embedding outside Egret. A user who is shared into an app but is not a member of the workspace can open it only from a direct link: the Apps list of that workspace answers `403` for them.
+Viewers are signed-in Egret users. There are no public links and no embedding outside Egret. A person shared into an app who is not a member of the workspace sees that workspace in the workspace switcher under **Shared with you**. In it, **Apps** is the only page, and its list shows only the apps shared with them.
 :::
 
 ## What the app can read
@@ -101,7 +101,7 @@ The `subprocess` launcher runs every app process inside the Egret container as t
 ## Limits and known issues
 
 - There is no public sharing and no embedding.
-- A shared-in user who is not a workspace member has no list to find the app from.
+- Only a share of an **app** adds the workspace to a non-member's switcher. A share of a folder, a dashboard or another object admits them to that object but does not list the workspace, and the Apps list is `403` for them unless they can read an app. A workspace with the Apps module switched off is not offered.
 
 ## Further reading
 
