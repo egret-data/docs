@@ -40,7 +40,7 @@ The check is the workspace-level `chart:manage` decision: someone with only a pe
 The **⋯** menu at the end of a row offers:
 
 - **Open**: the same as clicking the name.
-- **Duplicate**: creates a copy named *name* **(copy)** in the same workspace, and shows a **Duplicated** toast.
+- **Duplicate**: creates a copy named *name* **(copy)** in the same workspace, and shows a **Duplicated** toast. The copy's name follows the same rules as a new chart, so a source name whose copy would exceed 255 characters is refused (`422 chart_name_too_long`).
 - **Move to "*folder*"**: one item per folder, disabled for the folder the chart is already in. **Remove from folder** appears for a chart that is in a folder.
 - **Move to new folder…**: asks for a name, creates the folder and moves the chart into it.
 - **Share…**: opens the sharing dialog for the chart.

@@ -108,6 +108,7 @@ Create a dashboard
 | 200 | Dashboard created (empty layout) |
 | 401 | Not authenticated |
 | 403 | Missing dashboard:manage permission |
+| 422 | The name is blank or over 255 characters (`dashboard_name_blank` / `dashboard_name_too_long`) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dashboards/{id}`
@@ -212,6 +213,7 @@ A PUT whose body describes the same dashboard as the current state — ignoring 
 | 401 | Not authenticated |
 | 403 | Missing dashboard:manage permission |
 | 404 | No such dashboard, or a referenced chart not in this workspace |
+| 422 | The name is blank or over 255 characters (`dashboard_name_blank` / `dashboard_name_too_long`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/dashboards/{id}`
@@ -328,6 +330,7 @@ The body is OPTIONAL (a body-less call runs the saved query unfiltered). Incomin
 | 401 | Not authenticated |
 | 403 | No dashboard:read grant on this dashboard |
 | 404 | No such dashboard, or the card is not on this dashboard |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
 | 500 | Internal error |
 | 502 | Query engine error |
 

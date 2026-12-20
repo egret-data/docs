@@ -221,6 +221,7 @@ Save a query
 | 200 | Saved query created |
 | 401 | Not authenticated |
 | 403 | Missing saved_query:manage permission |
+| 422 | The name is blank or over 255 characters (`saved_query_name_blank` / `saved_query_name_too_long`), or the SQL is empty (`saved_query_sql_empty`) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/sqllab/queries/{id}`
@@ -296,6 +297,7 @@ Update a saved query
 | 401 | Not authenticated |
 | 403 | Missing saved_query:manage permission |
 | 404 | No such saved query |
+| 422 | The name is blank or over 255 characters (`saved_query_name_blank` / `saved_query_name_too_long`), or the SQL is empty (`saved_query_sql_empty`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/sqllab/queries/{id}`
