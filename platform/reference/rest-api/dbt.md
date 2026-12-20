@@ -820,7 +820,7 @@ A project with this name exists.
 | 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project not found |
 | 409 | A project with this name already exists |
-| 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
+| 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), the repository host is internal address space (`repo_host_blocked`), the default branch is not on the remote (`default_branch_not_found`), or the subdirectory is... |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}`
@@ -915,7 +915,7 @@ Update dbt project
 | 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project, session or path not found |
 | 409 | A project with this name already exists |
-| 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), or the repository host is internal address space (`repo_host_blocked`) |
+| 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), the repository host is internal address space (`repo_host_blocked`), the default branch is not on the remote (`default_branch_not_found`), or the subdirectory is... |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/dbt/projects/{id}`

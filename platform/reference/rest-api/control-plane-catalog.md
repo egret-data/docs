@@ -434,6 +434,7 @@ Delete warehouse
 | 204 | Warehouse deleted |
 | 401 | Not authenticated |
 | 403 | Missing catalog_registry:delete permission |
+| 404 | No such warehouse |
 | 409 | The warehouse cannot be deleted yet: its registry catalog is attached to an engine, or a concurrent engine create has just created and assigned its catalog (retry) |
 | 500 | Internal error |
 
