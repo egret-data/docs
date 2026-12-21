@@ -7,5 +7,5 @@ function hasVietnameseDiacritics(text?: string): boolean {
 export function shouldShowViFallbackBanner(locale: string, source?: string, generatedTitle?: string): boolean {
   if (locale !== 'vi') return false;
   if (source === undefined) return !hasVietnameseDiacritics(generatedTitle);
-  return !source.startsWith('@site/i18n/');
+  return !source.startsWith('@site/i18n/vi/');
 }
