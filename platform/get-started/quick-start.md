@@ -35,9 +35,7 @@ just demo-up
 
 Open [http://egret.localtest.me:8080](http://egret.localtest.me:8080), choose **Admin sign-in (break-glass)** and use `admin@egret.local` / `Admin12345!`.
 
-<!-- TODO(screenshot): the sign-in page with "Admin sign-in (break-glass)" and the filled form, taken on a fresh `just demo-up` stack. -->
-
-![The sign-in page with single sign-on enabled](/img/platform/ops/get-started/sign-in.png)
+![The sign-in page with the Admin sign-in (break-glass) form filled in for admin@egret.local](/img/platform/ops/get-started/quick-start-sign-in.png)
 
 The local administrator sees the `default` workspace and everything seeded. The SSO users `admin-sso` and `member-sso` have no workspace until an administrator adds them; the [First login tour](./first-login-tour) explains both kinds of sign-in. Every mail the demo sends lands in Mailpit at [http://localhost:8025](http://localhost:8025).
 
