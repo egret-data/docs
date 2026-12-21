@@ -101,7 +101,8 @@ query execution, chart and Data API query runs, and the query port behind them (
 does not answer "not found" for the object). Other S3 failures still answer the generic `500 {"error":"internal error"}`
 with the S3 detail in the log. Workflow namespace-file and KV routes keep their documented `503` answer
 `internal storage is unavailable; retry later` without the bucket name. If an operation that writes to object storage answers
-`internal error` and the log says `s3 error`, check the endpoint and the credentials first.
+`internal error` and the log says `s3 error`, check the endpoint and the credentials first. Through the control plane,
+`DependencyUnavailable` is surfaced as a generic `Internal error`.
 
 Create it, for example with the RustFS console at [http://localhost:9001](http://localhost:9001), by rerunning the compose
 stack's init service, or with an S3 client:
