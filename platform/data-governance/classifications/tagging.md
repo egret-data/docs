@@ -28,7 +28,9 @@ When the attach needs your attention, a warning toast takes the place of the suc
 
 ![The Data page for the sessions table: header, engine docs-trino, and the Columns list with classifications and rules](/img/platform/admin/gov-table-overview.png)
 
-The tag then appears in the **Tags** column of the table's **Columns** list, in the object header for a table-level tag, and in the column panel. You can also tag from **Control plane → Catalogs → \<catalog\> → Browse**, where each table and column has a tag control.
+The tag then appears in the **Tags** column of the table's **Columns** list, in the object header for a table-level tag, and in the column panel. A long classification name is truncated in the chip (with the full name and key in the tooltip) so the remove × stays visible. You can also tag from **Control plane → Catalogs → \<catalog\> → Browse**, where each table and column has a tag control.
+
+![A long classification name truncated in the table header chip, with the remove button in view](/img/platform/admin/gov-classification-chip.png)
 
 :::note
 A tag applied to a table reaches its columns for policy purposes: engines roll tags up the resource hierarchy. A tag applied to a column does not show up when you explain access for the table. Ask about the column.
