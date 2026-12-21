@@ -42,7 +42,7 @@ Nếu bạn vận hành Egret thay vì sử dụng nó, hãy tới [Deploy and o
 
 Các stack Docker Compose (demo stack và development stack) và Helm chart trong repository là công cụ phát triển; demo stack đặc biệt dùng secret công khai và không bao giờ được phơi ra mạng. README của chart nói rõ chart dành cho cluster local của một nhà phát triển và không phải chart production. [Security hardening checklist](deploy-operate/security-hardening.md) liệt kê những gì bạn phải thay đổi trước khi phơi deployment ra ngoài.
 
-Egret Engine, một Rust query engine trong lộ trình, là dự án riêng ở giai đoạn thiết kế sớm; xem [Engine section](https://egret-data.github.io/docs/engine/introduction). Hiện nay nền tảng chạy truy vấn trên Trino và StarRocks.
+Egret Engine, một Rust query engine trong lộ trình, là dự án riêng ở giai đoạn thiết kế sớm; xem [Engine section](../../engine/introduction). Hiện nay nền tảng chạy truy vấn trên Trino và StarRocks.
 
 :::note Vấn đề đã biết
 Các lỗi và điểm chưa mượt phát hiện khi viết tài liệu này được theo dõi ở [Known issues](known-issues.md).

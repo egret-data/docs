@@ -16,7 +16,7 @@ Trên demo stack, connection `trino-demo` đã có sẵn: bỏ qua tới [bướ
 
 1. Đi tới **Manage → Workspace settings → Connections**.
 
-   ![Trang Engines liệt kê các engine connection của workspace](/img/platform/ops/get-started/engines-page.png)
+   ![Workspace settings → Connections: trino-demo, Engine trino, Healthy, Secret Not set, nút OK, Test, Add connection](/img/platform/ops/get-started/engines-page.png)
 
 2. Nhấn **Add connection**.
 3. Điền **Name** (ví dụ `analytics-trino`), **Engine** (**Trino** hoặc **StarRocks**), **Host** và **Port**. Với Trino bạn cũng có thể đặt **User**, **HTTP scheme** (`http` hoặc `https`), **Catalog** và **Schema**. **Add connection** vẫn bị vô hiệu hoá, kèm gợi ý *Fill in name, host, port*, cho tới khi ba trường đó được đặt.
