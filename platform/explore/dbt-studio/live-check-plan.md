@@ -9,7 +9,7 @@ Working plan for the QA live check. Delete this page, or turn the results into a
 
 ## Setup
 
-1. Bring up the demo stack with Ranger and Trino in JWT mode (`just demo-up-ghcr`, or a local build once the backend PRs are merged). Record the image tags and commit SHA.
+1. Bring up the demo stack with Ranger and Trino in JWT mode (`just demo-up edge`, or a local build once the backend PRs are merged). Record the image tags and commit SHA.
 2. Server config: `EGRET_DBT__LAUNCHER=subprocess`, `EGRET_DBT__ALLOW_DEV_LAUNCHER=true`, `EGRET_DBT__COMMAND=<session server>`, leave `ALLOW_DEV_PROVISIONER` **unset** so the real provisioner is exercised. Set `EGRET_DBT__POLICY_WAIT_SECS` above the Ranger poll (default 90).
 3. Platform admin enables **dbt Studio** for the demo workspace.
 4. Accounts: `admin@egret.local` (`ws_admin`), `member-sso@egret.local` (the demo `*-sso` user), plus one user with no workspace membership and one with only `dbt:read` (custom role).

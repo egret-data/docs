@@ -25,12 +25,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '22.18'
           cache: npm
       - run: npm ci
       - run: npm run typecheck
       # onBrokenLinks: 'throw' makes the build fail on any broken internal link.
       - run: npm run build
+      - run: npm run check:vi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build

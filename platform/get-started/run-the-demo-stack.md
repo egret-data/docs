@@ -26,12 +26,11 @@ redirect URI, and there is no TLS. **Anyone who can author a Data App can get ro
 | Docker with Compose v2 | Runs every service. |
 | [`just`](https://github.com/casey/just) | Runs the repository's recipes (`just --list` shows them). |
 | `curl` and `python3` | The readiness and seed scripts use them. |
-| 6 to 8 GB of RAM free for Docker | The stack itself. Add 1.5 to 2 GB for each engine you start with **Add engine**. |
+| Docker able to use at least 5.5 GiB of memory | The stack itself. Add 1.5 to 2 GB for each engine you start with **Add engine**. |
+| 15 GiB of free disk on Docker's data root | The images and data volumes. |
 | The host names `egret.localtest.me` and `apps.localtest.me` | See [Host names](#host-names). |
 
-The first start builds the backend, frontend and renderer images, including a Rust compile and the Python packages for Data
-Apps, so it takes a long time (the repository's guide estimates 20 to 40 minutes; it was not timed for these docs). Later
-starts reuse the cached images.
+`just demo-up` pulls the published images, so the first start depends on your connection (several GB). `just demo-up-build` builds the backend, frontend and renderer images from your checkout instead, including a Rust compile and the Python packages for Data Apps; the repository's guide estimates 20 to 40 minutes for it, and it was not timed for these docs. Later starts reuse the cached images. A preflight check runs first and prints one line per failed requirement (Docker, Compose v2, memory, disk, port 8080); `EGRET_DEMO_SKIP_PREFLIGHT=1` skips it.
 
 ## Start it
 
@@ -41,14 +40,15 @@ cd platform
 just demo-up
 ```
 
-`just demo-up` runs three steps:
+`just demo-up` runs these steps:
 
-1. `docker compose --env-file deploy/demo/demo.env -f deploy/docker-compose.demo.yml up -d --build` builds and starts the
-   services. The Compose project is `egret-demo`.
-2. `deploy/demo/wait.sh` waits until Egret answers (it polls `/api/auth/config` for up to 15 minutes), then prints the
-   addresses and logins.
-3. `deploy/demo/seed.sh` signs in as the administrator and creates the sample content. Every object is looked up by name first,
-   so running the seed again changes nothing; `just demo-seed` runs it on its own.
+1. `deploy/demo/preflight.sh` checks the machine (see Prerequisites).
+2. `docker compose ... up -d` starts the services with dbt Studio, from the images published for the tag in `deploy/demo/DEMO_TAG` (`just demo-up edge` or `just demo-up 0.1.0` picks another). The Compose project is `egret-demo`.
+3. `deploy/demo/wait.sh` waits until Egret answers (it polls `/api/auth/config` for up to 15 minutes), then prints the addresses and logins.
+4. `deploy/demo/seed.sh` signs in as the administrator and creates the sample content. Every object is looked up by name first, so running the seed again changes nothing; `just demo-seed` runs it on its own.
+5. `deploy/demo/seed-dbt.sh` creates the sample dbt project `jaffle-shop`. [Your first dbt run](./first-dbt-run) starts from it.
+
+`just demo-up-build` does the same with images built from your checkout.
 
 Egret creates its schema and the first administrator itself when the container starts (`egret migrate`, then `egret init`, then
 `egret serve`).
@@ -191,10 +191,6 @@ Everything in the user docs except the items under [Not available on Docker](#no
 | `just demo-down` | Stops and removes the containers, including the engines Egret started (containers labelled `egret.managed=true` and `egret.project=egret-demo`). **Keeps the data volumes**, so `just demo-up` brings your content back. Mail in Mailpit is lost. |
 | `just demo-reset` | The same, and **deletes the data volumes** (PostgreSQL, the object store, the Data Apps files). The next `just demo-up` starts from an empty, freshly seeded stack. |
 
-An engine that was running before `just demo-down` is listed as `provisioning` after `just demo-up`, with no containers behind
-it. Open it and press **Restart**: Egret creates its containers again from the stored settings, and the engine returns to
-`running`.
-
 ## Security
 
 The demo stack is built to be convenient, not safe:
@@ -223,11 +219,12 @@ Production installs use the Kubernetes launcher for apps and the Kubernetes engi
 | The sign-in form answers *Too many failed sign-in attempts* | 5 failed attempts within 5 minutes per address and email. Wait the time it gives. |
 | An SSO user sees *No workspaces yet* | Expected for a new SSO user nobody has added. Add their email to a workspace as the local administrator, then press **Check again**. |
 | The app editor is blank or says *Not connected to a runtime* | The editor shows *Connecting to the runtime…* for about 30 seconds after it loads; wait for it, then **Reload editor** if the message stays. Check that you are on `egret.localtest.me`, then read `just demo-logs egret`. |
-| An engine stays `provisioning` | After `just demo-down` and `just demo-up`, press **Restart** on the engine. Otherwise `docker ps -a --filter label=egret.engine=<name>` lists its containers and `docker logs egret-engine-egret-engines-<name>-coordinator` shows why. A container that exited is often short of memory: give Docker 1.5 to 2 GB per engine and prefer single-node engines. |
+| An engine stays `provisioning` | After `just demo-down` and `just demo-up`, an engine you added with **Add engine** has no containers until you open it and press **Restart**, which creates them again from its stored settings. Otherwise `docker ps -a --filter label=egret.engine=<name>` lists its containers and `docker logs egret-engine-egret-engines-<name>-coordinator` shows why. A container that exited is often short of memory: give Docker 1.5 to 2 GB per engine and prefer single-node engines. |
 | No mail arrives | Open Mailpit at `http://localhost:8025`. The seed points the `default` workspace's mail server at it; another workspace needs its own **Notifications** settings. |
 
 ## Further reading
 
 - [Your first dashboard](./first-dashboard): a tutorial that runs on this stack as written.
-- [Quick start](./quick-start): run the server from source instead, for development.
+- [Your first dbt run](./first-dbt-run): build the sample dbt project and see a green run.
+- [Development environment](https://egret-data.github.io/docs/platform/contribute/dev-environment): run the server from source instead, for development.
 - [Local Docker Compose](../deploy-operate/local): the development Compose file and its services.

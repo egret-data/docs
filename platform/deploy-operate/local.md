@@ -7,7 +7,7 @@ sidebar_position: 1
 The repository ships a Docker Compose file, `deploy/docker-compose.dev.yml`, that starts the dependencies of a development
 instance. The Egret server itself is **not** in the compose file: you run it from source with `just serve`. This page
 describes each service, how Egret uses it, and the `just` recipes around it. For a step-by-step first run, see the
-[Quick start](../get-started/quick-start).
+[development environment](https://egret-data.github.io/docs/platform/contribute/dev-environment).
 
 The repository has a second Compose file, `deploy/docker-compose.demo.yml`, that runs **everything** in containers, Egret
 included, with sample content and no Rust toolchain: `just demo-up`. It is for trying the product, not for developing it; see
@@ -53,7 +53,7 @@ keys](../reference/configuration-keys); the ones that matter for the compose sta
 | Single sign-on | `EGRET_OIDC__ISSUER_URL`, `__CLIENT_ID`, `__CLIENT_SECRET`, `__REDIRECT_URL` | `http://localhost:8081/realms/egret`, `egret`, `egret-secret`, `http://localhost:5173/api/auth/oidc/callback` |
 
 `.env.example` sets all of these, and a test in the repository keeps it passing the server's startup checks. The bucket
-itself is not created for you; the Quick start shows how.
+itself is not created for you; the development environment guide shows how.
 
 `just` recipes load `.env` into their environment (`set dotenv-load`), so `just init`, `just migrate` and `just serve`
 see these values. The `egret` binary itself never reads `.env`: a direct `cargo run -p egret-bin -- ...` needs the

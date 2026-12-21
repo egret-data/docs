@@ -430,7 +430,7 @@ same check. A failure prints one line and exits. These are the rules:
 :::warning The storage credentials are required even if you never use object storage
 The apps API stores draft and version content in the storage bucket regardless of the pod launcher, so the check applies
 on every start, including `egret migrate` and `egret init`. The repository's `.env.example` sets them to the dev compose's
-RustFS credentials, and a test keeps it passing these checks. See the [Quick start](../get-started/quick-start).
+RustFS credentials, and a test keeps it passing these checks. See the [development environment](https://egret-data.github.io/docs/platform/contribute/dev-environment).
 :::
 
 ## Further reading

@@ -234,3 +234,16 @@ table tr:nth-child(2n) {
 .pagination-nav__link:hover {
   border-color: var(--ifm-color-primary);
 }
+
+/* Vietnamese fallback banner on untranslated pages */
+.vi-fallback-banner {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ifm-color-primary-light);
+  border-left: 4px solid var(--ifm-color-primary);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ifm-color-primary) 8%, var(--ifm-background-surface-color, #fff));
+  color: var(--ifm-font-color-base);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
