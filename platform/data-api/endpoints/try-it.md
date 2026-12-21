@@ -51,6 +51,10 @@ What to know:
 
 You need two workspace permissions to run a trial: **`data_api_endpoint:manage`** (authoring an endpoint) and **`service_account:manage`** (the right over the workspace's service accounts). A trial runs a query as the chosen account, so a holder of `data_api_endpoint:manage` alone cannot use it; `ws_admin` holds both by default and `platform_admin` always can. Without either, the request is refused with `403`.
 
+![The Try it tab with a disabled Run button and a notice naming the missing permission: Try it needs service_account:manage in this workspace to run a trial as the selected service account. Ask a workspace admin to grant it.](/img/platform/data-api/endpoint-try-disabled.png)
+
+The **Try it** tab stays visible, but without both permissions **Run** is disabled and a notice names the missing permission (for example *Try it needs `service_account:manage` in this workspace to run a trial as the selected service account. Ask a workspace admin to grant it.*); the endpoint's other tabs (Query, Config, Response, Access, Versions) stay viewable.
+
 Egret mints a real 60-second token for that service account on the server and drives the call through the actual serving path. The answer is the answer that account would get.
 
 The **Result** section shows:
