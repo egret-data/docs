@@ -5,13 +5,15 @@
 // Fails when:
 // - docusaurus.config.ts does not enable the `vi` locale (or the locale switch)
 // - the "Trang này chưa có bản tiếng Việt" fallback banner is missing from src/
+// - the banner display condition is wrong (unit cases over locale and source)
+// - the doc and generated category swizzles do not use the banner condition
 // - any planned vi page is missing (or an extra vi page exists)
 // - a relative link in a vi page resolves to no English or Vietnamese doc
 // - a vi file is a stub (no list items mirroring English, no Vietnamese text)
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const args = process.argv.slice(2);
 function arg(name, fallback) {
@@ -85,6 +87,90 @@ function checkConfig() {
   }
   if (!checkSrcTree(path.join(repo, 'src'))) {
     errors.push(`src/: no file contains the fallback banner text "${bannerText}"`);
+  }
+}
+
+async function checkBannerCondition() {
+  const modulePath = path.join(repo, 'src/theme/viFallback.ts');
+  if (!existsSync(modulePath)) {
+    errors.push(`missing banner condition module: ${path.relative(repo, modulePath)}`);
+    return;
+  }
+  let shouldShow;
+  try {
+    const mod = await import(pathToFileURL(modulePath).href);
+    shouldShow = mod.shouldShowViFallbackBanner;
+  } catch (e) {
+    errors.push(`banner condition module failed to load: ${e.message}`);
+    return;
+  }
+  if (typeof shouldShow !== 'function') {
+    errors.push('src/theme/viFallback.ts does not export shouldShowViFallbackBanner');
+    return;
+  }
+  const cases = [
+    {
+      label: 'untranslated vi doc',
+      locale: 'vi',
+      source: '@site/platform/get-started/overview.md',
+      expected: true,
+    },
+    {
+      label: 'translated vi doc',
+      locale: 'vi',
+      source: '@site/i18n/vi/docusaurus-plugin-content-docs/current/start-here/index.md',
+      expected: false,
+    },
+    {
+      label: 'vi doc whose source path contains /i18n/ but not @site/i18n/',
+      locale: 'vi',
+      source: '@site/platform/i18n/example.md',
+      expected: true,
+    },
+    {
+      label: 'en doc',
+      locale: 'en',
+      source: '@site/platform/get-started/overview.md',
+      expected: false,
+    },
+    {
+      label: 'en page with a localized source',
+      locale: 'en',
+      source: '@site/i18n/vi/docusaurus-plugin-content-docs/current/start-here/index.md',
+      expected: false,
+    },
+    {
+      label: 'vi generated category page (no source)',
+      locale: 'vi',
+      source: undefined,
+      expected: true,
+    },
+    {
+      label: 'en generated category page (no source)',
+      locale: 'en',
+      source: undefined,
+      expected: false,
+    },
+  ];
+  let passed = 0;
+  for (const c of cases) {
+    const got = shouldShow(c.locale, c.source);
+    if (got !== c.expected) {
+      errors.push(`banner condition (${c.label}): got ${got}, expected ${c.expected}`);
+    } else {
+      passed++;
+    }
+  }
+  console.log(`banner condition cases passed: ${passed}/${cases.length}`);
+  for (const rel of [
+    'src/theme/DocItem/Content/index.tsx',
+    'src/theme/DocCategoryGeneratedIndexPage/index.tsx',
+  ]) {
+    const file = path.join(repo, rel);
+    if (!existsSync(file)) errors.push(`missing swizzle: ${rel}`);
+    else if (!readFileSync(file, 'utf8').includes('shouldShowViFallbackBanner')) {
+      errors.push(`${rel}: does not use shouldShowViFallbackBanner`);
+    }
   }
 }
 
@@ -182,6 +268,7 @@ function checkPage(name) {
 }
 
 checkConfig();
+await checkBannerCondition();
 checkDir();
 for (const name of expectedFiles) checkPage(name);
 
