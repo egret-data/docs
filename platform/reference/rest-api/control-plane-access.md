@@ -1095,7 +1095,7 @@ List users
 
 ## POST `/api/control-plane/users`
 
-Operation id: `create_user`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:create permission.
+Operation id: `create_user`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:create permission, or local sign-in is disabled (`auth.local_login = "disabled"`; `code: "local_login_disabled"`).
 
 Create user
 
@@ -1126,7 +1126,7 @@ Create user
 | 201 | Local user created |
 | 400 | Invalid input |
 | 401 | Not authenticated |
-| 403 | Missing user:create permission |
+| 403 | Missing user:create permission, or local sign-in is disabled (`auth.local_login = "disabled"`; `code: "local_login_disabled"`) |
 | 409 | A user with this email already exists |
 | 500 | Internal error |
 
@@ -1193,7 +1193,7 @@ Delete user
 
 ## POST `/api/control-plane/users/{id}/password`
 
-Operation id: `reset_password`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:update permission.
+Operation id: `reset_password`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing user:update permission, or local sign-in is disabled (`auth.local_login = "disabled"`; `code: "local_login_disabled"`).
 
 Reset a local user's password
 
@@ -1212,7 +1212,7 @@ Reset a local user's password
 | 204 | Password reset; the user's live sessions are revoked |
 | 400 | Empty password, or the target is not a local account |
 | 401 | Not authenticated |
-| 403 | Missing user:update permission |
+| 403 | Missing user:update permission, or local sign-in is disabled (`auth.local_login = "disabled"`; `code: "local_login_disabled"`) |
 | 404 | No such user |
 | 500 | Internal error |
 

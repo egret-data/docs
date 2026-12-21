@@ -134,10 +134,16 @@ email/password login:
 
 - The sign-in page shows only **Sign in with SSO**. The **Admin sign-in (break-glass)** link and the local form
   are hidden.
-- `POST /api/auth/login` answers 403 `{"error":"local sign-in is disabled; use SSO"}` before any user lookup or
-  password check, with the same body for every email, so it does not reveal whether an account exists.
-- `GET /api/auth/config` reports `local_login: false`.
-- Existing sessions keep working; only new local sign-ins are refused.
+- `POST /api/auth/login` answers 403 `{"error":"local sign-in is disabled; use SSO","code":"local_login_disabled"}`
+  before the request body is parsed, any user lookup or a password check, with the same body for every email and
+  every body (including malformed or missing JSON), so it does not reveal whether an account exists.
+- `GET /api/auth/config` reports `local_login: false`. The **Users** page reads that flag to disable **New user** and
+  hide **Reset password**, with a short note that local passwords cannot be created or reset.
+- `POST /api/control-plane/users` (create a local user) and `POST /api/control-plane/users/{id}/password` (reset a
+  local password) answer 403 with the same `{"error":"local sign-in is disabled; use SSO","code":"local_login_disabled"}`
+  body while disabled, before any write.
+- Turning the switch off does not revoke existing local sessions: they keep working; only new local sign-ins and
+  local password changes are refused.
 
 `disabled` requires `oidc.enabled = true`. Starting with local sign-in off and SSO off is refused with
 `auth.local_login = "disabled" requires oidc.enabled = true: refusing to start with no way to sign in ...`, so nobody
