@@ -39,17 +39,17 @@ Models and tests that pass are green. If a model fails, the log under it says wh
 A **job** runs dbt commands in an **environment**, on a schedule or by hand. The seed made one, `build-all`, in `dev-demo`.
 
 1. Go back to the project's page and open the **Jobs** tab.
-2. Find `build-all` and press **Run now**.
+2. Find `build-all` and press the play icon (tooltip **Run now**).
 
-<!-- TODO(screenshot): Jobs tab with build-all and its Run now button. Name: first-dbt-run-jobs.png -->
+<!-- TODO(screenshot): Jobs tab with build-all and its Run now play icon. Name: first-dbt-run-jobs.png -->
 
 The run is queued, then running. For the job's fields and schedule, see [Environments and jobs](../explore/dbt-studio/environments-and-jobs).
 
 ## 5. See the green run
 
-Press **Runs** in the sidebar. The newest row is your run of `build-all`, with the status **Success** when it finishes (a few minutes on the first run, because the job starts its own dbt process). Open it to read the log of each step.
+Press **Runs** in the sidebar. The newest row is your run of `build-all`, with the status **Succeeded** when it finishes (a few minutes on the first run, because the job starts its own dbt process). Open it to read the log of each step.
 
-<!-- TODO(screenshot): Runs list with the build-all run at status Success, then the run page. Name: first-dbt-run-runs.png -->
+<!-- TODO(screenshot): Runs list with the build-all run at status Succeeded, then the run page. Name: first-dbt-run-runs.png -->
 
 That is a complete loop: edit and build in Studio, then run the same project as a job in an environment. See [Runs](../explore/dbt-studio/runs) for what a run page shows.
 

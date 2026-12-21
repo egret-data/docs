@@ -19,7 +19,7 @@ Screenshots for this page are pending.
 ## Steps
 
 1. **Store the token** as a workspace secret of the basic-auth kind, with the token as its password.
-2. **Create the project.** Open the **Pipelines** app and press **+ Project**. Enter the repository URL, the default branch, the **Subdirectory** if the dbt project is not at the root, the engine and the development catalog, and attach the secret as the **Git credential**. Press **Test connection**, then save. See [Create a project](./index.md#create-a-project).
+2. **Create the project.** Open the **Pipelines** app and press **+ Project**. Enter the repository URL, the default branch, the **Subdirectory** if the dbt project is not at the root, the engine and the development catalog, and attach the secret as the **Git secret**. Press **Test connection**, then save. See [Create a project](./index.md#create-a-project).
 3. **Connect the git host** so change requests become pull requests: open the project's **Git connection** tab, choose the secret and add the webhook. See [Git connection](./git-connection). Only GitHub is supported.
 4. **Add an environment and a job.** Without an environment a project cannot run jobs. See [Environments and jobs](./environments-and-jobs), including the grants its run-as account needs.
 5. **Run it.** Open the project in **Develop**, run `dbt build`, then run the job from the **Jobs** tab and check **Runs**. The [first dbt run](../../get-started/first-dbt-run) walks through this on the sample project.

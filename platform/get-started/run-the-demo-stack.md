@@ -219,7 +219,7 @@ Production installs use the Kubernetes launcher for apps and the Kubernetes engi
 | The sign-in form answers *Too many failed sign-in attempts* | 5 failed attempts within 5 minutes per address and email. Wait the time it gives. |
 | An SSO user sees *No workspaces yet* | Expected for a new SSO user nobody has added. Add their email to a workspace as the local administrator, then press **Check again**. |
 | The app editor is blank or says *Not connected to a runtime* | The editor shows *Connecting to the runtime…* for about 30 seconds after it loads; wait for it, then **Reload editor** if the message stays. Check that you are on `egret.localtest.me`, then read `just demo-logs egret`. |
-| An engine stays `provisioning` | `docker ps -a --filter label=egret.engine=<name>` lists its containers and `docker logs egret-engine-egret-engines-<name>-coordinator` shows why. A container that exited is often short of memory: give Docker 1.5 to 2 GB per engine and prefer single-node engines. |
+| An engine stays `provisioning` | After `just demo-down` and `just demo-up`, an engine you added with **Add engine** has no containers until you open it and press **Restart**, which creates them again from its stored settings. Otherwise `docker ps -a --filter label=egret.engine=<name>` lists its containers and `docker logs egret-engine-egret-engines-<name>-coordinator` shows why. A container that exited is often short of memory: give Docker 1.5 to 2 GB per engine and prefer single-node engines. |
 | No mail arrives | Open Mailpit at `http://localhost:8025`. The seed points the `default` workspace's mail server at it; another workspace needs its own **Notifications** settings. |
 
 ## Further reading
