@@ -24,9 +24,11 @@ docs.
    edge routes both paths to Egret too (`curl http://egret.localtest.me:8080/readyz`); `docker compose --env-file
    deploy/demo/demo.env -f deploy/docker-compose.demo.yml ps` also shows each service's health check.
 2. **What does the log say?** Every HTTP response carries an `x-request-id` header, and the same id is the `request_id`
-   field of that request's trace span in the log (lines look like `… request{request_id=…}: …`). Quote the id when
-   reporting an error, then grep the server log for it to see everything that happened during that request. The server
-   logs to standard output. Raise detail with `EGRET_LOG__FILTER=info,egret=debug`.
+   field of that request's trace span in the log (lines look like `… request{request_id=…}: …`; with JSON logging,
+   `EGRET_LOG__JSON=true`, the id is in the line's `span`/`spans` field instead). The echoed value is the caller's when
+   it supplied a valid one, so two requests can share an id. Quote the id when reporting an error, then grep the server
+   log for it to see everything that happened during that request. The server logs to standard output. Raise detail
+   with `EGRET_LOG__FILTER=info,egret=debug`.
    At start it prints one line for every disabled subsystem: `workflow worker disabled by config`,
    `workflow scheduler disabled by config`, `kubernetes unavailable; engine provisioning disabled`. With the Docker
    provisioner it logs `engine provisioning: docker` instead.

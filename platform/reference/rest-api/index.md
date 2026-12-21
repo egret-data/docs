@@ -69,12 +69,16 @@ not its id. Control-plane routes live under `/api/control-plane/...` and need pl
 
 Every HTTP response carries an `x-request-id` header. The server generates a UUID for each request, or echoes an
 `x-request-id` the caller sent when it is a single value of at most 64 characters drawn from `[A-Za-z0-9._-]` (anything
-else is replaced with a fresh UUID).
+else is replaced with a fresh UUID). An echoed id is supplied by the caller, so it is not guaranteed unique: a client
+can reuse an id, or send one another request also carries, and the log lines of both requests then have that id. Treat
+it as a correlation hint, not a unique key.
 
 Quote that id when you report an error, for example *Request id: 5e0c1f…*. The same id is the `request_id` field of the
 request's span in the server log, so an operator can grep the log for it and read everything that happened while handling
-the request, including the detail behind a generic `500`. Data API serving responses also put it in `error.request_id`
-and record it in the Data API activity log.
+the request, including the detail behind a generic `500`. Human-readable log lines look like
+`… request{request_id=…}: …`; with JSON logging (`log.json=true`, environment variable `EGRET_LOG__JSON=true`) each line
+is a JSON object and the id sits in its `span`/`spans` field instead. Data API serving responses also put it in
+`error.request_id` and record it in the Data API activity log.
 
 ### Errors
 
