@@ -79,12 +79,12 @@ After signing in you land in **SQL Lab** of your default workspace.
 
 | Control | What it does |
 |---|---|
-| Workspace picker (top left) | Switches between the workspaces you belong to. |
+| Workspace picker (top left) | Switches between the workspaces you belong to. Below 640 px it becomes an icon whose tooltip and accessible name carry the current workspace's name. |
 | **Explorer** | Everyday work inside the current workspace. |
 | **Governance** | Data access policy and classification. |
 | **Control Plane** | Platform administration. Visible with platform permissions. |
 | Theme toggle | Light and dark theme. |
-| Account menu (your initials) | Shows who you are signed in as, and **Log out**. Below 1024 px the app switcher entries collapse to icons (their names stay in tooltips and accessible labels) and the workspace picker shrinks, so the account menu stays on screen at 768 px. |
+| Account menu (your initials) | Shows who you are signed in as, and **Log out**. Below 1024 px the app switcher entries collapse to icons (their names stay in tooltips and accessible labels) and the workspace picker shrinks, so the account menu stays on screen at 768 px. Below 640 px the workspace picker becomes an icon too, with the workspace name in its tooltip and accessible name. |
 
 ![The top bar at 768 px for a platform admin: icon-only app switcher entries and the account menu inside the viewport](/img/platform/ops/get-started/top-bar-768.png)
 
