@@ -24,4 +24,27 @@ User-visible changes in [egret-data/platform](https://github.com/egret-data/plat
 [egret-data/engine](https://github.com/egret-data/engine) must ship with a docs PR here. UI changes
 include refreshed screenshots. Use [Conventional Commits](https://www.conventionalcommits.org/).
 
+## Screenshots
+
+Screenshots are captured from a running, seeded demo instance only (never real emails, tokens or secrets)
+with Playwright and the re-runnable script in this repository:
+
+- `scripts/screenshots.mjs` logs in once and captures the entries in `scripts/shots/<area>.mjs`. Each
+  file exports `shots`: an array of `{id, path, prepare?, settle?, fullPage?, clip?}` definitions, and
+  its header comment says which seeded objects the area assumes.
+- Run it with `BASE` set to the app URL (for the Docker demo stack,
+  `BASE=http://egret.localtest.me:18080`): `BASE=... node scripts/screenshots.mjs [shot-id ...]`.
+  Passing shot ids captures only those; with none it captures every entry. `STATE=<file>` reuses a
+  saved Playwright storage state so repeated runs stay under the login rate limit. Output goes to
+  `static/img/platform/<id>.png`; reference it as `/img/platform/<id>.png`.
+- To add or change a screenshot, add or edit its entry in the matching `scripts/shots/<area>.mjs` file
+  and re-run the script. Do not hand-edit images. The seed scripts each area needs are in `scripts/`
+  (`scripts/seed-*.mjs`, `seed-*.sh`), and `scripts/shots/admin-demo-data.md` lists the order and demo
+  data for the admin shots.
+- A few captures cannot go through the shared runner because they need a signed-out context or a staged
+  state: `scripts/ops-signed-out-shots.mjs` and the `scripts/capture-*.mjs` scripts.
+- Viewport, cropping, file naming and alt-text rules are in [STYLE.md](STYLE.md#screenshots).
+
+Install the Playwright browser once with `npx playwright install chromium` if it is not present.
+
 Licensed under the [Apache License 2.0](LICENSE).

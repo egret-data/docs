@@ -1,0 +1,9 @@
+{
+  "label": "Contribute",
+  "position": 10,
+  "link": {
+    "type": "generated-index",
+    "description": "Contribute to Egret",
+    "slug": "/contribute"
+  }
+}
