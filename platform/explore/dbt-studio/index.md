@@ -12,6 +12,10 @@ dbt Studio is being built in phases. This page documents what is merged on `main
 
 ![dbt Studio with a project open: file explorer, editor and Results tab](/img/platform/dbt-studio/studio.png)
 
+On a phone (below 640 px) the file explorer stacks above the editor and console, so file names are not truncated; the console tab strip scrolls with an edge cue and the status bar stays on one line.
+
+![dbt Studio at 390 px: the file explorer stacked above the editor and console, with full file names and a scrolling status bar](/img/platform/dbt-studio/studio-390.png)
+
 dbt work has its own app: see [Pipelines app](./dbt-studio/pipelines-app) for the menu and addresses. Moving a project from Airflow + Cosmos? See [Move from Airflow + Cosmos](./dbt-studio/move-from-airflow-cosmos).
 
 ## How it works
@@ -314,7 +318,7 @@ Your working copy follows the project's **branch** the next time a session opens
 - Untracked files that the new branch does **not** contain, and files you commit on another branch, never block the switch. Files that `.gitignore` ignores are not checked: if the new branch tracks a file of the same name, the checkout replaces your ignored copy.
 - If the branch **does not exist on the remote** (a first clone or a later fetch), the session goes to `failed` with `422 default_branch_not_found`. Correct the **Default branch** in the project settings and start again; nothing in the working copy is touched.
 - Saving a project (create, or edit of the repository URL, **Default branch** or git credential) checks that the branch exists on the remote and answers `422 default_branch_not_found` if it does not. If the remote cannot be reached or the credential cannot be read, the save goes through and the check happens when a session starts.
-- Saving a project (create, or an edit of the repository URL, **Default branch**, **Subdirectory** or git credential) also checks that the **Subdirectory** exists on the configured branch and answers `422 subdirectory_not_found` naming the subdirectory and the branch, for example `subdirectory 'nope/dir', branch 'main'`, if it does not. A path that leaves the repository (`../x`) is refused with `400` before any remote check. If the remote cannot be reached or the credential cannot be read, the save goes through and the check happens when a session starts; the project settings form shows the server's message.
+- Saving a project (create, or an edit of the repository URL, **Default branch**, **Subdirectory** or git credential) also checks that the **Subdirectory** exists on the configured branch and answers `422 subdirectory_not_found` naming the subdirectory and the branch, for example `subdirectory 'nope/dir', branch 'main'`, if it does not. A path that leaves the repository (`../x`) is refused with `400` before any remote check. The save-time check waits at most 20 seconds; if the remote cannot be reached or the credential cannot be read, the save goes through and the check happens when a session starts. The save also goes through when the server is already running four such checks (`subdirectory probe is busy`); the project settings form shows the server's message. A session start still reports a missing subdirectory with `422 subdirectory_not_found`.
 
   ![The default-branch-not-found screen](/img/platform/dbt-studio/session-default-branch-not-found.png)
 

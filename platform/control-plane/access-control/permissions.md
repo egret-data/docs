@@ -21,6 +21,10 @@ A summary strip counts the **permissions** (64 on the demo instance), the **area
 | **Description** | What it allows, in a sentence. |
 | **Granted to** | How many roles include it (*2 roles*), or *Not granted*. |
 
+Long descriptions wrap inside a bounded column, and **Granted to** is pinned to the table's right edge so *N roles* stays reachable when the table scrolls sideways on a narrow screen.
+
+![The Permissions catalog at 390 px: the Description wraps and Granted to stays pinned at the right edge](/img/platform/admin/cp-permissions-390.png)
+
 ## How permission names work
 
 A permission is `<thing>:<action>`. The common actions are:

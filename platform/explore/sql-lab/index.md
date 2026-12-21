@@ -27,6 +27,10 @@ The page is one resizable workspace. By default the editor takes 40 % of the hei
 | **Results** (below) | The rows of the last run as a table or a small chart, with filter, copy and export. | [Query results](./results.md) |
 | **History**, **Saved**, **Snippets** (tabs next to **Results**) | Your past runs, the workspace's saved queries and reusable SQL fragments. | [History, saved queries and snippets](./history-saved-snippets.md) |
 
+On a phone the Explorer sits behind the **Data** button; a workspace with exactly one connection still selects it automatically, so **Run** works without opening the drawer.
+
+![SQL Lab at 390 px: the single connection is selected and the toolbar is usable without opening the Data drawer](/img/platform/sql-lab/sql-lab-390.png)
+
 ## Run your first query
 
 1. Go to **Explore → SQL Lab**.

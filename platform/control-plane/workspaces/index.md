@@ -60,6 +60,8 @@ The dialog says *Reassign this workspace to another user. They will be added as 
 
 An archived workspace shows **Archived** in the list and the button on its page becomes **Restore**. Nothing is deleted: the archived workspace keeps its members, resources and content. Press **Restore** to bring it back. **Rename** and **Transfer owner** stay available while archived.
 
+The `default` workspace cannot be archived: **Archive** on it answers `409` with *the default workspace cannot be archived*, and the workspace stays active.
+
 :::tip
 Archive a workspace instead of deleting data. There is no delete button here.
 :::
@@ -77,6 +79,7 @@ A workspace is useful once it has:
 
 - The slug cannot be changed after creation.
 - A workspace cannot be deleted from the console, only archived.
+- The `default` workspace cannot be archived; the request is refused and it stays active.
 
 ## Further reading
 

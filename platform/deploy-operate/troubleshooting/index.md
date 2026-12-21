@@ -23,7 +23,12 @@ docs.
    reachable. `/healthz` answers as long as the process is up. On the [demo stack](../get-started/run-the-demo-stack) the
    edge routes both paths to Egret too (`curl http://egret.localtest.me:8080/readyz`); `docker compose --env-file
    deploy/demo/demo.env -f deploy/docker-compose.demo.yml ps` also shows each service's health check.
-2. **What does the log say?** The server logs to standard output. Raise detail with `EGRET_LOG__FILTER=info,egret=debug`.
+2. **What does the log say?** Every HTTP response carries an `x-request-id` header, and the same id is the `request_id`
+   field of that request's trace span in the log (lines look like `… request{request_id=…}: …`; with JSON logging,
+   `EGRET_LOG__JSON=true`, the id is in the line's `span`/`spans` field instead). The echoed value is the caller's when
+   it supplied a valid one, so two requests can share an id. Quote the id when reporting an error, then grep the server
+   log for it to see everything that happened during that request. The server logs to standard output. Raise detail
+   with `EGRET_LOG__FILTER=info,egret=debug`.
    At start it prints one line for every disabled subsystem: `workflow worker disabled by config`,
    `workflow scheduler disabled by config`, `kubernetes unavailable; engine provisioning disabled`. With the Docker
    provisioner it logs `engine provisioning: docker` instead.
@@ -43,4 +48,5 @@ docs.
 | *kubernetes unavailable; engine provisioning disabled* in the log | No cluster. **Register external engine** still works; **Add engine** does not, unless you use the Docker provisioner. | [Engines and Ranger setup](./engines-and-ranger) |
 | The demo stack does not load, SSO fails, or an engine stays `provisioning` | Host name, port or memory; see the demo stack's own troubleshooting table. | [Run the demo stack](../get-started/run-the-demo-stack#troubleshooting) |
 | *csrf check failed* (403) from a script | Send the `egret_csrf` cookie's value in the `X-Egret-CSRF` header. | [Cannot sign in](troubleshooting/cannot-sign-in) |
+| A request returned an error; you need its log lines | Quote the response's `x-request-id` header and grep the server log for that id (`request_id` in the request span). | [Request ids](../reference/rest-api#request-ids) |
 | `/control-plane/config` renders a blank page | Known issue; the page is not linked from the UI. | [Known issues](../known-issues) |

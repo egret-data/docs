@@ -91,7 +91,9 @@ The engine then appears in that workspace's SQL Lab as a connection named after 
 
 ![The Settings tab with the configuration sections; Server, Coordinator, Worker and Security & Exposure carry values](/img/platform/admin/cp-engine-settings.png)
 
-*Cluster-wide, coordinator, and worker Trino config plus security and exposure. Saving re-provisions the engine.* (on the Docker provisioner: *Saving recreates the engine's containers.*) The sections are the ones of the create form (see [Provision an engine](./provision.md#the-configuration-sections-trino)).
+*Cluster-wide, coordinator, and worker Trino config plus security and exposure. Saving re-provisions the engine.* (on the Docker provisioner: *Saving recreates the engine's containers.*) The sections are the ones of the create form (see [Provision an engine](./provision.md#the-configuration-sections-trino)). Below 1024 px the section nav stacks above the form, so the Image and other settings rows keep their full width at 768 px.
+
+![The Settings tab at 768 px: the section nav stacked above the Image card, whose input and pull-policy picker fit their card](/img/platform/admin/cp-engine-settings-768.png)
 
 1. Change a value, for example **Server → config.properties → Add property** `query.max-run-time` = `2h`.
 2. Press **Save changes**. The **Review changes** dialog lists only what changes, for example *1 field will change.* with the old and new value, and says *Saving re-provisions (rolls) the engine pods; running queries are interrupted.* (on Docker: *Saving recreates the engine's containers; running queries are interrupted.*).

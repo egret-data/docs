@@ -82,6 +82,8 @@ each level left empty (since platform #837). A mask on a whole catalog leaves th
 alone, so `SHOW TABLES`, `SHOW COLUMNS`, `DESCRIBE` and JDBC metadata calls keep returning real names. The engine's
 **Policies** tab lists such a mask as, for example, `wh.!information_schema.*.*` (`!` marks an excluded value).
 
+Creating, editing or previewing a rule whose **Classification** selector names a tag key no classification has is refused with `400` naming the key; nothing is stored.
+
 ### Exempt
 
 The principals the rule does not apply to. The picker offers **user** and **group** only, and no **Exclude** list, because Ranger's mask and row-filter items cannot express a role or an exclusion. Egret refuses both at compile time.
