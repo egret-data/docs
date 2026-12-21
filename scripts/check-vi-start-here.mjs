@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// Checks the Vietnamese translations of platform/start-here.
+// Checks the Vietnamese translations of platform/start-here and platform/get-started.
 // Usage: node scripts/check-vi-start-here.mjs [--repo <docs repo root>]
 //
 // Fails when:
 // - docusaurus.config.ts does not enable the `vi` locale (or the locale switch)
 // - the "Trang này chưa có bản tiếng Việt" fallback banner is missing from src/
-// - the banner display condition is wrong (unit cases over locale and source)
+// - the banner display condition is wrong (unit cases over locale, source and category title)
 // - the doc and generated category swizzles do not use the banner condition
 // - any planned vi page is missing (or an extra vi page exists)
+// - the sidebar category translation for get-started is missing
 // - a relative link in a vi page resolves to no English or Vietnamese doc
+// - an image path is not /img/... or does not exist under static/
 // - a vi file is a stub (no list items mirroring English, no Vietnamese text)
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -23,19 +25,43 @@ function arg(name, fallback) {
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(arg('--repo', path.join(scriptDir, '..')));
-const enDir = path.join(repo, 'platform/start-here');
 const viRoot = path.join(repo, 'i18n/vi/docusaurus-plugin-content-docs/current');
-// Docusaurus localizes the contents of `platform/` directly under current/, without the `platform/` segment.
-const viDir = path.join(viRoot, 'start-here');
 const roles = ['analyst', 'data-engineer', 'governance-admin', 'business-user', 'contributor'];
-const expectedFiles = ['index.md', ...roles.map((r) => `${r}.md`)].sort();
+const startHereFiles = ['index.md', ...roles.map((r) => `${r}.md`)].sort();
+const getStartedFiles = [
+  'concepts.md',
+  'first-dashboard.md',
+  'first-dbt-run.md',
+  'first-login-tour.md',
+  'overview.md',
+  'quick-start.md',
+  'run-the-demo-stack.md',
+].sort();
+const sections = [
+  {
+    name: 'start-here',
+    enDir: path.join(repo, 'platform/start-here'),
+    viDir: path.join(viRoot, 'start-here'),
+    expectedFiles: startHereFiles,
+  },
+  {
+    name: 'get-started',
+    enDir: path.join(repo, 'platform/get-started'),
+    viDir: path.join(viRoot, 'get-started'),
+    expectedFiles: getStartedFiles,
+  },
+];
 const pendingBranch = 'docs/r4-contribute';
 const bannerText = 'Trang này chưa có bản tiếng Việt';
+const categoryLabelKey = 'sidebar.platformSidebar.category.Get started';
+const categoryDescriptionKey = `${categoryLabelKey}.link.generated-index.description`;
 
 const errors = [];
 const fallbackLinks = [];
 let checkedLinks = 0;
 let translatedLinks = 0;
+let checkedImages = 0;
+let categoryTranslationsFound = 0;
 
 function pendingTree() {
   try {
@@ -122,6 +148,12 @@ async function checkBannerCondition() {
       expected: false,
     },
     {
+      label: 'translated vi get-started doc',
+      locale: 'vi',
+      source: '@site/i18n/vi/docusaurus-plugin-content-docs/current/get-started/overview.md',
+      expected: false,
+    },
+    {
       label: 'vi doc whose source path contains /i18n/ but not @site/i18n/',
       locale: 'vi',
       source: '@site/platform/i18n/example.md',
@@ -140,10 +172,18 @@ async function checkBannerCondition() {
       expected: false,
     },
     {
-      label: 'vi generated category page (no source)',
+      label: 'vi generated category page (no source, English title)',
       locale: 'vi',
       source: undefined,
+      generatedTitle: 'Explore',
       expected: true,
+    },
+    {
+      label: 'vi generated category page with translated title',
+      locale: 'vi',
+      source: undefined,
+      generatedTitle: 'Bắt đầu',
+      expected: false,
     },
     {
       label: 'en generated category page (no source)',
@@ -151,10 +191,17 @@ async function checkBannerCondition() {
       source: undefined,
       expected: false,
     },
+    {
+      label: 'en generated category page with translated title',
+      locale: 'en',
+      source: undefined,
+      generatedTitle: 'Bắt đầu',
+      expected: false,
+    },
   ];
   let passed = 0;
   for (const c of cases) {
-    const got = shouldShow(c.locale, c.source);
+    const got = shouldShow(c.locale, c.source, c.generatedTitle);
     if (got !== c.expected) {
       errors.push(`banner condition (${c.label}): got ${got}, expected ${c.expected}`);
     } else {
@@ -168,77 +215,122 @@ async function checkBannerCondition() {
   ]) {
     const file = path.join(repo, rel);
     if (!existsSync(file)) errors.push(`missing swizzle: ${rel}`);
-    else if (!readFileSync(file, 'utf8').includes('shouldShowViFallbackBanner')) {
-      errors.push(`${rel}: does not use shouldShowViFallbackBanner`);
+    else {
+      const content = readFileSync(file, 'utf8');
+      if (!content.includes('shouldShowViFallbackBanner')) {
+        errors.push(`${rel}: does not use shouldShowViFallbackBanner`);
+      }
+      if (rel.endsWith('DocCategoryGeneratedIndexPage/index.tsx') && !content.includes('categoryGeneratedIndex.title')) {
+        errors.push(`${rel}: does not pass the category title to shouldShowViFallbackBanner`);
+      }
     }
   }
 }
 
-function checkDir() {
-  if (!existsSync(viDir)) {
-    errors.push(`missing vi directory: ${path.relative(repo, viDir)}`);
+function checkCategoryTranslations() {
+  const file = path.join(repo, 'i18n/vi/docusaurus-plugin-content-docs/current.json');
+  if (!existsSync(file)) {
+    errors.push(`missing vi sidebar translation file: ${path.relative(repo, file)}`);
     return;
   }
-  const actual = readdirSync(viDir)
-    .filter((f) => f.endsWith('.md'))
-    .sort();
-  for (const name of expectedFiles) {
-    if (!actual.includes(name)) errors.push(`missing vi page: ${name}`);
+  let content;
+  try {
+    content = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    errors.push(`invalid JSON in ${path.relative(repo, file)}: ${e.message}`);
+    return;
   }
-  for (const name of actual) {
-    if (!expectedFiles.includes(name)) errors.push(`unexpected vi page: ${name}`);
+  for (const key of [categoryLabelKey, categoryDescriptionKey]) {
+    const message = content?.[key]?.message;
+    if (typeof message !== 'string' || !/[\u00C0-\u1EF9]/.test(message)) {
+      errors.push(`${path.relative(repo, file)}: missing Vietnamese message for ${key}`);
+    }
+  }
+  if (content?.[categoryLabelKey]?.message && content?.[categoryDescriptionKey]?.message) {
+    categoryTranslationsFound = 1;
   }
 }
 
-function checkPage(name) {
-  const viPath = path.join(viDir, name);
-  const enPath = path.join(enDir, name);
+function checkDir(section) {
+  const exists = existsSync(section.viDir);
+  if (!exists) {
+    errors.push(`missing vi directory: ${path.relative(repo, section.viDir)}`);
+  }
+  const actual = exists
+    ? readdirSync(section.viDir)
+        .filter((f) => f.endsWith('.md'))
+        .sort()
+    : [];
+  for (const name of section.expectedFiles) {
+    if (!actual.includes(name)) errors.push(`missing vi page: ${section.name}/${name}`);
+  }
+  for (const name of actual) {
+    if (!section.expectedFiles.includes(name)) errors.push(`unexpected vi page: ${section.name}/${name}`);
+  }
+}
+
+function checkPage(section, name) {
+  const viPath = path.join(section.viDir, name);
+  const enPath = path.join(section.enDir, name);
   if (!existsSync(viPath)) return;
   const vi = readFileSync(viPath, 'utf8');
   const en = existsSync(enPath) ? readFileSync(enPath, 'utf8') : '';
+  const pageLabel = `${section.name}/${name}`;
 
-  if (!/^---\n[\s\S]*?\n---\n/.test(vi)) errors.push(`${name}: missing frontmatter`);
-  if (!/[\u00C0-\u1EF9]/.test(vi)) errors.push(`${name}: no Vietnamese diacritics found (stub?)`);
+  if (!/^---\n[\s\S]*?\n---\n/.test(vi)) errors.push(`${pageLabel}: missing frontmatter`);
+  if (!/[\u00C0-\u1EF9]/.test(vi)) errors.push(`${pageLabel}: no Vietnamese diacritics found (stub?)`);
 
-  if (name === 'index.md') {
+  if (section.name === 'start-here' && name === 'index.md') {
     if (!/^slug:\s*\/start-here\s*$/m.test(vi)) {
-      errors.push('index.md: frontmatter missing slug: /start-here');
+      errors.push('start-here/index.md: frontmatter missing slug: /start-here');
     }
     for (const role of roles) {
       if (!vi.includes(`](start-here/${role}.md)`)) {
-        errors.push(`index.md: does not link role page start-here/${role}.md`);
+        errors.push(`start-here/index.md: does not link role page start-here/${role}.md`);
       }
     }
   } else {
     const enItems = (en.match(/^\d+\. /gm) ?? []).length;
     const viItems = (vi.match(/^\d+\. /gm) ?? []).length;
     if (enItems > 0 && viItems !== enItems) {
-      errors.push(`${name}: ${viItems} numbered items, English has ${enItems}`);
+      errors.push(`${pageLabel}: ${viItems} numbered items, English has ${enItems}`);
     }
   }
 
-  const linkRe = /\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+  const linkRe = /(!?)\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
   let m;
   while ((m = linkRe.exec(vi))) {
-    const raw = m[1];
+    const isImage = m[1] === '!';
+    const raw = m[2];
+    if (isImage) {
+      if (/^https?:/.test(raw)) continue;
+      if (!raw.startsWith('/img/')) {
+        errors.push(`${pageLabel}: image path must be /img/...: ${raw}`);
+        continue;
+      }
+      const staticPath = path.join(repo, 'static', raw.replace(/^\/+/, ''));
+      if (!existsSync(staticPath)) errors.push(`${pageLabel}: broken image ${raw}`);
+      else checkedImages++;
+      continue;
+    }
     if (/^(https?:|mailto:|#)/.test(raw)) continue;
     const [pathPart] = raw.split('#');
     if (!pathPart) continue;
     checkedLinks++;
     if (pathPart.startsWith('/')) {
-      errors.push(`${name}: absolute local link drops the locale prefix: ${raw}`);
+      errors.push(`${pageLabel}: absolute local link drops the locale prefix: ${raw}`);
       continue;
     }
     if (pathPart.startsWith('./') || pathPart.startsWith('../')) {
       // Docusaurus resolves relative links against the localized file only.
-      const logicalTarget = path.posix.normalize(path.posix.join('start-here', pathPart));
+      const logicalTarget = path.posix.normalize(path.posix.join(section.name, pathPart));
       let hit = null;
       for (const candidate of candidateFiles(logicalTarget)) {
-        const vi = path.join(viRoot, candidate);
-        if (existsSync(vi)) hit = {kind: 'vi', file: vi};
+        const viCandidate = path.join(viRoot, candidate);
+        if (existsSync(viCandidate)) hit = {kind: 'vi', file: viCandidate};
         if (hit) break;
       }
-      if (!hit) errors.push(`${name}: relative link target has no vi page: ${raw}`);
+      if (!hit) errors.push(`${pageLabel}: relative link target has no vi page: ${raw}`);
       else translatedLinks++;
       continue;
     }
@@ -246,34 +338,46 @@ function checkPage(name) {
     // contentPathLocalized first, then the English fallback, but Docusaurus
     // only rewrites links that carry the .md extension.
     if (!pathPart.endsWith('.md')) {
-      errors.push(`${name}: links must end with .md to resolve in the vi locale: ${raw}`);
+      errors.push(`${pageLabel}: links must end with .md to resolve in the vi locale: ${raw}`);
       continue;
     }
     const targetRel = path.posix.normalize(pathPart);
     if (targetRel.startsWith('..')) {
-      errors.push(`${name}: link escapes the docs root: ${raw}`);
+      errors.push(`${pageLabel}: link escapes the docs root: ${raw}`);
       continue;
     }
     const viHit = path.join(viRoot, targetRel);
     if (existsSync(viHit)) {
       translatedLinks++;
     } else if (existsSync(path.join(repo, 'platform', targetRel))) {
-      fallbackLinks.push(`${name} -> ${raw} (en)`);
+      fallbackLinks.push(`${pageLabel} -> ${raw} (en)`);
     } else if (pending.has(path.join('platform', targetRel))) {
-      fallbackLinks.push(`${name} -> ${raw} (pending ${pendingBranch})`);
+      fallbackLinks.push(`${pageLabel} -> ${raw} (pending ${pendingBranch})`);
     } else {
-      errors.push(`${name}: broken link ${raw}`);
+      errors.push(`${pageLabel}: broken link ${raw}`);
     }
   }
 }
 
 checkConfig();
 await checkBannerCondition();
-checkDir();
-for (const name of expectedFiles) checkPage(name);
+checkCategoryTranslations();
+for (const section of sections) {
+  checkDir(section);
+  for (const name of section.expectedFiles) checkPage(section, name);
+}
 
-console.log(`vi pages: ${expectedFiles.filter((f) => existsSync(path.join(viDir, f))).length}/${expectedFiles.length}`);
-console.log(`checked ${checkedLinks} relative links: ${translatedLinks} translated, ${fallbackLinks.length} fallback`);
+const totalExpected = sections.reduce((n, s) => n + s.expectedFiles.length, 0);
+const totalFound = sections.reduce(
+  (n, s) => n + s.expectedFiles.filter((f) => existsSync(path.join(s.viDir, f))).length,
+  0,
+);
+const perSection = sections
+  .map((s) => `${s.name} ${s.expectedFiles.filter((f) => existsSync(path.join(s.viDir, f))).length}/${s.expectedFiles.length}`)
+  .join(', ');
+console.log(`vi pages: ${totalFound}/${totalExpected} (${perSection})`);
+console.log(`sidebar category translations: ${categoryTranslationsFound}/1`);
+console.log(`checked ${checkedLinks} relative links and ${checkedImages} images: ${translatedLinks} translated, ${fallbackLinks.length} fallback`);
 if (fallbackLinks.length) {
   console.log('links falling back to English:');
   for (const l of fallbackLinks) console.log(`  - ${l}`);
@@ -283,4 +387,4 @@ if (errors.length) {
   for (const e of errors) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log('PASS: Vietnamese start-here pages, links and fallback banner are clean');
+console.log('PASS: Vietnamese start-here and get-started pages, links and fallback banner are clean');

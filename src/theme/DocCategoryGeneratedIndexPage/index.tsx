@@ -8,9 +8,10 @@ export default function DocCategoryGeneratedIndexPage(
   props: ComponentProps<typeof OriginalDocCategoryGeneratedIndexPage>,
 ) {
   const {i18n} = useDocusaurusContext();
+  const {categoryGeneratedIndex} = props;
   return (
     <>
-      {shouldShowViFallbackBanner(i18n.currentLocale) && <ViFallbackBanner />}
+      {shouldShowViFallbackBanner(i18n.currentLocale, undefined, categoryGeneratedIndex.title) && <ViFallbackBanner />}
       <OriginalDocCategoryGeneratedIndexPage {...props} />
     </>
   );

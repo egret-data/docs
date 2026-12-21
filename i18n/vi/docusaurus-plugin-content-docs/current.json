@@ -1,0 +1,10 @@
+{
+  "sidebar.platformSidebar.category.Get started": {
+    "message": "Bắt đầu",
+    "description": "The label for category Get started in sidebar platformSidebar"
+  },
+  "sidebar.platformSidebar.category.Get started.link.generated-index.description": {
+    "message": "Bắt đầu",
+    "description": "The generated-index page description for category Get started in sidebar platformSidebar"
+  }
+}
