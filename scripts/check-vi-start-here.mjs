@@ -253,6 +253,15 @@ function docRouteBases() {
 }
 const routeBases = docRouteBases();
 
+function docRoots() {
+  const configPath = path.join(repo, 'docusaurus.config.ts');
+  if (!existsSync(configPath)) return ['platform'];
+  const config = readFileSync(configPath, 'utf8');
+  const roots = [...config.matchAll(/\bpath:\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+  return roots.length ? roots : ['platform'];
+}
+const docsRoots = docRoots();
+
 function walkFiles(dir, predicate, out = []) {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
@@ -514,7 +523,9 @@ function checkPage(section, name) {
       continue;
     }
     if (pathPart.startsWith('./') || pathPart.startsWith('../')) {
-      // Docusaurus resolves relative links against the localized file only.
+      // Docusaurus resolves relative links against the localized page route:
+      // ./ and ../ stay in the platform docs plugin and need a vi page, while
+      // ../../ can cross into another docs plugin (e.g. engine).
       const logicalTarget = path.posix.normalize(path.posix.join(section.name, pathPart));
       let hit = null;
       for (const candidate of candidateFiles(logicalTarget)) {
@@ -522,8 +533,21 @@ function checkPage(section, name) {
         if (existsSync(viCandidate)) hit = {kind: 'vi', file: viCandidate};
         if (hit) break;
       }
+      if (!hit && logicalTarget.startsWith('..')) {
+        const docsRel = path.posix.normalize(path.posix.join('platform', logicalTarget));
+        const root = docsRoots.find(
+          (r) => r !== 'platform' && (docsRel === r || docsRel.startsWith(`${r}/`)),
+        );
+        if (root) {
+          for (const candidate of candidateFiles(docsRel)) {
+            if (existsSync(path.join(repo, candidate))) hit = {kind: 'en', root};
+            if (hit) break;
+          }
+        }
+      }
       if (!hit) errors.push(`${pageLabel}: relative link target has no vi page: ${raw}`);
-      else translatedLinks++;
+      else if (hit.kind === 'vi') translatedLinks++;
+      else fallbackLinks.push(`${pageLabel} -> ${raw} (en)`);
       continue;
     }
     // Docs-root links (`get-started/foo.md`) resolve in the vi locale via
