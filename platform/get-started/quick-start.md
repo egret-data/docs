@@ -51,8 +51,12 @@ in the repository keeps the file passing the server's startup checks. It also se
 encrypts the credentials you store (for example a database password). Like the secret key above, that value is public:
 replace it with `head -c 32 /dev/urandom | base64` for anything but your laptop.
 
-The bucket does not exist yet: nothing creates it. Create it in the RustFS console at
-[http://localhost:9001](http://localhost:9001) (user `egret`, password `egretsecret`), or with any S3 client pointed at `http://localhost:9000`:
+The bucket is created automatically. `just up` runs a one-shot `rustfs-init` container that waits for RustFS to be
+healthy and creates the `warehouse` bucket if it is absent; the demo and OPA e2e compose stacks do the same, and the Helm
+chart has its own bucket job. If you delete the bucket while the stack is running, rerun `just up` (creation is
+idempotent). To create a different bucket by hand, use the RustFS console at
+[http://localhost:9001](http://localhost:9001) (user `egret`, password `egretsecret`), or with any S3 client pointed at
+`http://localhost:9000`:
 
 ```bash
 AWS_ACCESS_KEY_ID=egret AWS_SECRET_ACCESS_KEY=egretsecret AWS_DEFAULT_REGION=us-east-1 \
