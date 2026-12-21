@@ -49,6 +49,8 @@ What to know:
 
 ![The Try it tab with the line under Run: A trial counts toward this endpoint's rate limit and, with a shared cache, can fill the cache consumers read.](/img/platform/data-api/endpoint-try-copy.png)
 
+You need two workspace permissions to run a trial: **`data_api_endpoint:manage`** (authoring an endpoint) and **`service_account:manage`** (the right over the workspace's service accounts). A trial runs a query as the chosen account, so a holder of `data_api_endpoint:manage` alone cannot use it; `ws_admin` holds both by default and `platform_admin` always can. Without either, the request is refused with `403`.
+
 Egret mints a real 60-second token for that service account on the server and drives the call through the actual serving path. The answer is the answer that account would get.
 
 The **Result** section shows:
@@ -91,6 +93,7 @@ A trial runs as the service account, not as you. The line under **Run** says: *A
 - **Try it** runs the published version at its live URL. Draft edits, saved or not, are not part of it, including a new method or path.
 - A result too large to display shows *This result is too large to display here. The call still ran for real*; check Activity.
 - **Try it** needs at least one service account. With none, it says *This workspace has no service accounts yet* and links to **Create one in Clients**.
+- **Try it** requires both `data_api_endpoint:manage` and `service_account:manage`; anyone who can manage service accounts can trial as any account in the workspace, so grant `service_account:manage` only to people who may act as those accounts.
 - A trial counts toward the endpoint's rate limit and, with a shared cache, can fill the cache consumers read. This is known behaviour, not a defect — the line under **Run** says so before you press it.
 
 ## Further reading

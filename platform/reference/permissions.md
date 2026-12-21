@@ -109,9 +109,9 @@ The last column is what a fresh install grants; your roles may differ.
 | Permission | Scope | What it allows | Built-in roles that hold it |
 |---|---|---|---|
 | `service_account:read` | workspace | View service accounts and their OAuth2 clients (never the secret) | `ws_admin` |
-| `service_account:manage` | workspace | Create and delete service accounts and issue their OAuth2 clients | `ws_admin` |
+| `service_account:manage` | workspace | Create and delete service accounts and issue their OAuth2 clients; run a Data API **Try it** trial as a service account (with `data_api_endpoint:manage`) | `ws_admin` |
 | `data_api_endpoint:read` | workspace | View Data API endpoints and their versions | `ws_admin` |
-| `data_api_endpoint:manage` | workspace | Create, edit, publish and roll back Data API endpoints | `ws_admin` |
+| `data_api_endpoint:manage` | workspace | Create, edit, publish and roll back Data API endpoints; run a **Try it** trial (also needs `service_account:manage`) | `ws_admin` |
 | `data_api_endpoint:invoke` | workspace | Call a published Data API endpoint | `data_api_invoker`, `ws_admin` |
 
 ### Workflows
