@@ -147,7 +147,7 @@ The S3-compatible object store used for the catalog warehouse, query results, wo
 |---|---|---|---|
 | `endpoint` | `EGRET_STORAGE__ENDPOINT` | `http://localhost:9000` | S3 endpoint URL. Leave it out of `egret.toml` for AWS S3. |
 | `region` | `EGRET_STORAGE__REGION` | `us-east-1` | S3 region. |
-| `bucket` | `EGRET_STORAGE__BUCKET` | `warehouse` | Bucket name. The bucket must already exist. |
+| `bucket` | `EGRET_STORAGE__BUCKET` | `warehouse` | Bucket name. The dev, demo and OPA e2e compose stacks create `warehouse` automatically; an external store's bucket must already exist. |
 | `access_key` | `EGRET_STORAGE__ACCESS_KEY` | empty (**required**) | Access key. The server will not start without it, see [Startup checks](#startup-checks). |
 | `secret_key` | `EGRET_STORAGE__SECRET_KEY` | empty (**required**) | Secret key. |
 | `path_style` | `EGRET_STORAGE__PATH_STYLE` | `true` | Use path-style addressing (`endpoint/bucket/key`). Needed for RustFS and most self-hosted S3 servers. |

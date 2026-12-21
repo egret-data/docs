@@ -84,26 +84,33 @@ refused* (KI-314). A client that reaches egret directly on the stack's network i
 
 ## The bucket does not exist
 
-Nothing creates the bucket: not Egret, and not the development compose file. The server starts anyway, because it does not
-probe the bucket at boot, and the failure appears at the first use: creating a warehouse, writing a table, storing a query
-result or workflow file, or creating a Data App. Reproduced with a bucket name that does not exist:
+The dev, demo and OPA e2e compose stacks create the configured `warehouse` bucket automatically with a one-shot
+`rustfs-init` service (`just up`, `just demo-up` and `scripts/opa-e2e/up.sh` start it), and the Helm chart's
+`egret-rustfs-bucket` job does the same for its bundled RustFS. An external store is not created by Egret. The server
+starts anyway, because it does not probe the bucket at boot, and a missing bucket appears at the first use: creating a
+warehouse, writing a table, storing a query result or workflow file, or creating a Data App. Reproduced with a bucket
+name that does not exist:
 
 ```text
-POST /api/ws/default/apps    ->  500 {"error":"internal error"}
-server log                   ->  ERROR egret_core::http: internal error error=s3 error: service error
+POST /api/ws/default/apps    ->  500 {"error":"object store bucket 'warehouse' does not exist"}
+server log                   ->  ERROR egret_core::http: dependency unavailable error=object store bucket 'warehouse' does not exist
 ```
 
-The API answers a generic 500, so the log is where the S3 error is. If an operation that writes to object storage answers
-`internal error` and the log says `s3 error`, check the bucket, the endpoint and the credentials first.
+The body names the bucket and never includes the endpoint or credentials. This applies to the Data Apps routes, SQL Lab
+query execution, chart and Data API query runs, and the query port behind them (including `head` on a missing bucket, which
+does not answer "not found" for the object). Other S3 failures still answer the generic `500 {"error":"internal error"}`
+with the S3 detail in the log. Workflow namespace-file and KV routes keep their documented `503` answer
+`internal storage is unavailable; retry later` without the bucket name. If an operation that writes to object storage answers
+`internal error` and the log says `s3 error`, check the endpoint and the credentials first. Through the control plane,
+`DependencyUnavailable` is surfaced as a generic `Internal error`.
 
-Create it, for example with the RustFS console at [http://localhost:9001](http://localhost:9001) or:
+Create it, for example with the RustFS console at [http://localhost:9001](http://localhost:9001), by rerunning the compose
+stack's init service, or with an S3 client:
 
 ```bash
 AWS_ACCESS_KEY_ID=egret AWS_SECRET_ACCESS_KEY=egretsecret AWS_DEFAULT_REGION=us-east-1 \
   aws --endpoint-url http://localhost:9000 s3 mb s3://warehouse
 ```
-
-The Helm chart's `egret-rustfs-bucket` job does this for the bundled RustFS.
 
 ## Credentials vending fails
 
