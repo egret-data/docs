@@ -1095,7 +1095,7 @@ Create a named mask or row-filter rule and recompile the enforcement points it a
 | Status | Meaning |
 |---|---|
 | 201 | Rule created AND the enforcement points it affects recompiled, in one transaction |
-| 400 | The rule names a path level as "" (Ranger's "every value at that level", not a resource name), names a path level beneath a "*" one (a path cannot skip a level, and a "*" names none), is a tag-addressed mask whose tag is attached to a whole... |
+| 400 | The rule names a path level as "" (Ranger's "every value at that level", not a resource name), names a path level beneath a "*" one (a path cannot skip a level, and a "*" names none), names a tag selector key no tag has, is a tag-addressed... |
 | 401 | Not authenticated |
 | 403 | Missing policy:update permission |
 | 409 | A rule overlap: two mask (or two row-filter) rules would decide one request differently: this write would compile such a pair, or a profile it recompiles already holds one, which refuses every recompile of that profile until one rule is... |
@@ -1193,7 +1193,7 @@ Replace a rule's body, keeping its id, and recompile the UNION of the profiles i
 | Status | Meaning |
 |---|---|
 | 200 | Rule updated AND every affected enforcement point recompiled, in one transaction |
-| 400 | The patched rule names a path level as "" (Ranger's "every value at that level", not a resource name), names a path level beneath a "*" one (a path cannot skip a level, and a "*" names none), is a tag-addressed mask whose tag is attached to... |
+| 400 | The patched rule names a path level as "" (Ranger's "every value at that level", not a resource name), names a path level beneath a "*" one (a path cannot skip a level, and a "*" names none), names a tag selector key no tag has, is a... |
 | 401 | Not authenticated |
 | 403 | Missing policy:update permission |
 | 404 | No such rule |

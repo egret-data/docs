@@ -22,6 +22,10 @@ The summary line counts **members**, **admins**, **people** and **groups**. The 
 | **Added by** | Who added the member. |
 | **Added** | When, relative. |
 
+On a narrow screen the **Type**, **Added by** and **Added** columns are hidden (at 768 px **Type** stays), and the identity column narrows so the **Role** picker and the row menu stay in view. The hidden values stay on screen under the member's name: **Type** below `sm`, and **Added by** / **Added** below `lg`. A platform admin's *platform admin* tag also moves below the name below `sm`, so the name keeps its width. The search still matches every column.
+
+![The Members page at 390 px: the Role picker and row menu stay inside the viewport, with Type and Added by under each member](/img/platform/admin/ws-members-390.png)
+
 A note under the title says *Workspace roles apply only inside \<workspace\> — see the Roles & permissions tab for what each grants. Platform-wide access is granted separately in Control Plane → Access control.* A search box filters the list. An empty workspace says *No members yet.*
 
 ## Add a member

@@ -57,12 +57,15 @@ Press the **Trash** button in the toolbar to open the **Trash** view, where each
 
 ![The Trash view with one trashed dataset and its Restore and Delete permanently menu](/img/platform/sql-datasets/datasets-trash.png)
 
-The Trash view's summary line counts only the trashed datasets (*1 dataset*), not the folders, and **Create** is not shown there. Press the **Trash** button again to leave the view. An empty trash says *Trash is empty.*
+The Trash view's summary line counts only the trashed datasets (*1 dataset*), not the folders, and **Create** is not shown there. Press the **Trash** button again to leave the view. An empty trash says *Trash is empty.* Only a reader who can manage datasets (an **Editor** or **Admin**) sees the **Trash** button; a **Viewer** does not.
 
 What trashing does, as tested on the demo:
 
 - The dataset disappears from the main list and can be restored with all its settings.
-- Charts built on it **keep working** and keep running queries; they are not trashed with it. Each of them shows a notice in the chart editor: *This chart's dataset “name” is in the Trash. The chart keeps working until the dataset is deleted; restore the dataset from the Trash to keep it.* The chart editor's **Dataset** picker lists live datasets only, so it is empty for such a chart.
+- Charts built on it are not trashed with it, but they stop serving data to anyone who cannot manage the dataset. Each chart shows a notice in the chart editor: *This chart's dataset “name” is in the Trash. The chart keeps working until the dataset is deleted; restore the dataset from the Trash to keep it.* A **Viewer** gets `404` on the chart's data (`charts/{id}/data`, dashboard card data, `charts/run`, `charts/data`) and on the trashed dataset's preview and usage; a holder of `dataset:manage` (**Editor** or **Admin**) can still run the chart until the dataset is deleted. The chart editor's **Dataset** picker lists live datasets only, so it is empty for such a chart.
+- Duplicating a trashed dataset, chart or dashboard is refused with `404` (the same `not found` answer as any other hidden trashed object), and so is duplicating a live chart whose dataset is trashed; restore it first.
+- A scheduled report or alert that targets a chart, dashboard or dataset in the Trash fails its run with an `error` saying the item is in the trash: nothing is queried, rendered or delivered until the target is restored.
+- The Trash list itself (`GET /api/ws/{workspace}/datasets?trashed=true`, `/charts?trashed=true`, `/dashboards?trashed=true`) needs the workspace-level `:manage` permission for that object type: a caller without it (for example a **Viewer**) gets `403` even with a per-object `:manage` grant, which can still restore an object by id. **Editors** and **Admins** still list the trash. The normal live list is unchanged and still needs only `:read`.
 - Nothing is purged automatically. A trashed dataset stays until someone restores it or deletes it permanently.
 
 ### Delete a dataset
