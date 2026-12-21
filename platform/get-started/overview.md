@@ -53,7 +53,7 @@ for a single-developer local cluster and is not a production chart. The [securit
 checklist](../deploy-operate/security-hardening) lists what you must change before exposing a deployment.
 
 Egret Engine, a Rust query engine on the roadmap, is a separate project in an early design phase; see the
-[Engine section](/engine/introduction). Today the platform runs queries on Trino and StarRocks.
+[Engine section](../../engine/introduction). Today the platform runs queries on Trino and StarRocks.
 
 :::note Known issues
 Defects and rough edges found while writing these docs are tracked on [Known issues](../known-issues).
