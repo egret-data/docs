@@ -25,7 +25,7 @@ dependencies in Docker, and the web app in Vite. If you only want to try Egret, 
 git clone https://github.com/egret-data/platform.git
 cd platform
 cp .env.example .env     # public dev defaults — never reuse the secret key or master key outside local development
-just up                  # Postgres 5432, RustFS 9000, Valkey 6399, Trino 8090, StarRocks 9030, Keycloak 8081
+just up                  # Postgres 5432, RustFS 9000, Valkey 6399, Trino 8090, StarRocks 9030, Keycloak 8081, frontend 5173
 ```
 
 The [Local Docker Compose](../deploy-operate/local) page describes each service. `just` loads `.env` into every
@@ -35,7 +35,7 @@ variables first (`set -a; source .env; set +a`).
 ## Create the database and administrator, then serve
 
 ```bash
-just migrate             # applies the database migrations (about 15 seconds the first time)
+just migrate             # applies the database migrations
 just init                # creates the first administrator and the default workspace
 just serve               # http://localhost:8080
 ```
@@ -48,11 +48,15 @@ just serve               # http://localhost:8080
 In a second terminal:
 
 ```bash
+docker compose -f deploy/docker-compose.dev.yml stop frontend   # free port 5173 if `just up` is running
 cd frontend
 npm ci
 npm run dev              # http://localhost:5173, proxies /api to the server
 curl http://localhost:8080/readyz
 ```
+
+`just up` also starts a `frontend` container (nginx serving a production build) on port 5173. Stop it
+before `npm run dev`, as shown above; if you leave it running, Vite moves to http://localhost:5174.
 
 ## Checks and the fast inner loop
 

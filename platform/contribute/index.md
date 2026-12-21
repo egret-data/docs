@@ -23,10 +23,10 @@ Egret is open source under the Apache License 2.0. Code changes go to
 
 | Page | Covers |
 |---|---|
-| [Development environment](./dev-environment) | Prerequisites, the full from-source setup and the fast inner loop. |
-| [Testing](./testing) | What `just check` runs, the database-gated test rule, frontend gates and CI. |
-| [Architecture overview](./architecture) | How the repository is laid out and how a request flows through it. |
-| [Add a REST route](./add-a-rest-route) | Backend handler, OpenAPI annotation, client codegen and tests. |
+| [Development environment](./dev-environment.md) | Prerequisites, the full from-source setup and the fast inner loop. |
+| [Testing](./testing.md) | What `just check` runs, the database-gated test rule, frontend gates and CI. |
+| [Architecture overview](./architecture.md) | How the repository is laid out and how a request flows through it. |
+| [Add a REST route](./add-a-rest-route.md) | Backend handler, OpenAPI annotation, client codegen and tests. |
 
 ## Repository map
 
