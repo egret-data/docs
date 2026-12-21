@@ -34,9 +34,10 @@ Three rules to know:
 
 - **The credentials are mandatory.** The server will not start with an empty `bucket`, `access_key` or `secret_key`, because
   the Data Apps API stores its content there whatever else is enabled. `egret migrate` and `egret init` run the same check.
-- **The bucket must already exist.** Egret does not create it, and neither does the dev compose file. Create it with your
-  S3 tooling or the RustFS console ([http://localhost:9001](http://localhost:9001)). The Helm chart creates the bucket for its bundled RustFS with a
-  one-off job.
+- **The bucket must already exist for an external store.** Egret does not create it, but the dev, demo and OPA e2e compose
+  stacks create `warehouse` automatically with a one-shot `rustfs-init` service, and the Helm chart creates it for its
+  bundled RustFS with a one-off job. For your own S3, create it with your S3 tooling or the RustFS console
+  ([http://localhost:9001](http://localhost:9001)).
 - **The store must support STS `AssumeRole`** if you use the embedded catalog: the catalog hands engines short-lived
   credentials scoped to one table by calling `AssumeRole` on this endpoint. RustFS does; MinIO's current public images are
   no longer available.

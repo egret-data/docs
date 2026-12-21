@@ -49,7 +49,6 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
-| KI-114 | workflows | Gap | S2 | Flow `checks` are now enforced at execution start (block / fail / create; see [Runtime](./workflows/runtime.md)). `quotas` is Kestra Enterprise-only and stays a limitation ([Known limitations](./known-limitations.md)). `sla: MAX_DURATION` is enforced since platform #16; `concurrency: {behavior: QUEUE}` queues since #8. *Status:* checks fixed (December 2026); quotas kept as a limitation. *Steps:* docs.demo/one-at-a-time. |
 
 ### Governance, Control plane and Workspace settings
 
@@ -60,7 +59,6 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
-| KI-137 | Quick start | Gap | S2 | Nothing creates the object-store bucket (compose RustFS has none; no `warehouse` bucket existed). The server starts, and the first write to the bucket fails with `500 {"error":"internal error"}` (log: `s3 error: service error`). *Steps:* `POST /api/ws/default/apps` with a nonexistent bucket: 500. |
 
 ### dbt Studio
 
@@ -69,10 +67,12 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 ## Resolved
 
-The 402 issues below were fixed in a platform release, or closed (by design, not reproduced, or no longer applicable), or fixed in the egret StarRocks fork image. They are kept for traceability — the narrative and cross-references above point here by KI id. The **Area** column preserves each row's original section.
+The 404 issues below were fixed in a platform release, or closed (by design, not reproduced, or no longer applicable), or fixed in the egret StarRocks fork image. They are kept for traceability — the narrative and cross-references above point here by KI id. The **Area** column preserves each row's original section.
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
+| KI-137 | Quick start | Gap | S2 | Nothing creates the object-store bucket (compose RustFS has none; no `warehouse` bucket existed). The server starts, and the first write to the bucket fails with `500 {"error":"internal error"}` (log: `s3 error: service error`). *Steps:* `POST /api/ws/default/apps` with a nonexistent bucket: 500. *Status:* fixed in platform (December 2026, PR TBD): the dev, demo and opa-e2e compose stacks start a one-shot `rustfs-init` service that creates the `warehouse` bucket (the Helm chart already had its job), and a missing bucket answers `500 {"error":"object store bucket '<name>' does not exist"}` and logs it at ERROR instead of a bare internal error. |
+| KI-114 | workflows | Gap | S2 | Flow `checks` are now enforced at execution start (block / fail / create; see [Runtime](./workflows/runtime.md)). `quotas` is Kestra Enterprise-only and stays a limitation ([Known limitations](./known-limitations.md)). `sla: MAX_DURATION` is enforced since platform #16; `concurrency: {behavior: QUEUE}` queues since #8. *Status:* checks fixed (December 2026); quotas kept as a limitation. *Steps:* docs.demo/one-at-a-time. |
 | KI-394 | Explore | Security | S4 | A trashed dataset, chart or dashboard could still be read by id by a Viewer, including its data (dataset preview and usage, `charts/run`, chart data, dashboard card data), and was only hidden from the live lists. *Status:* fixed in platform (December 2026, PR TBD): a trashed dataset, chart or dashboard answers `404` (as if missing) to a reader who cannot manage it, on dataset, chart and dashboard detail, dataset preview and usage, dashboard revisions, `charts/run` and `charts/data` for a trashed dataset, saved chart data, and dashboard card data (including a card whose chart, or whose chart's dataset, is in the trash). Holders of the object's `:manage` permission (trash and restore) keep reading trashed objects so they can inspect and restore them through the trash endpoints; live objects are unchanged. |
 | KI-441 | Explore / Datasets | Gap | S4 | A physical dataset source without `catalog` (`{"kind":"physical","schema":"tiny","table":"customer"}`) answered `502` because the empty catalog was quoted as a zero-length identifier. *Status:* fixed in platform (December 2026, PR TBD): the OpenAPI contract allows `catalog` to be omitted, so on Trino the workspace connection's default catalog (`options.catalog`) fills it in and the resolved catalog is stored; if neither the source nor the connection names a catalog, create and refresh answer `422 source_catalog_missing` naming `catalog` instead of a 502. StarRocks (no catalog level) is unchanged. |
 | KI-143 | Authentication | Gap | S3 | Local sign-in could not be switched off when SSO is on; the form was only hidden behind **Admin sign-in (break-glass)**, and `POST /api/auth/login` still answered. *Status:* fixed in platform (PR TBD): `auth.local_login` (`EGRET_AUTH__LOCAL_LOGIN`), `enabled` (default) or `disabled`. `disabled` requires `oidc.enabled = true` at startup, answers 403 `{"error":"local sign-in is disabled; use SSO","code":"local_login_disabled"}` from `POST /api/auth/login` before the request body is parsed (so malformed JSON gets the same 403 too), reports `local_login: false` from `GET /api/auth/config`, hides the break-glass link and local form on the sign-in page, and disables **New user** / hides **Reset password** on the Users page while `POST /api/control-plane/users` and `POST /api/control-plane/users/{id}/password` refuse with the same 403 `local_login_disabled` body. Recovery is to set it back to `enabled` and restart. See [Authentication setup](./deploy-operate/authentication#switching-local-sign-in-off). |
