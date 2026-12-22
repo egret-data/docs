@@ -203,6 +203,11 @@ for (const [, tags] of sections) {
       md += '| Status | Meaning |\n|---|---|\n';
       for (const [code, r] of codes) md += `| ${code} | ${esc(brief(r.description))} |\n`;
       md += '\n';
+      // Response headers (ETag, Retry-After, ...), when the spec declares any.
+      const headerRows = codes.flatMap(([code, r]) =>
+        Object.entries(r.headers ?? {}).map(([name, h]) => `| ${code} | \`${name}\` | ${esc(brief(h.description))} |\n`),
+      );
+      if (headerRows.length) md += '| Status | Response header | Description |\n|---|---|---|\n' + headerRows.join('') + '\n';
     }
     writeFileSync(resolve(outDir, `${tag}.md`), md);
   }
