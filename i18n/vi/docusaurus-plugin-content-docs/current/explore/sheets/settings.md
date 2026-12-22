@@ -38,18 +38,19 @@ Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từ
 | Khoá | Giới hạn gì | Mặc định | Giá trị cho phép |
 |---|---|---|---|
 | `max_tabs` | Số data tab một workbook được chứa. Lần lưu có nhiều tab hơn bị từ chối | 20 | 1 – 20 |
-| `window_max_rows` | Số dòng một request window được lấy (lưới lấy dòng theo window khi bạn cuộn). `POST …/window` có `limit` lớn hơn bị từ chối với `400`, `details.field` = `limit` | 500 | 1 – 500 |
+| `window_max_rows` | Số dòng một request window được lấy (lưới lấy dòng theo window khi bạn cuộn). `POST …/window` có `limit` lớn hơn bị từ chối với `400`, `details.field` = `limit`. Lưới đọc giá trị này và chia window theo nó (không bao giờ quá 500), nên giá trị nhỏ hơn nghĩa là nhiều request nhỏ hơn, không phải request lỗi | 500 | 1 – 500 |
 | `copy_max_cells` | Số ô một lần copy từ lưới được mang theo. API trả về giá trị này, nhưng lưới chưa đọc nó và dùng mức cố định 100.000 ([KI-464](known-issues.md#egret-sheets)) | 100.000 | 1 – 1.000.000 |
 
-Giá trị phải là số nguyên từ 1 trở lên; `null` bị từ chối. Hai giới hạn khác cố định trong code và không đổi được: 500 cột
+Cả ba là số nguyên từ 1 trở lên, luôn có mặt và không bao giờ là `null`: một lần đọc trả về cả ba, và lần cập nhật gửi
+`null` bị từ chối. Hai giới hạn khác cố định trong code và không đổi được: 500 cột
 mỗi tab và 1 MiB mỗi tài liệu workbook.
 
 Bản phát hành này chưa có màn hình cài đặt cho giới hạn; đổi chúng qua API.
 
-:::caution
-Giữ `window_max_rows` ở 500. Lưới luôn xin window tới 500 dòng và không đọc giới hạn này, nên giá trị nhỏ hơn làm các
-request lớn hơn của nó lỗi `400` ([KI-467](known-issues.md#egret-sheets)).
-:::
+`window_max_rows` thấp hơn giảm tải mỗi lần cuộn lên engine, đổi lại là nhiều request hơn. Lưới đọc nó khi tab tải những dòng
+đầu tiên. Nếu bạn hạ giá trị trong lúc người khác đang mở workbook, lưới của họ nhận một `400` ở request lớn kế tiếp, đọc
+lại giới hạn và thử lại với window nhỏ hơn. Chỉ khi cách đó cũng lỗi thì màn hình mới báo *The rows could not be read: this
+workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, kèm **Retry**.
 
 ### Đọc giới hạn
 
@@ -73,6 +74,14 @@ curl -X PUT "$BASE/api/v1/ws/sales/sheets/settings" \
 Chỉ cần một khoá lạ hoặc một giá trị ngoài khoảng là cả request bị từ chối với `400`, và `details.field` của lỗi nêu tên
 khoá, ví dụ *copy_max_cells must be between 1 and 1000000 (got 0)*. Mỗi thay đổi được ghi vào audit log dưới tên
 `sheet.settings_update` kèm giới hạn trước và sau; request không thay đổi gì thì không ghi sự kiện.
+
+## Policy engine cho lần đọc snapshot
+
+Dành cho admin của engine Trino ủy quyền bằng tài khoản delegator: Egret tạo policy `egret-delegator-history-snapshot`, một
+**override** cho phép delegator chỉ `select` các cột `snapshot_id`, `is_current_ancestor` và `made_current_at` của bảng
+`*$history`. Sheets dùng nó để ghim bảng vào snapshot hiện tại khi mở tab. Nó không mở cột `$history` nào khác, bảng
+metadata nào khác hay dữ liệu bảng, nên người xem không cần quyền trên `$history`. Xem
+[Platform admins on the engines](deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines).
 
 ## Sự kiện audit
 

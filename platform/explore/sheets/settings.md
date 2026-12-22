@@ -38,18 +38,20 @@ be read and changed only while Egret Sheets is on for the workspace.
 | Key | What it limits | Default | Allowed values |
 |---|---|---|---|
 | `max_tabs` | Data tabs one workbook may hold. A save with more tabs is refused | 20 | 1 – 20 |
-| `window_max_rows` | Rows one window request may ask for (the grid fetches rows in windows as you scroll). A `POST …/window` with a larger `limit` is refused with `400`, `details.field` = `limit` | 500 | 1 – 500 |
+| `window_max_rows` | Rows one window request may ask for (the grid fetches rows in windows as you scroll). A `POST …/window` with a larger `limit` is refused with `400`, `details.field` = `limit`. The grid reads this value and sizes its windows to it (never above 500), so a smaller value means more, smaller requests, not failed ones | 500 | 1 – 500 |
 | `copy_max_cells` | Cells one copy from the grid may carry. The API serves it, but the grid does not read it yet and applies a fixed 100,000 ([KI-464](../../known-issues.md#egret-sheets)) | 100,000 | 1 – 1,000,000 |
 
-Values must be whole numbers of at least 1; `null` is refused. Two further limits are fixed in code and cannot be changed:
+All three are whole numbers of at least 1, always present and never `null`: a read returns all three, and an update that
+sends `null` is refused. Two further limits are fixed in code and cannot be changed:
 500 columns per tab and 1 MiB per workbook document.
 
 There is no settings screen for the limits in this release; change them through the API.
 
-:::caution
-Leave `window_max_rows` at 500. The grid always asks for windows of up to 500 rows and does not read this limit, so a
-lower value makes its larger requests fail with `400` ([KI-467](../../known-issues.md#egret-sheets)).
-:::
+A lower `window_max_rows` lowers the load one scroll puts on the engine at the price of more requests. The grid reads it
+when a tab loads its first rows. If you lower it while people have a workbook open, their grid gets one `400` on its next
+large request, re-reads the limit and retries with smaller windows. Only when that fails too does the screen say *The rows
+could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, with
+**Retry**.
 
 ### Read the limits
 
@@ -73,6 +75,15 @@ curl -X PUT "$BASE/api/v1/ws/sales/sheets/settings" \
 One unknown key or out-of-range value refuses the whole request with `400`, and the error's `details.field` names the
 key, for example *copy_max_cells must be between 1 and 1000000 (got 0)*. A change is written to the audit log as
 `sheet.settings_update` with the limits before and after; a request that changes nothing writes no event.
+
+## Engine policy for the snapshot read
+
+For admins of a Trino engine that impersonates with a delegator account: Egret creates the
+`egret-delegator-history-snapshot` policy, an **override** that lets the delegator `select` only the
+`snapshot_id`, `is_current_ancestor` and `made_current_at` columns of `*$history` tables. Sheets uses it to pin a table to
+its current snapshot when a tab opens. No other `$history` column, no other metadata table and no table data is opened by
+it, so viewers need no grant on `$history`. See
+[Platform admins on the engines](../../deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines).
 
 ## Audit events
 

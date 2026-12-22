@@ -28,16 +28,20 @@ In this release data tabs read **Trino** databases only. Row counts, selection s
 
 Open **Explore → Sheets** (`/explore/{workspace}/sheets`; a workbook opens at `/explore/{workspace}/sheets/{id}`). The
 entry appears when the workspace has the `sheets` module on (see [Settings and limits](./settings.md)) and you hold
-`sheet:read`. The list shows the workbooks you can read, with **Name** and **Updated** columns (both sortable) and a
-**Search workbooks…** box.
+`sheet:read`. The list shows the workbooks you can read, with **Name**, **Owner** and **Updated** columns (**Name** and
+**Updated** are sortable) and a **Search workbooks…** box. **Owner** shows the workbook's creator: *You* for your own
+workbooks, otherwise the member's name, or *—* when the name is not known.
 
 Each row's actions menu has **Open**; with `sheet:write` also **Duplicate** (makes *Copy of …*, owned by you, without the
 original's shares); and **Move to Trash** when you own the workbook or hold `sheet:manage`.
 
+The **Trash** button is shown to holders of `sheet:manage`, and to anyone whose Trash holds a workbook they created
+(see [Trash](#trash)). Someone with neither does not see it.
+
 If the module is off the page says *Egret Sheets is not turned on for this workspace.*, and a workbook link says the
 same instead of opening.
 
-![The Sheets list with three workbooks, the Trash button and + Workbook](/img/platform/sheets/sheets-list-light.png)
+![The Sheets list with three workbooks, the Name, Owner and Updated columns, the Trash button and + Workbook](/img/platform/sheets/sheets-list-light.png)
 
 ## Create a workbook
 
@@ -85,6 +89,25 @@ The top bar holds the workbook name (edit it in place), the save state, **Undo**
 
 Boolean columns show a check box that cannot be ticked; a copy gives `TRUE` or `FALSE`. A solid line marks the edge of the
 frozen columns.
+
+### Masked columns
+
+When the column's values are masked for you by a policy, the header shows an eye-with-a-slash icon. Hover it to read
+*Values in this column are masked by a policy*. The mask itself is applied by the engine, so the grid, the selection
+summary and a copy all carry the masked values.
+
+The icon appears only when the server **knows** the column is masked. Over the API this is the `masked` field of each
+column in the tab's `columns` list, a `boolean | null`:
+
+| `masked` | Meaning | Header |
+|---|---|---|
+| `true` | Every engine profile serving the table masks the column for you | Icon with the tooltip |
+| `false` | No engine profile transforms the column | No icon |
+| `null` | Egret cannot tell | No icon |
+
+`null` is what you get for a **SQL**, **dataset** or **saved query** source, for a table with no catalog, when you have no
+engine username, when the catalog is not registered, when the lookup fails, and when the profiles disagree or the policy
+cannot be decided. A missing icon therefore does **not** mean the column is unmasked.
 
 ### Scroll and jump
 
@@ -170,10 +193,16 @@ Changes save on their own about 1.5 seconds after you stop; sort and filter chan
 **Saved**, **Unsaved changes**, **Saving…** or **Not saved: reconnecting** (Egret keeps retrying). Leaving the page
 with unsaved changes asks first.
 
+If the server refuses the save with `413` because the workbook document is over 1 MiB, the title says *Not saved: this
+workbook is too large to save. Remove some content, then try again.* Egret does **not** retry, because sending the same
+document again cannot succeed; your next edit tries to save again. Leaving the page still asks first.
+
 Every save is a new **version**. Saves by the same person within 60 seconds are merged into one version, and a workbook
 keeps its last 200 versions.
 
-**History** opens the version list: each entry shows the author, the time and a label such as *Restored from v12*.
+**History** opens the **Version history** panel on the right, beside the grid rather than over it, so the grid stays in
+view while you browse. The **×** button (*Close version history*) closes it. Each entry shows the author, the time and a
+label such as *Restored from v12*.
 **Preview** shows that version; **Restore** writes it back as a **new** version, so nothing is overwritten.
 
 Each save sends the workbook's `ETag` back as `If-Match`. If someone else saved the workbook since you opened it, the
@@ -197,8 +226,9 @@ with `sheet:manage`. The owner needs no other permission: a creator who now hold
 restore and delete their own workbooks. **Move to Trash** is shown only to the owner and `sheet:manage` holders, in both
 the list and the workbook's top bar. The server refuses anyone else with `403`.
 
-The **Trash** button on the list is shown to holders of `sheet:write` or `sheet:manage`, and to anyone whose list holds
-a workbook they own (so a read-only creator reaches it too). With `sheet:manage` the Trash lists every trashed workbook;
+The **Trash** button on the list is shown to holders of `sheet:manage`, and to the creator of a workbook that is in the
+Trash. A person with `sheet:write` alone, who has trashed nothing, does not see it, because it would lead to an empty
+page. With `sheet:manage` the Trash lists every trashed workbook;
 otherwise it lists only the ones you own. **Restore** and **Delete permanently** (*This cannot be undone.*) are on each
 row listed. Only a workbook already in the Trash can be deleted permanently.
 
@@ -234,8 +264,9 @@ To keep every window of a session on the same data, Egret pins an Iceberg table 
 opens. It reads the snapshot id from the table's `$history` with the engine's own delegating identity, not as you, so
 viewers need no grant on `$history`; every data read still runs as the viewer. If that read fails, Egret tries it as
 the viewer, and if that fails too the tab opens **live** (unpinned), so later windows can see newer data. When the engine refuses a read under
-its policy, the request answers `403 source_forbidden` naming the source, without the engine's message, and the screen
-says *You do not have access to* the object. See
+its policy, the request answers `403 source_forbidden` with the source in `object` (the message is *you do not have read
+access to* that source) and without the engine's own message. The screen says *You do not have access to* the object,
+followed by *Access requests lets you ask for it*, with the link. See
 [Platform admins on the engines](../../deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines) for the
 policy that allows the snapshot read.
 
@@ -260,7 +291,8 @@ policy that allows the snapshot read.
 - Data tabs read Trino databases only.
 - Data tabs are read-only: no editing, pasting, formulas or calculated columns in this release.
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger
-  save is refused with `413`).
+  save is refused with `413`, shown as *Not saved: this workbook is too large to save…*; see
+  [Autosave and versions](#autosave-and-versions)).
 - There is no **Refresh** button yet; reopen the workbook to read fresh data. The API has `POST …/tabs/{tab}/refresh`
   ([KI-461](../../known-issues.md#egret-sheets)).
 - No **Share** button, no way to add a tab and no **Open in Sheets** on a saved query in the UI yet; see
@@ -277,6 +309,11 @@ policy that allows the snapshot read.
   | `window_build_too_large` | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
   | `window_build_unavailable` | *The rows could not be prepared right now. Try again in a moment.*, with a **Retry** button |
   | `sheets_not_enabled` | *Egret Sheets is not turned on for this workspace.* |
+| `invalid_input` on `limit` (`400`) | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, with a **Retry** button |
+
+  The grid reads the workspace `window_max_rows` ([Settings and limits](./settings.md#limits)) before it loads rows and
+  asks for windows no larger than that, up to 500, so a limit below 500 works. The last message appears only when the limit
+  fell *after* the grid read it, or could not be read, and a second try with smaller windows was refused as well.
 
 ## Further reading
 

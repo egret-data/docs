@@ -27,8 +27,12 @@ trả về `400 unsupported_engine` trên engine khác.
 ## Danh sách Sheets
 
 Mở **Explore → Sheets** (`/explore/{workspace}/sheets`; một workbook mở tại `/explore/{workspace}/sheets/{id}`). Mục này
-xuất hiện khi workspace bật module `sheets` (xem [Cài đặt và giới hạn](explore/sheets/settings.md)) và bạn có `sheet:read`. Danh sách hiện các workbook bạn đọc được, với cột **Name** và **Updated** (đều sắp xếp được) và ô
-**Search workbooks…**.
+xuất hiện khi workspace bật module `sheets` (xem [Cài đặt và giới hạn](explore/sheets/settings.md)) và bạn có `sheet:read`. Danh sách hiện các workbook bạn đọc được, với cột **Name**, **Owner** và **Updated** (**Name** và
+**Updated** sắp xếp được) và ô **Search workbooks…**. **Owner** là người tạo workbook: *You* với workbook của chính bạn,
+còn lại là tên thành viên, hoặc *—* khi chưa biết tên.
+
+Nút **Trash** hiện với người có `sheet:manage`, và với người tạo một workbook đang nằm trong thùng rác (xem
+[Thùng rác](#trash)). Người không thuộc hai nhóm này không thấy nút.
 
 Menu hành động của mỗi dòng có **Open**; khi có `sheet:write` thêm **Duplicate** (tạo *Copy of …*, do bạn sở hữu, không
 mang theo các share của bản gốc); và **Move to Trash** khi bạn sở hữu workbook hoặc có `sheet:manage`.
@@ -36,7 +40,7 @@ mang theo các share của bản gốc); và **Move to Trash** khi bạn sở h�
 Nếu module đang tắt, trang báo *Egret Sheets is not turned on for this workspace.*, và liên kết tới một workbook cũng
 báo như vậy thay vì mở ra.
 
-![Danh sách Sheets với ba workbook, nút Trash và + Workbook](/img/platform/sheets/sheets-list-light.png)
+![Danh sách Sheets với ba workbook, các cột Name, Owner và Updated, nút Trash và + Workbook](/img/platform/sheets/sheets-list-light.png)
 
 ## Tạo workbook
 
@@ -83,6 +87,25 @@ Thanh trên cùng có tên workbook (sửa trực tiếp), trạng thái lưu, *
 
 Cột boolean hiện một ô tick không bấm được; khi copy cho ra `TRUE` hoặc `FALSE`. Một đường liền đánh dấu mép các cột được
 cố định (freeze).
+
+### Cột bị mask
+
+Khi giá trị của cột bị policy mask với bạn, tiêu đề cột hiện biểu tượng con mắt có gạch chéo. Rê chuột vào để đọc *Values in
+this column are masked by a policy*. Engine tự áp dụng mask, nên lưới, phần tóm tắt vùng chọn và khi copy đều mang giá trị
+đã mask.
+
+Biểu tượng chỉ hiện khi server **biết** cột bị mask. Qua API, đó là trường `masked` của từng cột trong danh sách `columns` của
+tab, kiểu `boolean | null`:
+
+| `masked` | Ý nghĩa | Tiêu đề cột |
+|---|---|---|
+| `true` | Mọi engine profile phục vụ bảng đều mask cột này với bạn | Biểu tượng kèm tooltip |
+| `false` | Không engine profile nào biến đổi cột | Không có biểu tượng |
+| `null` | Egret không xác định được | Không có biểu tượng |
+
+`null` xuất hiện với nguồn **SQL**, **dataset** hoặc **saved query**, với bảng không có catalog, khi bạn chưa có engine
+username, khi catalog chưa đăng ký, khi lần tra cứu lỗi, và khi các profile không thống nhất hoặc policy không quyết định
+được. Vì vậy không thấy biểu tượng **không** có nghĩa là cột chưa bị mask.
 
 ### Cuộn và nhảy
 
@@ -164,10 +187,15 @@ Thay đổi tự lưu khoảng 1,5 giây sau khi bạn dừng; thay đổi sắp
 changes**, **Saving…** hoặc **Not saved: reconnecting** (Egret tiếp tục thử lại). Rời trang khi còn thay đổi chưa lưu sẽ
 được hỏi trước.
 
+Nếu server từ chối lần lưu bằng `413` vì tài liệu workbook vượt 1 MiB, tiêu đề báo *Not saved: this workbook is too large to
+save. Remove some content, then try again.* Egret **không** tự thử lại, vì gửi lại cùng tài liệu thì không thể thành công;
+lần chỉnh sửa tiếp theo của bạn sẽ thử lưu lại. Rời trang vẫn được hỏi trước.
+
 Mỗi lần lưu là một **version** mới. Các lần lưu của cùng một người trong vòng 60 giây được gộp thành một version, và mỗi
 workbook giữ 200 version gần nhất.
 
-**History** mở danh sách version: mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*. **Preview** hiển thị version
+**History** mở bảng **Version history** ở bên phải, nằm cạnh lưới chứ không đè lên, nên lưới vẫn hiện khi bạn xem lịch sử.
+Nút **×** (*Close version history*) đóng bảng. Mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*. **Preview** hiển thị version
 đó; **Restore** ghi nó lại thành một version **mới**, nên không có gì bị ghi đè.
 
 Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu người khác đã lưu workbook kể từ lúc bạn mở, server trả về
@@ -191,8 +219,8 @@ Chuyển vào thùng rác, khôi phục và xoá vĩnh viễn được phép v�
 phục và xoá được workbook của mình. **Move to Trash** chỉ hiện cho chủ sở hữu và người có `sheet:manage`, cả trên danh
 sách lẫn thanh trên cùng của workbook. Server từ chối người khác bằng `403`.
 
-Nút **Trash** trên danh sách hiện với người có `sheet:write` hoặc `sheet:manage`, và với bất kỳ ai có trong danh sách một
-workbook do mình sở hữu (nên người tạo chỉ có quyền đọc cũng vào được). Có `sheet:manage` thì Trash liệt kê mọi workbook
+Nút **Trash** trên danh sách hiện với người có `sheet:manage`, và với người tạo một workbook đang nằm trong thùng rác.
+Người chỉ có `sheet:write` mà chưa chuyển workbook nào vào thùng rác thì không thấy nút, vì nó dẫn tới một trang trống. Có `sheet:manage` thì Trash liệt kê mọi workbook
 trong thùng rác; nếu không, chỉ liệt kê workbook bạn sở hữu. **Restore** và **Delete permanently** (*This cannot be
 undone.*) có trên mỗi dòng được liệt kê. Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
 
@@ -227,7 +255,8 @@ của engine với một bảng. Nguồn SQL phải là câu lệnh chỉ đọc
 của bạn, nên người xem không cần quyền trên `$history`; mọi lần đọc dữ liệu vẫn chạy dưới danh tính người xem. Nếu lần đọc
 đó lỗi, Egret thử lại dưới danh tính người xem, và nếu vẫn lỗi thì tab mở ở chế độ **live** (không ghim), nên các window
 sau có thể thấy dữ liệu mới hơn. Khi engine từ chối một lần đọc theo policy, request trả về `403 source_forbidden` kèm tên
-nguồn, không kèm thông báo của engine, và màn hình báo *You do not have access to* đối tượng đó. Xem
+nguồn, không kèm thông báo của engine, với nguồn nằm trong `object` (thông báo là *you do not have read access to* nguồn đó). Màn hình báo *You do not have access
+to* đối tượng đó, kèm *Access requests lets you ask for it* và liên kết. Xem
 [Platform admins on the engines](deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines) về policy cho phép
 lần đọc snapshot này.
 
@@ -252,7 +281,8 @@ lần đọc snapshot này.
 - Data tab chỉ đọc database Trino.
 - Data tab chỉ đọc: không sửa, dán, công thức hay cột tính toán trong bản này.
 - Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị
-  từ chối với `413`).
+  từ chối với `413`, hiện là *Not saved: this workbook is too large to save…*; xem
+  [Tự động lưu và phiên bản](#tự-động-lưu-và-phiên-bản)).
 - Chưa có nút **Refresh**; mở lại workbook để đọc dữ liệu mới. API có `POST …/tabs/{tab}/refresh` ([KI-461](known-issues.md#egret-sheets)).
 - Giao diện chưa có nút **Share**, chưa thêm được tab và saved query chưa có **Open in Sheets**; xem
   [Known issues](known-issues.md#egret-sheets).
@@ -268,6 +298,11 @@ lần đọc snapshot này.
   | `window_build_too_large` | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
   | `window_build_unavailable` | *The rows could not be prepared right now. Try again in a moment.*, kèm nút **Retry** |
   | `sheets_not_enabled` | *Egret Sheets is not turned on for this workspace.* |
+| `invalid_input` trên `limit` (`400`) | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, kèm nút **Retry** |
+
+  Lưới đọc `window_max_rows` của workspace ([Cài đặt và giới hạn](explore/sheets/settings.md)) trước khi tải dòng và chỉ xin
+  window không lớn hơn mức đó, tối đa 500, nên giới hạn dưới 500 vẫn dùng được. Thông báo cuối chỉ xuất hiện khi giới hạn
+  giảm *sau* lúc lưới đọc nó, hoặc không đọc được, và lần thử thứ hai với window nhỏ hơn cũng bị từ chối.
 
 ## Đọc thêm
 
