@@ -20,8 +20,9 @@ A workbook holds one or more **data tabs**. Each data tab shows one source and i
 shown (sort, filters, columns), never the data itself.
 
 :::note
-In this release data tabs read **Trino** databases only. Row counts, selection summaries and the Ctrl+Arrow jump answer
-`400 unsupported_engine` on any other engine.
+In this release data tabs are built for **Trino** databases. On another engine (StarRocks), row counts, selection
+summaries, the Ctrl+Arrow jump and deep windows (a jump past the first screen or a sorted view) answer
+`400 unsupported_engine`.
 :::
 
 ## The Sheets list
@@ -57,7 +58,7 @@ You need `sheet:write`, and read access to the source.
    | **Table** | A **Database**, then the **Catalog**, **Schema** and **Table** names |
    | **Dataset** | A dataset of this workspace |
    | **Saved query** | A saved query of this workspace |
-   | **SQL** | A **Database** and a **SQL query**. It must be a read-only statement, checked the same way as in SQL Lab, and it runs as the person viewing the workbook under the engine's policy |
+   | **SQL** | A **Database** and a **SQL query**. It must be a read-only statement, checked the same way as in SQL Lab, and it runs as the person viewing the workbook under the engine's policy. Needs `query:run` as well |
 
 3. Edit **Workbook name** if you like. It follows the source until you change it; a SQL source is called *SQL query*.
 4. Press **Create**. The workbook opens with one data tab on that source.
@@ -79,13 +80,19 @@ opens at once; from a table page it opens **New workbook** with the source fille
 There is no **Open in Sheets** button on a saved query; use **New workbook → Saved query**
 ([KI-465](../../known-issues.md#egret-sheets)).
 
+A SQL statement with `{{param}}` placeholders cannot become a workbook: a data tab has no way to fill the parameters,
+so SQL Lab does not offer **Open in Sheets** for it. Replace the placeholders with values first.
+
 If you cannot read the source, the page says *You do not have access to* the object, with a link to
 [Access requests](../../workspace-settings/access-requests.md).
+
+![A workbook tab whose source the viewer cannot read: You do not have access to sales.orders, with the Access requests link](/img/platform/sheets/sheets-access-message-light.png)
 
 ## Work with a workbook
 
 The top bar holds the workbook name (edit it in place), the save state, **Undo** and **Redo**, **Columns**, **History** and
 **Move to Trash** (owner or `sheet:manage` only). Under it is the tab strip, with a **Data as of** chip showing when the data was read (in UTC).
+See [Data freshness](#data-freshness) for what that time means.
 
 Boolean columns show a check box that cannot be ticked; a copy gives `TRUE` or `FALSE`. A solid line marks the edge of the
 frozen columns.
@@ -112,8 +119,11 @@ cannot be decided. A missing icon therefore does **not** mean the column is unma
 ### Scroll and jump
 
 Scroll as in any spreadsheet. The grid fetches rows from the engine as you go, at most `window_max_rows` rows per request
-(500 by default). The first time you jump far into a large table, Egret builds a position index for that view; while it
-builds, the rows load after a short wait.
+(500 by default). The first time you jump far into a large table, or sort it, Egret builds a position index for that
+view. While it builds, a **Preparing rows…** bar sits above the grid. It fills with the progress the server reports
+(*Preparing rows… 40%*) and moves without a figure until the first report arrives. The figure is coarse: it advances
+in steps as parts of the build finish, not evenly over time, and there is no time estimate. The rows appear when the
+build is done.
 
 - **Go to row** in the status bar (or Ctrl+G / ⌘+G) asks for a row number from 1 to the row count and lands on it.
 - **Ctrl+↓ / Ctrl+↑** (⌘ on macOS) jumps to the last or first filled cell in the column, as in a desktop spreadsheet. The
@@ -176,16 +186,24 @@ given and the other four stay empty.
 - A range of more than 100,000 rows shows *Selection too large to summarise*. Selecting the whole column summarises
   every row of the view.
 
+![Ten cells selected in the order_id column; the status bar shows 1,000,000 rows, Go to row and the Count, Sum, Avg, Min and Max of the selection](/img/platform/sheets/sheets-status-summary-light.png)
+
 ### Copy
 
 Select cells and press Ctrl+C (⌘+C) to copy them, then paste into Excel or Google Sheets. The clipboard gets both
 tab-separated text and an HTML table, so a paste into a spreadsheet keeps the cells apart. Cells copy as they are
 displayed, with the column's format; masked columns copy their masked values. Rows that are not loaded yet are fetched
-first, so copying a long range can take a moment.
+first, so copying a long range can take a moment; meanwhile the line under the toolbar says *Copying…*.
 
-One copy carries at most **100,000 cells**. A larger selection is refused before anything is read: *This selection has
-… cells. Copy takes up to 100000: select fewer cells.* The grid uses this fixed cap; it does not read the workspace limit
-`copy_max_cells` yet ([KI-464](../../known-issues.md#egret-sheets)).
+A copy has two caps:
+
+- At most **100,000 cells**. A larger selection is refused before anything is read: *This selection has … cells. Copy
+  takes up to 100,000: select fewer cells.* The grid uses this fixed cap; it does not read the workspace limit
+  `copy_max_cells` yet ([KI-464](../../known-issues.md#egret-sheets)).
+- At most **10 MB** of text. A selection within the cell cap whose text is larger is refused after it is read: *This
+  selection is … MB as text. Copy takes up to 10 MB: select fewer cells or columns.*
+
+If the row count is not known yet, the line says *Row count is still loading. Try copying again in a moment.*
 
 ## Autosave and versions
 
@@ -232,6 +250,24 @@ page. With `sheet:manage` the Trash lists every trashed workbook;
 otherwise it lists only the ones you own. **Restore** and **Delete permanently** (*This cannot be undone.*) are on each
 row listed. Only a workbook already in the Trash can be deleted permanently.
 
+## Data freshness
+
+When a tab opens, Egret reads the current Iceberg snapshot of each table behind it and **pins** the tab to those
+snapshots, so every window, count and summary of the session reads the same data, even while the table is written to.
+The **Data as of** chip shows when the tab was opened (in UTC).
+
+A tab that cannot be pinned opens **live**: each read sees the table as it is at that moment. That is the case for SQL
+sources, views, tables on StarRocks or without a catalog, and when the snapshot cannot be read (see
+[Permissions](#permissions)). The chip still shows the time the tab was opened; it does not tell a live tab from a pinned
+one ([KI-469](../../known-issues.md#egret-sheets)).
+
+To read newer data, reopen the workbook. The API also has `POST …/tabs/{tab}/refresh`, which re-pins the tab to the
+current snapshots; there is no **Refresh** button in this release ([KI-461](../../known-issues.md#egret-sheets)).
+
+A session is valid for **8 hours**. After that a read answers `410 session_expired`. The grid opens the tab again once on
+its own and retries, so you normally do not notice; an API client must open the tab again (`POST …/tabs/{tab}/open`)
+and use the new `session`.
+
 ## Sharing and row-level access
 
 The workbook screen has no **Share** button in this release ([KI-462](../../known-issues.md#egret-sheets)). Share a
@@ -254,6 +290,11 @@ Sharing gives access to the **workbook**, never to the data behind it. Each view
 | `sheet:write` | Create, edit and duplicate workbooks; trash, restore and delete the ones you own | `ws_editor`, `ws_admin` |
 | `sheet:manage` | Share workbooks; see every trashed workbook; trash, restore and delete workbooks you do not own | `ws_admin` |
 | `sheet:export` | Reserved for export, which arrives in a later phase; no route checks it yet | `ws_editor`, `ws_admin` |
+| `query:run` | Needed in addition to `sheet:write` to add a **SQL** tab (create, save) and, with `sheet:read`, to open one | `ws_editor`, `ws_admin` |
+
+A **SQL** tab runs arbitrary SQL, so creating a workbook with one, saving a document that adds one, and opening one need
+the workspace's `query:run`; without it the server answers `403 forbidden`. An editor without `query:run` can still save
+other changes to a workbook whose SQL tabs someone else wrote.
 
 Opening a workbook also needs read access on its source: the dataset (`dataset:read`) or saved query
 (`saved_query:read`) object, or the engine's own policy for a table. A SQL source must be a read-only statement and runs
@@ -286,13 +327,18 @@ followed by *Access requests lets you ask for it*, with the link.
 
 ## Limits and known issues
 
-- Data tabs read Trino databases only.
+- Data tabs are built for Trino; on StarRocks the count, summary, edge and deep-window reads answer
+  `400 unsupported_engine`.
 - Data tabs are read-only: no editing, pasting, formulas or calculated columns in this release.
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger
   save is refused with `413`, shown as *Not saved: this workbook is too large to save…*; see
   [Autosave and versions](#autosave-and-versions)).
 - There is no **Refresh** button yet; reopen the workbook to read fresh data. The API has `POST …/tabs/{tab}/refresh`
   ([KI-461](../../known-issues.md#egret-sheets)).
+- The position index (the boundary index behind deep scrolling, sorting and **Go to row**) is held in the memory of the
+  API server process. It is not saved: after a restart, or on another API replica, the first deep read of a view builds
+  it again. (The design called for a Postgres table; this release keeps it in memory, at most 256 views per process;
+  [KI-470](../../known-issues.md#egret-sheets).)
 - No **Share** button, no way to add a tab and no **Open in Sheets** on a saved query in the UI yet; see
   [Known issues](../../known-issues.md#egret-sheets).
 - After a row-filter or mask change, sorting may take up to **5 minutes** to use the new policy when it breaks ties
@@ -302,12 +348,18 @@ followed by *Access requests lets you ask for it*, with the link.
 - When Egret cannot prepare the rows for a view, the grid, the status bar and the Ctrl+Arrow jump say so in plain words
   instead of an error code:
 
-  | Code | What the screen says |
-  |---|---|
-  | `window_build_too_large` | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
-  | `window_build_unavailable` | *The rows could not be prepared right now. Try again in a moment.*, with a **Retry** button |
-  | `sheets_not_enabled` | *Egret Sheets is not turned on for this workspace.* |
-  | `invalid_input` on `limit` (`400`) | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, with a **Retry** button |
+  | Status and code | When | What the screen says |
+  |---|---|---|
+  | `202` (no code) | The position index is still building; the body is `{"building": true, "progress": 0…1}` with `Retry-After` | The **Preparing rows…** bar |
+  | `503 window_build_too_large` | The engine ran out of memory building the index | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
+  | `503 window_build_unavailable` | The index could not be built this time (retryable) | *The rows could not be prepared right now. Try again in a moment.*, with a **Retry** button |
+  | `503 sheets_not_enabled` | The workspace has the module off | *Egret Sheets is not turned on for this workspace.* |
+  | `400 invalid_input` on `sort[i].column` | The sort column's type has no order: `map`, `json`, `array`, `row`, `interval`, the geo types (`geometry`, `sphericalgeography`), `ipprefix` and the sketch types | *“…” can't be sorted: its type has no order. The sort was undone.* |
+  | `400 invalid_input` on `sort` | The source has no column rows can be ordered by | *This source has no column that can be sorted, so its rows cannot be paged.* |
+  | `400 invalid_input` on `limit` | A window asked for more rows than `window_max_rows` | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, with a **Retry** button |
+  | `400 unsupported_engine` | A count, summary, edge or deep-window read on a non-Trino engine | The server's message |
+  | `410 session_expired` | The tab's session is older than 8 hours | Nothing: the grid reopens the tab and retries once |
+  | `5xx` | The engine failed the query for another reason | A generic error. The engine's message is not sent to the browser; it is in the API server log |
 
   The grid reads the workspace `window_max_rows` ([Settings and limits](./settings.md#limits)) before it loads rows and
   asks for windows no larger than that, up to 500, so a limit below 500 works. The last message appears only when the limit

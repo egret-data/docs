@@ -75,6 +75,8 @@ How each resolved row was closed — the platform PR and the reason — is recor
 | KI-464 | Egret Sheets | Gap | S3 | Grid copy applies a fixed cap of 100,000 cells and does not read the workspace `copy_max_cells` limit, so changing that limit has no effect on the grid yet. The copy itself puts tab-separated text and an HTML table on the clipboard. |
 | KI-465 | Egret Sheets | Gap | S3 | No **Open in Sheets** on a saved query, and SQL Lab withholds it for a statement with `{{param}}` placeholders. *Workaround:* **New workbook → Saved query**, or a statement without parameters. |
 | KI-466 | Egret Sheets | Gap | S3 | The limits (`GET`/`PUT /api/v1/ws/{ws}/sheets/settings`) sit behind the module switch like every other Sheets route: while Egret Sheets is off for a workspace they answer `503 sheets_not_enabled`, so an admin cannot read or set the limits before switching the module on. *Workaround:* switch the module on, set the limits, then let people in. |
+| KI-469 | Egret Sheets | Gap | S3 | The **Data as of** chip looks the same for a tab pinned to an Iceberg snapshot and for a live (unpinned) tab, such as a SQL source or a view: the open response carries `pinned`, but the grid does not show it. The design's *Live data, read at …* label is not implemented. |
+| KI-470 | Egret Sheets | Limitation | S3 | The boundary index behind deep scrolling, sorting and **Go to row** is kept in the API server's memory (at most 256 views per process), not in Postgres as the design (S1-5) planned. A restart or another replica builds it again on the first deep read, which shows **Preparing rows…** for a large view. |
 
 ## Resolved
 
