@@ -14,28 +14,28 @@ Dùng workbook khi bạn muốn xem từng dòng như trong bảng tính. Để 
 
 ![Một workbook trên bảng 1.000.000 dòng: tab Orders và Customers, chip Data as of và số dòng ở thanh trạng thái](/img/platform/sheets/sheets-workbook-light.png)
 
-![Cùng workbook đó ở giao diện tối](/img/platform/sheets/sheets-workbook-dark.png)
-
 Một workbook có một hoặc nhiều **data tab**. Mỗi data tab hiển thị một nguồn và **chỉ đọc**: bạn thay đổi cách dữ liệu được
 hiển thị (sắp xếp, lọc, cột), không bao giờ thay đổi chính dữ liệu.
 
 :::note
-Trong bản phát hành này data tab chỉ đọc được database **Trino**. Đếm dòng, tóm tắt vùng chọn và phím nhảy Ctrl+Mũi tên
-trả về `400 unsupported_engine` trên engine khác.
+Trong bản phát hành này data tab được xây dựng cho database **Trino**. Trên engine khác (StarRocks), đếm dòng, tóm tắt
+vùng chọn, phím nhảy Ctrl+Mũi tên và window sâu (nhảy quá màn hình đầu tiên hoặc một view đã sắp xếp) trả về
+`400 unsupported_engine`.
 :::
 
 ## Danh sách Sheets
 
 Mở **Explore → Sheets** (`/explore/{workspace}/sheets`; một workbook mở tại `/explore/{workspace}/sheets/{id}`). Mục này
-xuất hiện khi workspace bật module `sheets` (xem [Cài đặt và giới hạn](explore/sheets/settings.md)) và bạn có `sheet:read`. Danh sách hiện các workbook bạn đọc được, với cột **Name**, **Owner** và **Updated** (**Name** và
+xuất hiện khi workspace bật module `sheets` (xem [Cài đặt và giới hạn](explore/sheets/settings.md)) và bạn có
+`sheet:read`. Danh sách hiện các workbook bạn đọc được, với cột **Name**, **Owner** và **Updated** (**Name** và
 **Updated** sắp xếp được) và ô **Search workbooks…**. **Owner** là người tạo workbook: *You* với workbook của chính bạn,
 còn lại là tên thành viên, hoặc *—* khi chưa biết tên.
 
-Nút **Trash** hiện với người có `sheet:manage`, và với người tạo một workbook đang nằm trong thùng rác (xem
-[Thùng rác](#trash)). Người không thuộc hai nhóm này không thấy nút.
-
 Menu hành động của mỗi dòng có **Open**; khi có `sheet:write` thêm **Duplicate** (tạo *Copy of …*, do bạn sở hữu, không
 mang theo các share của bản gốc); và **Move to Trash** khi bạn sở hữu workbook hoặc có `sheet:manage`.
+
+Nút **Trash** hiện với người có `sheet:manage`, và với người có một workbook do mình tạo đang nằm trong thùng rác (xem
+[Thùng rác](#trash)). Người không thuộc hai nhóm này không thấy nút.
 
 Nếu module đang tắt, trang báo *Egret Sheets is not turned on for this workspace.*, và liên kết tới một workbook cũng
 báo như vậy thay vì mở ra.
@@ -56,7 +56,7 @@ Bạn cần `sheet:write` và quyền đọc nguồn dữ liệu.
    | **Table** | Một **Database**, rồi tên **Catalog**, **Schema** và **Table** |
    | **Dataset** | Một dataset của workspace này |
    | **Saved query** | Một saved query của workspace này |
-   | **SQL** | Một **Database** và một **SQL query**. Phải là câu lệnh chỉ đọc, kiểm tra giống như SQL Lab, và chạy dưới danh tính người đang xem workbook theo policy của engine |
+   | **SQL** | Một **Database** và một **SQL query**. Phải là câu lệnh chỉ đọc, kiểm tra giống như SQL Lab, và chạy dưới danh tính người đang xem workbook theo policy của engine. Cần thêm `query:run` |
 
 3. Sửa **Workbook name** nếu muốn. Tên đi theo nguồn cho tới khi bạn đổi; nguồn SQL có tên *SQL query*.
 4. Nhấn **Create**. Workbook mở ra với một data tab trên nguồn đó.
@@ -75,15 +75,22 @@ có `sheet:write`. Từ SQL Lab và trang dataset, workbook được đặt tên
 | Trang của một **dataset** | Dataset đó |
 | Trang **table**, **view** hoặc **materialized view** trong **Data** | Bảng đó, điền sẵn trong hộp **New workbook**. Workbook được tạo trong workspace đầu tiên mà catalog được gán, nơi bạn bật Sheets và có `sheet:write` |
 
-Saved query không có nút **Open in Sheets**; dùng **New workbook → Saved query** ([KI-465](known-issues.md#egret-sheets)).
+Saved query không có nút **Open in Sheets**; dùng **New workbook → Saved query**
+([KI-465](known-issues.md#egret-sheets)).
+
+Câu lệnh SQL chứa placeholder `{{param}}` không thành workbook được: data tab không có cách điền tham số, nên SQL Lab không
+hiện **Open in Sheets** cho nó. Hãy thay placeholder bằng giá trị trước.
 
 Nếu bạn không đọc được nguồn, trang báo *You do not have access to* kèm tên đối tượng và liên kết tới
 [Access requests](workspace-settings/access-requests.md).
 
+![Một tab workbook mà người xem không đọc được nguồn: You do not have access to sales.orders, kèm liên kết Access requests](/img/platform/sheets/sheets-access-message-light.png)
+
 ## Làm việc với workbook
 
 Thanh trên cùng có tên workbook (sửa trực tiếp), trạng thái lưu, **Undo** và **Redo**, **Columns**, **History** và
-**Move to Trash** (chỉ chủ sở hữu hoặc `sheet:manage`). Bên dưới là dải tab, với chip **Data as of** cho biết lúc dữ liệu được đọc (theo UTC).
+**Move to Trash** (chỉ chủ sở hữu hoặc `sheet:manage`). Bên dưới là dải tab, với chip **Data as of** cho biết lúc dữ liệu
+được đọc (theo UTC). Xem [Độ mới của dữ liệu](#data-freshness) để biết thời điểm đó nghĩa là gì.
 
 Cột boolean hiện một ô tick không bấm được; khi copy cho ra `TRUE` hoặc `FALSE`. Một đường liền đánh dấu mép các cột được
 cố định (freeze).
@@ -110,8 +117,10 @@ username, khi catalog chưa đăng ký, khi lần tra cứu lỗi, và khi các 
 ### Cuộn và nhảy
 
 Cuộn như mọi bảng tính. Lưới lấy dòng từ engine khi bạn cuộn, mỗi request tối đa `window_max_rows` dòng (mặc định 500).
-Lần đầu bạn nhảy xa trong một bảng lớn, Egret dựng một chỉ mục vị trí cho view đó; trong lúc dựng, các dòng hiện ra sau
-một lúc chờ ngắn.
+Lần đầu bạn nhảy xa trong một bảng lớn, hoặc sắp xếp nó, Egret dựng một chỉ mục vị trí cho view đó. Trong lúc dựng, thanh
+**Preparing rows…** nằm phía trên lưới. Thanh đầy dần theo tiến độ server báo (*Preparing rows… 40%*) và chạy không kèm số
+cho tới khi có báo cáo đầu tiên. Con số chỉ ước lượng thô: nó tăng theo bước khi từng phần của quá trình dựng xong, không
+đều theo thời gian, và không có ước tính thời gian. Các dòng hiện ra khi dựng xong.
 
 - **Go to row** ở thanh trạng thái (hoặc Ctrl+G / ⌘+G) hỏi số dòng từ 1 tới tổng số dòng và nhảy tới đó.
 - **Ctrl+↓ / Ctrl+↑** (⌘ trên macOS) nhảy tới ô có dữ liệu cuối hoặc đầu của cột, như bảng tính trên máy. Server tìm điểm
@@ -156,6 +165,8 @@ hoặc nhấn F2 trên tab để đổi tên. Trong ô tên, Enter giữ tên m�
 *Undo brings it back until you leave the screen*; xác nhận bằng **Delete tab**. **Delete** bị mờ ở tab cuối cùng. Đổi tên
 và xoá cần workbook bạn sửa được.
 
+![Menu tab mở trên tab Customers, với Rename và Delete](/img/platform/sheets/sheets-tab-menu-light.png)
+
 Từ bàn phím, ← và → chuyển giữa các tab (quay vòng ở hai đầu), Home và End tới tab đầu và cuối, Enter hoặc Space mở tab.
 
 Giao diện trong bản này chưa thêm được tab: workbook mới có một tab, và chỉ thêm tab qua API (tối đa `max_tabs`, mặc định
@@ -170,16 +181,24 @@ tải. **Count** là số ô không rỗng; với cột không phải số chỉ
 - Vùng chọn trên nhiều cột hiện *Select cells in one column to see a summary*.
 - Khoảng hơn 100.000 dòng hiện *Selection too large to summarise*. Chọn cả cột thì tóm tắt mọi dòng của view.
 
+![Mười ô được chọn trong cột order_id; thanh trạng thái hiện 1,000,000 rows, Go to row và Count, Sum, Avg, Min, Max của vùng chọn](/img/platform/sheets/sheets-status-summary-light.png)
+
 ### Copy
 
 Chọn ô và nhấn Ctrl+C (⌘+C) để copy, rồi dán vào Excel hoặc Google Sheets. Clipboard nhận cả văn bản phân tách bằng tab
 lẫn một bảng HTML, nên khi dán vào bảng tính các ô vẫn tách riêng. Ô được copy đúng như đang hiển thị, theo định dạng của
 cột; cột bị mask được copy với giá trị đã mask. Các dòng chưa tải sẽ được lấy trước, nên copy một khoảng dài có thể mất
-một lúc.
+một lúc; trong lúc đó dòng dưới thanh công cụ ghi *Copying…*.
 
-Mỗi lần copy mang tối đa **100.000 ô**. Vùng chọn lớn hơn bị từ chối trước khi đọc gì: *This selection has … cells. Copy
-takes up to 100000: select fewer cells.* Lưới dùng mức cố định này; nó chưa đọc giới hạn workspace `copy_max_cells`
-([KI-464](known-issues.md#egret-sheets)).
+Mỗi lần copy có hai giới hạn:
+
+- Tối đa **100.000 ô**. Vùng chọn lớn hơn bị từ chối trước khi đọc gì: *This selection has … cells. Copy takes up to
+  100,000: select fewer cells.* Lưới dùng mức cố định này; nó chưa đọc giới hạn workspace `copy_max_cells`
+  ([KI-464](known-issues.md#egret-sheets)).
+- Tối đa **10 MB** văn bản. Vùng chọn nằm trong giới hạn ô nhưng văn bản lớn hơn bị từ chối sau khi đọc: *This selection
+  is … MB as text. Copy takes up to 10 MB: select fewer cells or columns.*
+
+Nếu chưa biết số dòng, dòng đó ghi *Row count is still loading. Try copying again in a moment.*
 
 ## Tự động lưu và phiên bản
 
@@ -195,14 +214,13 @@ Mỗi lần lưu là một **version** mới. Các lần lưu của cùng một 
 workbook giữ 200 version gần nhất.
 
 **History** mở bảng **Version history** ở bên phải, nằm cạnh lưới chứ không đè lên, nên lưới vẫn hiện khi bạn xem lịch sử.
-Nút **×** (*Close version history*) đóng bảng. Mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*. **Preview** hiển thị version
-đó; **Restore** ghi nó lại thành một version **mới**, nên không có gì bị ghi đè.
+Nút **×** (*Close version history*) đóng bảng. Mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*.
+**Preview** hiển thị version đó; **Restore** ghi nó lại thành một version **mới**, nên không có gì bị ghi đè.
 
 Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu người khác đã lưu workbook kể từ lúc bạn mở, server trả về
-`409` và tiêu đề báo *This workbook changed elsewhere.
-Your edit is kept as an unsaved copy.* Nhấn **Reload** để tải version của họ. Chỉnh sửa của bạn nằm trong **History** dưới
-tên **Unsaved copy**, với **Preview unsaved copy** và **Restore unsaved copy**. Bản unsaved copy chỉ nằm trong tab trình
-duyệt của bạn; rời trang là mất.
+`409` và tiêu đề báo *This workbook changed elsewhere. Your edit is kept as an unsaved copy.* Nhấn **Reload** để tải
+version của họ. Chỉnh sửa của bạn nằm trong **History** dưới tên **Unsaved copy**, với **Preview unsaved copy** và
+**Restore unsaved copy**. Bản unsaved copy chỉ nằm trong tab trình duyệt của bạn; rời trang là mất.
 
 ![Bảng Version history với ba version; version hiện tại không khôi phục được](/img/platform/sheets/sheets-history-light.png)
 
@@ -220,17 +238,39 @@ phục và xoá được workbook của mình. **Move to Trash** chỉ hiện ch
 sách lẫn thanh trên cùng của workbook. Server từ chối người khác bằng `403`.
 
 Nút **Trash** trên danh sách hiện với người có `sheet:manage`, và với người tạo một workbook đang nằm trong thùng rác.
-Người chỉ có `sheet:write` mà chưa chuyển workbook nào vào thùng rác thì không thấy nút, vì nó dẫn tới một trang trống. Có `sheet:manage` thì Trash liệt kê mọi workbook
-trong thùng rác; nếu không, chỉ liệt kê workbook bạn sở hữu. **Restore** và **Delete permanently** (*This cannot be
-undone.*) có trên mỗi dòng được liệt kê. Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
+Người chỉ có `sheet:write` mà chưa chuyển workbook nào vào thùng rác thì không thấy nút, vì nó dẫn tới một trang trống.
+Trash liệt kê các workbook trong thùng rác do bạn tạo và những workbook bạn có `sheet:manage` trên đó. `sheet:manage` được
+kiểm tra theo từng workbook, nên quyền cấp cho cả workspace hiện mọi workbook trong thùng rác, còn quyền cấp trên một folder
+hoặc một workbook chỉ hiện những workbook đó. **Restore** và **Delete permanently** (*This cannot be undone.*) có trên mỗi
+dòng được liệt kê. Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
+
+## Độ mới của dữ liệu {#data-freshness}
+
+Khi mở một tab, Egret đọc snapshot Iceberg hiện tại của từng bảng phía sau và **ghim** (pin) tab vào các snapshot đó, nên
+mọi window, lần đếm và tóm tắt trong phiên đọc cùng một dữ liệu, kể cả khi bảng đang được ghi. Chip **Data as of** cho biết
+lúc tab được mở (theo UTC).
+
+Tab không ghim được sẽ mở ở chế độ **live**: mỗi lần đọc thấy bảng đúng như lúc đó. Đó là trường hợp của nguồn SQL, view,
+bảng trên StarRocks hoặc không có catalog, và khi bạn không được đọc `$history` của bảng (xem [Quyền](#permissions)). Chip
+vẫn hiện thời điểm mở tab; nó không phân biệt tab live với tab đã ghim ([KI-469](known-issues.md#egret-sheets)).
+
+Để đọc dữ liệu mới hơn, mở lại workbook. API cũng có `POST …/tabs/{tab}/refresh`, ghim lại tab vào các snapshot hiện tại;
+bản này chưa có nút **Refresh** ([KI-461](known-issues.md#egret-sheets)).
+
+Chỉ tab đã ghim mới có **session**: lệnh open trả về một token `session` có chữ ký (và `pinned: true`) mà mọi lần đọc của
+tab gửi lại. Tab live (nguồn SQL, view, hoặc bảng không ghim được) nhận `session: null` và `pinned: false`; nó không có gì
+để hết hạn và mỗi lần đọc thấy dữ liệu hiện tại.
+
+Session của tab đã ghim có hiệu lực **8 giờ**. Sau đó một lần đọc trả về `410 session_expired`. Lưới tự mở lại tab một lần
+và thử lại, nên thường bạn không nhận ra; client API phải mở lại tab (`POST …/tabs/{tab}/open`) và dùng `session` mới.
 
 ## Chia sẻ và quyền theo dòng
 
-Màn hình workbook chưa có nút **Share** trong bản này ([KI-462](known-issues.md#egret-sheets)). Chia sẻ workbook qua API cấp quyền đối tượng,
-`PUT /api/ws/{workspace}/objects/sheet/{id}/grants` (xem [Sharing API](reference/rest-api/shares.md)); cấp quyền cần
-`sheet:manage`. Sau khi được chia sẻ, workbook hiện trong [Shared objects](workspace-settings/shared-objects.md), nơi có thể
-đổi các share của nó như mọi đối tượng khác. Chia sẻ cấp quyền vào **workbook**, không bao giờ vào dữ liệu phía sau. Mỗi
-người xem đọc dưới danh tính của chính họ:
+Màn hình workbook chưa có nút **Share** trong bản này ([KI-462](known-issues.md#egret-sheets)). Chia sẻ workbook qua API
+cấp quyền đối tượng, `PUT /api/ws/{workspace}/objects/sheet/{id}/grants` (xem [Sharing API](reference/rest-api/shares.md));
+cấp quyền cần `sheet:manage`. Sau khi được chia sẻ, workbook hiện trong
+[Shared objects](workspace-settings/shared-objects.md), nơi có thể đổi các share của nó như mọi đối tượng khác. Chia sẻ cấp
+quyền vào **workbook**, không bao giờ vào dữ liệu phía sau. Mỗi người xem đọc dưới danh tính của chính họ:
 
 - Hai người có row filter khác nhau cùng mở một workbook thì mỗi người chỉ thấy dòng của mình, và số dòng cũng như phần tóm
   tắt khác nhau tương ứng.
@@ -244,19 +284,29 @@ người xem đọc dưới danh tính của chính họ:
 |---|---|---|
 | `sheet:read` | Thấy **Sheets**, liệt kê và mở workbook bạn đọc được, đọc dữ liệu, đọc giới hạn | `ws_viewer`, `ws_editor`, `ws_admin` |
 | `sheet:write` | Tạo, sửa và duplicate workbook; chuyển vào thùng rác, khôi phục và xoá workbook bạn sở hữu | `ws_editor`, `ws_admin` |
-| `sheet:manage` | Chia sẻ workbook; xem mọi workbook trong thùng rác; chuyển vào thùng rác, khôi phục và xoá workbook bạn không sở hữu | `ws_admin` |
+| `sheet:manage` | Chia sẻ workbook; xem workbook trong thùng rác; chuyển vào thùng rác, khôi phục và xoá workbook bạn không sở hữu. Kiểm tra theo từng workbook: quyền cấp trên folder hoặc workbook chỉ áp dụng cho những workbook đó | `ws_admin` |
 | `sheet:export` | Dành cho tính năng export ở giai đoạn sau; chưa route nào kiểm tra | `ws_editor`, `ws_admin` |
+| `query:run` | Cần thêm cùng `sheet:write` để thêm tab **SQL** (tạo, lưu) và, cùng `sheet:read`, để mở tab đó | `ws_editor`, `ws_admin` |
+
+Tab **SQL** chạy SQL tuỳ ý, nên tạo workbook có tab SQL, lưu tài liệu có thêm tab SQL và mở tab SQL đều cần `query:run` của
+workspace; thiếu quyền này server trả về `403 forbidden`. Editor không có `query:run` vẫn lưu được các thay đổi khác trên
+workbook có tab SQL do người khác viết.
 
 Mở workbook còn cần quyền đọc nguồn: đối tượng dataset (`dataset:read`) hoặc saved query (`saved_query:read`), hoặc policy
-của engine với một bảng. Nguồn SQL phải là câu lệnh chỉ đọc và chạy dưới danh tính người xem theo policy của engine. Xem [Permissions](reference/permissions.md).
+của engine với một bảng. Nguồn SQL phải là câu lệnh chỉ đọc và chạy dưới danh tính người xem theo policy của engine. Xem
+[Permissions](reference/permissions.md).
 
-Để mọi window trong một phiên đọc cùng một dữ liệu, Egret ghim (pin) bảng Iceberg vào snapshot hiện tại khi mở tab. Nó
-đọc snapshot id từ `$history` của bảng bằng danh tính ủy quyền (delegating identity) của engine, không phải bằng danh tính
-của bạn, nên người xem không cần quyền trên `$history`; mọi lần đọc dữ liệu vẫn chạy dưới danh tính người xem. Nếu lần đọc
-đó lỗi, Egret thử lại dưới danh tính người xem, và nếu vẫn lỗi thì tab mở ở chế độ **live** (không ghim), nên các window
-sau có thể thấy dữ liệu mới hơn. Khi engine từ chối một lần đọc theo policy, request trả về `403 source_forbidden` kèm tên
-nguồn, không kèm thông báo của engine, với nguồn nằm trong `object` (thông báo là *you do not have read access to* nguồn đó). Màn hình báo *You do not have access
-to* đối tượng đó, kèm *Access requests lets you ask for it* và liên kết.
+Để mọi window trong một phiên đọc cùng một dữ liệu, Egret ghim bảng Iceberg vào snapshot hiện tại khi mở tab. Nó đọc
+snapshot id từ bảng metadata `$history` của bảng **dưới danh tính của bạn**, như mọi lần đọc khác. Nếu engine từ chối lần
+đọc đó, hoặc bảng không có `$history` (view hoặc bảng không phải Iceberg), hoặc lần đọc bị từ chối vì không hợp lệ, tab mở ở
+chế độ **live** (không ghim), nên các window sau có thể thấy dữ liệu mới hơn. Mọi lỗi khác của lần đọc đó làm lệnh open thất
+bại với một lỗi `5xx` chung. Để có tab được ghim, người xem cần quyền đọc `$history` của bảng ngoài quyền đọc bảng. Mask, row
+filter hoặc deny mà Egret biên dịch trên một bảng Trino cũng chặn các bảng metadata của nó với những người bị hạn chế
+([KI-341](known-issues.md#resolved)), nên người xem đó luôn đọc live.
+
+Khi engine từ chối một lần đọc theo policy, request trả về `403 source_forbidden` với nguồn nằm trong `object` (thông báo là
+*you do not have read access to* nguồn đó), không kèm thông báo của engine. Màn hình báo *You do not have access to* đối
+tượng đó, kèm *Access requests lets you ask for it* và liên kết.
 
 ## Phím tắt
 
@@ -276,12 +326,18 @@ to* đối tượng đó, kèm *Access requests lets you ask for it* và liên k
 
 ## Giới hạn và vấn đề đã biết
 
-- Data tab chỉ đọc database Trino.
+- Data tab được xây dựng cho Trino; trên StarRocks, các lần đọc đếm dòng, tóm tắt, điểm biên và window sâu trả về
+  `400 unsupported_engine`.
 - Data tab chỉ đọc: không sửa, dán, công thức hay cột tính toán trong bản này.
 - Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị
   từ chối với `413`, hiện là *Not saved: this workbook is too large to save…*; xem
   [Tự động lưu và phiên bản](#tự-động-lưu-và-phiên-bản)).
-- Chưa có nút **Refresh**; mở lại workbook để đọc dữ liệu mới. API có `POST …/tabs/{tab}/refresh` ([KI-461](known-issues.md#egret-sheets)).
+- Chưa có nút **Refresh**; mở lại workbook để đọc dữ liệu mới. API có `POST …/tabs/{tab}/refresh`
+  ([KI-461](known-issues.md#egret-sheets)).
+- Chỉ mục vị trí (chỉ mục biên dùng cho cuộn sâu, sắp xếp và **Go to row**) nằm trong bộ nhớ của tiến trình API server. Nó
+  không được lưu: sau khi khởi động lại, hoặc trên một replica API khác, lần đọc sâu đầu tiên của một view dựng lại nó.
+  (Thiết kế dự định dùng một bảng Postgres; bản này giữ trong bộ nhớ, tối đa 256 view mỗi tiến trình;
+  [KI-470](known-issues.md#egret-sheets).)
 - Giao diện chưa có nút **Share**, chưa thêm được tab và saved query chưa có **Open in Sheets**; xem
   [Known issues](known-issues.md#egret-sheets).
 - Sau khi đổi row filter hoặc mask, việc sắp xếp có thể mất tới **5 phút** mới dùng policy mới khi phân định thứ tự giữa
@@ -289,18 +345,26 @@ to* đối tượng đó, kèm *Access requests lets you ask for it* và liên k
 - Chỉ mục vị trí dùng cho cuộn sâu và **Go to row** được dùng lại tới **10 phút**. Với bảng không được ghim snapshot, nó có
   thể chậm tới 10 phút so với lần refresh nguồn.
 - Khi Egret không chuẩn bị được các dòng cho một view, lưới, thanh trạng thái và phím nhảy Ctrl+Mũi tên báo bằng câu dễ
-  hiểu thay vì mã lỗi:
+  hiểu thay vì mã lỗi. Cột **Áp dụng cho** nêu các lần đọc của tab có thể trả về mỗi mã: `window`, `summary`, `edge` và
+  `count` là `POST …/tabs/{tab}/window`, `/summary`, `/edge` và `/count`. `count` không bao giờ dựng chỉ mục vị trí, nên
+  không có `202` và không có lỗi `window_build_*`:
 
-  | Mã | Màn hình báo |
-  |---|---|
-  | `window_build_too_large` | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
-  | `window_build_unavailable` | *The rows could not be prepared right now. Try again in a moment.*, kèm nút **Retry** |
-  | `sheets_not_enabled` | *Egret Sheets is not turned on for this workspace.* |
-  | `invalid_input` trên `limit` (`400`) | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, kèm nút **Retry** |
+  | Mã trạng thái và mã lỗi | Áp dụng cho | Khi nào | Màn hình báo |
+  |---|---|---|---|
+  | `202` (không có mã) | window, summary, edge | Chỉ mục vị trí đang dựng; body là `{"building": true, "progress": 0…1}` kèm `Retry-After` | Thanh **Preparing rows…** |
+  | `503 window_build_too_large` | window, summary, edge | Engine hết bộ nhớ khi dựng chỉ mục | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
+  | `503 window_build_unavailable` | window, summary, edge | Lần này không dựng được chỉ mục (thử lại được) | *The rows could not be prepared right now. Try again in a moment.*, kèm nút **Retry** |
+  | `503 sheets_not_enabled` | mọi route của Sheets | Workspace tắt module | *Egret Sheets is not turned on for this workspace.* |
+  | `400 invalid_input` trên `sort[i].column` | window, summary, edge | Kiểu của cột sắp xếp không có thứ tự: `map`, `json`, `array`, `row`, `interval`, các kiểu geo (`geometry`, `sphericalgeography`), `ipprefix` và các kiểu sketch | *“…” can't be sorted: its type has no order. The sort was undone.* |
+  | `400 invalid_input` trên `sort` | window, summary, edge | Nguồn không có cột nào dùng để sắp thứ tự dòng | *This source has no column that can be sorted, so its rows cannot be paged.* |
+  | `400 invalid_input` trên `limit` | window | Một window xin nhiều dòng hơn `window_max_rows` | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, kèm nút **Retry** |
+  | `400 unsupported_engine` | count, summary, edge, window | Lần đọc đếm dòng, tóm tắt, điểm biên hoặc window sâu trên engine không phải Trino | Thông báo của server |
+  | `410 session_expired` | window, count, summary, edge (chỉ tab đã ghim) | Session của tab đã quá 8 giờ | Không có gì: lưới mở lại tab và thử lại một lần |
+  | `5xx` | mọi lần đọc của tab, và open | Engine làm lỗi truy vấn vì lý do khác, hoặc lần đọc snapshot lúc open lỗi mà không phải do bị từ chối, thiếu `$history` hay dữ liệu vào không hợp lệ (các trường hợp đó mở tab live) | Một lỗi chung. Thông báo của engine không được gửi tới trình duyệt; nó nằm trong log của API server |
 
   Lưới đọc `window_max_rows` của workspace ([Cài đặt và giới hạn](explore/sheets/settings.md)) trước khi tải dòng và chỉ xin
-  window không lớn hơn mức đó, tối đa 500, nên giới hạn dưới 500 vẫn dùng được. Thông báo cuối chỉ xuất hiện khi giới hạn
-  giảm *sau* lúc lưới đọc nó, hoặc không đọc được, và lần thử thứ hai với window nhỏ hơn cũng bị từ chối.
+  window không lớn hơn mức đó, tối đa 500, nên giới hạn dưới 500 vẫn dùng được. Thông báo của dòng `limit` chỉ xuất hiện khi
+  giới hạn giảm *sau* lúc lưới đọc nó, hoặc không đọc được, và lần thử thứ hai với window nhỏ hơn cũng bị từ chối.
 
 ## Đọc thêm
 
