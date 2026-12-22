@@ -25,12 +25,12 @@ trả về `400 unsupported_engine` trên engine khác.
 
 ## Danh sách Sheets
 
-Mở **Explore → Sheets**. Mục này xuất hiện khi workspace bật module `sheets` (xem [Cài đặt và giới hạn](explore/sheets/settings.md))
-và bạn có `sheet:read`. Danh sách hiện các workbook bạn đọc được, với cột **Name** và **Updated** (đều sắp xếp được) và ô
+Mở **Explore → Sheets** (`/explore/{workspace}/sheets`; một workbook mở tại `/explore/{workspace}/sheets/{id}`). Mục này
+xuất hiện khi workspace bật module `sheets` (xem [Cài đặt và giới hạn](explore/sheets/settings.md)) và bạn có `sheet:read`. Danh sách hiện các workbook bạn đọc được, với cột **Name** và **Updated** (đều sắp xếp được) và ô
 **Search workbooks…**.
 
-Menu hành động của mỗi dòng có **Open**, và khi có `sheet:write` thêm **Duplicate** (tạo *Copy of …*, do bạn sở hữu, không
-mang theo các share của bản gốc) và **Move to Trash**.
+Menu hành động của mỗi dòng có **Open**; khi có `sheet:write` thêm **Duplicate** (tạo *Copy of …*, do bạn sở hữu, không
+mang theo các share của bản gốc); và **Move to Trash** khi bạn sở hữu workbook hoặc có `sheet:manage`.
 
 Nếu module đang tắt, trang báo *Egret Sheets is not turned on for this workspace.*
 
@@ -48,7 +48,7 @@ Bạn cần `sheet:write` và quyền đọc nguồn dữ liệu.
    | **Table** | Một **Database**, rồi tên **Catalog**, **Schema** và **Table** |
    | **Dataset** | Một dataset của workspace này |
    | **Saved query** | Một saved query của workspace này |
-   | **SQL** | Một **Database** và một **SQL query**. Chỉ chấp nhận câu lệnh chỉ đọc, kiểm tra giống như SQL Lab |
+   | **SQL** | Một **Database** và một **SQL query**. Phải là câu lệnh chỉ đọc, kiểm tra giống như SQL Lab, và chạy dưới danh tính người đang xem workbook theo policy của engine |
 
 3. Sửa **Workbook name** nếu muốn. Tên đi theo nguồn cho tới khi bạn đổi; nguồn SQL có tên *SQL query*.
 4. Nhấn **Create**. Workbook mở ra với một data tab trên nguồn đó.
@@ -62,11 +62,11 @@ có `sheet:write`; workbook được đặt tên theo nguồn và mở ngay.
 
 | Nơi | Nguồn của workbook mới |
 |---|---|
-| **SQL Lab**, sau khi truy vấn chạy xong | Câu lệnh trong editor, hoặc chỉ đoạn đang chọn nếu có |
+| **SQL Lab**, sau khi truy vấn chạy xong | Câu lệnh đã chạy, trên kết nối nó đã chạy (chỉ đoạn chọn nếu bạn chạy đoạn chọn), kể cả khi bạn đã sửa editor sau đó. Không có với câu lệnh chứa placeholder `{{param}}` |
 | Trang của một **dataset** | Dataset đó |
 | Trang **table**, **view** hoặc **materialized view** trong **Data** | Bảng đó. Workbook được tạo trong workspace đầu tiên mà catalog được gán, nơi bạn bật Sheets và có `sheet:write` |
 
-Saved query không có nút **Open in Sheets**; dùng **New workbook → Saved query**.
+Saved query không có nút **Open in Sheets**; dùng **New workbook → Saved query** ([KI-465](known-issues.md#egret-sheets)).
 
 Nếu bạn không đọc được nguồn, trang báo *You do not have access to* kèm tên đối tượng và liên kết tới
 [Access requests](workspace-settings/access-requests.md).
@@ -75,6 +75,9 @@ Nếu bạn không đọc được nguồn, trang báo *You do not have access t
 
 Thanh trên cùng có tên workbook (sửa trực tiếp), trạng thái lưu, **Undo** và **Redo**, **Columns**, **History** và
 **Move to Trash**. Bên dưới là dải tab, với chip **Data as of** cho biết lúc dữ liệu được đọc (theo UTC).
+
+Cột boolean hiện một ô tick không bấm được; khi copy cho ra `TRUE` hoặc `FALSE`. Một đường liền đánh dấu mép các cột được
+cố định (freeze).
 
 ### Cuộn và nhảy
 
@@ -88,7 +91,9 @@ một lúc chờ ngắn.
 
 ### Sắp xếp và lọc
 
-Mở menu cột bằng nút menu trên tiêu đề cột, hoặc nhấp chuột phải vào tiêu đề.
+Mở menu cột bằng nút menu trên tiêu đề cột, nhấp chuột phải vào tiêu đề, hoặc từ bàn phím bằng Shift+F10 hay phím
+context-menu (mở menu của cột chứa ô đang chọn). Khi menu hoặc hộp thoại của nó đóng, focus quay về lưới. Trong workbook
+**View only**, menu chỉ ghi *View only: you can read this workbook but not change it.*
 
 | Mục menu | Tác dụng |
 |---|---|
@@ -118,11 +123,15 @@ cột và kéo mép tiêu đề để đổi độ rộng.
 
 ### Tab
 
-Nhấp chuột phải vào tab để có **Rename** và **Delete tab**, hoặc nhấp đúp để đổi tên. Xoá tab cần xác nhận; *Undo brings it
-back until you leave the screen.* Không xoá được tab cuối cùng. Giao diện trong bản này chưa thêm được tab: workbook mới có
-một tab, và chỉ thêm tab qua API (tối đa `max_tabs`, mặc định 20).
+Nhấp chuột phải vào tab (hoặc nhấn Shift+F10 hay phím context-menu trên tab) để có **Rename** và **Delete**; nhấp đúp
+hoặc nhấn F2 trên tab để đổi tên. Trong ô tên, Enter giữ tên mới, Esc huỷ. Xoá tab hỏi *Delete the tab “…”?* kèm cảnh báo
+*Undo brings it back until you leave the screen*; xác nhận bằng **Delete tab**. **Delete** bị mờ ở tab cuối cùng. Đổi tên
+và xoá cần workbook bạn sửa được.
 
-<!-- TODO(D1, verify against F6): keyboard access for the tab strip (F2 to rename, arrow keys between tabs) is in the plan but not in the code reviewed for this page. -->
+Từ bàn phím, ← và → chuyển giữa các tab (quay vòng ở hai đầu), Home và End tới tab đầu và cuối, Enter hoặc Space mở tab.
+
+Giao diện trong bản này chưa thêm được tab: workbook mới có một tab, và chỉ thêm tab qua API (tối đa `max_tabs`, mặc định
+20; [KI-463](known-issues.md#egret-sheets)).
 
 ### Thanh trạng thái và tóm tắt vùng chọn
 
@@ -135,10 +144,11 @@ tải. **Count** là số ô không rỗng; với cột không phải số chỉ
 
 ### Copy
 
-Chọn ô và nhấn Ctrl+C (⌘+C) để copy, rồi dán vào Excel hoặc Google Sheets. Một lần copy chứa tối đa `copy_max_cells` ô
-(mặc định 100.000). Cột bị mask được copy với giá trị đã mask.
+Chọn ô và nhấn Ctrl+C (⌘+C) để copy, rồi dán vào Excel hoặc Google Sheets. Cột bị mask được copy với giá trị đã mask.
+Giới hạn workspace `copy_max_cells` (xem [Cài đặt và giới hạn](explore/sheets/settings.md)) nhằm giới hạn số ô mỗi lần copy,
+nhưng lưới chưa áp dụng nó ([KI-464](known-issues.md#egret-sheets)).
 
-<!-- TODO(D1, verify against F6): the S1 spec copies TSV + HTML through the grid's clipboard module with the copy_max_cells budget; in the code reviewed (feat/r5-sheets-f5-status) the grid still uses the built-in copy and does not read copy_max_cells. Re-check this section when F6 lands. -->
+<!-- TODO(D1, verify against F6): grid copy behaviour. The S1 spec copies TSV + HTML through the grid's clipboard module with the copy_max_cells budget; at feat/r5-sheets-f4-workbook beb3a6e78 and feat/r5-sheets-f5-status 1a881c8c0 the grid still uses the built-in copy and nothing reads copy_max_cells. Re-check this section (and KI-464) when F6 lands. -->
 
 ## Tự động lưu và phiên bản
 
@@ -152,7 +162,8 @@ workbook giữ 200 version gần nhất.
 **History** mở danh sách version: mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*. **Preview** hiển thị version
 đó; **Restore** ghi nó lại thành một version **mới**, nên không có gì bị ghi đè.
 
-Nếu người khác đã lưu workbook kể từ lúc bạn mở, lần lưu của bạn bị từ chối và tiêu đề báo *This workbook changed elsewhere.
+Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu người khác đã lưu workbook kể từ lúc bạn mở, server trả về
+`409` và tiêu đề báo *This workbook changed elsewhere.
 Your edit is kept as an unsaved copy.* Nhấn **Reload** để tải version của họ. Chỉnh sửa của bạn nằm trong **History** dưới
 tên **Unsaved copy**, với **Preview unsaved copy** và **Restore unsaved copy**. Bản unsaved copy chỉ nằm trong tab trình
 duyệt của bạn; rời trang là mất.
@@ -162,21 +173,26 @@ duyệt của bạn; rời trang là mất.
 Nếu bạn có `sheet:read` nhưng không sửa được workbook, nó mở ở chế độ **View only**: *you can read this workbook but not
 change it.*
 
-## Thùng rác
+## Thùng rác {#trash}
 
-**Move to Trash** (trong workbook hoặc trong danh sách) ẩn workbook khỏi danh sách. Workbook trong thùng rác chỉ đọc: không
-mở được dữ liệu, không lưu, không duplicate và không khôi phục version được.
+**Move to Trash** (trong workbook hoặc trong danh sách) ẩn workbook khỏi danh sách. Workbook trong thùng rác chỉ đọc: lưu,
+duplicate hoặc khôi phục một version của nó đều trả về `404`.
 
-Chế độ xem **Trash** của danh sách hiện với người có `sheet:manage`. Mỗi dòng ở đó có **Restore** và **Delete permanently**
+Chuyển vào thùng rác, khôi phục và xoá vĩnh viễn được phép với **chủ sở hữu** workbook (người tạo) hoặc bất kỳ ai có
+`sheet:manage`. Danh sách chỉ hiện **Move to Trash** cho họ; nút trên thanh trên cùng của workbook thì hiện với mọi người có
+`sheet:write`, và server từ chối người không phải chủ sở hữu và không có `sheet:manage` bằng `403` ([KI-460](known-issues.md#egret-sheets)).
+
+Nút **Trash** trên danh sách hiện với người có `sheet:write` hoặc `sheet:manage`. Có `sheet:manage` thì Trash liệt kê mọi
+workbook trong thùng rác; không có thì chỉ các workbook bạn sở hữu. Mỗi dòng ở đó có **Restore** và **Delete permanently**
 (*This cannot be undone.*). Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
-
-Chuyển vào thùng rác, khôi phục và xoá được phép với **chủ sở hữu** workbook (người tạo) hoặc bất kỳ ai có `sheet:manage`.
 
 ## Chia sẻ và quyền theo dòng
 
-Workbook được chia sẻ giống dashboard hoặc app: cấp nó cho một user hoặc group, và share hiện trong
-[Shared objects](workspace-settings/shared-objects.md). Chia sẻ cấp quyền vào **workbook**, không bao giờ vào dữ liệu
-phía sau. Mỗi người xem đọc dưới danh tính của chính họ:
+Màn hình workbook chưa có nút **Share** trong bản này ([KI-462](known-issues.md#egret-sheets)). Chia sẻ workbook qua API cấp quyền đối tượng,
+`PUT /api/ws/{workspace}/objects/sheet/{id}/grants` (xem [Sharing API](reference/rest-api/shares.md)); cấp quyền cần
+`sheet:manage`. Sau khi được chia sẻ, workbook hiện trong [Shared objects](workspace-settings/shared-objects.md), nơi có thể
+đổi các share của nó như mọi đối tượng khác. Chia sẻ cấp quyền vào **workbook**, không bao giờ vào dữ liệu phía sau. Mỗi
+người xem đọc dưới danh tính của chính họ:
 
 - Hai người có row filter khác nhau cùng mở một workbook thì mỗi người chỉ thấy dòng của mình, và số dòng cũng như phần tóm
   tắt khác nhau tương ứng.
@@ -184,19 +200,17 @@ phía sau. Mỗi người xem đọc dưới danh tính của chính họ:
 - Người không đọc được nguồn thấy *You do not have access to* kèm tên đối tượng và liên kết **Access requests**, không phải
   một lưới trống.
 
-<!-- TODO(D1, verify against F6): the workbook screen reviewed has no Share button; sharing works through the object grant API (`/api/ws/{workspace}/objects/sheet/{id}/grants`, see the shares API). Describe the Share control here once it lands. -->
-
 ## Quyền {#permissions}
 
 | Quyền | Cho phép | Cấp sẵn cho |
 |---|---|---|
 | `sheet:read` | Thấy **Sheets**, liệt kê và mở workbook bạn đọc được, đọc dữ liệu, đọc giới hạn | `ws_viewer`, `ws_editor`, `ws_admin` |
-| `sheet:write` | Tạo, sửa và duplicate workbook | `ws_editor`, `ws_admin` |
-| `sheet:manage` | Quản lý share; xem Trash; chuyển vào thùng rác, khôi phục và xoá workbook bạn không sở hữu | `ws_admin` |
+| `sheet:write` | Tạo, sửa và duplicate workbook; chuyển vào thùng rác, khôi phục và xoá workbook bạn sở hữu | `ws_editor`, `ws_admin` |
+| `sheet:manage` | Chia sẻ workbook; xem mọi workbook trong thùng rác; chuyển vào thùng rác, khôi phục và xoá workbook bạn không sở hữu | `ws_admin` |
 | `sheet:export` | Dành cho tính năng export ở giai đoạn sau; chưa route nào kiểm tra | `ws_editor`, `ws_admin` |
 
-Mở workbook còn cần quyền đọc nguồn: đối tượng dataset (`dataset:read`) hoặc saved query (`saved_query:read`), và policy
-của engine với bảng hoặc câu SQL. Xem [Permissions](reference/permissions.md).
+Mở workbook còn cần quyền đọc nguồn: đối tượng dataset (`dataset:read`) hoặc saved query (`saved_query:read`), hoặc policy
+của engine với một bảng. Nguồn SQL phải là câu lệnh chỉ đọc và chạy dưới danh tính người xem theo policy của engine. Xem [Permissions](reference/permissions.md).
 
 ## Phím tắt
 
@@ -207,17 +221,22 @@ của engine với bảng hoặc câu SQL. Xem [Permissions](reference/permissio
 | Ctrl+↓ / Ctrl+↑ (⌘ trên macOS) | Nhảy tới ô có dữ liệu cuối hoặc đầu của cột |
 | Ctrl+G (⌘+G) | **Go to row** |
 | Ctrl+C (⌘+C) | Copy vùng chọn |
-| Nhấp chuột phải vào tiêu đề | Mở menu cột |
-| Nhấp đúp vào tab | Đổi tên tab |
-
-<!-- TODO(D1, verify against F6): Shift+F10 for the column menu, F2 to rename a tab and arrow keys on the tab strip are planned; they are not in the code reviewed. Add them to this table when they land. -->
+| Nhấp chuột phải vào tiêu đề, Shift+F10, phím context-menu | Mở menu cột (của cột chứa ô đang chọn, khi dùng bàn phím) |
+| Esc | Đóng menu hoặc hộp thoại; focus quay về lưới |
+| ← / →, Home / End (trên tab) | Tới tab trước hoặc sau, hoặc tab đầu hoặc cuối |
+| Enter hoặc Space (trên tab) | Mở tab |
+| F2 hoặc nhấp đúp (trên tab) | Đổi tên tab |
+| Shift+F10, phím context-menu hoặc chuột phải (trên tab) | Mở menu tab |
 
 ## Giới hạn và vấn đề đã biết
 
 - Data tab chỉ đọc database Trino.
 - Data tab chỉ đọc: không sửa, dán, công thức hay cột tính toán trong bản này.
-- Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MB.
-- Chưa có nút **Refresh**; mở lại workbook để đọc dữ liệu mới. API có `POST …/tabs/{tab}/refresh`.
+- Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị
+  từ chối với `413`).
+- Chưa có nút **Refresh**; mở lại workbook để đọc dữ liệu mới. API có `POST …/tabs/{tab}/refresh` ([KI-461](known-issues.md#egret-sheets)).
+- Giao diện chưa có nút **Share**, chưa thêm được tab và saved query chưa có **Open in Sheets**; xem
+  [Known issues](known-issues.md#egret-sheets).
 
 ## Đọc thêm
 

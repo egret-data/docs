@@ -34,7 +34,8 @@ With the module off:
 
 ## Limits
 
-The limits apply to every workbook in the workspace. A workspace that never set a limit uses the default.
+The limits apply to every workbook in the workspace. A workspace that never set a limit uses the default. The limits can
+be read and changed only while Egret Sheets is on for the workspace.
 
 | Key | What it limits | Default | Allowed values |
 |---|---|---|---|
@@ -42,12 +43,12 @@ The limits apply to every workbook in the workspace. A workspace that never set 
 | `window_max_rows` | Rows one window request may ask for (the grid fetches rows in windows as you scroll) | 500 | 1 – 500 |
 | `copy_max_cells` | Cells one copy from the grid may carry | 100,000 | 1 – 1,000,000 |
 
-Values must be whole numbers. Two further limits are fixed in code and cannot be changed: 500 columns per tab and 1 MB per
-workbook document.
+Values must be whole numbers of at least 1; `null` is refused. Two further limits are fixed in code and cannot be changed:
+500 columns per tab and 1 MiB per workbook document.
 
 There is no settings screen for the limits in this release; change them through the API.
 
-<!-- TODO(D1, verify against F6): copy_max_cells is served by the API, but the grid code reviewed (feat/r5-sheets-f5-status) did not read it yet. -->
+<!-- TODO(D1, verify against F6): copy_max_cells is served by the API, but the grid (feat/r5-sheets-f5-status 1a881c8c0) does not read it yet; see KI-464. -->
 
 ### Read the limits
 

@@ -65,6 +65,17 @@ How each resolved row was closed — the platform PR and the reason — is recor
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
 
+### Egret Sheets
+
+| ID | Area | Type | Sev | Description |
+|---|---|---|---|---|
+| KI-460 | Egret Sheets | Bug | S3 | The workbook screen shows **Move to Trash** to every `sheet:write` holder, but the server allows only the owner or a `sheet:manage` holder, so a non-owner editor gets `403`. The list already hides the action from them. *Steps:* as a `ws_editor`, open a workbook someone else created and press **Move to Trash**. See [Egret Sheets → Trash](explore/sheets/index.md#trash). |
+| KI-461 | Egret Sheets | Gap | S3 | No **Refresh** button: a workbook reads fresh data only when it is reopened. The API has `POST /api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/refresh`. |
+| KI-462 | Egret Sheets | Gap | S3 | No **Share** control on the workbook screen. A workbook can be shared only through `PUT /api/ws/{workspace}/objects/sheet/{id}/grants`; after that its shares show and can be changed under **Shared objects**. |
+| KI-463 | Egret Sheets | Gap | S3 | No way to add a data tab in the UI: a new workbook has one tab, and more can be added only by saving the workbook document through the API. |
+| KI-464 | Egret Sheets | Gap | S3 | Grid copy uses the grid's built-in copy: it does not apply the workspace `copy_max_cells` limit and does not put an HTML table on the clipboard. *Status:* verify against the S1 polish task (F6). |
+| KI-465 | Egret Sheets | Gap | S3 | No **Open in Sheets** on a saved query, and SQL Lab withholds it for a statement with `{{param}}` placeholders. *Workaround:* **New workbook → Saved query**, or a statement without parameters. |
+
 ## Resolved
 
 The 405 issues below were fixed in a platform release, or closed (by design, not reproduced, or no longer applicable), or fixed in the egret StarRocks fork image. They are kept for traceability — the narrative and cross-references above point here by KI id. The **Area** column preserves each row's original section.

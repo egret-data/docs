@@ -34,7 +34,8 @@ Khi module tắt:
 
 ## Giới hạn
 
-Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từng đặt giới hạn thì dùng giá trị mặc định.
+Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từng đặt giới hạn thì dùng giá trị mặc định. Chỉ đọc và
+đổi được giới hạn khi Egret Sheets đang bật cho workspace.
 
 | Khoá | Giới hạn gì | Mặc định | Giá trị cho phép |
 |---|---|---|---|
@@ -42,12 +43,12 @@ Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từ
 | `window_max_rows` | Số dòng một request window được lấy (lưới lấy dòng theo window khi bạn cuộn) | 500 | 1 – 500 |
 | `copy_max_cells` | Số ô một lần copy từ lưới được mang theo | 100.000 | 1 – 1.000.000 |
 
-Giá trị phải là số nguyên. Hai giới hạn khác cố định trong code và không đổi được: 500 cột mỗi tab và 1 MB mỗi tài liệu
-workbook.
+Giá trị phải là số nguyên từ 1 trở lên; `null` bị từ chối. Hai giới hạn khác cố định trong code và không đổi được: 500 cột
+mỗi tab và 1 MiB mỗi tài liệu workbook.
 
 Bản phát hành này chưa có màn hình cài đặt cho giới hạn; đổi chúng qua API.
 
-<!-- TODO(D1, verify against F6): copy_max_cells is served by the API, but the grid code reviewed (feat/r5-sheets-f5-status) did not read it yet. -->
+<!-- TODO(D1, verify against F6): copy_max_cells is served by the API, but the grid (feat/r5-sheets-f5-status 1a881c8c0) does not read it yet; see KI-464. -->
 
 ### Đọc giới hạn
 

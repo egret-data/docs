@@ -25,12 +25,13 @@ In this release data tabs read **Trino** databases only. Row counts, selection s
 
 ## The Sheets list
 
-Open **Explore → Sheets**. The entry appears when the workspace has the `sheets` module on (see
-[Settings and limits](./settings.md)) and you hold `sheet:read`. The list shows the workbooks you can read, with **Name**
-and **Updated** columns (both sortable) and a **Search workbooks…** box.
+Open **Explore → Sheets** (`/explore/{workspace}/sheets`; a workbook opens at `/explore/{workspace}/sheets/{id}`). The
+entry appears when the workspace has the `sheets` module on (see [Settings and limits](./settings.md)) and you hold
+`sheet:read`. The list shows the workbooks you can read, with **Name** and **Updated** columns (both sortable) and a
+**Search workbooks…** box.
 
-Each row's actions menu has **Open**, and with `sheet:write` also **Duplicate** (makes *Copy of …*, owned by you, without the
-original's shares) and **Move to Trash**.
+Each row's actions menu has **Open**; with `sheet:write` also **Duplicate** (makes *Copy of …*, owned by you, without the
+original's shares); and **Move to Trash** when you own the workbook or hold `sheet:manage`.
 
 If the module is off the page says *Egret Sheets is not turned on for this workspace.*
 
@@ -48,7 +49,7 @@ You need `sheet:write`, and read access to the source.
    | **Table** | A **Database**, then the **Catalog**, **Schema** and **Table** names |
    | **Dataset** | A dataset of this workspace |
    | **Saved query** | A saved query of this workspace |
-   | **SQL** | A **Database** and a **SQL query**. Only a read-only statement is accepted, checked the same way as in SQL Lab |
+   | **SQL** | A **Database** and a **SQL query**. It must be a read-only statement, checked the same way as in SQL Lab, and it runs as the person viewing the workbook under the engine's policy |
 
 3. Edit **Workbook name** if you like. It follows the source until you change it; a SQL source is called *SQL query*.
 4. Press **Create**. The workbook opens with one data tab on that source.
@@ -62,11 +63,12 @@ has the module on and you hold `sheet:write`; the workbook is named after the so
 
 | Where | Source of the new workbook |
 |---|---|
-| **SQL Lab**, after a query finishes | The statement in the editor, or only the selected text when there is a selection |
+| **SQL Lab**, after a query finishes | The statement that ran, on the connection it ran on (only the selection, if you ran a selection), even if you have edited the editor since. Not offered for a statement with `{{param}}` placeholders |
 | A **dataset**'s page | That dataset |
 | A **table**, **view** or **materialized view** page under **Data** | That table. The workbook is created in the first workspace the catalog is assigned to where you have Sheets on and `sheet:write` |
 
-There is no **Open in Sheets** button on a saved query; use **New workbook → Saved query**.
+There is no **Open in Sheets** button on a saved query; use **New workbook → Saved query**
+([KI-465](../../known-issues.md#egret-sheets)).
 
 If you cannot read the source, the page says *You do not have access to* the object, with a link to
 [Access requests](../../workspace-settings/access-requests.md).
@@ -75,6 +77,9 @@ If you cannot read the source, the page says *You do not have access to* the obj
 
 The top bar holds the workbook name (edit it in place), the save state, **Undo** and **Redo**, **Columns**, **History** and
 **Move to Trash**. Under it is the tab strip, with a **Data as of** chip showing when the data was read (in UTC).
+
+Boolean columns show a check box that cannot be ticked; a copy gives `TRUE` or `FALSE`. A solid line marks the edge of the
+frozen columns.
 
 ### Scroll and jump
 
@@ -88,7 +93,10 @@ builds, the rows load after a short wait.
 
 ### Sort and filter
 
-Open a column's menu with the menu button in its header, or right-click the header.
+Open a column's menu with the menu button in its header, by right-clicking the header, or from the keyboard with
+Shift+F10 or the context-menu key (it opens the menu of the active cell's column). When the menu or one of its dialogs
+closes, focus goes back to the grid. In a **View only** workbook the menu only says *View only: you can read this
+workbook but not change it.*
 
 | Menu item | What it does |
 |---|---|
@@ -118,11 +126,16 @@ also drag a header to reorder columns and drag a header edge to change the width
 
 ### Tabs
 
-Right-click a tab for **Rename** and **Delete tab**, or double-click it to rename. Deleting asks for confirmation; *Undo
-brings it back until you leave the screen.* The last tab cannot be deleted. The UI in this release does not add tabs: a
-new workbook has one tab, and more can only be added through the API (up to `max_tabs`, 20 by default).
+Right-click a tab (or press Shift+F10 or the context-menu key on it) for **Rename** and **Delete**; double-click a tab or
+press F2 on it to rename it. In the name field, Enter keeps the new name and Esc cancels. Deleting asks *Delete the tab
+“…”?* and warns that *Undo brings it back until you leave the screen*; confirm with **Delete tab**. **Delete** is greyed
+out on the last tab. Renaming and deleting need a workbook you can change.
 
-<!-- TODO(D1, verify against F6): keyboard access for the tab strip (F2 to rename, arrow keys between tabs) is in the plan but not in the code reviewed for this page. -->
+From the keyboard, ← and → move between tabs (wrapping at the ends), Home and End go to the first and last tab, and Enter
+or Space opens the tab.
+
+The UI in this release does not add tabs: a new workbook has one tab, and more can only be added through the API (up to
+`max_tabs`, 20 by default; [KI-463](../../known-issues.md#egret-sheets)).
 
 ### Status bar and selection summary
 
@@ -137,10 +150,11 @@ given and the other four stay empty.
 
 ### Copy
 
-Select cells and press Ctrl+C (⌘+C) to copy them, then paste into Excel or Google Sheets. One copy may hold at most
-`copy_max_cells` cells (100,000 by default). Masked columns copy their masked values.
+Select cells and press Ctrl+C (⌘+C) to copy them, then paste into Excel or Google Sheets. Masked columns copy their
+masked values. The workspace limit `copy_max_cells` (see [Settings and limits](./settings.md)) is meant to cap the cells
+in one copy, but the grid does not apply it yet ([KI-464](../../known-issues.md#egret-sheets)).
 
-<!-- TODO(D1, verify against F6): the S1 spec copies TSV + HTML through the grid's clipboard module with the copy_max_cells budget; in the code reviewed (feat/r5-sheets-f5-status) the grid still uses the built-in copy and does not read copy_max_cells. Re-check this section when F6 lands. -->
+<!-- TODO(D1, verify against F6): grid copy behaviour. The S1 spec copies TSV + HTML through the grid's clipboard module with the copy_max_cells budget; at feat/r5-sheets-f4-workbook beb3a6e78 and feat/r5-sheets-f5-status 1a881c8c0 the grid still uses the built-in copy and nothing reads copy_max_cells. Re-check this section (and KI-464) when F6 lands. -->
 
 ## Autosave and versions
 
@@ -154,7 +168,8 @@ keeps its last 200 versions.
 **History** opens the version list: each entry shows the author, the time and a label such as *Restored from v12*.
 **Preview** shows that version; **Restore** writes it back as a **new** version, so nothing is overwritten.
 
-If someone else saved the workbook since you opened it, your save is refused and the title says *This workbook changed
+Each save sends the workbook's `ETag` back as `If-Match`. If someone else saved the workbook since you opened it, the
+server answers `409` and the title says *This workbook changed
 elsewhere. Your edit is kept as an unsaved copy.* Press **Reload** to load their version. Your edit is listed in **History**
 as **Unsaved copy**, with **Preview unsaved copy** and **Restore unsaved copy**. The unsaved copy lives in your browser
 tab only; it is gone when you leave the page.
@@ -166,20 +181,25 @@ change it.*
 
 ## Trash
 
-**Move to Trash** (in the workbook or the list) hides a workbook from the list. A trashed workbook is read-only: it cannot be
-opened for data, saved, duplicated or have a version restored.
+**Move to Trash** (in the workbook or the list) hides a workbook from the list. A trashed workbook is read-only: saving it,
+duplicating it or restoring one of its versions answers `404`.
 
-The **Trash** view of the list is shown to holders of `sheet:manage`. Each row there has **Restore** and **Delete
+Moving to the Trash, restoring and deleting permanently are allowed for the workbook's **owner** (its creator) or anyone
+with `sheet:manage`. The list shows **Move to Trash** only to them; the button in the workbook's top bar is shown to every
+`sheet:write` holder, and the server refuses a non-owner without `sheet:manage` with `403`
+([KI-460](../../known-issues.md#egret-sheets)).
+
+The **Trash** button on the list is shown to holders of `sheet:write` or `sheet:manage`. With `sheet:manage` the Trash
+lists every trashed workbook; without it, only the ones you own. Each row there has **Restore** and **Delete
 permanently** (*This cannot be undone.*). Only a workbook already in the Trash can be deleted permanently.
-
-Moving to the Trash, restoring and deleting are allowed for the workbook's **owner** (its creator) or anyone with
-`sheet:manage`.
 
 ## Sharing and row-level access
 
-A workbook is shared like a dashboard or an app: grant it to a user or group, and the share appears under
-[Shared objects](../../workspace-settings/shared-objects.md). Sharing gives access to the **workbook**, never to the data
-behind it. Each viewer's reads run as themselves:
+The workbook screen has no **Share** button in this release ([KI-462](../../known-issues.md#egret-sheets)). Share a
+workbook through the object grant API, `PUT /api/ws/{workspace}/objects/sheet/{id}/grants` (see the
+[Sharing API](../../reference/rest-api/shares.md)); granting needs `sheet:manage`. Once shared, the workbook is listed under
+[Shared objects](../../workspace-settings/shared-objects.md), where its shares can be changed like any other object's.
+Sharing gives access to the **workbook**, never to the data behind it. Each viewer's reads run as themselves:
 
 - Two people with different row filters who open the same workbook each see only their own rows, and their row counts
   and summaries differ accordingly.
@@ -187,19 +207,18 @@ behind it. Each viewer's reads run as themselves:
 - A person who cannot read the source sees *You do not have access to* the object with the **Access requests** link, not an
   empty grid.
 
-<!-- TODO(D1, verify against F6): the workbook screen reviewed has no Share button; sharing works through the object grant API (`/api/ws/{workspace}/objects/sheet/{id}/grants`, see the shares API). Describe the Share control here once it lands. -->
-
 ## Permissions
 
 | Permission | Lets you | Seeded for |
 |---|---|---|
 | `sheet:read` | See **Sheets**, list and open workbooks you can read, read their data, read the limits | `ws_viewer`, `ws_editor`, `ws_admin` |
-| `sheet:write` | Create, edit and duplicate workbooks | `ws_editor`, `ws_admin` |
-| `sheet:manage` | Manage shares; see the Trash; trash, restore and delete workbooks you do not own | `ws_admin` |
+| `sheet:write` | Create, edit and duplicate workbooks; trash, restore and delete the ones you own | `ws_editor`, `ws_admin` |
+| `sheet:manage` | Share workbooks; see every trashed workbook; trash, restore and delete workbooks you do not own | `ws_admin` |
 | `sheet:export` | Reserved for export, which arrives in a later phase; no route checks it yet | `ws_editor`, `ws_admin` |
 
 Opening a workbook also needs read access on its source: the dataset (`dataset:read`) or saved query
-(`saved_query:read`) object, and the engine's own policy for the table or SQL. See
+(`saved_query:read`) object, or the engine's own policy for a table. A SQL source must be a read-only statement and runs
+as the viewer under the engine's policy. See
 [Permissions](../../reference/permissions.md).
 
 ## Keyboard shortcuts
@@ -211,17 +230,23 @@ Opening a workbook also needs read access on its source: the dataset (`dataset:r
 | Ctrl+↓ / Ctrl+↑ (⌘ on macOS) | Jump to the last or first filled cell of the column |
 | Ctrl+G (⌘+G) | **Go to row** |
 | Ctrl+C (⌘+C) | Copy the selection |
-| Right-click a header | Open the column menu |
-| Double-click a tab | Rename the tab |
-
-<!-- TODO(D1, verify against F6): Shift+F10 for the column menu, F2 to rename a tab and arrow keys on the tab strip are planned; they are not in the code reviewed. Add them to this table when they land. -->
+| Right-click a header, Shift+F10, context-menu key | Open the column menu (of the active cell's column, from the keyboard) |
+| Esc | Close a menu or dialog; focus goes back to the grid |
+| ← / →, Home / End (on a tab) | Move to the previous or next tab, or the first or last |
+| Enter or Space (on a tab) | Open the tab |
+| F2 or double-click (on a tab) | Rename the tab |
+| Shift+F10, context-menu key or right-click (on a tab) | Open the tab menu |
 
 ## Limits and known issues
 
 - Data tabs read Trino databases only.
 - Data tabs are read-only: no editing, pasting, formulas or calculated columns in this release.
-- Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MB workbook document.
-- There is no **Refresh** button yet; reopen the workbook to read fresh data. The API has `POST …/tabs/{tab}/refresh`.
+- Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger
+  save is refused with `413`).
+- There is no **Refresh** button yet; reopen the workbook to read fresh data. The API has `POST …/tabs/{tab}/refresh`
+  ([KI-461](../../known-issues.md#egret-sheets)).
+- No **Share** button, no way to add a tab and no **Open in Sheets** on a saved query in the UI yet; see
+  [Known issues](../../known-issues.md#egret-sheets).
 
 ## Further reading
 
