@@ -14,8 +14,6 @@ figures, use [Charts](../charts/index.md) and [Dashboards](../dashboards/index.m
 
 ![A workbook on a 1,000,000-row table: the Orders and Customers tabs, the Data as of chip and the row count in the status bar](/img/platform/sheets/sheets-workbook-light.png)
 
-![The same workbook in dark theme](/img/platform/sheets/sheets-workbook-dark.png)
-
 A workbook holds one or more **data tabs**. Each data tab shows one source and is **read-only**: you change how the data is
 shown (sort, filters, columns), never the data itself.
 
@@ -168,6 +166,8 @@ Right-click a tab (or press Shift+F10 or the context-menu key on it) for **Renam
 press F2 on it to rename it. In the name field, Enter keeps the new name and Esc cancels. Deleting asks *Delete the tab
 “…”?* and warns that *Undo brings it back until you leave the screen*; confirm with **Delete tab**. **Delete** is greyed
 out on the last tab. Renaming and deleting need a workbook you can change.
+
+![The tab menu open on the Customers tab, with Rename and Delete](/img/platform/sheets/sheets-tab-menu-light.png)
 
 From the keyboard, ← and → move between tabs (wrapping at the ends), Home and End go to the first and last tab, and Enter
 or Space opens the tab.
