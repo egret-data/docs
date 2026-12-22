@@ -283,6 +283,11 @@ The last column is what a fresh install grants; your roles may differ.
 - `sheet:manage` covers **sharing and the Trash** of workbooks: a workbook's owner can always move it to the Trash, restore
   it and delete it for good; anyone else needs `sheet:manage`. `sheet:export` is in the catalog and seeded, but no route
   checks it yet: exporting a workbook arrives in a later phase. See [Egret Sheets](explore/sheets/index.md#permissions).
+- Egret Sheets needs **no `$history` grant for viewers**. It pins a table's snapshot by reading the snapshot id with the
+  engine's delegating identity; the managed policy `egret-delegator-history-snapshot` allows exactly that read and
+  nothing else (see [Platform admins on the engines](../deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines)).
+  Every data read runs as the viewer. When Trino refuses a read with `PERMISSION_DENIED`, Sheets answers
+  `403 source_forbidden` naming the source, without the engine's message.
 - `data_api_endpoint:invoke` is meant to be held **object-scoped** by a service account (one grant per endpoint), not
   workspace-wide by a person.
 - A 403 from the REST API names the missing permission, for example *Missing dataset:manage permission*. The
