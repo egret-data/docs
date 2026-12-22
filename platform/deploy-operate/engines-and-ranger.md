@@ -155,14 +155,7 @@ Egret writes its own policies into the profile of every engine that delegates qu
 - `egret-admin - <resources>` policies, one per resource hierarchy, give every **active** platform admin all access on
   the engine, by engine username. A disabled platform admin is not in them.
 - On Trino, three baseline policies: `egret-user-impersonate-self`, `egret-user-execute-query` and `egret-query-timeout`.
-- On a Trino engine that impersonates with a delegator account, also `egret-delegator-impersonate` and
-  `egret-delegator-history-snapshot`. The second lets the delegating identity `select` only the columns
-  `snapshot_id`, `is_current_ancestor` and `made_current_at` of any `*$history` table, which is how
-  [Egret Sheets](explore/sheets/index.md#permissions) pins a table to its current snapshot without each viewer needing
-  a grant on `$history`. It is an **override**: the delegator can always read snapshot ids from `$history`, even when an
-  admin denies `$history`, but it reads no table data. `$files`, `$snapshots`, `$manifests`, `$partitions`, `$refs`,
-  other `$history` columns and the table data itself follow the normal denies. It is written only for Trino engines
-  with impersonation, not for JWT delegation or StarRocks.
+- On a Trino engine that impersonates with a delegator account, also `egret-delegator-impersonate`.
 - On a StarRocks engine in impersonation mode, also `egret-delegator-impersonate`, on the resource `user`. It lets the delegator `egret_delegator` run `EXECUTE AS` for every user except `root`, `egret_delegator` and `egret_query_log`.
 
 Egret derives this set from the engines bound to the profile and the active platform admins, and brings the stored
@@ -176,8 +169,7 @@ finds nothing to change leaves the policy version where it was.
 
 So a policy that is no longer wanted goes away:
 
-- `egret-delegator-impersonate` goes when the engine moves from impersonation to JWT (on StarRocks too), and so does
-  `egret-delegator-history-snapshot` on Trino;
+- `egret-delegator-impersonate` goes when the engine moves from impersonation to JWT (on StarRocks too);
 - all of these policies go when the profile's last delegating engine is unbound or deleted;
 - the `egret-admin` policies go when there is no active platform admin.
 

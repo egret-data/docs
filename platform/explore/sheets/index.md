@@ -246,8 +246,9 @@ the list and the workbook's top bar. The server refuses anyone else with `403`.
 
 The **Trash** button on the list is shown to holders of `sheet:manage`, and to the creator of a workbook that is in the
 Trash. A person with `sheet:write` alone, who has trashed nothing, does not see it, because it would lead to an empty
-page. With `sheet:manage` the Trash lists every trashed workbook;
-otherwise it lists only the ones you own. **Restore** and **Delete permanently** (*This cannot be undone.*) are on each
+page. The Trash lists the trashed workbooks you created and those you hold `sheet:manage` on. `sheet:manage` is checked
+per workbook, so a workspace-wide grant shows every trashed workbook, while a grant on a folder or a single workbook
+shows only those. **Restore** and **Delete permanently** (*This cannot be undone.*) are on each
 row listed. Only a workbook already in the Trash can be deleted permanently.
 
 ## Data freshness
@@ -257,16 +258,20 @@ snapshots, so every window, count and summary of the session reads the same data
 The **Data as of** chip shows when the tab was opened (in UTC).
 
 A tab that cannot be pinned opens **live**: each read sees the table as it is at that moment. That is the case for SQL
-sources, views, tables on StarRocks or without a catalog, and when the snapshot cannot be read (see
+sources, views, tables on StarRocks or without a catalog, and when you may not read the table's `$history` (see
 [Permissions](#permissions)). The chip still shows the time the tab was opened; it does not tell a live tab from a pinned
 one ([KI-469](../../known-issues.md#egret-sheets)).
 
 To read newer data, reopen the workbook. The API also has `POST …/tabs/{tab}/refresh`, which re-pins the tab to the
 current snapshots; there is no **Refresh** button in this release ([KI-461](../../known-issues.md#egret-sheets)).
 
-A session is valid for **8 hours**. After that a read answers `410 session_expired`. The grid opens the tab again once on
-its own and retries, so you normally do not notice; an API client must open the tab again (`POST …/tabs/{tab}/open`)
-and use the new `session`.
+Only a pinned tab gets a **session**: the open answers a signed `session` token (and `pinned: true`) that every read
+of the tab sends back. A live tab (a SQL source, a view, or a table that could not be pinned) gets `session: null` and
+`pinned: false`; it has nothing to expire and each read sees the current data.
+
+A pinned tab's session is valid for **8 hours**. After that a read answers `410 session_expired`. The grid opens the tab
+again once on its own and retries, so you normally do not notice; an API client must open the tab again
+(`POST …/tabs/{tab}/open`) and use the new `session`.
 
 ## Sharing and row-level access
 
@@ -288,7 +293,7 @@ Sharing gives access to the **workbook**, never to the data behind it. Each view
 |---|---|---|
 | `sheet:read` | See **Sheets**, list and open workbooks you can read, read their data, read the limits | `ws_viewer`, `ws_editor`, `ws_admin` |
 | `sheet:write` | Create, edit and duplicate workbooks; trash, restore and delete the ones you own | `ws_editor`, `ws_admin` |
-| `sheet:manage` | Share workbooks; see every trashed workbook; trash, restore and delete workbooks you do not own | `ws_admin` |
+| `sheet:manage` | Share workbooks; see trashed workbooks in the Trash; trash, restore and delete workbooks you do not own. Checked per workbook: a folder or workbook grant covers only those | `ws_admin` |
 | `sheet:export` | Reserved for export, which arrives in a later phase; no route checks it yet | `ws_editor`, `ws_admin` |
 | `query:run` | Needed in addition to `sheet:write` to add a **SQL** tab (create, save) and, with `sheet:read`, to open one | `ws_editor`, `ws_admin` |
 
@@ -302,10 +307,14 @@ as the viewer under the engine's policy. See
 [Permissions](../../reference/permissions.md).
 
 To keep every window of a session on the same data, Egret pins an Iceberg table to its current snapshot when a tab
-opens. It reads the snapshot id from the table's `$history` with the engine's own delegating identity, not as you, so
-viewers need no grant on `$history`; every data read still runs as the viewer. If that read fails, Egret tries it as
-the viewer, and if that fails too the tab opens **live** (unpinned), so later windows can see newer data. When the engine refuses a read under
-its policy, the request answers `403 source_forbidden` with the source in `object` (the message is *you do not have read
+opens. It reads the snapshot id from the table's `$history` metadata table **as you**, like every other read. If the
+engine refuses that read, or the table has no `$history` (a view or a non-Iceberg table), or the read is rejected as
+invalid, the tab opens **live** (unpinned), so later windows can see newer data. Any other failure of that read fails
+the open with a generic `5xx`. To get a pinned tab, a viewer needs read on the table's `$history` as well as on the
+table. Egret's compiled mask, row filter or deny on a Trino table also denies its metadata tables to the people it
+restricts ([KI-341](../../known-issues.md#resolved)), so such a viewer always reads live.
+
+When the engine refuses a read under its policy, the request answers `403 source_forbidden` with the source in `object` (the message is *you do not have read
 access to* that source) and without the engine's own message. The screen says *You do not have access to* the object,
 followed by *Access requests lets you ask for it*, with the link.
 
@@ -346,20 +355,22 @@ followed by *Access requests lets you ask for it*, with the link.
 - The position index behind deep scrolling and **Go to row** is reused for up to **10 minutes**. On a table that is not
   pinned to a snapshot, it can therefore lag up to 10 minutes behind a refresh of the source.
 - When Egret cannot prepare the rows for a view, the grid, the status bar and the Ctrl+Arrow jump say so in plain words
-  instead of an error code:
+  instead of an error code. **Applies to** names the tab reads that can answer each one: `window`, `summary`, `edge`
+  and `count` are `POST …/tabs/{tab}/window`, `/summary`, `/edge` and `/count`. `count` never builds the position
+  index, so it has no `202` and no `window_build_*` errors:
 
-  | Status and code | When | What the screen says |
-  |---|---|---|
-  | `202` (no code) | The position index is still building; the body is `{"building": true, "progress": 0…1}` with `Retry-After` | The **Preparing rows…** bar |
-  | `503 window_build_too_large` | The engine ran out of memory building the index | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
-  | `503 window_build_unavailable` | The index could not be built this time (retryable) | *The rows could not be prepared right now. Try again in a moment.*, with a **Retry** button |
-  | `503 sheets_not_enabled` | The workspace has the module off | *Egret Sheets is not turned on for this workspace.* |
-  | `400 invalid_input` on `sort[i].column` | The sort column's type has no order: `map`, `json`, `array`, `row`, `interval`, the geo types (`geometry`, `sphericalgeography`), `ipprefix` and the sketch types | *“…” can't be sorted: its type has no order. The sort was undone.* |
-  | `400 invalid_input` on `sort` | The source has no column rows can be ordered by | *This source has no column that can be sorted, so its rows cannot be paged.* |
-  | `400 invalid_input` on `limit` | A window asked for more rows than `window_max_rows` | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, with a **Retry** button |
-  | `400 unsupported_engine` | A count, summary, edge or deep-window read on a non-Trino engine | The server's message |
-  | `410 session_expired` | The tab's session is older than 8 hours | Nothing: the grid reopens the tab and retries once |
-  | `5xx` | The engine failed the query for another reason | A generic error. The engine's message is not sent to the browser; it is in the API server log |
+  | Status and code | Applies to | When | What the screen says |
+  |---|---|---|---|
+  | `202` (no code) | window, summary, edge | The position index is still building; the body is `{"building": true, "progress": 0…1}` with `Retry-After` | The **Preparing rows…** bar |
+  | `503 window_build_too_large` | window, summary, edge | The engine ran out of memory building the index | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
+  | `503 window_build_unavailable` | window, summary, edge | The index could not be built this time (retryable) | *The rows could not be prepared right now. Try again in a moment.*, with a **Retry** button |
+  | `503 sheets_not_enabled` | every Sheets route | The workspace has the module off | *Egret Sheets is not turned on for this workspace.* |
+  | `400 invalid_input` on `sort[i].column` | window, summary, edge | The sort column's type has no order: `map`, `json`, `array`, `row`, `interval`, the geo types (`geometry`, `sphericalgeography`), `ipprefix` and the sketch types | *“…” can't be sorted: its type has no order. The sort was undone.* |
+  | `400 invalid_input` on `sort` | window, summary, edge | The source has no column rows can be ordered by | *This source has no column that can be sorted, so its rows cannot be paged.* |
+  | `400 invalid_input` on `limit` | window | A window asked for more rows than `window_max_rows` | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, with a **Retry** button |
+  | `400 unsupported_engine` | count, summary, edge, window | A count, summary, edge or deep-window read on a non-Trino engine | The server's message |
+  | `410 session_expired` | window, count, summary, edge (pinned tabs only) | The tab's session is older than 8 hours | Nothing: the grid reopens the tab and retries once |
+  | `5xx` | every tab read, and open | The engine failed the query for another reason, or the snapshot read at open failed other than by a refusal, a missing `$history` or an invalid input (those open the tab live) | A generic error. The engine's message is not sent to the browser; it is in the API server log |
 
   The grid reads the workspace `window_max_rows` ([Settings and limits](./settings.md#limits)) before it loads rows and
   asks for windows no larger than that, up to 500, so a limit below 500 works. The last message appears only when the limit
