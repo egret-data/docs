@@ -6,5 +6,9 @@
   "sidebar.platformSidebar.category.Get started.link.generated-index.description": {
     "message": "Bắt đầu",
     "description": "The generated-index page description for category Get started in sidebar platformSidebar"
+  },
+  "sidebar.platformSidebar.category.Sheets": {
+    "message": "Sheets",
+    "description": "The label for category Sheets in sidebar platformSidebar"
   }
 }

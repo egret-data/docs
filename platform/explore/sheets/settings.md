@@ -1,0 +1,87 @@
+---
+sidebar_position: 2
+---
+
+# Settings and limits
+
+Two things control Egret Sheets in a workspace: the **Egret Sheets** module switch, which turns the feature on or off, and
+three **limits** stored per workspace. This page is for platform and workspace admins.
+
+## Turn Egret Sheets on or off
+
+Egret Sheets is a workspace module like Dashboards or Data Apps, **on by default**.
+
+1. Go to **Control Plane → Infrastructure → Workspaces** and open the workspace.
+2. On the **Features** tab, switch **Egret Sheets** on or off and press **Save**.
+
+See [Workspace details](../../control-plane/workspaces/workspace-detail.md#features). Through the API it is the `sheets`
+key of `PUT /api/admin/workspaces/{id}/features` (platform admin):
+
+```bash
+curl -X PUT "$BASE/api/admin/workspaces/$WS_ID/features" \
+  -H 'Content-Type: application/json' -H "X-Egret-CSRF: $CSRF" -b cookies.txt \
+  -d '{"features": {"sheets": false}}'
+```
+
+<!-- TODO(D1, screenshots from F6): sheets-features-switch-light.png — the Features tab with the Egret Sheets switch. -->
+
+With the module off:
+
+- **Sheets** disappears from the Explore sidebar and the **Open in Sheets** buttons are hidden.
+- Every `/api/v1/ws/{ws}/sheets…` request, the settings below included, answers `503` with code `sheets_not_enabled`
+  (a caller without a session still gets `401`).
+- Nothing is deleted. Workbooks, versions and shares come back as they were when you switch the module on again.
+
+## Limits
+
+The limits apply to every workbook in the workspace. A workspace that never set a limit uses the default.
+
+| Key | What it limits | Default | Allowed values |
+|---|---|---|---|
+| `max_tabs` | Data tabs one workbook may hold. A save with more tabs is refused | 20 | 1 – 20 |
+| `window_max_rows` | Rows one window request may ask for (the grid fetches rows in windows as you scroll) | 500 | 1 – 500 |
+| `copy_max_cells` | Cells one copy from the grid may carry | 100,000 | 1 – 1,000,000 |
+
+Values must be whole numbers. Two further limits are fixed in code and cannot be changed: 500 columns per tab and 1 MB per
+workbook document.
+
+There is no settings screen for the limits in this release; change them through the API.
+
+<!-- TODO(D1, verify against F6): copy_max_cells is served by the API, but the grid code reviewed (feat/r5-sheets-f5-status) did not read it yet. -->
+
+### Read the limits
+
+`GET /api/v1/ws/{ws}/sheets/settings` returns the effective limits. It needs `sheet:read`, so the grid can read
+`copy_max_cells`.
+
+```json
+{"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000}
+```
+
+### Change the limits
+
+`PUT /api/v1/ws/{ws}/sheets/settings` needs `workspace:manage_members` (workspace admins). Send only the keys you change;
+the others keep their value. The answer is the full set of effective limits after the change.
+
+```bash
+curl -X PUT "$BASE/api/v1/ws/sales/sheets/settings" \
+  -H 'Content-Type: application/json' -H "X-Egret-CSRF: $CSRF" -b cookies.txt \
+  -d '{"copy_max_cells": 50000}'
+```
+
+One unknown key or out-of-range value refuses the whole request with `400`, and the error's `details.field` names the
+key, for example *copy_max_cells must be between 1 and 1000000 (got 0)*. A change is written to the audit log as
+`sheet.settings_update` with the limits before and after; a request that changes nothing writes no event.
+
+## Audit events
+
+Egret Sheets writes these events to the [audit log](../../control-plane/audit-log.md), each with the workbook id and
+version: `sheet.create`, `sheet.update` (the version only, not the document), `sheet.duplicate`, `sheet.trash`,
+`sheet.restore`, `sheet.delete`, `sheet.version_restore`, `sheet.open` and `sheet.refresh`, plus `sheet.settings_update`
+for the limits. Share changes are recorded by the shared object-grant audit with the kind `sheet`.
+
+## Further reading
+
+- [Egret Sheets](./index.md)
+- [Workspace details → Features](../../control-plane/workspaces/workspace-detail.md#features)
+- [Egret Sheets API](../../reference/rest-api/sheets.md)

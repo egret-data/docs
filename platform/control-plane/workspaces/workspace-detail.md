@@ -44,6 +44,7 @@ A footer says *Storage connections and secrets are managed platform-wide in the 
 | **Datasets** | Model physical tables and SQL into reusable datasets with metrics. |
 | **Charts** | Build and view charts on top of datasets. |
 | **Dashboards** | Arrange charts into dashboards with filters and tabs. |
+| **Egret Sheets** | Open catalog tables, datasets and saved queries as workbooks with live data tabs. On by default. See [Egret Sheets](explore/sheets/index.md). |
 | **Data Apps** | Custom Python dashboards built with marimo, run with each viewer's permissions. |
 | **dbt Studio** | Edit, preview and run dbt projects from a git repository in the browser, writing to a personal schema. Off by default. See [dbt Studio](../../explore/dbt-studio/index.md). |
 | **Alerts & Reports** | Schedule SQL alerts and recurring report deliveries. |

@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Shared objects
 
-**Workspace settings → Access → Shared objects** is a workspace-wide roll-up of everything that has been shared with someone: dashboards, charts, datasets, folders, saved queries, data apps, workflows and alerts (which also covers reports), and who holds a grant on each. It is the place to audit sharing and to change it in one spot.
+**Workspace settings → Access → Shared objects** is a workspace-wide roll-up of everything that has been shared with someone: dashboards, charts, datasets, folders, saved queries, data apps, Egret Sheets workbooks, workflows and alerts (which also covers reports), and who holds a grant on each. It is the place to audit sharing and to change it in one spot.
 
 ![The Shared objects page: nine shares on dashboards, a folder, a chart and a dataset, two of them denied](/img/platform/admin/ws-shares.png)
 
