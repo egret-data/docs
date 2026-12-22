@@ -223,16 +223,40 @@ Một ô sheet tab có thể tổng hợp hoặc tra cứu cột của data tab,
 =XLOOKUP(A2, Customers[id], Customers[name], "not found")
 ```
 
-Ô như vậy được engine tính **cho từng người xem**: hai người có row filter khác nhau mở cùng workbook sẽ thấy tổng khác nhau
-ở cùng một ô. Công thức dùng mọi dòng của data tab mà người xem được đọc, không phải các dòng mà bộ lọc của tab đang hiện.
-Cả cột dùng ngoài hàm tổng hợp hoặc tra cứu cho `#VALUE!`.
+Các hàm sau nhận cột data tab trên sheet tab: `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`, `SUMIF`, `SUMIFS`,
+`COUNTIF`, `COUNTIFS`, `AVERAGEIF`, `AVERAGEIFS`, `MINIFS`, `MAXIFS`, `XLOOKUP`, `VLOOKUP` và `INDEX`/`MATCH`. Các đối số
+khác có thể là bất cứ gì một ô sheet tab chứa được: một giá trị, một ô như `B2`, hoặc một công thức khác. Lời gọi tuân theo
+[quy tắc trên data tab](#rules-on-data-tabs), nên tra cứu chỉ tìm khớp chính xác.
 
-<!-- TODO(B7): data-tab references from sheet tabs (lifting, spec §6.4) are not on the B6 branch; check wording, the 4-round limit and messages against B7. -->
+Ô như vậy được engine tính **cho từng người xem**, dưới danh tính người đó: row filter và mask cột của họ được áp dụng, nên
+hai người mở cùng workbook có thể thấy tổng khác nhau ở cùng một ô. Công thức dùng mọi dòng của data tab mà người xem được
+đọc, không phải các dòng mà bộ lọc của tab đang hiện. Kết quả **không bao giờ được lưu**: nó chỉ có trong workbook đang mở
+của người xem. Khi mở workbook, mỗi data tab được ghim vào snapshot hiện tại nếu có thể, nên mọi công thức đọc data tab trong
+phiên đó đọc cùng dữ liệu cho tới khi **Refresh**.
+
+**Cột tính toán** của data tab cũng đọc được, ví dụ `SUM(Orders[Net])`. Có hai loại không đọc được, và được xử lý như cột
+không tồn tại: cột tính toán tự đọc một data tab khác, và cột có công thức bị lỗi.
+
+**Tra cứu lồng nhau.** Một đối số có thể dùng kết quả của lời gọi data tab khác, ví dụ
+`=XLOOKUP(XLOOKUP(A2, Orders[id], Orders[customer]), Customers[id], Customers[name])`. Mỗi mức chờ mức nó dùng, tối đa
+**4 mức**; lời gọi sâu hơn hiện `#N/A` với *Too many nested data-tab lookups (more than 4 levels)*. Các lời gọi trên cùng
+data tab ở cùng mức chạy chung một truy vấn, và được tách thành nhiều truy vấn khi có hơn 200.
+
+| Trường hợp | Ô | Thông báo |
+|---|---|---|
+| Cột data tab nằm ngoài các hàm trên, như `=Sales[Revenue]` hoặc `=Sales[Revenue]*2` | `#VALUE!` | *Use a data tab column inside SUM, SUMIFS, … or XLOOKUP* |
+| Data tab bạn không đọc được | `#REF!` | *You do not have access to …* (tên bảng) |
+| Cột bị mask với bạn | `#VALUE!` | *The column … is masked for you* |
+| Cột của hai data tab trong một hàm | `#VALUE!` | *Use columns of one data tab inside a single function* |
+| Cột của data tab trên hai database trong một hàm | `#VALUE!` | *Data tabs on different databases cannot be used in one formula function* |
+| Các lời gọi data tab chờ lẫn nhau | `#VALUE!` | *This formula refers to itself* |
+
+Để kết hợp hai data tab, dùng mỗi tab một hàm: `=SUM(Orders[amount]) - SUM(Refunds[amount])`.
 
 ## Ai thấy gì {#who-sees-what}
 
-- Cột tính toán và kết quả sheet tab được tính cho người xem và **không bao giờ được lưu**: workbook chỉ giữ chữ của công
-  thức và những gì đã gõ. Row filter của từng người xem được áp dụng.
+- Cột tính toán và kết quả sheet tab, kể cả công thức sheet tab đọc data tab, được tính cho người xem và **không bao giờ
+  được lưu**: workbook chỉ giữ chữ của công thức và những gì đã gõ. Row filter và mask của từng người xem được áp dụng.
 - Cột tính toán trên cột **bị mask** cho ra thứ engine trả về với dữ liệu đã mask (chuỗi đã mask hoặc ô trống), không bao
   giờ là giá trị gốc. Tiêu đề hiện biểu tượng mask khi một cột mà nó phụ thuộc bị mask với bạn: trực tiếp, qua các cột tính
   toán khác, hoặc qua tra cứu sang tab khác.

@@ -229,16 +229,41 @@ A sheet-tab cell can aggregate or look up data-tab columns, for example:
 =XLOOKUP(A2, Customers[id], Customers[name], "not found")
 ```
 
-Such a cell is worked out on the engine **for each viewer**: two people with different row filters who open the same
-workbook see different totals in the same cell. The formula uses every row of the data tab the viewer may read, not the
-rows the tab's filters show. A whole column used outside an aggregate or lookup gives `#VALUE!`.
+These functions can take data-tab columns on a sheet tab: `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`, `SUMIF`,
+`SUMIFS`, `COUNTIF`, `COUNTIFS`, `AVERAGEIF`, `AVERAGEIFS`, `MINIFS`, `MAXIFS`, `XLOOKUP`, `VLOOKUP` and
+`INDEX`/`MATCH`. The other arguments can be anything a sheet-tab cell can hold: a value, a cell such as `B2`, or another
+formula. The call follows the [rules on data tabs](#rules-on-data-tabs), so lookups find exact matches only.
 
-<!-- TODO(B7): data-tab references from sheet tabs (lifting, spec §6.4) are not on the B6 branch; check wording, the 4-round limit and messages against B7. -->
+Such a cell is worked out on the engine **for each viewer**, as that person: their row filters and column masks apply,
+so two people who open the same workbook can see different totals in the same cell. The formula uses every row of the
+data tab the viewer may read, not the rows the tab's filters show. The answer is **never stored**: it lives only in the
+viewer's open workbook. When the workbook opens, each data tab is pinned to its current snapshot where it can be, so
+every data-tab formula in that session reads the same data until **Refresh**.
+
+**Calculated columns** of a data tab can be read too, for example `SUM(Orders[Net])`. Two kinds cannot, and behave as an
+unknown column: a calculated column that itself reads another data tab, and one whose formula has an error.
+
+**Nested lookups.** An argument may use the answer of another data-tab call, for example
+`=XLOOKUP(XLOOKUP(A2, Orders[id], Orders[customer]), Customers[id], Customers[name])`. Each level waits for the one it
+uses, up to **4 levels**; deeper calls show `#N/A` with *Too many nested data-tab lookups (more than 4 levels)*. Calls
+on the same data tab at the same level run as one query, split into several when there are more than 200.
+
+| Case | Cell | Message |
+|---|---|---|
+| A data-tab column outside one of the functions above, such as `=Sales[Revenue]` or `=Sales[Revenue]*2` | `#VALUE!` | *Use a data tab column inside SUM, SUMIFS, … or XLOOKUP* |
+| A data tab you cannot read | `#REF!` | *You do not have access to …* (the table) |
+| A column that is masked for you | `#VALUE!` | *The column … is masked for you* |
+| Columns of two data tabs in one function | `#VALUE!` | *Use columns of one data tab inside a single function* |
+| Columns of data tabs on two databases in one function | `#VALUE!` | *Data tabs on different databases cannot be used in one formula function* |
+| Data-tab calls that wait on each other | `#VALUE!` | *This formula refers to itself* |
+
+To combine two data tabs, use one function per tab: `=SUM(Orders[amount]) - SUM(Refunds[amount])`.
 
 ## Who sees what
 
-- Calculated columns and sheet-tab results are computed for the viewer and **never stored**: the workbook keeps only the
-  formula text and what was typed. Each viewer's row filters apply.
+- Calculated columns and sheet-tab results, including sheet-tab formulas that read a data tab, are computed for the
+  viewer and **never stored**: the workbook keeps only the formula text and what was typed. Each viewer's row filters
+  and masks apply.
 - A calculated column over a **masked** column gives what the engine gives for masked input (the masked text or a blank),
   never the clear value. Its header shows the masked icon when any column it depends on is masked for you: directly,
   through other calculated columns, or through a lookup into another tab.
