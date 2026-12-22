@@ -155,7 +155,8 @@ Egret writes its own policies into the profile of every engine that delegates qu
 - `egret-admin - <resources>` policies, one per resource hierarchy, give every **active** platform admin all access on
   the engine, by engine username. A disabled platform admin is not in them.
 - On Trino, three baseline policies: `egret-user-impersonate-self`, `egret-user-execute-query` and `egret-query-timeout`.
-- On a Trino engine that impersonates with a delegator account, also `egret-delegator-impersonate`.
+- On a Trino engine that impersonates with a delegator account, also `egret-delegator-impersonate`. and
+  `egret-delegator-history-snapshot` (see [The delegator's snapshot read](#the-delegators-snapshot-read)).
 - On a StarRocks engine in impersonation mode, also `egret-delegator-impersonate`, on the resource `user`. It lets the delegator `egret_delegator` run `EXECUTE AS` for every user except `root`, `egret_delegator` and `egret_query_log`.
 
 Egret derives this set from the engines bound to the profile and the active platform admins, and brings the stored
@@ -170,11 +171,50 @@ finds nothing to change leaves the policy version where it was.
 So a policy that is no longer wanted goes away:
 
 - `egret-delegator-impersonate` goes when the engine moves from impersonation to JWT (on StarRocks too);
+- `egret-delegator-history-snapshot` goes with it, when a Trino engine moves from impersonation to JWT;
 - all of these policies go when the profile's last delegating engine is unbound or deleted;
 - the `egret-admin` policies go when there is no active platform admin.
 
 The `all - <resources>` defaults that `POST /api/control-plane/policies/services/{service}/seed-defaults` writes are not
 part of this set: Egret never changes or deletes them.
+
+#### The delegator's snapshot read
+
+Sheets opens a tab on an Iceberg table at one snapshot, so every page, count and summary the viewer sees comes from the
+same data. It reads the current snapshot id as the engine's service account, the delegator, and then runs every data query
+as the viewer, with `FOR VERSION AS OF <snapshot id>`. The viewer needs no grant on the table's `$history` metadata
+table, and the delegator reads no row data.
+
+`egret-delegator-history-snapshot` is the policy that lets the delegator do this:
+
+| Field | Value |
+|---|---|
+| User | `egret_delegator` only; no group, no role |
+| Resource | catalog `*`, schema `*`, table `*$history` |
+| Columns | `snapshot_id`, `is_current_ancestor`, `made_current_at` |
+| Access | `select` and `use` |
+| Priority | override (`policyPriority: 1`) |
+
+The three columns are the ones the pin query names: it selects `snapshot_id`, keeps only snapshots that are still
+ancestors of the current one (so a rolled-back snapshot is never pinned), and orders by `made_current_at`. Trino checks
+every column a query names, so all three are needed, and no other.
+
+It is the only Egret policy at override priority. Ranger decides an override before any normal policy, so the delegator
+can read these three columns even where a deny covers `$history`: the deny Egret compiles on `<table>$*` for a masked or
+row-filtered table (KI-341), or a deny an admin wrote. Only those columns are opened. The delegator is still refused
+every other column of `$history` (`parent_id`), every other metadata table (`$files`, `$snapshots`, `$manifests`,
+`$partitions`, `$refs`) and the table's data. With OPA instead of Ranger (see [Trino on OPA](../data-governance/engines-and-policy/trino-on-opa))
+Egret's evaluator gives the same answer: the snapshot read is decided before any deny, on the same columns.
+
+Egret writes the policy on a Trino engine that impersonates with a delegator account, next to `egret-delegator-impersonate`.
+Other engines get none. On every Trino engine Sheets still reads the snapshot id as the engine's service account first;
+on StarRocks a tab always reads the table live.
+
+If the service account's read fails (on a Trino engine without this policy, for example, when the account has no grant
+on the catalog), Sheets reads the snapshot id as the viewer. When the viewer is refused too, or the table has no
+`$history`, the tab opens without a pin and reads live data. When the engine refuses the viewer's own data query, Egret answers `403` with the code
+`source_forbidden` and the object it was refused on; the engine's message is logged only at debug level and never sent
+to the browser.
 
 At every start the server also recompiles each profile whose grants or rules name a role, so a policy an older version
 wrote without a role holder who had no engine username yet names them now. An unchanged profile writes nothing. This runs

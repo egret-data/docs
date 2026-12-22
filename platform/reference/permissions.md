@@ -40,6 +40,13 @@ Permissions**, with the number of roles each is granted to.
   permissions, they stay hidden. Catalog credentials still follow `catalog_registry:create`. If the server still
   refuses — for example the permission changed after the page loaded — the page shows the refusal in a message next
   to the action instead of failing silently. Hiding is a convenience; the server checks every request.
+- **Engine data access is separate.** These permissions decide what you may do in Egret; what you may read on an engine
+  is decided by the engine's policies (grants, masks, row filters). Sheets, for example, needs `sheet:read` for the
+  workbook and then runs every data query as you on the engine. The one exception is the snapshot id a Sheets tab is
+  pinned to: Egret reads it from the table's `$history` with the engine's service account, so you need no grant on
+  `$history`. On a Trino engine that impersonates, the managed policy `egret-delegator-history-snapshot` allows exactly
+  that, and nothing else (see [The delegator's snapshot read](../deploy-operate/engines-and-ranger#the-delegators-snapshot-read)).
+  When the engine refuses your own query, Sheets answers `403` with the code `source_forbidden`.
 - Permissions that guard **changes to the authorization graph itself** (creating roles, assigning permissions to roles, putting
   users in groups, assigning platform roles, reading the audit log) are not in the catalog. They are reserved to
   `platform_admin`, so nobody can delegate the power to give themselves more power.
