@@ -77,7 +77,7 @@ If you cannot read the source, the page says *You do not have access to* the obj
 ## Work with a workbook
 
 The top bar holds the workbook name (edit it in place), the save state, **Undo** and **Redo**, **Columns**, **History** and
-**Move to Trash**. Under it is the tab strip, with a **Data as of** chip showing when the data was read (in UTC).
+**Move to Trash** (owner or `sheet:manage` only). Under it is the tab strip, with a **Data as of** chip showing when the data was read (in UTC).
 
 Boolean columns show a check box that cannot be ticked; a copy gives `TRUE` or `FALSE`. A solid line marks the edge of the
 frozen columns.
@@ -186,13 +186,12 @@ change it.*
 duplicating it or restoring one of its versions answers `404`.
 
 Moving to the Trash, restoring and deleting permanently are allowed for the workbook's **owner** (its creator) or anyone
-with `sheet:manage`. The list shows **Move to Trash** only to them; the button in the workbook's top bar is shown to every
-`sheet:write` holder, and the server refuses a non-owner without `sheet:manage` with `403`
-([KI-460](../../known-issues.md#egret-sheets)).
+with `sheet:manage`. **Move to Trash** is shown only to them, in both the list and the workbook's top bar. The server
+refuses anyone else with `403`.
 
-The **Trash** button on the list is shown to holders of `sheet:write` or `sheet:manage`. With `sheet:manage` the Trash
-lists every trashed workbook; without it, only the ones you own. Each row there has **Restore** and **Delete
-permanently** (*This cannot be undone.*). Only a workbook already in the Trash can be deleted permanently.
+The **Trash** button on the list is shown to holders of `sheet:write` or `sheet:manage`. The Trash lists every trashed
+workbook you can read. **Restore** and **Delete permanently** (*This cannot be undone.*) appear only on rows you own, or
+on every row when you hold `sheet:manage`. Only a workbook already in the Trash can be deleted permanently.
 
 ## Sharing and row-level access
 

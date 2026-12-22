@@ -75,7 +75,7 @@ Nếu bạn không đọc được nguồn, trang báo *You do not have access t
 ## Làm việc với workbook
 
 Thanh trên cùng có tên workbook (sửa trực tiếp), trạng thái lưu, **Undo** và **Redo**, **Columns**, **History** và
-**Move to Trash**. Bên dưới là dải tab, với chip **Data as of** cho biết lúc dữ liệu được đọc (theo UTC).
+**Move to Trash** (chỉ chủ sở hữu hoặc `sheet:manage`). Bên dưới là dải tab, với chip **Data as of** cho biết lúc dữ liệu được đọc (theo UTC).
 
 Cột boolean hiện một ô tick không bấm được; khi copy cho ra `TRUE` hoặc `FALSE`. Một đường liền đánh dấu mép các cột được
 cố định (freeze).
@@ -180,12 +180,12 @@ change it.*
 duplicate hoặc khôi phục một version của nó đều trả về `404`.
 
 Chuyển vào thùng rác, khôi phục và xoá vĩnh viễn được phép với **chủ sở hữu** workbook (người tạo) hoặc bất kỳ ai có
-`sheet:manage`. Danh sách chỉ hiện **Move to Trash** cho họ; nút trên thanh trên cùng của workbook thì hiện với mọi người có
-`sheet:write`, và server từ chối người không phải chủ sở hữu và không có `sheet:manage` bằng `403` ([KI-460](known-issues.md#egret-sheets)).
+`sheet:manage`. **Move to Trash** chỉ hiện cho họ, cả trên danh sách lẫn thanh trên cùng của workbook. Server từ chối
+người khác bằng `403`.
 
-Nút **Trash** trên danh sách hiện với người có `sheet:write` hoặc `sheet:manage`. Có `sheet:manage` thì Trash liệt kê mọi
-workbook trong thùng rác; không có thì chỉ các workbook bạn sở hữu. Mỗi dòng ở đó có **Restore** và **Delete permanently**
-(*This cannot be undone.*). Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
+Nút **Trash** trên danh sách hiện với người có `sheet:write` hoặc `sheet:manage`. Trash liệt kê mọi workbook
+trong thùng rác mà bạn đọc được. **Restore** và **Delete permanently** (*This cannot be undone.*) chỉ hiện trên dòng bạn
+sở hữu, hoặc trên mọi dòng nếu bạn có `sheet:manage`. Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
 
 ## Chia sẻ và quyền theo dòng
 
