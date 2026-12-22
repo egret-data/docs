@@ -177,13 +177,14 @@ is written to the audit log as `sheet.paste`, with the tab, the data tab and the
 ![The notice after pasting data-tab values into a sheet tab, with Dismiss](/img/platform/sheets/sheets-paste-notice-light.png)
 
 A workspace admin can block these pastes with the `paste_from_data` setting (see
-[Settings and limits](./settings.md#limits)). Then nothing is pasted and a banner at the bottom of the grid says, once, *Your admin has turned off pasting
-values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* (over the API: `403
+[Settings and limits](./settings.md#limits)). Then nothing is pasted and the message *Your admin has turned off pasting
+values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* is shown in a banner at
+the bottom of the grid until you click Dismiss (over the API: `403
 paste_blocked`, *Your admin does not allow pasting data-tab values into sheet tabs; use SUMIFS or XLOOKUP instead*).
 The block relies on the browser saying where the cells came from, so it is a guide rather than a security control: values
 can still be typed in or pasted from elsewhere.
 
-![The paste refused: Your admin has turned off pasting values from data tabs into sheet tabs, shown once in a banner at the bottom of the grid, with Dismiss](/img/platform/sheets/sheets-paste-blocked-light.png)
+![The paste refused: Your admin has turned off pasting values from data tabs into sheet tabs, shown in a banner at the bottom of the grid until you click Dismiss](/img/platform/sheets/sheets-paste-blocked-light.png)
 
 A copy or a paste takes at most **100,000 cells**: *This selection has … cells. Copy takes up to 100,000: select fewer
 cells.* / *This paste would fill … cells. Paste up to 100,000 cells at a time.*
