@@ -32,7 +32,8 @@ Công thức bắt đầu bằng `=` và dùng cú pháp Excel tiếng Anh: `,` 
 | `Inputs!B2`, `'Q1 plan'!B2` | Một ô trên sheet tab khác | Sheet tab |
 
 Đặt tên tab có khoảng trắng hoặc ký hiệu trong dấu nháy: `'Sales 2026'[Revenue]`. Trong `[ ]`, đặt `'` trước `[`, `]`, `#`
-hoặc `'` trong tên cột (quy tắc của Excel).
+hoặc `'` trong tên cột (quy tắc của Excel). Tên tab không được bắt đầu hoặc kết thúc bằng `'`, nên tên trong dấu nháy
+không bao giờ mơ hồ.
 
 Trên sheet tab, tham chiếu tới sheet tab khác phải viết đúng tên tab, kể cả hoa thường: với tab tên *Data*, `=data!A1` cho
 `#REF!` (*This formula refers to a sheet that does not exist*). Excel thì chấp nhận.
@@ -64,7 +65,8 @@ dấu hỏng với cùng thông báo, còn các cột khác vẫn chạy.
 Trên sheet tab, một công thức phủ tối đa **4.194.304 ô** trong các vùng của nó (tính theo kích thước từng vùng, có dữ liệu
 hay không): *This formula covers more than 4,194,304 cells; use smaller ranges*. Vùng dựng bằng công thức, như
 `A1:INDIRECT("B5")`, bị từ chối: *Ranges built by a formula are not supported; use a fixed range such as A1:B10*. Cả hai cho
-`#VALUE!`. Công thức server không đọc được sẽ báo *This formula could not be read*.
+`#VALUE!`. Công thức mà engine tính toán không đọc được an toàn, ví dụ `=Sheet1!INDIRECT("A1")`, cho `#ERROR!` với
+*This formula could not be read*.
 
 ## Thêm cột tính toán {#add-a-calculated-column}
 
@@ -207,6 +209,7 @@ zero: Cost is 0 in row 1,204*.
 | `#NAME?` | *Egret does not support … yet* (hàm không có trong danh sách), *This formula is not valid* |
 | `#NUM!` | *A number is out of range* |
 | `#CIRC!` | Tham chiếu vòng giữa các ô của sheet tab |
+| `#ERROR!` | *This formula could not be read* (công thức sheet tab mà engine tính toán không đọc được an toàn) |
 
 Cột tính toán có công thức không biên dịch được là cột **hỏng**: nó vẫn nằm trong tab và mọi ô hiện lỗi. Danh sách **Broken
 formulas** phía trên thanh công thức nêu từng cột hỏng kèm lý do và nút **Fix**, chọn cột đó và đặt con trỏ vào thanh công
@@ -250,6 +253,9 @@ data tab ở cùng mức chạy chung một truy vấn, và được tách thàn
 | Cột của hai data tab trong một hàm | `#VALUE!` | *Use columns of one data tab inside a single function* |
 | Cột của data tab trên hai database trong một hàm | `#VALUE!` | *Data tabs on different databases cannot be used in one formula function* |
 | Các lời gọi data tab chờ lẫn nhau | `#VALUE!` | *This formula refers to itself* |
+
+Nếu bạn mất quyền với một data tab sau khi workbook đã mở, các ô dùng nó cho `#REF!` với *There is no tab named …* thay vì
+*You do not have access to …*.
 
 Để kết hợp hai data tab, dùng mỗi tab một hàm: `=SUM(Orders[amount]) - SUM(Refunds[amount])`.
 

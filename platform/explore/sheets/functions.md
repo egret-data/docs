@@ -12,8 +12,8 @@ The same list feeds autocomplete and the argument help in the formula editor. Ov
 `GET /api/v1/ws/{ws}/sheets/functions` (needs `sheet:read`).
 
 <!-- TODO(B2): spec §8.3 generates this page from the Rust registry (gen-function-docs) with a drift test; the generator is
-not built yet. This copy is written by hand from egret_sheets_formula::registry at feat/r5-sheets-s2-b4 6626bef81, and the
-Data column from the compiler on the same commit. Regenerate when the generator lands. -->
+not built yet. This copy is written by hand from egret_sheets_formula::registry, and the
+Data column from the formula compiler. Regenerate when the generator lands. -->
 
 See [Formulas and calculated columns](./formulas.md) for the syntax and the rules on data tabs.
 

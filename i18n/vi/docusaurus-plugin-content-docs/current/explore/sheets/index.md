@@ -230,8 +230,8 @@ version của họ. Chỉnh sửa của bạn nằm trong **History** dưới t�
 
 ![Bảng Version history với ba version; version hiện tại không khôi phục được](/img/platform/sheets/sheets-history-light.png)
 
-Nếu bạn có `sheet:read` nhưng không sửa được workbook, nó mở ở chế độ **View only**: *you can read this workbook but not
-change it.*
+Nếu bạn có `sheet:read` nhưng không có `sheet:write`, hoặc không sửa được workbook này, nó mở ở chế độ **View only**: *you
+can read this workbook but not change it.*
 
 ## Thùng rác {#trash}
 

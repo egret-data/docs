@@ -44,7 +44,9 @@ khi một trong hai được sửa; từ đó mỗi tab giữ nội dung riêng.
 
 ### Tên tab {#tab-names}
 
-Tên tab dài 1 tới 31 ký tự và không trùng trong workbook, không phân biệt hoa thường. Khi tên bị từ chối, ô nhập báo lý do:
+Tên tab dài 1 tới 31 ký tự và không trùng trong workbook, không phân biệt hoa thường. Tên được so sánh sau khi bỏ khoảng
+trắng hai đầu và chuẩn hoá chữ về dạng Unicode NFC, nên *Café* gõ bằng dấu kết hợp trùng với *Café* gõ bằng chữ có dấu
+sẵn. Khi tên bị từ chối, ô nhập báo lý do:
 
 | Quy tắc | Thông báo |
 |---|---|
@@ -52,6 +54,7 @@ Tên tab dài 1 tới 31 ký tự và không trùng trong workbook, không phân
 | Tối đa 31 ký tự | *A tab name can be at most 31 characters.* |
 | Không chứa `[ ] : * ? / \` | *A tab name can't contain any of these characters:* `[ ] : * ? / \` |
 | Không bắt đầu bằng `__` | *A tab name can't start with two underscores (__).* |
+| Không bắt đầu hoặc kết thúc bằng `'` | *A tab name can't start or end with an apostrophe (').* |
 | Không trùng | *Another tab is already called “…”. Choose a different name.* |
 
 Server kiểm tra cùng các quy tắc này cho tên sheet tab khi lưu workbook: tên vi phạm bị từ chối với `400 invalid_input`,
@@ -208,7 +211,7 @@ bạn xử lý:
 | Mã trạng thái | Khi nào | Thanh báo |
 |---|---|---|
 | `413 sheet_too_large` | Thay đổi làm workbook vượt giới hạn ô có dữ liệu (`max_cells`, mặc định **200.000**; `details.kind` = `filled`), hoặc chạm hơn **100.000** ô một lúc (`details.kind` = `touched`). `details.limit` và `details.would` cho các con số | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* hoặc *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
-| `503 sheet_eval_timeout` | Tính toán mất hơn **5 giây**, hoặc server quá bận để bắt đầu: mỗi workbook chỉ tính một thay đổi mỗi lần, và chỉ vài workbook cùng lúc | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
+| `503 sheet_eval_timeout` | Tính toán mất hơn **5 giây**, hoặc server quá bận để bắt đầu: mỗi workbook chỉ tính một thay đổi mỗi lần, chỉ vài workbook cùng lúc, và mỗi workspace dùng tối đa một nửa số suất tính đó, nên một workspace bận không chặn các workspace khác | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
 | `400 invalid_op` | Một thay đổi trong lô không áp dụng được, ví dụ ô nằm ngoài sheet, dòng vượt `max_sheet_rows` của workspace, hoặc kích thước quá 2.000 px | *Change N could not be applied: …* |
 | `403 paste_blocked` | Dán từ data tab khi workspace chặn | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
 | `409 version_conflict` | Người khác đã lưu workbook từ khi bạn mở | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* kèm **Reload**. Sau khi tải lại, **Unsaved changes** liệt kê những gì bạn đã gõ, kèm **Copy** |

@@ -47,7 +47,10 @@ content until one of them is edited; from then on each tab keeps its own.
 
 ### Tab names
 
-A tab name is 1 to 31 characters and unique in the workbook, ignoring case. When a name is refused, the field says why:
+A tab name is 1 to 31 characters and unique in the workbook, ignoring case. Names are compared after spaces at either end
+are trimmed and the letters are put in Unicode NFC form, so *Café* typed with a combining accent clashes with *Café* typed
+with the accented letter.
+When a name is refused, the field says why:
 
 | Rule | Message |
 |---|---|
@@ -55,6 +58,7 @@ A tab name is 1 to 31 characters and unique in the workbook, ignoring case. When
 | At most 31 characters | *A tab name can be at most 31 characters.* |
 | None of `[ ] : * ? / \` | *A tab name can't contain any of these characters:* `[ ] : * ? / \` |
 | Does not start with `__` | *A tab name can't start with two underscores (__).* |
+| Does not start or end with `'` | *A tab name can't start or end with an apostrophe (').* |
 | Unique | *Another tab is already called “…”. Choose a different name.* |
 
 The server checks the same rules for sheet-tab names when the workbook is saved: a name that breaks one is refused with
@@ -214,7 +218,7 @@ with it:
 | Status and code | When | What the bar says |
 |---|---|---|
 | `413 sheet_too_large` | The change would take the workbook over its filled-cell limit (`max_cells`, **200,000** by default; `details.kind` = `filled`), or touch more than **100,000** cells at once (`details.kind` = `touched`). `details.limit` and `details.would` give the numbers | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* or *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
-| `503 sheet_eval_timeout` | Calculating took longer than **5 seconds**, or the server was too busy to start: it works out one change per workbook at a time, and only a few workbooks at once | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
+| `503 sheet_eval_timeout` | Calculating took longer than **5 seconds**, or the server was too busy to start: it works out one change per workbook at a time, only a few workbooks at once, and each workspace gets at most half of those evaluation slots, so one busy workspace cannot hold up the others | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
 | `400 invalid_op` | One change in the batch cannot apply, for example a cell outside the sheet, a row past the workspace's `max_sheet_rows`, or a size over 2,000 px | *Change N could not be applied: …* |
 | `403 paste_blocked` | A paste from a data tab while the workspace blocks it | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
 | `409 version_conflict` | Someone else saved the workbook since you opened it | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* with **Reload**. After the reload, **Unsaved changes** lists what you typed, with **Copy** |

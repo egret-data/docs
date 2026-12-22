@@ -32,7 +32,7 @@ operators `+ - * / ^ & = <> < <= > >= %`, unary minus and parentheses.
 | `Inputs!B2`, `'Q1 plan'!B2` | A cell on another sheet tab | Sheet tab |
 
 Quote a tab name that has spaces or symbols: `'Sales 2026'[Revenue]`. Inside `[ ]`, put a `'` before a `[`, `]`, `#` or
-`'` in a column name (the Excel rule).
+`'` in a column name (the Excel rule). A tab name can't start or end with `'`, so a quoted name is never ambiguous.
 
 On a sheet tab, a reference to another sheet tab must spell the tab name exactly, including case: with a tab called
 *Data*, `=data!A1` gives `#REF!` (*This formula refers to a sheet that does not exist*). Excel would accept it.
@@ -64,7 +64,8 @@ columns that do not fit are marked broken with the same message, and the others 
 On a sheet tab, a formula may cover at most **4,194,304 cells** in its ranges (counted by the size of each range, filled
 or not): *This formula covers more than 4,194,304 cells; use smaller ranges*. Ranges built by a formula, such as
 `A1:INDIRECT("B5")`, are refused: *Ranges built by a formula are not supported; use a fixed range such as A1:B10*. Both give
-`#VALUE!`. A formula the server cannot read at all shows *This formula could not be read*.
+`#VALUE!`. A formula the calculation engine cannot read safely, for example `=Sheet1!INDIRECT("A1")`, gives `#ERROR!`
+with *This formula could not be read*.
 
 ## Add a calculated column
 
@@ -213,6 +214,7 @@ row: *Division by zero: Cost is 0 in row 1,204*.
 | `#NAME?` | *Egret does not support … yet* (a function that is not in the list), *This formula is not valid* |
 | `#NUM!` | *A number is out of range* |
 | `#CIRC!` | A circular reference between sheet-tab cells |
+| `#ERROR!` | *This formula could not be read* (a sheet-tab formula the calculation engine cannot read safely) |
 
 A calculated column whose formula cannot be compiled is **broken**: it stays in the tab and every cell shows the error.
 A **Broken formulas** list above the formula bar names each broken column with its reason and a **Fix** button that
@@ -256,6 +258,8 @@ on the same data tab at the same level run as one query, split into several when
 | Columns of two data tabs in one function | `#VALUE!` | *Use columns of one data tab inside a single function* |
 | Columns of data tabs on two databases in one function | `#VALUE!` | *Data tabs on different databases cannot be used in one formula function* |
 | Data-tab calls that wait on each other | `#VALUE!` | *This formula refers to itself* |
+
+If you lose access to a data tab after the workbook opened, the cells that use it give `#REF!` with *There is no tab named …* instead of *You do not have access to …*.
 
 To combine two data tabs, use one function per tab: `=SUM(Orders[amount]) - SUM(Refunds[amount])`.
 

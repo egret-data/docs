@@ -237,8 +237,8 @@ tab only; it is gone when you leave the page.
 
 ![The Version history panel with three versions; the current one cannot be restored](/img/platform/sheets/sheets-history-light.png)
 
-If you hold `sheet:read` but cannot change the workbook, it opens as **View only**: *you can read this workbook but not
-change it.*
+If you hold `sheet:read` but not `sheet:write`, or cannot change this workbook, it opens as **View only**: *you can read
+this workbook but not change it.*
 
 ## Trash
 
