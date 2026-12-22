@@ -72,8 +72,11 @@ How each resolved row was closed — the platform PR and the reason — is recor
 | KI-461 | Egret Sheets | Gap | S3 | No **Refresh** button: a workbook reads fresh data only when it is reopened. The API has `POST /api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/refresh`. |
 | KI-462 | Egret Sheets | Gap | S3 | No **Share** control on the workbook screen. A workbook can be shared only through `PUT /api/ws/{workspace}/objects/sheet/{id}/grants`; after that its shares show and can be changed under **Shared objects**. |
 | KI-463 | Egret Sheets | Gap | S3 | No way to add a data tab in the UI: a new workbook has one tab, and more can be added only by saving the workbook document through the API. |
-| KI-464 | Egret Sheets | Gap | S3 | Grid copy uses the grid's built-in copy: it does not apply the workspace `copy_max_cells` limit and does not put an HTML table on the clipboard. *Status:* verify against the S1 polish task (F6). |
+| KI-464 | Egret Sheets | Gap | S3 | Grid copy applies a fixed cap of 100,000 cells and does not read the workspace `copy_max_cells` limit, so changing that limit has no effect on the grid yet. The copy itself puts tab-separated text and an HTML table on the clipboard. |
 | KI-465 | Egret Sheets | Gap | S3 | No **Open in Sheets** on a saved query, and SQL Lab withholds it for a statement with `{{param}}` placeholders. *Workaround:* **New workbook → Saved query**, or a statement without parameters. |
+| KI-466 | Egret Sheets | Gap | S3 | The limits (`GET`/`PUT /api/v1/ws/{ws}/sheets/settings`) sit behind the module switch like every other Sheets route: while Egret Sheets is off for a workspace they answer `503 sheets_not_enabled`, so an admin cannot read or set the limits before switching the module on. *Workaround:* switch the module on, set the limits, then let people in. |
+| KI-467 | Egret Sheets | Bug | S2 | The grid always asks for windows of up to 500 rows and does not read `window_max_rows`. With the limit set below 500, its larger window requests fail with `400` (`details.field` = `limit`) and rows do not load. *Workaround:* keep `window_max_rows` at 500. |
+| KI-468 | Egret Sheets | Gap | S3 | In the column list a tab's open returns, `masked` is always `false`, even for a column the viewer sees masked (an email under a mask, for example). The values themselves are masked by the engine; only the flag is wrong, for an API client reading it. The grid does not show the flag today. |
 
 ## Resolved
 
