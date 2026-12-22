@@ -264,8 +264,8 @@ snapshots, so every window, count and summary of the session reads the same data
 The **Data as of** chip shows when the tab was opened (in UTC).
 
 A tab that cannot be pinned opens **live**: each read sees the table as it is at that moment. That is the case for SQL
-sources, views, tables on StarRocks or without a catalog, and when you may not read the table's `$history` (see
-[Permissions](#permissions)). The chip still shows the time the tab was opened; it does not tell a live tab from a pinned
+sources, views, tables on StarRocks or without a catalog, and when neither the engine's service account nor you may read
+the table's `$history` (see [Permissions](#permissions)). The chip still shows the time the tab was opened; it does not tell a live tab from a pinned
 one ([KI-469](../../known-issues.md#egret-sheets)).
 
 To read newer data, reopen the workbook. The API also has `POST …/tabs/{tab}/refresh`, which re-pins the tab to the
@@ -313,12 +313,16 @@ as the viewer under the engine's policy. See
 [Permissions](../../reference/permissions.md).
 
 To keep every window of a session on the same data, Egret pins an Iceberg table to its current snapshot when a tab
-opens. It reads the snapshot id from the table's `$history` metadata table **as you**, like every other read. If the
-engine refuses that read, or the table has no `$history` (a view or a non-Iceberg table), or the read is rejected as
-invalid, the tab opens **live** (unpinned), so later windows can see newer data. Any other failure of that read fails
-the open with a generic `5xx`. To get a pinned tab, a viewer needs read on the table's `$history` as well as on the
-table. Egret's compiled mask, row filter or deny on a Trino table also denies its metadata tables to the people it
-restricts ([KI-341](../../known-issues.md#resolved)), so such a viewer always reads live.
+opens. It reads the snapshot id from the table's `$history` metadata table **as the engine's service account** (the
+delegator), then runs every data query as you at that snapshot. On a Trino engine that impersonates with a delegator
+account, Egret writes a policy that lets the delegator read only the three snapshot columns of `$history`, even where a
+mask, row filter or deny restricts you ([KI-341](../../known-issues.md#resolved)), so you need no grant on `$history`
+and the delegator reads no row data. See
+[The delegator's snapshot read](../../deploy-operate/engines-and-ranger.md#the-delegators-snapshot-read).
+
+If the service account's read fails, Egret reads the snapshot id as you. If the engine refuses that read too, or the
+table has no `$history` (a view or a non-Iceberg table), or the read is rejected as invalid, the tab opens **live**
+(unpinned), so later windows can see newer data. Any other failure of that read fails the open with a generic `5xx`.
 
 When the engine refuses a read under its policy, the request answers `403 source_forbidden` with the source in `object` (the message is *you do not have read
 access to* that source) and without the engine's own message. The screen says *You do not have access to* the object,

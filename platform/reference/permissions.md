@@ -291,9 +291,9 @@ The last column is what a fresh install grants; your roles may differ.
   it and delete it for good; anyone else needs `sheet:manage`. `sheet:export` is in the catalog and seeded, but no route
   checks it yet: exporting a workbook arrives in a later phase. See [Egret Sheets](explore/sheets/index.md#permissions).
 - Egret Sheets pins a table to its current Iceberg snapshot by reading the table's `$history` metadata table **as the
-  viewer**. A viewer who may read the table but not its `$history` (a Ranger grant on the table alone, or an Egret-compiled
-  mask, row filter or deny on a Trino table, which also denies its metadata tables to the people it restricts) gets a **live** tab instead of a pinned one; the
-  tab still opens. Every data read runs as the viewer. When Trino refuses a read with `PERMISSION_DENIED`, Sheets answers
+  engine's service account** (the delegator), under the managed policy `egret-delegator-history-snapshot`, so a viewer
+  needs no grant on `$history`. Only when that read fails does Sheets read `$history` as the viewer, and when the viewer
+  is refused too the tab opens **live** instead of pinned; the tab still opens. Every data read runs as the viewer. When Trino refuses a read with `PERMISSION_DENIED`, Sheets answers
   `403 source_forbidden` naming the source, without the engine's message.
 - `data_api_endpoint:invoke` is meant to be held **object-scoped** by a service account (one grant per endpoint), not
   workspace-wide by a person.
