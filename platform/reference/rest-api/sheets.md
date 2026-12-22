@@ -44,7 +44,7 @@ List workbooks
 | `ws` | path | string | yes | Workspace id or slug |
 | `q` | query | string | no | Name search |
 | `folder_id` | query | string (uuid) | no | Restrict to a folder |
-| `trash` | query | boolean | no | List the trash bin instead of live workbooks when true |
+| `trash` | query | boolean | no | List the trash bin instead of live workbooks when true; the bin holds only workbooks the caller created or has `sheet:manage` on |
 
 **Response 200 (application/json)**: `WorkbookList`
 
@@ -371,7 +371,7 @@ Count rows in a tab
 | 404 | No such workbook or tab |
 | 410 | Session expired (`session_expired`) |
 | 500 | Internal error |
-| 503 | `sheets_not_enabled` (Sheets are off for this workspace); `window_build_too_large` (the engine cannot index this sort/filter); `window_build_unavailable` (the row index could not be built; retry) |
+| 503 | `sheets_not_enabled` (Sheets are off for this workspace). Count never builds the row index, so it has no `window_build_*` errors |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/edge`
 
