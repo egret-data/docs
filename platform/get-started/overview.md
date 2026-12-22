@@ -36,7 +36,7 @@ from separate products:
 
 1. **Run it.** [Run the demo stack](./run-the-demo-stack) starts the whole platform on Docker with one command (`just demo-up`),
    seeded with sample data. It needs Docker and `just`, and no Rust toolchain. To build and run the server from source instead,
-   follow the [Quick start](./quick-start).
+   follow the [development environment](https://egret-data.github.io/docs/platform/contribute/dev-environment).
 2. **Learn the vocabulary.** [Concepts](./concepts) defines workspace, engine, catalog, dataset, governance and control
    plane in one page.
 3. **Sign in and look around.** The [First login tour](./first-login-tour) covers single sign-on, the break-glass
@@ -53,7 +53,7 @@ for a single-developer local cluster and is not a production chart. The [securit
 checklist](../deploy-operate/security-hardening) lists what you must change before exposing a deployment.
 
 Egret Engine, a Rust query engine on the roadmap, is a separate project in an early design phase; see the
-[Engine section](/engine/introduction). Today the platform runs queries on Trino and StarRocks.
+[Engine section](../../engine/introduction). Today the platform runs queries on Trino and StarRocks.
 
 :::note Known issues
 Defects and rough edges found while writing these docs are tracked on [Known issues](../known-issues).

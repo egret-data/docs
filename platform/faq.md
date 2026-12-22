@@ -63,7 +63,7 @@ with a dataset, charts and a dashboard on Trino's `tpch` sample data. Sign in at
 A copy of `.env.example` passes the server's startup checks (a test in the repository keeps it so). If the server still
 refuses with `the apps API requires [storage] bucket, access_key, secret_key`, a variable was removed or misspelled: the log
 shows a `WARN` with *ignored environment variable …* for a name it does not know. Also check that the dependencies run
-(`just up`) and that the `warehouse` bucket exists. See the [Quick start](./get-started/quick-start).
+(`just up`) and that the `warehouse` bucket exists. See the [development environment](https://egret-data.github.io/docs/platform/contribute/dev-environment).
 
 ### What is the administrator password?
 

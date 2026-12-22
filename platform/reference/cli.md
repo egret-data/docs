@@ -107,4 +107,4 @@ API](./rest-api).
 ## Further reading
 
 - [Configuration keys](./configuration-keys)
-- [Quick start](../get-started/quick-start)
+- [Development environment](https://egret-data.github.io/docs/platform/contribute/dev-environment)
