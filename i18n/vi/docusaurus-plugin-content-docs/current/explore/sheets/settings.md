@@ -52,6 +52,11 @@ Mọi khoá luôn có mặt và không bao giờ là `null`: một lần đọc 
 số là số nguyên từ 1 trở lên; `paste_from_data` là chuỗi `allow` hoặc `block`. Hai giới hạn khác cố định trong code và không
 đổi được: 500 cột mỗi tab và 1 MiB mỗi tài liệu workbook.
 
+`paste_from_data` = `block` là **hướng dẫn, không phải biện pháp bảo mật**. Trình duyệt báo cho server rằng ô đến từ data
+tab, nên công tắc này chặn lần dán trong lưới Egret nhưng không chặn người gõ hoặc copy giá trị theo cách khác, hay gọi API
+không kèm cờ đó. Ai đọc được data tab vẫn có thể đưa những gì họ thấy vào sheet tab. Để giữ dữ liệu khỏi ai đó, hãy dùng
+[quyền truy cập dữ liệu](data-governance/overview.md) và chỉ chia sẻ workbook với người được xem.
+
 Bản phát hành này chưa có màn hình cho các cài đặt này; đổi chúng qua API.
 
 ### Giới hạn cố định cho công thức và sheet tab
@@ -63,7 +68,7 @@ Các giới hạn sau cố định trong code ở bản này, không phải cài
 | Độ dài, độ lồng, số thành phần của công thức | 8.192 ký tự, 64 mức, 2.000 thành phần |
 | Số cột mỗi sheet tab | 702 (A–ZZ) |
 | Số ô một lần thay đổi được chạm tới | 100.000 (`413 sheet_too_large`) |
-| Thời gian tính mỗi lần thay đổi | 5 giây (`503 sheet_eval_timeout`) |
+| Thời gian tính mỗi lần thay đổi | 5 giây, kể cả thời gian chờ server (`503 sheet_eval_timeout`) |
 | Copy hoặc dán trong sheet tab | 100.000 ô |
 
 `max_tabs` đếm cả data tab lẫn sheet tab. Xem [Sheet tab → Giới hạn](explore/sheets/sheet-tabs.md#limits).

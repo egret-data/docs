@@ -34,6 +34,9 @@ operators `+ - * / ^ & = <> < <= > >= %`, unary minus and parentheses.
 Quote a tab name that has spaces or symbols: `'Sales 2026'[Revenue]`. Inside `[ ]`, put a `'` before a `[`, `]`, `#` or
 `'` in a column name (the Excel rule).
 
+On a sheet tab, a reference to another sheet tab must spell the tab name exactly, including case: with a tab called
+*Data*, `=data!A1` gives `#REF!` (*This formula refers to a sheet that does not exist*). Excel would accept it.
+
 A cell reference on a data tab is an error: *Cell references work on sheet tabs only; use [@Column] here*.
 
 ### Values
@@ -47,12 +50,21 @@ Egret follows Excel's rules on both kinds of tab:
 - Criteria such as `">10"`, `"<>x"`, `"=a*"` or `"east"` work as in Excel and ignore case. `"="` matches blank cells and
   `"<>"` non-blank cells.
 - Errors pass through a formula as in Excel. `IFERROR` and `IFNA` catch them, and `IF` raises an error only from the
-  branch it takes.
+  branch it takes. `ISNUMBER`, `ISTEXT` and `ISBLANK` give FALSE for an error, and `COUNTA` counts error cells.
+- A result too large for a number gives `#NUM!`.
 
 ### Size limits
 
 A formula may be up to **8,192 characters**, nest up to **64** levels and hold up to **2,000** parts (functions,
 references and values). A larger one is refused with *This formula is too large or too deeply nested*.
+
+On a data tab, all the calculated columns of one tab together must also fit in one query. When they do not, the
+columns that do not fit are marked broken with the same message, and the others keep working.
+
+On a sheet tab, a formula may cover at most **4,194,304 cells** in its ranges (counted by the size of each range, filled
+or not): *This formula covers more than 4,194,304 cells; use smaller ranges*. Ranges built by a formula, such as
+`A1:INDIRECT("B5")`, are refused: *Ranges built by a formula are not supported; use a fixed range such as A1:B10*. Both give
+`#VALUE!`. A formula the server cannot read at all shows *This formula could not be read*.
 
 ## Add a calculated column
 
@@ -121,7 +133,31 @@ A calculated column is one SQL expression with one type, so a few things differ 
 - **`TEXT`** accepts the codes `0`, `#,##0`, decimals such as `0.00`, a trailing `%`, the date and time parts `yyyy`,
   `yy`, `m`, `mm`, `mmm`, `mmmm`, `d`, `dd`, `ddd`, `dddd`, `h`, `hh`, `s`, `ss`, `AM/PM`, and the separators `- / : . ,`
   and space. Any other code gives *This format code works on sheet tabs only*.
+- **Criteria read from a cell.** `COUNTIF(Sales[Name], [@Crit])` and the other conditional aggregates can take the
+  criterion from a column of the row. An equality criterion (a plain value) works on any number of rows. A criterion
+  with an operator or a wildcard (`">5"`, `"a*"`) read this way works only when the source tab has at most **50,000**
+  rows; above that the cell shows `#VALUE!` with *This criterion reads operators or wildcards from a cell, which only
+  works on tabs of up to 50,000 rows; use a fixed criterion or filter the tab first*.
 - Some functions work on sheet tabs only for now; the [Functions reference](./functions.md) marks them.
+
+### Known differences from Excel
+
+On a data tab, these formulas give a different result than Excel. They are checked against the query engine on every
+build, and the list shrinks as they are fixed:
+
+| Formula | Excel | Data tab | Why |
+|---|---|---|---|
+| `IF(cond, value)` with a false condition | FALSE | Blank | A column has one type, so the missing branch is a blank of the column's type |
+| `IFERROR(x, 0)`, `IFNA(x, "none")` where `x` is blank | `0` (or empty text) | Blank | A blank passes through unchanged |
+| `COUNT("3", 1)` | 2 | 1 | A text literal that looks like a number is not counted |
+| `COUNT(1/0, 1)` | 1 | 2 | An error argument is counted instead of skipped |
+| `SUM([@Note], 1)`, also `AVERAGE`, `MIN`, `MAX`, where `Note` is text | Ignores the text | `#VALUE!` | Text from a column is not skipped |
+| `TEXT([@Note], "0")` where `Note` is text | The text | `#VALUE!` | `TEXT` takes numbers and dates only |
+| `YEAR`, `MONTH`, `DAY` of a date plus a number, a date written as text, or a serial number | The year, month or day | `#VALUE!` | They take a date column only |
+| `IFERROR`, `IFNA` or `SWITCH` with a number on one side and text on the other | Either value | Refused | A column has one type |
+| An inline array such as `{1,2,3}` | Supported | Refused | Not supported on data tabs; use a lookup against another tab |
+
+On sheet tabs, these formulas behave as in Excel.
 
 ## The formula editor
 

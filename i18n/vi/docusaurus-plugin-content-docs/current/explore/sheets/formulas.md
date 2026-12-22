@@ -34,6 +34,9 @@ Công thức bắt đầu bằng `=` và dùng cú pháp Excel tiếng Anh: `,` 
 Đặt tên tab có khoảng trắng hoặc ký hiệu trong dấu nháy: `'Sales 2026'[Revenue]`. Trong `[ ]`, đặt `'` trước `[`, `]`, `#`
 hoặc `'` trong tên cột (quy tắc của Excel).
 
+Trên sheet tab, tham chiếu tới sheet tab khác phải viết đúng tên tab, kể cả hoa thường: với tab tên *Data*, `=data!A1` cho
+`#REF!` (*This formula refers to a sheet that does not exist*). Excel thì chấp nhận.
+
 Tham chiếu ô trên data tab là lỗi: *Cell references work on sheet tabs only; use [@Column] here*.
 
 ### Giá trị {#values}
@@ -47,11 +50,21 @@ Egret theo quy tắc của Excel trên cả hai loại tab:
 - Điều kiện như `">10"`, `"<>x"`, `"=a*"` hay `"east"` hoạt động như Excel và không phân biệt hoa thường. `"="` khớp ô
   trống, `"<>"` khớp ô không trống.
 - Lỗi đi xuyên qua công thức như trong Excel. `IFERROR` và `IFNA` bắt lỗi, còn `IF` chỉ báo lỗi từ nhánh nó chọn.
+  `ISNUMBER`, `ISTEXT` và `ISBLANK` trả FALSE cho lỗi, còn `COUNTA` đếm cả ô lỗi.
+- Kết quả quá lớn so với kiểu số cho `#NUM!`.
 
 ### Giới hạn kích thước {#size-limits}
 
 Một công thức dài tối đa **8.192 ký tự**, lồng tối đa **64** mức và có tối đa **2.000** thành phần (hàm, tham chiếu và giá
 trị). Công thức lớn hơn bị từ chối với *This formula is too large or too deeply nested*.
+
+Trên data tab, mọi cột tính toán của một tab cộng lại cũng phải vừa một truy vấn. Khi không vừa, các cột không vừa bị đánh
+dấu hỏng với cùng thông báo, còn các cột khác vẫn chạy.
+
+Trên sheet tab, một công thức phủ tối đa **4.194.304 ô** trong các vùng của nó (tính theo kích thước từng vùng, có dữ liệu
+hay không): *This formula covers more than 4,194,304 cells; use smaller ranges*. Vùng dựng bằng công thức, như
+`A1:INDIRECT("B5")`, bị từ chối: *Ranges built by a formula are not supported; use a fixed range such as A1:B10*. Cả hai cho
+`#VALUE!`. Công thức server không đọc được sẽ báo *This formula could not be read*.
 
 ## Thêm cột tính toán {#add-a-calculated-column}
 
@@ -116,7 +129,31 @@ Cột tính toán là một biểu thức SQL với một kiểu dữ liệu, n�
 - **`TEXT`** nhận các mã `0`, `#,##0`, phần thập phân như `0.00`, `%` ở cuối, các phần ngày giờ `yyyy`, `yy`, `m`, `mm`,
   `mmm`, `mmmm`, `d`, `dd`, `ddd`, `dddd`, `h`, `hh`, `s`, `ss`, `AM/PM`, và các dấu phân cách `- / : . ,` cùng khoảng
   trắng. Mã khác cho *This format code works on sheet tabs only*.
+- **Điều kiện đọc từ ô.** `COUNTIF(Sales[Name], [@Crit])` và các hàm tổng hợp có điều kiện khác có thể lấy điều kiện từ
+  một cột của dòng. Điều kiện bằng (một giá trị thường) chạy với số dòng bất kỳ. Điều kiện có toán tử hoặc ký tự đại diện
+  (`">5"`, `"a*"`) đọc theo cách này chỉ chạy khi tab nguồn có tối đa **50.000** dòng; quá mức đó ô hiện `#VALUE!` với
+  *This criterion reads operators or wildcards from a cell, which only works on tabs of up to 50,000 rows; use a fixed
+  criterion or filter the tab first*.
 - Một số hàm hiện chỉ dùng được trên sheet tab; [Danh sách hàm](explore/sheets/functions.md) đánh dấu chúng.
+
+### Khác biệt đã biết so với Excel {#known-differences-from-excel}
+
+Trên data tab, các công thức sau cho kết quả khác Excel. Chúng được kiểm tra với query engine ở mỗi lần build, và danh sách
+sẽ ngắn lại khi được sửa:
+
+| Công thức | Excel | Data tab | Lý do |
+|---|---|---|---|
+| `IF(cond, value)` khi điều kiện sai | FALSE | Trống | Một cột chỉ có một kiểu, nên nhánh thiếu là ô trống của kiểu cột |
+| `IFERROR(x, 0)`, `IFNA(x, "none")` khi `x` trống | `0` (hoặc chuỗi rỗng) | Trống | Ô trống đi qua nguyên vẹn |
+| `COUNT("3", 1)` | 2 | 1 | Chuỗi trông như số không được đếm |
+| `COUNT(1/0, 1)` | 1 | 2 | Đối số lỗi được đếm thay vì bỏ qua |
+| `SUM([@Note], 1)`, cả `AVERAGE`, `MIN`, `MAX`, khi `Note` là chữ | Bỏ qua chữ | `#VALUE!` | Chữ từ một cột không được bỏ qua |
+| `TEXT([@Note], "0")` khi `Note` là chữ | Giữ nguyên chữ | `#VALUE!` | `TEXT` chỉ nhận số và ngày |
+| `YEAR`, `MONTH`, `DAY` của ngày cộng một số, ngày viết dạng chữ, hoặc số serial | Năm, tháng hoặc ngày | `#VALUE!` | Chúng chỉ nhận cột ngày |
+| `IFERROR`, `IFNA` hoặc `SWITCH` có số ở một bên và chữ ở bên kia | Giá trị nào cũng được | Bị từ chối | Một cột chỉ có một kiểu |
+| Mảng viết trực tiếp như `{1,2,3}` | Hỗ trợ | Bị từ chối | Data tab chưa hỗ trợ; hãy tra cứu sang tab khác |
+
+Trên sheet tab, các công thức này chạy như Excel.
 
 ## Trình soạn công thức {#the-formula-editor}
 

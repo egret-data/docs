@@ -57,6 +57,9 @@ A tab name is 1 to 31 characters and unique in the workbook, ignoring case. When
 | Does not start with `__` | *A tab name can't start with two underscores (__).* |
 | Unique | *Another tab is already called “…”. Choose a different name.* |
 
+The server checks the same rules for sheet-tab names when the workbook is saved: a name that breaks one is refused with
+`400 invalid_input`, `details.field` = `tabs[i].name`, and the same message.
+
 If you click away from a refused name, the old name stays and Egret says *“…” was not saved:* with the reason. The line
 clears itself after a few seconds.
 
@@ -65,8 +68,6 @@ Renaming a tab rewrites every formula on every sheet tab that refers to it, incl
 `=Inputs!A1` into `='Q1 plan'!A1`, and a name that looks like a cell, such as *Q2*, becomes `'Q2'!A1`. Text inside
 `"strings"` is never changed. Renaming a calculated column does not rewrite formulas yet (see
 [Formulas and calculated columns](./formulas.md#edit-rename-delete-move-and-format)).
-
-<!-- The tab-name rules above are checked by the tab strip; the server (doc::validate) checks tab keys only, as of B9 afd41eb68. -->
 
 ## Enter and edit cells
 
@@ -173,6 +174,8 @@ A workspace admin can block these pastes with the `paste_from_data` setting (see
 [Settings and limits](./settings.md#limits)). Then nothing is pasted and Egret says *Your admin has turned off pasting
 values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* (over the API: `403
 paste_blocked`, *Your admin does not allow pasting data-tab values into sheet tabs; use SUMIFS or XLOOKUP instead*).
+The block relies on the browser saying where the cells came from, so it is a guide rather than a security control: values
+can still be typed in or pasted from elsewhere.
 
 A copy or a paste takes at most **100,000 cells**: *This selection has … cells. Copy takes up to 100,000: select fewer
 cells.* / *This paste would fill … cells. Paste up to 100,000 cells at a time.*
@@ -211,7 +214,7 @@ with it:
 | Status and code | When | What the bar says |
 |---|---|---|
 | `413 sheet_too_large` | The change would take the workbook over its filled-cell limit (`max_cells`, **200,000** by default), or touch more than **100,000** cells at once | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* or *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
-| `503 sheet_eval_timeout` | Calculating took longer than **5 seconds** | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
+| `503 sheet_eval_timeout` | Calculating took longer than **5 seconds**, or the server was too busy to start: it works out one change per workbook at a time, and only a few workbooks at once | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
 | `400 invalid_op` | One change in the batch cannot apply, for example a cell outside the sheet, a row past the workspace's `max_sheet_rows`, or a size over 2,000 px | *Change N could not be applied: …* |
 | `403 paste_blocked` | A paste from a data tab while the workspace blocks it | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
 | `409 version_conflict` | Someone else saved the workbook since you opened it | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* with **Reload**. After the reload, **Unsaved changes** lists what you typed, with **Copy** |

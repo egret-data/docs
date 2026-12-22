@@ -54,6 +54,9 @@ Tên tab dài 1 tới 31 ký tự và không trùng trong workbook, không phân
 | Không bắt đầu bằng `__` | *A tab name can't start with two underscores (__).* |
 | Không trùng | *Another tab is already called “…”. Choose a different name.* |
 
+Server kiểm tra cùng các quy tắc này cho tên sheet tab khi lưu workbook: tên vi phạm bị từ chối với `400 invalid_input`,
+`details.field` = `tabs[i].name` và cùng thông báo.
+
 Nếu bạn nhấp ra ngoài khi tên đang bị từ chối, tên cũ được giữ và Egret báo *“…” was not saved:* kèm lý do. Dòng báo tự
 tắt sau vài giây.
 
@@ -61,8 +64,6 @@ tắt sau vài giây.
 `Orders[Revenue]`. Tên mới được đặt trong dấu nháy khi cần: đổi *Inputs* thành *Q1 plan* biến `=Inputs!A1` thành
 `='Q1 plan'!A1`, và một tên trông giống ô, như *Q2*, thành `'Q2'!A1`. Chữ trong `"chuỗi"` không bao giờ bị đổi. Đổi tên cột
 tính toán chưa viết lại công thức (xem [Công thức và cột tính toán](explore/sheets/formulas.md#edit-rename-delete-move-and-format)).
-
-<!-- The tab-name rules above are checked by the tab strip; the server (doc::validate) checks tab keys only, as of B9 afd41eb68. -->
 
 ## Nhập và sửa ô {#enter-and-edit-cells}
 
@@ -167,6 +168,8 @@ Admin của workspace có thể chặn kiểu dán này bằng cài đặt `past
 [Cài đặt và giới hạn](explore/sheets/settings.md#limits)). Khi đó không gì được dán và Egret báo *Your admin has turned off
 pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* (qua API: `403
 paste_blocked`, *Your admin does not allow pasting data-tab values into sheet tabs; use SUMIFS or XLOOKUP instead*).
+Việc chặn dựa vào trình duyệt báo ô đến từ đâu, nên đây là hướng dẫn chứ không phải biện pháp bảo mật: giá trị vẫn có thể
+được gõ vào hoặc dán từ nơi khác.
 
 Một lần copy hoặc dán tối đa **100.000 ô**: *This selection has … cells. Copy takes up to 100,000: select fewer cells.* /
 *This paste would fill … cells. Paste up to 100,000 cells at a time.*
@@ -205,7 +208,7 @@ bạn xử lý:
 | Mã trạng thái | Khi nào | Thanh báo |
 |---|---|---|
 | `413 sheet_too_large` | Thay đổi làm workbook vượt giới hạn ô có dữ liệu (`max_cells`, mặc định **200.000**), hoặc chạm hơn **100.000** ô một lúc | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* hoặc *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
-| `503 sheet_eval_timeout` | Tính toán mất hơn **5 giây** | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
+| `503 sheet_eval_timeout` | Tính toán mất hơn **5 giây**, hoặc server quá bận để bắt đầu: mỗi workbook chỉ tính một thay đổi mỗi lần, và chỉ vài workbook cùng lúc | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
 | `400 invalid_op` | Một thay đổi trong lô không áp dụng được, ví dụ ô nằm ngoài sheet, dòng vượt `max_sheet_rows` của workspace, hoặc kích thước quá 2.000 px | *Change N could not be applied: …* |
 | `403 paste_blocked` | Dán từ data tab khi workspace chặn | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
 | `409 version_conflict` | Người khác đã lưu workbook từ khi bạn mở | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* kèm **Reload**. Sau khi tải lại, **Unsaved changes** liệt kê những gì bạn đã gõ, kèm **Copy** |

@@ -52,6 +52,11 @@ Every key is always present and never `null`: a read returns all of them, and an
 numbers are whole numbers of at least 1; `paste_from_data` is the string `allow` or `block`. Two further limits are fixed
 in code and cannot be changed: 500 columns per tab and 1 MiB per workbook document.
 
+`paste_from_data` = `block` is a **guide, not a security control**. The browser tells the server that the cells came from a
+data tab, so the switch stops pastes made in the Egret grid but not someone who types or copies the values another way, or
+calls the API without that flag. Anyone who can read a data tab can still put what they see into a sheet tab. To keep
+data from people, use [data access](../../data-governance/overview.md) and share workbooks only with people who may see it.
+
 There is no settings screen for these in this release; change them through the API.
 
 ### Fixed limits for formulas and sheet tabs
@@ -63,7 +68,7 @@ These limits are fixed in code in this release and are not workspace settings:
 | Formula length, nesting, parts | 8,192 characters, 64 levels, 2,000 parts |
 | Columns per sheet tab | 702 (A–ZZ) |
 | Cells touched by one change | 100,000 (`413 sheet_too_large`) |
-| Calculation time per change | 5 seconds (`503 sheet_eval_timeout`) |
+| Calculation time per change | 5 seconds, including any wait for the server (`503 sheet_eval_timeout`) |
 | Copy or paste in a sheet tab | 100,000 cells |
 
 `max_tabs` counts data tabs and sheet tabs together. See [Sheet tabs → Limits](./sheet-tabs.md#limits).
