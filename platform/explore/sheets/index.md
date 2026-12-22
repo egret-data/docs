@@ -29,7 +29,8 @@ Open **Explore → Sheets** (`/explore/{workspace}/sheets`; a workbook opens at 
 entry appears when the workspace has the `sheets` module on (see [Settings and limits](./settings.md)) and you hold
 `sheet:read`. The list shows the workbooks you can read, with **Name**, **Owner** and **Updated** columns (**Name** and
 **Updated** are sortable) and a **Search workbooks…** box. **Owner** shows the workbook's creator: *You* for your own
-workbooks, otherwise the member's name, or *—* when the name is not known.
+workbooks, otherwise the creator's display name the list sends with each workbook (`created_by_name` in the API), or
+*—* when the name is not known (for example a deleted account). The page needs no access to the member list for this.
 
 Each row's actions menu has **Open**; with `sheet:write` also **Duplicate** (makes *Copy of …*, owned by you, without the
 original's shares); and **Move to Trash** when you own the workbook or hold `sheet:manage`.
@@ -110,7 +111,11 @@ column in the tab's `columns` list, a `boolean | null`:
 | `false` | No engine profile transforms the column | No icon |
 | `null` | Egret cannot tell | No icon |
 
-`null` is what you get for a **SQL**, **dataset** or **saved query** source, for a table with no catalog, when you have no
+The flag is computed only for a tab whose database connection is **delegated** (the engine runs your queries as you) and
+belongs to your workspace. On any other connection the engine runs as your email or a service account, so Egret cannot
+say what it masks for you and `masked` is `null`. A **dataset** over a physical table gets a real flag like a table tab.
+
+`null` is also what you get for a **SQL**, virtual (SQL) **dataset** or **saved query** source, for a table with no catalog, when you have no
 engine username, when the catalog is not registered, when the lookup fails, and when the profiles disagree or the policy
 cannot be decided. A missing icon therefore does **not** mean the column is unmasked.
 
@@ -211,8 +216,8 @@ Changes save on their own about 1.5 seconds after you stop; sort and filter chan
 **Saved**, **Unsaved changes**, **Saving…** or **Not saved: reconnecting** (Egret keeps retrying). Leaving the page
 with unsaved changes asks first.
 
-If the server refuses the save with `413` because the workbook document is over 1 MiB, the title says *Not saved: this
-workbook is too large to save. Remove some content, then try again.* Egret does **not** retry, because sending the same
+If the server refuses the save with `413` because the workbook document is over 1 MiB, the title says *This workbook is too large
+to save. Remove some content, then try again; your edits stay on this page until it saves.* Egret does **not** retry, because sending the same
 document again cannot succeed; your next edit tries to save again. Leaving the page still asks first.
 
 Every save is a new **version**. Saves by the same person within 60 seconds are merged into one version, and a workbook
@@ -246,7 +251,8 @@ the list and the workbook's top bar. The server refuses anyone else with `403`.
 
 The **Trash** button on the list is shown to holders of `sheet:manage`, and to the creator of a workbook that is in the
 Trash. A person with `sheet:write` alone, who has trashed nothing, does not see it, because it would lead to an empty
-page. The Trash lists the trashed workbooks you created and those you hold `sheet:manage` on. `sheet:manage` is checked
+page. The Trash lists the trashed workbooks you created and those you hold `sheet:manage` on. The server filters this
+list, so the page shows every row it returns, each with its actions. `sheet:manage` is checked
 per workbook, so a workspace-wide grant shows every trashed workbook, while a grant on a folder or a single workbook
 shows only those. **Restore** and **Delete permanently** (*This cannot be undone.*) are on each
 row listed. Only a workbook already in the Trash can be deleted permanently.
@@ -340,7 +346,7 @@ followed by *Access requests lets you ask for it*, with the link.
   `400 unsupported_engine`.
 - Data tabs are read-only: no editing, pasting, formulas or calculated columns in this release.
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger
-  save is refused with `413`, shown as *Not saved: this workbook is too large to save…*; see
+  save is refused with `413`, shown as *This workbook is too large to save…*; see
   [Autosave and versions](#autosave-and-versions)).
 - There is no **Refresh** button yet; reopen the workbook to read fresh data. The API has `POST …/tabs/{tab}/refresh`
   ([KI-461](../../known-issues.md#egret-sheets)).

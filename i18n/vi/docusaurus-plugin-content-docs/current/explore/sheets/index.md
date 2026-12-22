@@ -29,7 +29,8 @@ Mở **Explore → Sheets** (`/explore/{workspace}/sheets`; một workbook mở 
 xuất hiện khi workspace bật module `sheets` (xem [Cài đặt và giới hạn](explore/sheets/settings.md)) và bạn có
 `sheet:read`. Danh sách hiện các workbook bạn đọc được, với cột **Name**, **Owner** và **Updated** (**Name** và
 **Updated** sắp xếp được) và ô **Search workbooks…**. **Owner** là người tạo workbook: *You* với workbook của chính bạn,
-còn lại là tên thành viên, hoặc *—* khi chưa biết tên.
+còn lại là tên hiển thị của người tạo mà danh sách gửi kèm mỗi workbook (`created_by_name` trong API), hoặc *—* khi chưa
+biết tên (ví dụ tài khoản đã bị xoá). Trang không cần quyền xem danh sách thành viên để hiện cột này.
 
 Menu hành động của mỗi dòng có **Open**; khi có `sheet:write` thêm **Duplicate** (tạo *Copy of …*, do bạn sở hữu, không
 mang theo các share của bản gốc); và **Move to Trash** khi bạn sở hữu workbook hoặc có `sheet:manage`.
@@ -110,7 +111,11 @@ tab, kiểu `boolean | null`:
 | `false` | Không engine profile nào biến đổi cột | Không có biểu tượng |
 | `null` | Egret không xác định được | Không có biểu tượng |
 
-`null` xuất hiện với nguồn **SQL**, **dataset** hoặc **saved query**, với bảng không có catalog, khi bạn chưa có engine
+Cờ này chỉ được tính cho tab có kết nối cơ sở dữ liệu **delegated** (engine chạy truy vấn với chính danh tính của bạn) và
+thuộc workspace của bạn. Với kết nối khác, engine chạy dưới email của bạn hoặc một service account, nên Egret không biết
+engine mask gì với bạn và `masked` là `null`. **Dataset** trên một bảng vật lý có cờ thật như tab bảng.
+
+`null` cũng xuất hiện với nguồn **SQL**, **dataset** ảo (SQL) hoặc **saved query**, với bảng không có catalog, khi bạn chưa có engine
 username, khi catalog chưa đăng ký, khi lần tra cứu lỗi, và khi các profile không thống nhất hoặc policy không quyết định
 được. Vì vậy không thấy biểu tượng **không** có nghĩa là cột chưa bị mask.
 
@@ -206,8 +211,8 @@ Thay đổi tự lưu khoảng 1,5 giây sau khi bạn dừng; thay đổi sắp
 changes**, **Saving…** hoặc **Not saved: reconnecting** (Egret tiếp tục thử lại). Rời trang khi còn thay đổi chưa lưu sẽ
 được hỏi trước.
 
-Nếu server từ chối lần lưu bằng `413` vì tài liệu workbook vượt 1 MiB, tiêu đề báo *Not saved: this workbook is too large to
-save. Remove some content, then try again.* Egret **không** tự thử lại, vì gửi lại cùng tài liệu thì không thể thành công;
+Nếu server từ chối lần lưu bằng `413` vì tài liệu workbook vượt 1 MiB, tiêu đề báo *This workbook is too large to save.
+Remove some content, then try again; your edits stay on this page until it saves.* Egret **không** tự thử lại, vì gửi lại cùng tài liệu thì không thể thành công;
 lần chỉnh sửa tiếp theo của bạn sẽ thử lưu lại. Rời trang vẫn được hỏi trước.
 
 Mỗi lần lưu là một **version** mới. Các lần lưu của cùng một người trong vòng 60 giây được gộp thành một version, và mỗi
@@ -239,7 +244,8 @@ sách lẫn thanh trên cùng của workbook. Server từ chối người khác 
 
 Nút **Trash** trên danh sách hiện với người có `sheet:manage`, và với người tạo một workbook đang nằm trong thùng rác.
 Người chỉ có `sheet:write` mà chưa chuyển workbook nào vào thùng rác thì không thấy nút, vì nó dẫn tới một trang trống.
-Trash liệt kê các workbook trong thùng rác do bạn tạo và những workbook bạn có `sheet:manage` trên đó. `sheet:manage` được
+Trash liệt kê các workbook trong thùng rác do bạn tạo và những workbook bạn có `sheet:manage` trên đó. Server lọc danh sách
+này, nên trang hiện mọi dòng server trả về, mỗi dòng kèm thao tác. `sheet:manage` được
 kiểm tra theo từng workbook, nên quyền cấp cho cả workspace hiện mọi workbook trong thùng rác, còn quyền cấp trên một folder
 hoặc một workbook chỉ hiện những workbook đó. **Restore** và **Delete permanently** (*This cannot be undone.*) có trên mỗi
 dòng được liệt kê. Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
@@ -330,7 +336,7 @@ tượng đó, kèm *Access requests lets you ask for it* và liên kết.
   `400 unsupported_engine`.
 - Data tab chỉ đọc: không sửa, dán, công thức hay cột tính toán trong bản này.
 - Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị
-  từ chối với `413`, hiện là *Not saved: this workbook is too large to save…*; xem
+  từ chối với `413`, hiện là *This workbook is too large to save…*; xem
   [Tự động lưu và phiên bản](#tự-động-lưu-và-phiên-bản)).
 - Chưa có nút **Refresh**; mở lại workbook để đọc dữ liệu mới. API có `POST …/tabs/{tab}/refresh`
   ([KI-461](known-issues.md#egret-sheets)).
