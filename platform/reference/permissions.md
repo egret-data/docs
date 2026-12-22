@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Permissions
 
-Egret authorizes actions with a catalog of named permissions. This page lists all 96 of them, grouped by area, with what each
+Egret authorizes actions with a catalog of named permissions. This page lists all 100 of them, grouped by area, with what each
 allows and which built-in roles hold it on a fresh install. The catalog is defined in code (`crates/egret-core/src/rbac.rs`)
 and every role's permission rows must name a key from it. The same list appears in the app under **Control Plane →
 Permissions**, with the number of roles each is granted to.
@@ -50,9 +50,9 @@ Permissions**, with the number of roles each is granted to.
 |---|---|---|---|
 | `platform_admin` | platform | Full platform control | Everything, through the bypass above |
 | `data_steward` | platform | Manage catalog, policy, databases | 16 |
-| `ws_admin` | workspace | Manage workspace members and resources | 54 |
-| `ws_editor` | workspace | Create and edit workspace content | 18 |
-| `ws_viewer` | workspace | View workspace content | 7 |
+| `ws_admin` | workspace | Manage workspace members and resources | 58 |
+| `ws_editor` | workspace | Create and edit workspace content | 21 |
+| `ws_viewer` | workspace | View workspace content | 8 |
 | `data_api_invoker` | workspace | Call one published Data API endpoint. Granted object-scoped to a service account, never assigned as a workspace membership | 1 |
 
 You can create more roles under **Control Plane → Roles**.
@@ -213,6 +213,15 @@ The last column is what a fresh install grants; your roles may differ.
 | `app:write` | workspace | Author, publish and restore data apps | `ws_admin`, `ws_editor` |
 | `app:manage` | workspace | Manage data-app shares | `ws_admin` |
 
+### Sheets
+
+| Permission | Scope | What it allows | Built-in roles that hold it |
+|---|---|---|---|
+| `sheet:read` | workspace | Open sheets and read their data | `ws_admin`, `ws_editor`, `ws_viewer` |
+| `sheet:write` | workspace | Create, edit and duplicate sheets | `ws_admin`, `ws_editor` |
+| `sheet:manage` | workspace | Manage sheet shares | `ws_admin` |
+| `sheet:export` | workspace | Export sheet data | `ws_admin`, `ws_editor` |
+
 ### dbt Studio
 
 | Permission | Scope | What it allows | Built-in roles that hold it |
@@ -271,6 +280,14 @@ The last column is what a fresh install grants; your roles may differ.
 - `workflow:use_secrets` is separate from `workflow:manage` on purpose: a flow's author decides where a secret's value goes
   (into a query, into a connection URL), so saving a flow that calls `secret()` is its own permission.
 - `secret:use` is a **bind right, not a read right**: it lets you attach a secret that belongs to *this workspace* to an object (a dbt project's git credential, and the `secret_env` of a dbt deployment environment: without it `403 secret_bind_forbidden`); while an environment has secrets attached, any update of it, and creating or editing a job that runs in it, needs the same right, because those changes decide what runs with the secret and never returns the value. Only the workspace's own secrets can be bound, never a platform (global) secret. It is seeded for `ws_admin` only; custom roles get it only if you add it. dbt also still accepts the platform `secret:read` as a fallback, so a custom role that already holds it keeps working.
+- `sheet:manage` covers **sharing and the Trash** of workbooks: a workbook's owner can always move it to the Trash, restore
+  it and delete it for good; anyone else needs `sheet:manage`. `sheet:export` is in the catalog and seeded, but no route
+  checks it yet: exporting a workbook arrives in a later phase. See [Egret Sheets](explore/sheets/index.md#permissions).
+- Egret Sheets pins a table to its current Iceberg snapshot by reading the table's `$history` metadata table **as the
+  viewer**. A viewer who may read the table but not its `$history` (a Ranger grant on the table alone, or an Egret-compiled
+  mask, row filter or deny on a Trino table, which also denies its metadata tables to the people it restricts) gets a **live** tab instead of a pinned one; the
+  tab still opens. Every data read runs as the viewer. When Trino refuses a read with `PERMISSION_DENIED`, Sheets answers
+  `403 source_forbidden` naming the source, without the engine's message.
 - `data_api_endpoint:invoke` is meant to be held **object-scoped** by a service account (one grant per endpoint), not
   workspace-wide by a person.
 - A 403 from the REST API names the missing permission, for example *Missing dataset:manage permission*. The

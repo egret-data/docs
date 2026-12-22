@@ -21,7 +21,7 @@ const spec = JSON.parse(readFileSync(input, 'utf8'));
 const sections = [
   ['Authentication and identity', ['auth', 'oidc', 'idp', 'me']],
   ['Workspaces and members', ['admin-workspaces', 'admin-users', 'workspace-members', 'access-requests', 'shares']],
-  ['Explore (BI)', ['databases', 'queries', 'sqllab', 'datasets', 'charts', 'dashboards', 'folders', 'alerts', 'apps']],
+  ['Explore (BI)', ['databases', 'queries', 'sqllab', 'datasets', 'charts', 'dashboards', 'sheets', 'folders', 'alerts', 'apps']],
   ['Data API', ['data-api', 'data-api-serving']],
   ['Workflows', ['workflow']],
   ['Data governance', ['perm', 'policy-admin', 'ranger', 'control-plane-governance', 'control-plane-tags']],
@@ -32,7 +32,7 @@ const pageTitle = {
   'admin-workspaces': 'Workspace administration', 'admin-users': 'User administration',
   'workspace-members': 'Workspace members', 'access-requests': 'Access requests', shares: 'Sharing',
   databases: 'Databases', queries: 'Queries', sqllab: 'SQL Lab', datasets: 'Datasets', charts: 'Charts',
-  dashboards: 'Dashboards', folders: 'Folders', alerts: 'Alerts and reports', apps: 'Data Apps',
+  dashboards: 'Dashboards', sheets: 'Egret Sheets', folders: 'Folders', alerts: 'Alerts and reports', apps: 'Data Apps',
   'data-api': 'Data API management', 'data-api-serving': 'Data API serving', workflow: 'Workflows',
   perm: 'Permission model', 'policy-admin': 'Policy administration', ranger: 'Ranger-compatible policy service',
   'control-plane-governance': 'Governance data browser', 'control-plane-tags': 'Classification tags',
@@ -203,6 +203,11 @@ for (const [, tags] of sections) {
       md += '| Status | Meaning |\n|---|---|\n';
       for (const [code, r] of codes) md += `| ${code} | ${esc(brief(r.description))} |\n`;
       md += '\n';
+      // Response headers (ETag, Retry-After, ...), when the spec declares any.
+      const headerRows = codes.flatMap(([code, r]) =>
+        Object.entries(r.headers ?? {}).map(([name, h]) => `| ${code} | \`${name}\` | ${esc(brief(h.description))} |\n`),
+      );
+      if (headerRows.length) md += '| Status | Response header | Description |\n|---|---|---|\n' + headerRows.join('') + '\n';
     }
     writeFileSync(resolve(outDir, `${tag}.md`), md);
   }

@@ -6,7 +6,7 @@ sidebar_position: 1
 
 Everything the web app does goes through an HTTP API that you can call yourself. This section lists every endpoint, grouped
 by area, with its method, path, authentication, parameters, request and response fields and status codes. It is generated
-from the server's `openapi.json` (425 operations in 33 groups).
+from the server's `openapi.json` (445 operations in 34 groups).
 
 ## Conventions
 
@@ -136,6 +136,7 @@ described by their auth line here.
 | Explore (BI) | [Datasets](rest-api/datasets) | 23 |
 | Explore (BI) | [Charts](rest-api/charts) | 14 |
 | Explore (BI) | [Dashboards](rest-api/dashboards) | 15 |
+| Explore (BI) | [Egret Sheets](rest-api/sheets) | 20 |
 | Explore (BI) | [Folders](rest-api/folders) | 4 |
 | Explore (BI) | [Alerts and reports](rest-api/alerts) | 21 |
 | Explore (BI) | [Data Apps](rest-api/apps) | 19 |
