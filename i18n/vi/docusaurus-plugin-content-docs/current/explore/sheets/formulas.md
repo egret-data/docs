@@ -1,0 +1,184 @@
+---
+sidebar_position: 2
+---
+
+# Công thức và cột tính toán {#formulas-and-calculated-columns}
+
+Egret Sheets hiểu công thức Excel ở hai nơi:
+
+- Trên **data tab**, dưới dạng **cột tính toán** (calculated column): một công thức như `=[@Revenue]-[@Cost]` mà query
+  engine tính cho mọi dòng của nguồn, dưới danh tính người đang xem workbook. Bạn sắp xếp, lọc và tóm tắt cột tính toán như
+  mọi cột nguồn.
+- Trên **sheet tab**, dưới dạng **công thức ô** trong lưới A1, cho dữ liệu nhập, giả định và bảng tổng hợp. Xem
+  [Sheet tab](explore/sheets/sheet-tabs.md).
+
+Cả hai dùng cùng cú pháp Excel và cùng danh sách hàm; xem [Danh sách hàm](explore/sheets/functions.md) để biết hàm nào
+dùng được ở đâu.
+
+<!-- TODO(screenshot): a data tab with a calculated column selected and its formula in the formula bar. Name: sheets-calc-column-light.png (F6) -->
+
+## Viết công thức {#write-a-formula}
+
+Công thức bắt đầu bằng `=` và dùng cú pháp Excel tiếng Anh: `,` giữa các đối số, `.` làm dấu thập phân, các toán tử
+`+ - * / ^ & = <> < <= > >= %`, dấu trừ một ngôi và dấu ngoặc.
+
+### Tham chiếu {#references}
+
+| Viết | Nghĩa | Ở đâu |
+|---|---|---|
+| `[@Revenue]` | Giá trị **Revenue** của cùng dòng. Trong công thức dòng, `[Revenue]` cũng có nghĩa như vậy | Data tab |
+| `Sales[Revenue]` | Toàn bộ cột **Revenue** của data tab **Sales**. Chỉ dùng làm đối số của hàm tổng hợp hoặc hàm tra cứu | Data tab và sheet tab |
+| `A1`, `$A$1`, `A1:C9`, `A:A`, `1:1` | Một ô, một ô tuyệt đối, một vùng, cả cột, cả dòng | Sheet tab |
+| `Inputs!B2`, `'Q1 plan'!B2` | Một ô trên sheet tab khác | Sheet tab |
+
+Đặt tên tab có khoảng trắng hoặc ký hiệu trong dấu nháy: `'Sales 2026'[Revenue]`. Trong `[ ]`, đặt `'` trước `[`, `]`, `#`
+hoặc `'` trong tên cột (quy tắc của Excel).
+
+Tham chiếu ô trên data tab là lỗi: *Cell references work on sheet tabs only; use [@Column] here*.
+
+### Giá trị {#values}
+
+Egret theo quy tắc của Excel trên cả hai loại tab:
+
+- Ô trống (`NULL` của nguồn, ô rỗng) là `0` khi tính toán, `""` khi nối bằng `&` và FALSE trong phép logic.
+- Chữ trông như số được đổi sang số khi tính: `"3"+1` là `4`, `"a"+1` là `#VALUE!`.
+- `ROUND` làm tròn nửa ra xa số 0.
+- Vị trí ký tự bắt đầu từ 1. `FIND` phân biệt hoa thường; `SEARCH` thì không và hiểu ký tự đại diện `*`, `?` và `~`.
+- Điều kiện như `">10"`, `"<>x"`, `"=a*"` hay `"east"` hoạt động như Excel và không phân biệt hoa thường. `"="` khớp ô
+  trống, `"<>"` khớp ô không trống.
+- Lỗi đi xuyên qua công thức như trong Excel. `IFERROR` và `IFNA` bắt lỗi, còn `IF` chỉ báo lỗi từ nhánh nó chọn.
+
+### Giới hạn kích thước {#size-limits}
+
+Một công thức dài tối đa **8.192 ký tự**, lồng tối đa **64** mức và có tối đa **2.000** thành phần (hàm, tham chiếu và giá
+trị). Công thức lớn hơn bị từ chối với *This formula is too large or too deeply nested*.
+
+## Thêm cột tính toán {#add-a-calculated-column}
+
+Bạn cần workbook mà bạn sửa được.
+
+1. Mở menu của cột mà cột mới sẽ đứng sau và chọn **Add calculated column**. (Trong bảng **Columns**, nút **Add calculated
+   column** thêm cột vào cuối.)
+2. Trong **Add calculated column**, nhập **Name** và **Formula**, ví dụ `=[@Revenue]-[@Cost]`.
+3. Nhấn **Add column** (hoặc Enter).
+
+Tên phải mới trong tab, không phân biệt hoa thường, so với cả cột nguồn lẫn cột tính toán: *A column named “…” already
+exists.* Một tab có tối đa **50** cột tính toán: *A tab can have at most 50 calculated columns.*
+
+<!-- TODO(B5): the server does not count calculated columns yet; only the dialog enforces 50. Check after B5. -->
+
+Cột mới được engine tính trên mọi dòng, dưới danh tính từng người xem, nên người có row filter chỉ thấy kết quả trên các
+dòng của mình.
+
+### Sửa, đổi tên, xoá, di chuyển và định dạng {#edit-rename-delete-move-and-format}
+
+| Việc | Cách làm |
+|---|---|
+| Sửa công thức | Chọn **Edit formula** trong menu cột, hoặc chọn tiêu đề cột hay một ô bất kỳ của cột: công thức hiện trên thanh công thức phía trên lưới. Sửa rồi nhấn Enter; Esc trả lại công thức đã lưu |
+| Đổi tên | **Rename…** trong menu cột. Các công thức dùng tên cũ được viết lại theo tên mới |
+| Xoá | **Delete column** trong menu cột, rồi **Delete** trong *Delete column “…”?*. Các công thức dùng cột này báo lỗi. Undo khôi phục lại |
+| Di chuyển | Kéo tiêu đề, hoặc **Move left** / **Move right** trong bảng **Columns** |
+| Định dạng | **Format** trong menu cột, như với cột nguồn |
+
+<!-- TODO(B5): "renames rewrite formulas" is the spec (§7.1 PUT); the rewrite is server-side and not on the B4/B6 branches yet. -->
+
+Khi chưa chọn gì hoặc đang chọn cột nguồn, thanh công thức báo *Select a calculated column to see and edit its formula.*
+Nếu bạn chỉ đọc được workbook, thanh hiện công thức nhưng không cho sửa.
+
+### Sắp xếp, lọc và tóm tắt {#sort-filter-and-summarise}
+
+Cột tính toán được sắp xếp, lọc và tóm tắt trên engine như cột nguồn. Khi sắp xếp, giá trị đứng trước, rồi tới lỗi, rồi
+tới ô trống. Hộp **Filter…** của cột tính toán có thêm toán tử **is an error**, giữ lại các dòng mà công thức báo lỗi.
+
+## Quy tắc trên data tab {#rules-on-data-tabs}
+
+Cột tính toán là một biểu thức SQL với một kiểu dữ liệu, nên có vài điểm khác ô bảng tính:
+
+- **Một kiểu cho mỗi cột.** Kết quả khác kiểu bị từ chối, ví dụ *Both results of IF must be numbers, or both text*. Số
+  nguyên và số thập phân trộn với nhau thì được.
+- **`IF` hai đối số** cho ô trống, không phải FALSE, khi điều kiện sai và kết quả kia không phải giá trị đúng/sai.
+- **Tham chiếu vòng.** Cột tham chiếu tới chính nó qua các cột khác bị đánh dấu hỏng và mọi ô hiện `#REF!` với *This
+  formula refers to itself through Net → Margin → Net*.
+- **Cả cột** (`Sales[Revenue]`) chỉ đặt trong `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`, một hàm tổng hợp có điều
+  kiện (`SUMIFS` và các hàm tương tự) hoặc một hàm tra cứu. Mọi vùng của một hàm phải từ cùng một tab.
+- **Tra cứu** tìm trong một data tab **khác** trên **cùng database**, và chỉ tìm khớp chính xác, từ đầu đến cuối:
+  - `XLOOKUP` với `match_mode` 0 và `search_mode` 1 (mặc định); chế độ khác bị từ chối.
+  - `INDEX` chỉ ở dạng `INDEX(Tab[column], MATCH(value, Tab[key], 0))`; `MATCH` chỉ dùng trong dạng đó.
+  - `VLOOKUP` bị từ chối: *VLOOKUP works on sheet tabs; on data tabs use XLOOKUP*.
+  - Tra cứu khác database bị từ chối: *Lookups work between data tabs on the same database*.
+  - Khi một khoá xuất hiện nhiều lần, dòng đầu tiên thắng. Không khớp cho `#N/A`.
+- **`TODAY()` và `NOW()`** là thời điểm phiên của tab đọc dữ liệu, theo múi giờ của workspace. Chúng không đổi khi bạn cuộn.
+- **`TEXT`** nhận các mã `0`, `#,##0`, phần thập phân như `0.00`, `%` ở cuối, các phần ngày giờ `yyyy`, `yy`, `m`, `mm`,
+  `mmm`, `mmmm`, `d`, `dd`, `ddd`, `dddd`, `h`, `hh`, `s`, `ss`, `AM/PM`, và các dấu phân cách `- / : . ,` cùng khoảng
+  trắng. Mã khác cho *This format code works on sheet tabs only*.
+- Một số hàm hiện chỉ dùng được trên sheet tab; [Danh sách hàm](explore/sheets/functions.md) đánh dấu chúng.
+
+## Trình soạn công thức {#the-formula-editor}
+
+Cùng một trình soạn được dùng trên thanh công thức của data tab, trong **Add calculated column** và trong ô của sheet tab.
+
+- **Gợi ý hàm.** Gõ tên hàm sau `=`, một toán tử, `(` hoặc `,` sẽ liệt kê tối đa 8 hàm khớp kèm cú pháp và mô tả. Tab hoặc
+  nhấp chuột chèn tên hàm và `(`. Enter chỉ chọn sau khi bạn di chuyển trong danh sách bằng phím mũi tên.
+- **Trợ giúp đối số.** Bên trong một hàm, tooltip hiện cú pháp với đối số hiện tại in đậm và công dụng của đối số đó.
+- **Kiểm tra khi gõ.** Khoảng một phần tư giây sau khi bạn ngừng gõ, Egret kiểm tra công thức và gạch đỏ phần sai, kèm lý do
+  dưới trình soạn.
+- **Tham chiếu có màu.** Mỗi tham chiếu trong công thức có màu riêng; cùng một tham chiếu giữ cùng màu.
+- **F4** xoay vòng tham chiếu ô tại con trỏ qua `A1 → $A$1 → A$1 → $A1`. **F2** chuyển giữa di chuyển con trỏ và trỏ vào
+  ô bằng phím mũi tên.
+
+Nếu server chưa cung cấp được trợ giúp công thức, trình soạn báo *Formula help is not available yet. You can still save a
+formula; it is checked when the workbook saves.*
+
+<!-- TODO(F2): clicking a header to insert [@Col] / Tab[Col] and the matching coloured borders on the grid exist in the editor but are not wired to the grid yet; document them when they are. -->
+
+## Lỗi {#errors}
+
+Công thức không cho ra giá trị sẽ hiện lỗi Excel. Trên data tab, di chuột lên ô lỗi để đọc lý do, kèm số dòng: *Division by
+zero: Cost is 0 in row 1,204*.
+
+| Lỗi | Lý do thường gặp và nội dung khi di chuột |
+|---|---|
+| `#DIV/0!` | *Division by zero: … is 0* |
+| `#N/A` | *No match found* (tra cứu, hoặc `IFS`/`SWITCH` không khớp) |
+| `#VALUE!` | *… is not a number*, *A value is not a valid date*, *A value has the wrong type*, công thức quá lớn, kết quả khác kiểu, dạng tra cứu hoặc mã định dạng bị từ chối |
+| `#REF!` | *There is no column named …*, *There is no tab named …*, *This formula refers to itself through …*, *A column this formula uses was deleted* |
+| `#NAME?` | *Egret does not support … yet* (hàm không có trong danh sách), *This formula is not valid* |
+| `#NUM!` | *A number is out of range* |
+| `#CIRC!` | Tham chiếu vòng giữa các ô của sheet tab |
+
+Cột tính toán có công thức không biên dịch được là cột **hỏng**: nó vẫn nằm trong tab và mọi ô hiện lỗi. Danh sách **Broken
+formulas** phía trên thanh công thức nêu từng cột hỏng kèm lý do và nút **Fix**, chọn cột đó và đặt con trỏ vào thanh công
+thức.
+
+Egret không bao giờ hiện thông báo lỗi gốc của query engine; các lý do ở trên là câu của chính Egret.
+
+## Data tab trong công thức sheet tab {#data-tabs-in-sheet-tab-formulas}
+
+Một ô sheet tab có thể tổng hợp hoặc tra cứu cột của data tab, ví dụ:
+
+```text
+=SUMIFS(Sales[Revenue], Sales[Region], B2)
+=XLOOKUP(A2, Customers[id], Customers[name], "not found")
+```
+
+Ô như vậy được engine tính **cho từng người xem**: hai người có row filter khác nhau mở cùng workbook sẽ thấy tổng khác nhau
+ở cùng một ô. Công thức dùng mọi dòng của data tab mà người xem được đọc, không phải các dòng mà bộ lọc của tab đang hiện.
+Cả cột dùng ngoài hàm tổng hợp hoặc tra cứu cho `#VALUE!`.
+
+<!-- TODO(B7): data-tab references from sheet tabs (lifting, spec §6.4) are not on the B6 branch; check wording, the 4-round limit and messages against B7. -->
+
+## Ai thấy gì {#who-sees-what}
+
+- Cột tính toán và kết quả sheet tab được tính cho người xem và **không bao giờ được lưu**: workbook chỉ giữ chữ của công
+  thức và những gì đã gõ. Row filter của từng người xem được áp dụng.
+- Cột tính toán trên cột **bị mask** cho ra thứ engine trả về với dữ liệu đã mask (chuỗi đã mask hoặc ô trống), không bao
+  giờ là giá trị gốc. Tiêu đề hiện biểu tượng mask khi một cột mà nó phụ thuộc bị mask với bạn.
+  <!-- TODO(B5): the masked flag of a calculated column is computed server-side (spec §6.5); not on the B4/B6 branches yet. -->
+- Giá trị **dán** từ data tab vào sheet tab được lưu lại, và mọi người mở được workbook đều thấy; xem
+  [Copy, dán và fill](explore/sheets/sheet-tabs.md#copy-cut-and-paste).
+
+## Đọc thêm {#further-reading}
+
+- [Danh sách hàm](explore/sheets/functions.md)
+- [Sheet tab](explore/sheets/sheet-tabs.md)
+- [Egret Sheets](explore/sheets/index.md)

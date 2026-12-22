@@ -15,7 +15,8 @@ figures, use [Charts](../charts/index.md) and [Dashboards](../dashboards/index.m
 ![A workbook on a 1,000,000-row table: the Orders and Customers tabs, the Data as of chip and the row count in the status bar](/img/platform/sheets/sheets-workbook-light.png)
 
 A workbook holds one or more **data tabs**. Each data tab shows one source and is **read-only**: you change how the data is
-shown (sort, filters, columns), never the data itself.
+shown (sort, filters, columns), never the data itself. You can add [calculated columns](./formulas.md) to a data tab, and
+add **sheet tabs**, free A1 grids for inputs and summaries (see [Sheet tabs](./sheet-tabs.md)).
 
 :::note
 In this release data tabs are built for **Trino** databases. On another engine (StarRocks), row counts, selection
@@ -177,8 +178,8 @@ out on the last tab. Renaming and deleting need a workbook you can change.
 From the keyboard, ← and → move between tabs (wrapping at the ends), Home and End go to the first and last tab, and Enter
 or Space opens the tab.
 
-The UI in this release does not add tabs: a new workbook has one tab, and more can only be added through the API (up to
-`max_tabs`, 20 by default; [KI-463](../../known-issues.md#egret-sheets)).
+The menu also has **Duplicate**, **Move left** and **Move right**, and **+** at the end of the strip adds a sheet tab or a
+data tab, up to `max_tabs` (20 by default). See [Sheet tabs](./sheet-tabs.md#manage-tabs).
 
 ### Status bar and selection summary
 
@@ -330,6 +331,9 @@ followed by *Access requests lets you ask for it*, with the link.
 
 ## Keyboard shortcuts
 
+These keys work on data tabs. Sheet tabs add editing, formatting, paste and fill keys; see
+[Sheet tabs](./sheet-tabs.md#keyboard-shortcuts).
+
 | Keys | Action |
 |---|---|
 | Arrow keys, Tab, Shift+Tab, Enter, Shift+Enter | Move the active cell |
@@ -348,7 +352,8 @@ followed by *Access requests lets you ask for it*, with the link.
 
 - Data tabs are built for Trino; on StarRocks the count, summary, edge and deep-window reads answer
   `400 unsupported_engine`.
-- Data tabs are read-only: no editing, pasting, formulas or calculated columns in this release.
+- Data tabs are read-only: no editing or pasting. Formulas go in [calculated columns](./formulas.md) or on
+  [sheet tabs](./sheet-tabs.md), which have [their own limits](./sheet-tabs.md#limits).
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger
   save is refused with `413`, shown as *This workbook is too large to save…*; see
   [Autosave and versions](#autosave-and-versions)).
@@ -358,7 +363,7 @@ followed by *Access requests lets you ask for it*, with the link.
   API server process. It is not saved: after a restart, or on another API replica, the first deep read of a view builds
   it again. (The design called for a Postgres table; this release keeps it in memory, at most 256 views per process;
   [KI-470](../../known-issues.md#egret-sheets).)
-- No **Share** button, no way to add a tab and no **Open in Sheets** on a saved query in the UI yet; see
+- No **Share** button and no **Open in Sheets** on a saved query in the UI yet; see
   [Known issues](../../known-issues.md#egret-sheets).
 - After a row-filter or mask change, sorting may take up to **5 minutes** to use the new policy when it breaks ties
   between equal values (Egret caches the key columns it orders by).
@@ -388,6 +393,9 @@ followed by *Access requests lets you ask for it*, with the link.
 
 ## Further reading
 
+- [Formulas and calculated columns](./formulas.md)
+- [Functions reference](./functions.md)
+- [Sheet tabs](./sheet-tabs.md)
 - [Settings and limits](./settings.md)
 - [Egret Sheets API](../../reference/rest-api/sheets.md)
 - [Permissions](../../reference/permissions.md)

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 5
 ---
 
 # Settings and limits
@@ -37,7 +37,7 @@ be read and changed only while Egret Sheets is on for the workspace.
 
 | Key | What it limits | Default | Allowed values |
 |---|---|---|---|
-| `max_tabs` | Data tabs one workbook may hold. A save with more tabs is refused | 20 | 1 – 20 |
+| `max_tabs` | Tabs one workbook may hold, data tabs and sheet tabs together. A save with more tabs is refused | 20 | 1 – 20 |
 | `window_max_rows` | Rows one window request may ask for (the grid fetches rows in windows as you scroll). A `POST …/window` with a larger `limit` is refused with `400`, `details.field` = `limit`. The grid reads this value and sizes its windows to it (never above 500), so a smaller value means more, smaller requests, not failed ones | 500 | 1 – 500 |
 | `copy_max_cells` | Cells one copy from the grid may carry. The API serves it, but the grid does not read it yet and applies a fixed 100,000 ([KI-464](../../known-issues.md#egret-sheets)) | 100,000 | 1 – 1,000,000 |
 
@@ -46,6 +46,26 @@ sends `null` is refused. Two further limits are fixed in code and cannot be chan
 500 columns per tab and 1 MiB per workbook document.
 
 There is no settings screen for the limits in this release; change them through the API.
+
+### Fixed limits for formulas and sheet tabs
+
+These limits are fixed in code in this release and are not workspace settings:
+
+| Limit | Value |
+|---|---|
+| Calculated columns per data tab | 50 |
+| Formula length, nesting, parts | 8,192 characters, 64 levels, 2,000 parts |
+| Sheet tab size | 100,000 rows × 702 columns (A–ZZ) |
+| Filled cells per workbook, all sheet tabs together | 200,000 (`413 sheet_too_large`) |
+| Cells touched by one change | 100,000 (`413 sheet_too_large`) |
+| Calculation time per change | 5 seconds (`503 sheet_eval_timeout`) |
+| Copy or paste in a sheet tab | 100,000 cells |
+
+`max_tabs` counts data tabs and sheet tabs together. See [Sheet tabs → Limits](./sheet-tabs.md#limits).
+
+<!-- TODO(B9): spec §7.4 lists sheets.max_cells, sheets.max_calc_columns, sheets.max_sheet_rows, sheets.model_cache_mb
+(EGRET_SHEETS__MODEL_CACHE_MB) and sheets.paste_from_data (allow | block). None is a setting yet; the B6 model cache uses a
+fixed 512 MB. Document the keys, and the paste switch (who may change it, the "paste_blocked" message), when B9 lands. -->
 
 A lower `window_max_rows` lowers the load one scroll puts on the engine at the price of more requests. The grid reads it
 when a tab loads its first rows. If you lower it while people have a workbook open, their grid gets one `400` on its next
@@ -86,5 +106,6 @@ for the limits. Share changes are recorded by the shared object-grant audit with
 ## Further reading
 
 - [Egret Sheets](./index.md)
+- [Sheet tabs](./sheet-tabs.md)
 - [Workspace details → Features](../../control-plane/workspaces/workspace-detail.md#features)
 - [Egret Sheets API](../../reference/rest-api/sheets.md)

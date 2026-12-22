@@ -1,0 +1,190 @@
+---
+sidebar_position: 2
+---
+
+# Formulas and calculated columns
+
+Egret Sheets understands Excel formulas in two places:
+
+- On a **data tab**, as a **calculated column**: one formula such as `=[@Revenue]-[@Cost]` that the query engine works
+  out for every row of the source, as the person looking at the workbook. You sort, filter and summarise a calculated
+  column like any source column.
+- On a **sheet tab**, as **cell formulas** in an A1 grid, for inputs, assumptions and summaries. See
+  [Sheet tabs](./sheet-tabs.md).
+
+Both use the same Excel syntax and the same list of functions; see the [Functions reference](./functions.md) for which
+function works where.
+
+<!-- TODO(screenshot): a data tab with a calculated column selected and its formula in the formula bar. Name: sheets-calc-column-light.png (F6) -->
+
+## Write a formula
+
+A formula starts with `=` and uses Excel's English syntax: `,` between arguments, `.` as the decimal point, and the
+operators `+ - * / ^ & = <> < <= > >= %`, unary minus and parentheses.
+
+### References
+
+| Write | Means | Where |
+|---|---|---|
+| `[@Revenue]` | The **Revenue** value of the same row. Inside a row formula `[Revenue]` means the same | Data tab |
+| `Sales[Revenue]` | The whole **Revenue** column of the data tab **Sales**. Only as an argument of an aggregate or a lookup | Data and sheet tab |
+| `A1`, `$A$1`, `A1:C9`, `A:A`, `1:1` | A cell, an absolute cell, a range, a whole column, a whole row | Sheet tab |
+| `Inputs!B2`, `'Q1 plan'!B2` | A cell on another sheet tab | Sheet tab |
+
+Quote a tab name that has spaces or symbols: `'Sales 2026'[Revenue]`. Inside `[ ]`, put a `'` before a `[`, `]`, `#` or
+`'` in a column name (the Excel rule).
+
+A cell reference on a data tab is an error: *Cell references work on sheet tabs only; use [@Column] here*.
+
+### Values
+
+Egret follows Excel's rules on both kinds of tab:
+
+- A blank (a source `NULL`, an empty cell) is `0` in arithmetic, `""` when joined with `&` and FALSE in logic.
+- Text that looks like a number is converted in arithmetic: `"3"+1` is `4`, `"a"+1` is `#VALUE!`.
+- `ROUND` rounds half away from zero.
+- Text positions start at 1. `FIND` is case-sensitive; `SEARCH` is not and understands the wildcards `*`, `?` and `~`.
+- Criteria such as `">10"`, `"<>x"`, `"=a*"` or `"east"` work as in Excel and ignore case. `"="` matches blank cells and
+  `"<>"` non-blank cells.
+- Errors pass through a formula as in Excel. `IFERROR` and `IFNA` catch them, and `IF` raises an error only from the
+  branch it takes.
+
+### Size limits
+
+A formula may be up to **8,192 characters**, nest up to **64** levels and hold up to **2,000** parts (functions,
+references and values). A larger one is refused with *This formula is too large or too deeply nested*.
+
+## Add a calculated column
+
+You need a workbook you can change.
+
+1. Open the column menu of the column the new one should follow and choose **Add calculated column**. (In the
+   **Columns** panel, **Add calculated column** adds it at the end.)
+2. In **Add calculated column**, type a **Name** and the **Formula**, for example `=[@Revenue]-[@Cost]`.
+3. Press **Add column** (or Enter).
+
+The name must be new in the tab, ignoring case, among both source and calculated columns: *A column named “…” already
+exists.* A tab holds at most **50** calculated columns: *A tab can have at most 50 calculated columns.*
+
+<!-- TODO(B5): the server does not count calculated columns yet; only the dialog enforces 50. Check after B5. -->
+
+The new column is computed on the engine over all rows, as each viewer, so a viewer with a row filter sees results over
+their own rows only.
+
+### Edit, rename, delete, move and format
+
+| Do | How |
+|---|---|
+| Edit the formula | Choose **Edit formula** in the column menu, or select the column header or any of its cells: the formula appears in the formula bar above the grid. Change it and press Enter; Esc puts back the saved formula |
+| Rename | **Rename…** in the column menu. Formulas that use the old name are rewritten to the new one |
+| Delete | **Delete column** in the column menu, then **Delete** in *Delete column “…”?*. Formulas that used it show an error. Undo brings it back |
+| Move | Drag the header, or **Move left** / **Move right** in the **Columns** panel |
+| Format | **Format** in the column menu, as for a source column |
+
+<!-- TODO(B5): "renames rewrite formulas" is the spec (§7.1 PUT); the rewrite is server-side and not on the B4/B6 branches yet. -->
+
+When nothing or a source column is selected, the formula bar says *Select a calculated column to see and edit its
+formula.* If you can only read the workbook, it shows the formula without letting you change it.
+
+### Sort, filter and summarise
+
+A calculated column sorts, filters and summarises on the engine like a source column. Sorting puts values first, then
+errors, then blanks. The **Filter…** dialog of a calculated column has one more operator, **is an error**, which keeps
+the rows where the formula gave an error.
+
+## Rules on data tabs
+
+A calculated column is one SQL expression with one type, so a few things differ from a spreadsheet cell:
+
+- **One type per column.** Results of different types are refused, for example *Both results of IF must be numbers, or
+  both text*. Mixed numbers (whole and decimal) are fine.
+- **`IF` with two arguments** gives a blank, not FALSE, when the condition is false and the other result is not a true
+  or false value.
+- **Circular references.** A column that refers to itself through other columns is marked broken and its cells show
+  `#REF!` with *This formula refers to itself through Net → Margin → Net*.
+- **Whole columns** (`Sales[Revenue]`) go only inside `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `COUNTA`, a conditional
+  aggregate (`SUMIFS` and the like) or a lookup. All ranges of one function must come from the same tab.
+- **Lookups** look in **another** data tab on the **same database**, and find exact matches only, first to last:
+  - `XLOOKUP` with `match_mode` 0 and `search_mode` 1 (the defaults); other modes are refused.
+  - `INDEX` only as `INDEX(Tab[column], MATCH(value, Tab[key], 0))`; `MATCH` only inside that form.
+  - `VLOOKUP` is refused: *VLOOKUP works on sheet tabs; on data tabs use XLOOKUP*.
+  - Lookups across databases are refused: *Lookups work between data tabs on the same database*.
+  - When a key appears more than once, the first row wins. No match gives `#N/A`.
+- **`TODAY()` and `NOW()`** are the time the tab's session read the data, in the workspace time zone. They do not move
+  while you scroll.
+- **`TEXT`** accepts the codes `0`, `#,##0`, decimals such as `0.00`, a trailing `%`, the date and time parts `yyyy`,
+  `yy`, `m`, `mm`, `mmm`, `mmmm`, `d`, `dd`, `ddd`, `dddd`, `h`, `hh`, `s`, `ss`, `AM/PM`, and the separators `- / : . ,`
+  and space. Any other code gives *This format code works on sheet tabs only*.
+- Some functions work on sheet tabs only for now; the [Functions reference](./functions.md) marks them.
+
+## The formula editor
+
+The same editor is used in the formula bar of a data tab, in **Add calculated column** and in a sheet-tab cell.
+
+- **Autocomplete.** Typing a function name after `=`, an operator, `(` or `,` lists up to 8 matching functions with
+  their syntax and summary. Tab, or a click, inserts the name and `(`. Enter accepts only after you move through the list
+  with the arrow keys.
+- **Argument help.** Inside a function, a tooltip shows its syntax with the current argument in bold and what that
+  argument is for.
+- **Checking as you type.** About a quarter of a second after you stop typing, Egret checks the formula and underlines
+  the wrong part in red, with the reason under the editor.
+- **Coloured references.** Each reference in the text gets its own colour; the same reference keeps its colour.
+- **F4** cycles a cell reference at the cursor through `A1 → $A$1 → A$1 → $A1`. **F2** switches between moving the
+  cursor and pointing at cells with the arrow keys.
+
+If the server cannot give formula help, the editor says *Formula help is not available yet. You can still save a
+formula; it is checked when the workbook saves.*
+
+<!-- TODO(F2): clicking a header to insert [@Col] / Tab[Col] and the matching coloured borders on the grid exist in the editor but are not wired to the grid yet; document them when they are. -->
+
+## Errors
+
+A formula that cannot give a value shows an Excel error. On a data tab, hover an error cell to read why, followed by the
+row: *Division by zero: Cost is 0 in row 1,204*.
+
+| Error | Common reasons and what the hover says |
+|---|---|
+| `#DIV/0!` | *Division by zero: … is 0* |
+| `#N/A` | *No match found* (a lookup, or `IFS`/`SWITCH` with no match) |
+| `#VALUE!` | *… is not a number*, *A value is not a valid date*, *A value has the wrong type*, a formula too large, a mixed result type, a refused lookup form or format code |
+| `#REF!` | *There is no column named …*, *There is no tab named …*, *This formula refers to itself through …*, *A column this formula uses was deleted* |
+| `#NAME?` | *Egret does not support … yet* (a function that is not in the list), *This formula is not valid* |
+| `#NUM!` | *A number is out of range* |
+| `#CIRC!` | A circular reference between sheet-tab cells |
+
+A calculated column whose formula cannot be compiled is **broken**: it stays in the tab and every cell shows the error.
+A **Broken formulas** list above the formula bar names each broken column with its reason and a **Fix** button that
+selects the column and puts the cursor in the formula bar.
+
+Egret never shows the query engine's own error text; the reasons above are its own sentences.
+
+## Data tabs in sheet-tab formulas
+
+A sheet-tab cell can aggregate or look up data-tab columns, for example:
+
+```text
+=SUMIFS(Sales[Revenue], Sales[Region], B2)
+=XLOOKUP(A2, Customers[id], Customers[name], "not found")
+```
+
+Such a cell is worked out on the engine **for each viewer**: two people with different row filters who open the same
+workbook see different totals in the same cell. The formula uses every row of the data tab the viewer may read, not the
+rows the tab's filters show. A whole column used outside an aggregate or lookup gives `#VALUE!`.
+
+<!-- TODO(B7): data-tab references from sheet tabs (lifting, spec §6.4) are not on the B6 branch; check wording, the 4-round limit and messages against B7. -->
+
+## Who sees what
+
+- Calculated columns and sheet-tab results are computed for the viewer and **never stored**: the workbook keeps only the
+  formula text and what was typed. Each viewer's row filters apply.
+- A calculated column over a **masked** column gives what the engine gives for masked input (the masked text or a blank),
+  never the clear value. Its header shows the masked icon when any column it depends on is masked for you.
+  <!-- TODO(B5): the masked flag of a calculated column is computed server-side (spec §6.5); not on the B4/B6 branches yet. -->
+- Values **pasted** from a data tab into a sheet tab are stored, and everyone who can open the workbook sees them; see
+  [Copy, paste and fill](./sheet-tabs.md#copy-cut-and-paste).
+
+## Further reading
+
+- [Functions reference](./functions.md)
+- [Sheet tabs](./sheet-tabs.md)
+- [Egret Sheets](./index.md)

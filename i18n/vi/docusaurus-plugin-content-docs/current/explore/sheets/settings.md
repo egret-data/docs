@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 5
 ---
 
 # Cài đặt và giới hạn
@@ -37,7 +37,7 @@ Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từ
 
 | Khoá | Giới hạn gì | Mặc định | Giá trị cho phép |
 |---|---|---|---|
-| `max_tabs` | Số data tab một workbook được chứa. Lần lưu có nhiều tab hơn bị từ chối | 20 | 1 – 20 |
+| `max_tabs` | Số tab (data tab và sheet tab cộng lại) một workbook được chứa. Lần lưu có nhiều tab hơn bị từ chối | 20 | 1 – 20 |
 | `window_max_rows` | Số dòng một request window được lấy (lưới lấy dòng theo window khi bạn cuộn). `POST …/window` có `limit` lớn hơn bị từ chối với `400`, `details.field` = `limit`. Lưới đọc giá trị này và chia window theo nó (không bao giờ quá 500), nên giá trị nhỏ hơn nghĩa là nhiều request nhỏ hơn, không phải request lỗi | 500 | 1 – 500 |
 | `copy_max_cells` | Số ô một lần copy từ lưới được mang theo. API trả về giá trị này, nhưng lưới chưa đọc nó và dùng mức cố định 100.000 ([KI-464](known-issues.md#egret-sheets)) | 100.000 | 1 – 1.000.000 |
 
@@ -46,6 +46,24 @@ Cả ba là số nguyên từ 1 trở lên, luôn có mặt và không bao giờ
 mỗi tab và 1 MiB mỗi tài liệu workbook.
 
 Bản phát hành này chưa có màn hình cài đặt cho giới hạn; đổi chúng qua API.
+
+### Giới hạn cố định cho công thức và sheet tab
+
+Các giới hạn sau cố định trong code ở bản này, không phải cài đặt của workspace:
+
+| Giới hạn | Giá trị |
+|---|---|
+| Cột tính toán mỗi data tab | 50 |
+| Độ dài, độ lồng, số thành phần của công thức | 8.192 ký tự, 64 mức, 2.000 thành phần |
+| Kích thước sheet tab | 100.000 dòng × 702 cột (A–ZZ) |
+| Ô có dữ liệu mỗi workbook, cộng mọi sheet tab | 200.000 (`413 sheet_too_large`) |
+| Số ô một lần thay đổi được chạm tới | 100.000 (`413 sheet_too_large`) |
+| Thời gian tính mỗi lần thay đổi | 5 giây (`503 sheet_eval_timeout`) |
+| Copy hoặc dán trong sheet tab | 100.000 ô |
+
+`max_tabs` đếm cả data tab lẫn sheet tab. Xem [Sheet tab → Giới hạn](explore/sheets/sheet-tabs.md#limits).
+
+<!-- TODO(B9): document sheets.paste_from_data and the other spec §7.4 keys when B9 lands (see the English page). -->
 
 `window_max_rows` thấp hơn giảm tải mỗi lần cuộn lên engine, đổi lại là nhiều request hơn. Lưới đọc nó khi tab tải những dòng
 đầu tiên. Nếu bạn hạ giá trị trong lúc người khác đang mở workbook, lưới của họ nhận một `400` ở request lớn kế tiếp, đọc
@@ -85,5 +103,6 @@ cho giới hạn. Thay đổi share được ghi bởi audit chung của object 
 ## Đọc thêm
 
 - [Egret Sheets](explore/sheets/index.md)
+- [Sheet tab](explore/sheets/sheet-tabs.md)
 - [Workspace details → Features](control-plane/workspaces/workspace-detail.md#features)
 - [Egret Sheets API](reference/rest-api/sheets.md)
