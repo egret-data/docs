@@ -15,7 +15,7 @@ Egret Sheets hiểu công thức Excel ở hai nơi:
 Cả hai dùng cùng cú pháp Excel và cùng danh sách hàm; xem [Danh sách hàm](explore/sheets/functions.md) để biết hàm nào
 dùng được ở đâu.
 
-<!-- TODO(screenshot): a data tab with a calculated column selected and its formula in the formula bar. Name: sheets-calc-column-light.png (F6) -->
+![Cột tính toán Ratio được chọn trên data tab Orders: công thức =[@order_id]/[@status] hiện trên thanh công thức, và khi rê chuột lên ô #DIV/0! hiện Division by zero in row 2](/img/platform/sheets/sheets-calc-column-light.png)
 
 ## Viết công thức {#write-a-formula}
 
@@ -115,6 +115,8 @@ dòng của mình.
 | Di chuyển | Kéo tiêu đề, hoặc **Move left** / **Move right** trong bảng **Columns** |
 | Định dạng | **Format** trong menu cột, như với cột nguồn |
 
+![Menu cột của cột tính toán Ratio, với Rename…, Edit formula, Format, Add calculated column và Delete column](/img/platform/sheets/sheets-calc-column-menu-light.png)
+
 Khi chưa chọn gì hoặc đang chọn cột nguồn, thanh công thức báo *Select a calculated column to see and edit its formula.*
 Nếu bạn chỉ đọc được workbook, thanh hiện công thức nhưng không cho sửa.
 
@@ -147,7 +149,10 @@ Cột tính toán là một biểu thức SQL với một kiểu dữ liệu, n�
     tồn tại.
   - Tab tra cứu mà bạn không đọc được (không có quyền với bảng của nó, hoặc tab không mở được) cho `#REF!` ở các ô dùng nó.
 - **`TODAY()` và `NOW()`** là thời điểm tab được mở, tính tới phút, theo giờ **UTC**. Chúng không đổi khi bạn cuộn;
-  **Refresh** hoặc mở lại tab sẽ cập nhật chúng.
+  **Refresh** hoặc mở lại tab sẽ cập nhật chúng. Khi tab được đọc mà không có session đang mở (ví dụ qua API không kèm
+  `session`), chúng là đầu khung 10 phút hiện tại, nên có thể chậm tới **10 phút**.
+- **Chỉ Trino.** Cột tính toán được biên dịch cho Trino. Trên data tab thuộc engine khác (StarRocks), mọi cột tính toán hiện
+  `#VALUE!` với *Calculated columns need a Trino connection*; các cột nguồn vẫn đọc bình thường.
 - **`TEXT`** nhận các mã `0`, `#,##0`, phần thập phân như `0.00`, `%` ở cuối, các phần ngày giờ `yyyy`, `yy`, `m`, `mm`,
   `mmm`, `mmmm`, `d`, `dd`, `ddd`, `dddd`, `h`, `hh`, `s`, `ss`, `AM/PM`, và các dấu phân cách `- / : . ,` cùng khoảng
   trắng. Mã khác cho *This format code works on sheet tabs only*.
@@ -215,6 +220,12 @@ Cột tính toán có công thức không biên dịch được là cột **hỏ
 formulas** phía trên thanh công thức nêu từng cột hỏng kèm lý do và nút **Fix**, chọn cột đó và đặt con trỏ vào thanh công
 thức.
 
+Khi server từ chối lưu vì một cột tính toán (xem các quy tắc ở [Thêm cột tính toán](#add-a-calculated-column)), cột đó
+cũng có trong danh sách, kèm *Not saved:* và lý do của server, ví dụ *Not saved: The formula calls a function that does not
+exist.* Dòng này mất đi khi bạn xoá cột hoặc đổi tên hay công thức của nó.
+
+![Danh sách Broken formulas: 1 column has a broken formula, cột Rounded với Not saved: The formula calls a function that does not exist, và nút Fix](/img/platform/sheets/sheets-broken-formulas-light.png)
+
 Egret không bao giờ hiện thông báo lỗi gốc của query engine; các lý do ở trên là câu của chính Egret.
 
 ## Data tab trong công thức sheet tab {#data-tabs-in-sheet-tab-formulas}
@@ -250,9 +261,21 @@ data tab ở cùng mức chạy chung một truy vấn, và được tách thàn
 | Cột data tab nằm ngoài các hàm trên, như `=Sales[Revenue]` hoặc `=Sales[Revenue]*2` | `#VALUE!` | *Use a data tab column inside SUM, SUMIFS, … or XLOOKUP* |
 | Data tab bạn không đọc được | `#REF!` | *You do not have access to …* (tên bảng) |
 | Cột bị mask với bạn | `#VALUE!` | *The column … is masked for you* |
+| Hơn **20** truy vấn data tab trong một lần tính (mỗi data tab và mỗi tầng lồng nhau một truy vấn, nhiều hơn khi một tầng có trên 200 lời gọi) | `#VALUE!` | *This sheet reads too many data-tab columns at once; split it into smaller sheets* |
+| Lần tính hết thời gian trước khi truy vấn trả lời | `#VALUE!` | *The calculation ran out of time before this value could be read; try again* |
 | Cột của hai data tab trong một hàm | `#VALUE!` | *Use columns of one data tab inside a single function* |
 | Cột của data tab trên hai database trong một hàm | `#VALUE!` | *Data tabs on different databases cannot be used in one formula function* |
 | Các lời gọi data tab chờ lẫn nhau | `#VALUE!` | *This formula refers to itself* |
+
+**Cột tính toán** dựng trên một cột bị mask với bạn không bị từ chối: nó được tính trên các giá trị đã mask, như trên
+chính data tab đó.
+
+Hai lỗi cuối không được giữ lại: lần tính kế tiếp (lần sửa kế tiếp, hoặc khi mở lại workbook) hỏi lại engine. Một truy vấn
+không bao giờ chạy lâu hơn thời gian còn lại của lần tính (xem giới hạn 5 giây ở
+[Sheet tab](explore/sheets/sheet-tabs.md#limits)).
+
+Kết quả đọc từ data tab được dùng lại tối đa **60 giây**; sau đó lần tính kế tiếp đọc lại, nên thay đổi quyền của bạn
+(row filter hay mask mới, hoặc quyền bị thu hồi) hiện ra trong ô sheet tab trong khoảng một phút.
 
 Nếu bạn mất quyền với một data tab sau khi workbook đã mở, các ô dùng nó cho `#REF!` với *There is no tab named …* thay vì
 *You do not have access to …*.

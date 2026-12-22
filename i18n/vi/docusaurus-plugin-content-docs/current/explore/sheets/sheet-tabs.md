@@ -11,7 +11,7 @@ Khác với data tab, sheet tab do bạn sửa. Egret lưu **những gì bạn g
 thước dòng, cột. Egret không bao giờ lưu **kết quả** của công thức: kết quả được tính trên server cho từng người mở
 workbook, nên một công thức trên data tab cho mỗi người xem tổng trên các dòng của chính họ.
 
-<!-- TODO(screenshot): a sheet tab with inputs, a SUMIFS cell over a data tab and the tab strip with both kinds of tab. Name: sheets-sheet-tab-light.png (F6) -->
+![Sheet tab Plan cạnh data tab Orders trên thanh tab, thanh công thức ở A1 và menu Format đang mở: các định dạng số, Custom format…, Bold, Italic, Underline, căn lề, Clear formats và Clear all](/img/platform/sheets/sheets-sheet-tab-light.png)
 
 ## Thêm tab {#add-a-tab}
 
@@ -167,12 +167,16 @@ quyền dữ liệu của họ. Lần đầu, Egret báo: *You pasted values fro
 can open the workbook sees them, whatever their data access. Use SUMIFS or XLOOKUP to show data that follows each viewer’s
 access.* Thông báo hiện một lần cho mỗi trình duyệt. Mỗi lần dán như vậy được ghi vào audit log là `sheet.paste`, kèm tab, data tab và số ô, không bao giờ kèm giá trị.
 
+![Thông báo sau khi dán giá trị từ data tab vào sheet tab, với Dismiss](/img/platform/sheets/sheets-paste-notice-light.png)
+
 Admin của workspace có thể chặn kiểu dán này bằng cài đặt `paste_from_data` (xem
 [Cài đặt và giới hạn](explore/sheets/settings.md#limits)). Khi đó không gì được dán và Egret báo *Your admin has turned off
 pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* (qua API: `403
 paste_blocked`, *Your admin does not allow pasting data-tab values into sheet tabs; use SUMIFS or XLOOKUP instead*).
 Việc chặn dựa vào trình duyệt báo ô đến từ đâu, nên đây là hướng dẫn chứ không phải biện pháp bảo mật: giá trị vẫn có thể
 được gõ vào hoặc dán từ nơi khác.
+
+![Lần dán bị từ chối: Your admin has turned off pasting values from data tabs into sheet tabs, hiện phía trên lưới và dưới dạng thông báo, mỗi chỗ có Dismiss](/img/platform/sheets/sheets-paste-blocked-light.png)
 
 Một lần copy hoặc dán tối đa **100.000 ô**: *This selection has … cells. Copy takes up to 100,000: select fewer cells.* /
 *This paste would fill … cells. Paste up to 100,000 cells at a time.*

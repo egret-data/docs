@@ -15,7 +15,7 @@ Egret Sheets understands Excel formulas in two places:
 Both use the same Excel syntax and the same list of functions; see the [Functions reference](./functions.md) for which
 function works where.
 
-<!-- TODO(screenshot): a data tab with a calculated column selected and its formula in the formula bar. Name: sheets-calc-column-light.png (F6) -->
+![The calculated column Ratio selected on the Orders data tab: its formula =[@order_id]/[@status] in the formula bar, and the hover on a #DIV/0! cell says Division by zero in row 2](/img/platform/sheets/sheets-calc-column-light.png)
 
 ## Write a formula
 
@@ -114,6 +114,8 @@ their own rows only.
 | Move | Drag the header, or **Move left** / **Move right** in the **Columns** panel |
 | Format | **Format** in the column menu, as for a source column |
 
+![The column menu of the calculated column Ratio, with Rename…, Edit formula, Format, Add calculated column and Delete column](/img/platform/sheets/sheets-calc-column-menu-light.png)
+
 When nothing or a source column is selected, the formula bar says *Select a calculated column to see and edit its
 formula.* If you can only read the workbook, it shows the formula without letting you change it.
 
@@ -150,7 +152,11 @@ A calculated column is one SQL expression with one type, so a few things differ 
   - A lookup tab you cannot read (no access to its table, or the tab cannot be opened) gives `#REF!` in the cells that
     use it.
 - **`TODAY()` and `NOW()`** are the time the tab was opened, to the minute, in **UTC**. They do not move while you scroll;
-  **Refresh** or reopening the tab moves them on.
+  **Refresh** or reopening the tab moves them on. When the tab is read without an open session (for example over the API
+  without `session`), they are the start of the current 10-minute window instead, so they can be up to **10 minutes**
+  behind.
+- **Trino only.** Calculated columns are compiled for Trino. On a data tab over another engine (StarRocks), every
+  calculated column shows `#VALUE!` with *Calculated columns need a Trino connection*; the source columns read as usual.
 - **`TEXT`** accepts the codes `0`, `#,##0`, decimals such as `0.00`, a trailing `%`, the date and time parts `yyyy`,
   `yy`, `m`, `mm`, `mmm`, `mmmm`, `d`, `dd`, `ddd`, `dddd`, `h`, `hh`, `s`, `ss`, `AM/PM`, and the separators `- / : . ,`
   and space. Any other code gives *This format code works on sheet tabs only*.
@@ -220,6 +226,13 @@ A calculated column whose formula cannot be compiled is **broken**: it stays in 
 A **Broken formulas** list above the formula bar names each broken column with its reason and a **Fix** button that
 selects the column and puts the cursor in the formula bar.
 
+When the server refuses a save because of one calculated column (see the rules in
+[Add a calculated column](#add-a-calculated-column)), that column is listed too, with *Not saved:* and the server's
+reason, for example *Not saved: The formula calls a function that does not exist.* The line goes away once you delete the
+column or change its name or formula.
+
+![The Broken formulas list: 1 column has a broken formula, the Rounded column with Not saved: The formula calls a function that does not exist, and Fix](/img/platform/sheets/sheets-broken-formulas-light.png)
+
 Egret never shows the query engine's own error text; the reasons above are its own sentences.
 
 ## Data tabs in sheet-tab formulas
@@ -255,9 +268,21 @@ on the same data tab at the same level run as one query, split into several when
 | A data-tab column outside one of the functions above, such as `=Sales[Revenue]` or `=Sales[Revenue]*2` | `#VALUE!` | *Use a data tab column inside SUM, SUMIFS, … or XLOOKUP* |
 | A data tab you cannot read | `#REF!` | *You do not have access to …* (the table) |
 | A column that is masked for you | `#VALUE!` | *The column … is masked for you* |
+| More than **20** data-tab queries in one calculation (one query per data tab and nesting level, more when a level has over 200 calls) | `#VALUE!` | *This sheet reads too many data-tab columns at once; split it into smaller sheets* |
+| The calculation ran out of time before the query was answered | `#VALUE!` | *The calculation ran out of time before this value could be read; try again* |
 | Columns of two data tabs in one function | `#VALUE!` | *Use columns of one data tab inside a single function* |
 | Columns of data tabs on two databases in one function | `#VALUE!` | *Data tabs on different databases cannot be used in one formula function* |
 | Data-tab calls that wait on each other | `#VALUE!` | *This formula refers to itself* |
+
+A **calculated column** built on a column that is masked for you is not refused: it is computed on the already-masked
+values, as on the data tab itself.
+
+The last two errors are not kept: the next calculation (the next edit, or reopening the workbook) asks the engine again.
+A query never runs longer than the time left of the calculation (see the 5-second limit in
+[Sheet tabs](./sheet-tabs.md#limits)).
+
+Results read from data tabs are reused for at most **60 seconds**; after that the next calculation reads them again, so a
+change to your access (a new row filter or mask, or a revoked grant) shows in sheet-tab cells within about a minute.
 
 If you lose access to a data tab after the workbook opened, the cells that use it give `#REF!` with *There is no tab named …* instead of *You do not have access to …*.
 

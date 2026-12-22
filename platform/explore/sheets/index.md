@@ -235,6 +235,8 @@ elsewhere. Your edit is kept as an unsaved copy.* Press **Reload** to load their
 as **Unsaved copy**, with **Preview unsaved copy** and **Restore unsaved copy**. The unsaved copy lives in your browser
 tab only; it is gone when you leave the page.
 
+![The title bar after a conflict: This workbook changed elsewhere. Your edit is kept as an unsaved copy., with Reload](/img/platform/sheets/sheets-conflict-light.png)
+
 ![The Version history panel with three versions; the current one cannot be restored](/img/platform/sheets/sheets-history-light.png)
 
 If you hold `sheet:read` but not `sheet:write`, or cannot change this workbook, it opens as **View only**: *you can read

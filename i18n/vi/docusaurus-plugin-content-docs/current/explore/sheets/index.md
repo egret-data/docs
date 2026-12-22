@@ -228,6 +228,8 @@ Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu ngư�
 version của họ. Chỉnh sửa của bạn nằm trong **History** dưới tên **Unsaved copy**, với **Preview unsaved copy** và
 **Restore unsaved copy**. Bản unsaved copy chỉ nằm trong tab trình duyệt của bạn; rời trang là mất.
 
+![Thanh tiêu đề sau xung đột: This workbook changed elsewhere. Your edit is kept as an unsaved copy., với Reload](/img/platform/sheets/sheets-conflict-light.png)
+
 ![Bảng Version history với ba version; version hiện tại không khôi phục được](/img/platform/sheets/sheets-history-light.png)
 
 Nếu bạn có `sheet:read` nhưng không có `sheet:write`, hoặc không sửa được workbook này, nó mở ở chế độ **View only**: *you

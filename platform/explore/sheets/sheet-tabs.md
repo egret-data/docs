@@ -11,7 +11,7 @@ Unlike a data tab, a sheet tab is yours to edit. Egret stores **what you type** 
 formats and the row and column sizes. It never stores the **results** of formulas: they are worked out on the server for
 each person who opens the workbook, so a formula over a data tab shows each viewer the total over their own rows.
 
-<!-- TODO(screenshot): a sheet tab with inputs, a SUMIFS cell over a data tab and the tab strip with both kinds of tab. Name: sheets-sheet-tab-light.png (F6) -->
+![The sheet tab Plan next to the data tab Orders in the tab strip, with the formula bar showing A1 and the Format menu open: number formats, Custom format…, Bold, Italic, Underline, alignment, Clear formats and Clear all](/img/platform/sheets/sheets-sheet-tab-light.png)
 
 ## Add a tab
 
@@ -174,12 +174,16 @@ tab. They are saved in this sheet and everyone who can open the workbook sees th
 SUMIFS or XLOOKUP to show data that follows each viewer’s access.* The notice is shown once per browser. Each such paste
 is written to the audit log as `sheet.paste`, with the tab, the data tab and the number of cells, never the values.
 
+![The notice after pasting data-tab values into a sheet tab, with Dismiss](/img/platform/sheets/sheets-paste-notice-light.png)
+
 A workspace admin can block these pastes with the `paste_from_data` setting (see
 [Settings and limits](./settings.md#limits)). Then nothing is pasted and Egret says *Your admin has turned off pasting
 values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* (over the API: `403
 paste_blocked`, *Your admin does not allow pasting data-tab values into sheet tabs; use SUMIFS or XLOOKUP instead*).
 The block relies on the browser saying where the cells came from, so it is a guide rather than a security control: values
 can still be typed in or pasted from elsewhere.
+
+![The paste refused: Your admin has turned off pasting values from data tabs into sheet tabs, shown above the grid and as a notice, each with Dismiss](/img/platform/sheets/sheets-paste-blocked-light.png)
 
 A copy or a paste takes at most **100,000 cells**: *This selection has … cells. Copy takes up to 100,000: select fewer
 cells.* / *This paste would fill … cells. Paste up to 100,000 cells at a time.*
