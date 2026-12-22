@@ -207,7 +207,7 @@ bạn xử lý:
 
 | Mã trạng thái | Khi nào | Thanh báo |
 |---|---|---|
-| `413 sheet_too_large` | Thay đổi làm workbook vượt giới hạn ô có dữ liệu (`max_cells`, mặc định **200.000**), hoặc chạm hơn **100.000** ô một lúc | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* hoặc *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
+| `413 sheet_too_large` | Thay đổi làm workbook vượt giới hạn ô có dữ liệu (`max_cells`, mặc định **200.000**; `details.kind` = `filled`), hoặc chạm hơn **100.000** ô một lúc (`details.kind` = `touched`). `details.limit` và `details.would` cho các con số | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* hoặc *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
 | `503 sheet_eval_timeout` | Tính toán mất hơn **5 giây**, hoặc server quá bận để bắt đầu: mỗi workbook chỉ tính một thay đổi mỗi lần, và chỉ vài workbook cùng lúc | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
 | `400 invalid_op` | Một thay đổi trong lô không áp dụng được, ví dụ ô nằm ngoài sheet, dòng vượt `max_sheet_rows` của workspace, hoặc kích thước quá 2.000 px | *Change N could not be applied: …* |
 | `403 paste_blocked` | Dán từ data tab khi workspace chặn | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
@@ -258,7 +258,8 @@ Chrome, giữ Ctrl+PgDn / Ctrl+PgUp cho tab của chính trình duyệt; khi đ�
 | Số tab mỗi workbook | `max_tabs` (mặc định 20) |
 
 `max_tabs`, `max_cells` và `max_sheet_rows` là cài đặt của workspace và chỉ có thể hạ xuống; các giới hạn còn lại cố định
-trong bản này. Tab đã có dòng vượt quá `max_sheet_rows` vừa hạ vẫn sửa được, nhưng không thể lớn thêm.
+trong bản này. Tab đã có dòng vượt quá `max_sheet_rows` vừa hạ vẫn sửa, di chuyển, xoá nội dung và thu nhỏ được, nhưng
+không thêm được ô mới vượt mức.
 
 ## Đọc thêm {#further-reading}
 

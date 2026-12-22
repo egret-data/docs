@@ -41,12 +41,19 @@ Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từ
 | `window_max_rows` | Số dòng một request window được lấy (lưới lấy dòng theo window khi bạn cuộn). `POST …/window` có `limit` lớn hơn bị từ chối với `400`, `details.field` = `limit`. Lưới đọc giá trị này và chia window theo nó (không bao giờ quá 500), nên giá trị nhỏ hơn nghĩa là nhiều request nhỏ hơn, không phải request lỗi | 500 | 1 – 500 |
 | `copy_max_cells` | Số ô một lần copy từ lưới được mang theo. API trả về giá trị này, nhưng lưới chưa đọc nó và dùng mức cố định 100.000 ([KI-464](known-issues.md#egret-sheets)) | 100.000 | 1 – 1.000.000 |
 | `max_cells` | Số ô có dữ liệu một workbook được chứa, cộng mọi sheet tab. Thay đổi hoặc lần lưu vượt mức bị từ chối với `413 sheet_too_large` | 200.000 | 1 – 200.000 |
-| `max_calc_columns` | Số cột tính toán một data tab được chứa. Lần lưu có nhiều hơn bị từ chối với `400`, `details.field` = `tabs[i].calculated` | 50 | 1 – 50 |
-| `max_sheet_rows` | Số dòng một sheet tab được dùng. Thay đổi ghi vào dòng vượt mức bị từ chối với `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). Tab đã có dòng vượt mức vừa hạ vẫn sửa được nhưng không lớn thêm | 100.000 | 1 – 100.000 |
+| `max_calc_columns` | Số cột tính toán một data tab được chứa. Lần lưu có nhiều hơn bị từ chối với `400`, `details.field` = `tabs[i].calculated`. Tab đã vượt giới hạn vừa hạ vẫn lưu được khi giữ nguyên hoặc bớt cột tính toán (xem [Công thức](explore/sheets/formulas.md#add-a-calculated-column)) | 50 | 1 – 50 |
+| `max_sheet_rows` | Số dòng một sheet tab được dùng. Thay đổi ghi vào dòng vượt mức bị từ chối với `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). Tab đã có dòng vượt mức vừa hạ vẫn sửa, di chuyển, xoá nội dung và thu nhỏ được, nhưng không thêm được ô mới vượt mức (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100.000 | 1 – 100.000 |
 | `paste_from_data` | Có cho dán ô copy từ data tab vào sheet tab không. `allow` ghi giá trị và ghi `sheet.paste` vào audit log; `block` từ chối lần dán với `403 paste_blocked` và không ghi gì. Xem [Sheet tab → Copy, cắt và dán](explore/sheets/sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 
 `max_tabs`, `max_cells`, `max_calc_columns` và `max_sheet_rows` chỉ có thể siết chặt giới hạn sẵn có: giá trị lớn nhất được
 phép chính là mặc định. Thay đổi có hiệu lực từ request kế tiếp; workbook đang mở không cần tải lại.
+
+**Duplicate** và khôi phục một **version** cũng kiểm tra giới hạn hiện tại, nên không thể lách giới hạn vừa hạ bằng cách
+copy workbook hay version cũ. Khi bị từ chối thì không ghi gì: `413 sheet_too_large` cho `max_cells`, hoặc
+`400 invalid_input` với `details.field` = `tabs` (`max_tabs`), `tabs[i].calculated` (`max_calc_columns`) hoặc
+`tabs[i].content` (*this sheet tab uses row …, past this workspace's limit of … rows per sheet tab*). Bản duplicate là
+workbook mới, nên mỗi data tab phải nằm trong `max_calc_columns`. Version khôi phục vượt giới hạn được chấp nhận khi mỗi tab
+như vậy có cùng các cột tính toán với version hiện tại, hoặc ít hơn.
 
 Mọi khoá luôn có mặt và không bao giờ là `null`: một lần đọc trả về tất cả, và lần cập nhật gửi `null` bị từ chối. Các khoá
 số là số nguyên từ 1 trở lên; `paste_from_data` là chuỗi `allow` hoặc `block`. Hai giới hạn khác cố định trong code và không

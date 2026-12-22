@@ -213,7 +213,7 @@ with it:
 
 | Status and code | When | What the bar says |
 |---|---|---|
-| `413 sheet_too_large` | The change would take the workbook over its filled-cell limit (`max_cells`, **200,000** by default), or touch more than **100,000** cells at once | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* or *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
+| `413 sheet_too_large` | The change would take the workbook over its filled-cell limit (`max_cells`, **200,000** by default; `details.kind` = `filled`), or touch more than **100,000** cells at once (`details.kind` = `touched`). `details.limit` and `details.would` give the numbers | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* or *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
 | `503 sheet_eval_timeout` | Calculating took longer than **5 seconds**, or the server was too busy to start: it works out one change per workbook at a time, and only a few workbooks at once | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
 | `400 invalid_op` | One change in the batch cannot apply, for example a cell outside the sheet, a row past the workspace's `max_sheet_rows`, or a size over 2,000 px | *Change N could not be applied: …* |
 | `403 paste_blocked` | A paste from a data tab while the workspace blocks it | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
@@ -264,7 +264,8 @@ browsers, Chrome among them, keep Ctrl+PgDn / Ctrl+PgUp for their own tabs; use 
 | Tabs per workbook | `max_tabs` (20 by default) |
 
 `max_tabs`, `max_cells` and `max_sheet_rows` are workspace settings and can only be lowered; the other limits are fixed in
-this release. A tab that already has rows past a lowered `max_sheet_rows` can still be edited, but cannot grow further.
+this release. A tab that already has rows past a lowered `max_sheet_rows` can still be edited, moved, cleared and shrunk,
+but no new cell can be added past the limit.
 
 ## Further reading
 

@@ -287,6 +287,11 @@ The last column is what a fresh install grants; your roles may differ.
 - `workflow:use_secrets` is separate from `workflow:manage` on purpose: a flow's author decides where a secret's value goes
   (into a query, into a connection URL), so saving a flow that calls `secret()` is its own permission.
 - `secret:use` is a **bind right, not a read right**: it lets you attach a secret that belongs to *this workspace* to an object (a dbt project's git credential, and the `secret_env` of a dbt deployment environment: without it `403 secret_bind_forbidden`); while an environment has secrets attached, any update of it, and creating or editing a job that runs in it, needs the same right, because those changes decide what runs with the secret and never returns the value. Only the workspace's own secrets can be bound, never a platform (global) secret. It is seeded for `ws_admin` only; custom roles get it only if you add it. dbt also still accepts the platform `secret:read` as a fallback, so a custom role that already holds it keeps working.
+- `sheet:read` lets you list and open workbooks, read their tabs (open, scroll, count, summary, edge, refresh) and their
+  version history. It is checked per workbook, so a share of one workbook or folder gives it for those only; without
+  the workspace grant the list shows only the workbooks you can read one by one. Reading the workspace's Sheets limits
+  (`GET …/sheets/settings`) needs the workspace grant. **Duplicate** needs `sheet:read` on the source and `sheet:write`.
+  The data itself is still read as you on the engine.
 - `sheet:manage` covers **sharing and the Trash** of workbooks: a workbook's owner can always move it to the Trash, restore
   it and delete it for good; anyone else needs `sheet:manage`. `sheet:export` is in the catalog and seeded, but no route
   checks it yet: exporting a workbook arrives in a later phase. See [Egret Sheets](explore/sheets/index.md#permissions).

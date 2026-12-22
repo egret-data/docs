@@ -41,12 +41,19 @@ be read and changed only while Egret Sheets is on for the workspace.
 | `window_max_rows` | Rows one window request may ask for (the grid fetches rows in windows as you scroll). A `POST …/window` with a larger `limit` is refused with `400`, `details.field` = `limit`. The grid reads this value and sizes its windows to it (never above 500), so a smaller value means more, smaller requests, not failed ones | 500 | 1 – 500 |
 | `copy_max_cells` | Cells one copy from the grid may carry. The API serves it, but the grid does not read it yet and applies a fixed 100,000 ([KI-464](../../known-issues.md#egret-sheets)) | 100,000 | 1 – 1,000,000 |
 | `max_cells` | Filled cells one workbook may hold, all sheet tabs together. A change or save over it is refused with `413 sheet_too_large` | 200,000 | 1 – 200,000 |
-| `max_calc_columns` | Calculated columns one data tab may hold. A save with more is refused with `400`, `details.field` = `tabs[i].calculated` | 50 | 1 – 50 |
-| `max_sheet_rows` | Rows a sheet tab may use. A change that writes a row past it is refused with `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). A tab that already has rows past a lowered limit can still be edited but cannot grow | 100,000 | 1 – 100,000 |
+| `max_calc_columns` | Calculated columns one data tab may hold. A save with more is refused with `400`, `details.field` = `tabs[i].calculated`. A tab already over a lowered limit can still be saved while it keeps or reduces its calculated columns (see [Formulas](./formulas.md#add-a-calculated-column)) | 50 | 1 – 50 |
+| `max_sheet_rows` | Rows a sheet tab may use. A change that writes a row past it is refused with `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). A tab that already has rows past a lowered limit can still be edited, moved, cleared and shrunk, but no new cell can be added past the limit (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100,000 | 1 – 100,000 |
 | `paste_from_data` | Whether cells copied from a data tab may be pasted into a sheet tab. `allow` writes the values and records `sheet.paste` in the audit log; `block` refuses the paste with `403 paste_blocked` and writes nothing. See [Sheet tabs → Copy, cut and paste](./sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 
 `max_tabs`, `max_cells`, `max_calc_columns` and `max_sheet_rows` can only tighten the built-in limits: their largest
 allowed value is the default. A change applies from the next request; open workbooks need no reload.
+
+**Duplicate** and restoring a **version** check the current limits too, so a lowered limit cannot be got round by copying
+an old workbook or version. Nothing is written when they refuse: `413 sheet_too_large` for `max_cells`, or
+`400 invalid_input` with `details.field` = `tabs` (`max_tabs`), `tabs[i].calculated` (`max_calc_columns`) or
+`tabs[i].content` (*this sheet tab uses row …, past this workspace's limit of … rows per sheet tab*). A duplicate is a
+new workbook, so each data tab must be within `max_calc_columns`. A restored version over it is accepted when each such
+tab has the same calculated columns as the current version, or fewer.
 
 Every key is always present and never `null`: a read returns all of them, and an update that sends `null` is refused. The
 numbers are whole numbers of at least 1; `paste_from_data` is the string `allow` or `block`. Two further limits are fixed

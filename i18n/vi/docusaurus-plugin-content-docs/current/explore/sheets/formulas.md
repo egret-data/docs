@@ -83,6 +83,23 @@ khi lưu workbook. Lần lưu có nhiều cột tính toán hơn trên một tab
 `tabs[i].calculated`: *at most 50 calculated columns per tab (got 51)*. Hộp thoại luôn đếm tới 50, nên khi giới hạn thấp hơn
 thì lần lưu mới báo từ chối.
 
+Khi admin hạ `max_calc_columns` xuống dưới số cột một tab đang có, workbook vẫn dùng được: lần lưu giữ nguyên các cột tính
+toán của tab (cùng số lượng và công thức, nên đổi tên vẫn qua) hoặc bớt cột được chấp nhận. Thêm cột hoặc sửa công thức trên
+tab đó bị từ chối cho tới khi tab về dưới giới hạn. Khi đọc một tab vượt giới hạn, các cột thừa hiện lỗi: *This tab has more
+calculated columns than the workspace allows*.
+
+Server kiểm tra từng cột tính toán khi lưu workbook, và từ chối cột sai với `400 invalid_input`, `details.field` =
+`tabs[i].calculated[j].id`, `.name` hoặc `.formula`:
+
+| Quy tắc | Thông báo |
+|---|---|
+| Id là `c_` cộng 1 tới 30 chữ thường, chữ số hoặc `_` | *a calculated column id must match c_[a-z0-9_]{1,30}* |
+| Id không trùng trong tab | *duplicate calculated column id `c_net`* |
+| Tên không để trống | *a calculated column needs a name* |
+| Tên, sau khi bỏ khoảng trắng hai đầu và không phân biệt hoa thường, không trùng cột tính toán khác hay cột nguồn | *another column is already named `Net`* |
+| Công thức bắt đầu bằng `=` | *a formula starts with `=`* |
+| Công thức dài tối đa 8.192 ký tự | *a formula is at most 8192 characters* |
+
 Cột mới được engine tính trên mọi dòng, dưới danh tính từng người xem, nên người có row filter chỉ thấy kết quả trên các
 dòng của mình.
 
@@ -91,19 +108,18 @@ dòng của mình.
 | Việc | Cách làm |
 |---|---|
 | Sửa công thức | Chọn **Edit formula** trong menu cột, hoặc chọn tiêu đề cột hay một ô bất kỳ của cột: công thức hiện trên thanh công thức phía trên lưới. Sửa rồi nhấn Enter; Esc trả lại công thức đã lưu |
-| Đổi tên | **Rename…** trong menu cột. Các công thức dùng tên cũ **chưa** được viết lại: chúng báo lỗi cho tới khi bạn sửa sang tên mới |
+| Đổi tên | **Rename…** trong menu cột. Các công thức dùng tên cũ được viết lại khi lưu workbook: `[@Cũ]` trong cùng tab và `Tab[Cũ]` ở tab khác. Đổi tên data tab cũng viết lại `Tab[…]` như vậy |
 | Xoá | **Delete column** trong menu cột, rồi **Delete** trong *Delete column “…”?*. Các công thức dùng cột này báo lỗi. Undo khôi phục lại |
 | Di chuyển | Kéo tiêu đề, hoặc **Move left** / **Move right** trong bảng **Columns** |
 | Định dạng | **Format** trong menu cột, như với cột nguồn |
-
-<!-- TODO(B5): renaming a calculated column does not rewrite formulas yet; see the English page. -->
 
 Khi chưa chọn gì hoặc đang chọn cột nguồn, thanh công thức báo *Select a calculated column to see and edit its formula.*
 Nếu bạn chỉ đọc được workbook, thanh hiện công thức nhưng không cho sửa.
 
 ### Sắp xếp, lọc và tóm tắt {#sort-filter-and-summarise}
 
-Cột tính toán được sắp xếp, lọc và tóm tắt trên engine như cột nguồn. Hộp **Filter…** của cột tính toán có thêm toán tử **is an error**, giữ lại các dòng mà công thức báo lỗi.
+Cột tính toán được sắp xếp, lọc và tóm tắt trên engine như cột nguồn. Hộp **Filter…** của cột tính toán có thêm toán tử **is an error**, giữ lại các dòng mà công thức báo lỗi. Khi sắp xếp theo cột tính toán, giá trị đứng trước (theo thứ tự bạn chọn), rồi tới lỗi,
+rồi tới ô trống, ở cả hai chiều.
 
 ## Quy tắc trên data tab {#rules-on-data-tabs}
 
@@ -125,7 +141,11 @@ Cột tính toán là một biểu thức SQL với một kiểu dữ liệu, n�
     *On data tabs VLOOKUP looks in one column, so the column number must be 1; use XLOOKUP to return another column*.
   - Tra cứu khác database bị từ chối: *Lookups work between data tabs on the same database*.
   - Khi một khoá xuất hiện nhiều lần, dòng đầu tiên thắng. Không khớp cho `#N/A`.
-- **`TODAY()` và `NOW()`** là thời điểm phiên của tab đọc dữ liệu, theo múi giờ của workspace. Chúng không đổi khi bạn cuộn.
+  - Tra cứu đọc các cột **nguồn** của tab kia. Chưa tra cứu được cột tính toán của tab khác: chúng hiện `#REF!` như cột không
+    tồn tại.
+  - Tab tra cứu mà bạn không đọc được (không có quyền với bảng của nó, hoặc tab không mở được) cho `#REF!` ở các ô dùng nó.
+- **`TODAY()` và `NOW()`** là thời điểm tab được mở, tính tới phút, theo giờ **UTC**. Chúng không đổi khi bạn cuộn;
+  **Refresh** hoặc mở lại tab sẽ cập nhật chúng.
 - **`TEXT`** nhận các mã `0`, `#,##0`, phần thập phân như `0.00`, `%` ở cuối, các phần ngày giờ `yyyy`, `yy`, `m`, `mm`,
   `mmm`, `mmmm`, `d`, `dd`, `ddd`, `dddd`, `h`, `hh`, `s`, `ss`, `AM/PM`, và các dấu phân cách `- / : . ,` cùng khoảng
   trắng. Mã khác cho *This format code works on sheet tabs only*.
@@ -214,8 +234,8 @@ Cả cột dùng ngoài hàm tổng hợp hoặc tra cứu cho `#VALUE!`.
 - Cột tính toán và kết quả sheet tab được tính cho người xem và **không bao giờ được lưu**: workbook chỉ giữ chữ của công
   thức và những gì đã gõ. Row filter của từng người xem được áp dụng.
 - Cột tính toán trên cột **bị mask** cho ra thứ engine trả về với dữ liệu đã mask (chuỗi đã mask hoặc ô trống), không bao
-  giờ là giá trị gốc. Tiêu đề hiện biểu tượng mask khi một cột mà nó phụ thuộc bị mask với bạn.
-  <!-- TODO(B5): the masked flag of a calculated column is computed server-side (spec §6.5); not on the B4/B6 branches yet. -->
+  giờ là giá trị gốc. Tiêu đề hiện biểu tượng mask khi một cột mà nó phụ thuộc bị mask với bạn: trực tiếp, qua các cột tính
+  toán khác, hoặc qua tra cứu sang tab khác.
 - Giá trị **dán** từ data tab vào sheet tab được lưu lại, và mọi người mở được workbook đều thấy; xem
   [Copy, dán và fill](explore/sheets/sheet-tabs.md#copy-cut-and-paste).
 

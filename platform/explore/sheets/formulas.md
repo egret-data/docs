@@ -83,6 +83,23 @@ the workbook is saved. A save with more calculated columns on one tab is refused
 `tabs[i].calculated`: *at most 50 calculated columns per tab (got 51)*. The dialog always counts to 50, so with a lower
 limit the refusal comes from the save.
 
+When an admin lowers `max_calc_columns` below what a tab already has, the workbook keeps working: a save that keeps the
+tab's calculated columns (same number and formulas, so renames pass) or removes some is accepted. Adding a column or
+changing a formula on that tab is refused until it is under the limit. A tab over the limit when it is read shows the
+extra columns as errors: *This tab has more calculated columns than the workspace allows*.
+
+The server checks each calculated column when the workbook is saved, and refuses a bad one with `400 invalid_input`,
+`details.field` = `tabs[i].calculated[j].id`, `.name` or `.formula`:
+
+| Rule | Message |
+|---|---|
+| The id is `c_` plus 1 to 30 lowercase letters, digits or `_` | *a calculated column id must match c_[a-z0-9_]{1,30}* |
+| The id is unique in the tab | *duplicate calculated column id `c_net`* |
+| The name is not blank | *a calculated column needs a name* |
+| The name, trimmed and ignoring case, is not used by another calculated column or a source column | *another column is already named `Net`* |
+| The formula starts with `=` | *a formula starts with `=`* |
+| The formula is at most 8,192 characters | *a formula is at most 8192 characters* |
+
 The new column is computed on the engine over all rows, as each viewer, so a viewer with a row filter sees results over
 their own rows only.
 
@@ -91,12 +108,10 @@ their own rows only.
 | Do | How |
 |---|---|
 | Edit the formula | Choose **Edit formula** in the column menu, or select the column header or any of its cells: the formula appears in the formula bar above the grid. Change it and press Enter; Esc puts back the saved formula |
-| Rename | **Rename…** in the column menu. Formulas that use the old name are **not** rewritten yet: they show an error until you change them to the new name |
+| Rename | **Rename…** in the column menu. Formulas that use the old name are rewritten when the workbook saves: `[@Old]` in the same tab and `Tab[Old]` in other tabs. Renaming a data tab rewrites `Tab[…]` the same way |
 | Delete | **Delete column** in the column menu, then **Delete** in *Delete column “…”?*. Formulas that used it show an error. Undo brings it back |
 | Move | Drag the header, or **Move left** / **Move right** in the **Columns** panel |
 | Format | **Format** in the column menu, as for a source column |
-
-<!-- TODO(B5): renaming a calculated column does not rewrite the formulas that use it (spec §7.1 PUT); as of B9 afd41eb68 only tab renames rewrite formulas. Update the Rename row when it does. -->
 
 When nothing or a source column is selected, the formula bar says *Select a calculated column to see and edit its
 formula.* If you can only read the workbook, it shows the formula without letting you change it.
@@ -104,7 +119,8 @@ formula.* If you can only read the workbook, it shows the formula without lettin
 ### Sort, filter and summarise
 
 A calculated column sorts, filters and summarises on the engine like a source column. The **Filter…** dialog of a calculated column has one more operator, **is an error**, which keeps
-the rows where the formula gave an error.
+the rows where the formula gave an error. In a sort on a calculated column, values come first (in the order you chose),
+then errors, then blanks, in both directions.
 
 ## Rules on data tabs
 
@@ -128,8 +144,12 @@ A calculated column is one SQL expression with one type, so a few things differ 
     return another column*.
   - Lookups across databases are refused: *Lookups work between data tabs on the same database*.
   - When a key appears more than once, the first row wins. No match gives `#N/A`.
-- **`TODAY()` and `NOW()`** are the time the tab's session read the data, in the workspace time zone. They do not move
-  while you scroll.
+  - A lookup reads the other tab's **source** columns. Calculated columns of another tab cannot be looked up yet: they
+    show `#REF!` like an unknown column.
+  - A lookup tab you cannot read (no access to its table, or the tab cannot be opened) gives `#REF!` in the cells that
+    use it.
+- **`TODAY()` and `NOW()`** are the time the tab was opened, to the minute, in **UTC**. They do not move while you scroll;
+  **Refresh** or reopening the tab moves them on.
 - **`TEXT`** accepts the codes `0`, `#,##0`, decimals such as `0.00`, a trailing `%`, the date and time parts `yyyy`,
   `yy`, `m`, `mm`, `mmm`, `mmmm`, `d`, `dd`, `ddd`, `dddd`, `h`, `hh`, `s`, `ss`, `AM/PM`, and the separators `- / : . ,`
   and space. Any other code gives *This format code works on sheet tabs only*.
@@ -220,8 +240,8 @@ rows the tab's filters show. A whole column used outside an aggregate or lookup 
 - Calculated columns and sheet-tab results are computed for the viewer and **never stored**: the workbook keeps only the
   formula text and what was typed. Each viewer's row filters apply.
 - A calculated column over a **masked** column gives what the engine gives for masked input (the masked text or a blank),
-  never the clear value. Its header shows the masked icon when any column it depends on is masked for you.
-  <!-- TODO(B5): the masked flag of a calculated column is computed server-side (spec §6.5); not on the B4/B6 branches yet. -->
+  never the clear value. Its header shows the masked icon when any column it depends on is masked for you: directly,
+  through other calculated columns, or through a lookup into another tab.
 - Values **pasted** from a data tab into a sheet tab are stored, and everyone who can open the workbook sees them; see
   [Copy, paste and fill](./sheet-tabs.md#copy-cut-and-paste).
 
