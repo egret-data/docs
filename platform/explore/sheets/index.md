@@ -12,8 +12,9 @@ and column masks apply, not the author's.
 Use a workbook when you want to look through rows the way you would in a spreadsheet. To build charts or a page of
 figures, use [Charts](../charts/index.md) and [Dashboards](../dashboards/index.md) instead.
 
-<!-- TODO(D1, screenshots from F6): sheets-list-light.png — the Sheets list with a few workbooks. -->
-<!-- TODO(D1, screenshots from F6): sheets-workbook-light.png and sheets-workbook-dark.png — a workbook on a 1M-row table with the status bar showing a selection summary. -->
+![A workbook on a 1,000,000-row table: the Orders and Customers tabs, the Data as of chip and the row count in the status bar](/img/platform/sheets/sheets-workbook-light.png)
+
+![The same workbook in dark theme](/img/platform/sheets/sheets-workbook-dark.png)
 
 A workbook holds one or more **data tabs**. Each data tab shows one source and is **read-only**: you change how the data is
 shown (sort, filters, columns), never the data itself.
@@ -33,7 +34,10 @@ entry appears when the workspace has the `sheets` module on (see [Settings and l
 Each row's actions menu has **Open**; with `sheet:write` also **Duplicate** (makes *Copy of …*, owned by you, without the
 original's shares); and **Move to Trash** when you own the workbook or hold `sheet:manage`.
 
-If the module is off the page says *Egret Sheets is not turned on for this workspace.*
+If the module is off the page says *Egret Sheets is not turned on for this workspace.*, and a workbook link says the
+same instead of opening.
+
+![The Sheets list with three workbooks, the Trash button and + Workbook](/img/platform/sheets/sheets-list-light.png)
 
 ## Create a workbook
 
@@ -54,7 +58,7 @@ You need `sheet:write`, and read access to the source.
 3. Edit **Workbook name** if you like. It follows the source until you change it; a SQL source is called *SQL query*.
 4. Press **Create**. The workbook opens with one data tab on that source.
 
-<!-- TODO(D1, screenshots from F6): sheets-new-workbook-light.png — the New workbook dialog on the Table source type. -->
+![The New workbook dialog on the Table source type](/img/platform/sheets/sheets-new-workbook-light.png)
 
 ### Open in Sheets
 
@@ -113,7 +117,7 @@ The filter operators are **is**, **is not**, **contains**, **starts with**, **is
 **is empty** and **is not empty**. Active filters show as chips above the grid; remove one with its **×**. Sort and filter
 changes are saved at once and the view reopens with them, so the row count follows them.
 
-<!-- TODO(D1, screenshots from F6): sheets-column-menu-light.png — the column menu open on a numeric column. -->
+![The column menu open on the numeric order_id column](/img/platform/sheets/sheets-column-menu-light.png)
 
 The **Format** choices are **General**, **Number (1,234)**, **Number (1,234.56)**, **Percent (12.3%)**, **US dollar
 ($1,234.56)**, **Date (2026-12-22)**, **Date (22/12/2026)**, **Date (Dec 22, 2026)** and **Plain text**. Number formats are
@@ -151,11 +155,14 @@ given and the other four stay empty.
 
 ### Copy
 
-Select cells and press Ctrl+C (⌘+C) to copy them, then paste into Excel or Google Sheets. Masked columns copy their
-masked values. The workspace limit `copy_max_cells` (see [Settings and limits](./settings.md)) is meant to cap the cells
-in one copy, but the grid does not apply it yet ([KI-464](../../known-issues.md#egret-sheets)).
+Select cells and press Ctrl+C (⌘+C) to copy them, then paste into Excel or Google Sheets. The clipboard gets both
+tab-separated text and an HTML table, so a paste into a spreadsheet keeps the cells apart. Cells copy as they are
+displayed, with the column's format; masked columns copy their masked values. Rows that are not loaded yet are fetched
+first, so copying a long range can take a moment.
 
-<!-- TODO(D1, verify against F6): grid copy behaviour. The S1 spec copies TSV + HTML through the grid's clipboard module with the copy_max_cells budget; at feat/r5-sheets-f4-workbook beb3a6e78 and feat/r5-sheets-f5-status 1a881c8c0 the grid still uses the built-in copy and nothing reads copy_max_cells. Re-check this section (and KI-464) when F6 lands. -->
+One copy carries at most **100,000 cells**. A larger selection is refused before anything is read: *This selection has
+… cells. Copy takes up to 100000: select fewer cells.* The grid uses this fixed cap; it does not read the workspace limit
+`copy_max_cells` yet ([KI-464](../../known-issues.md#egret-sheets)).
 
 ## Autosave and versions
 
@@ -175,7 +182,7 @@ elsewhere. Your edit is kept as an unsaved copy.* Press **Reload** to load their
 as **Unsaved copy**, with **Preview unsaved copy** and **Restore unsaved copy**. The unsaved copy lives in your browser
 tab only; it is gone when you leave the page.
 
-<!-- TODO(D1, screenshots from F6): sheets-history-light.png — the History panel with a restored version. -->
+![The Version history panel with three versions; the current one cannot be restored](/img/platform/sheets/sheets-history-light.png)
 
 If you hold `sheet:read` but cannot change the workbook, it opens as **View only**: *you can read this workbook but not
 change it.*
@@ -186,12 +193,14 @@ change it.*
 duplicating it or restoring one of its versions answers `404`.
 
 Moving to the Trash, restoring and deleting permanently are allowed for the workbook's **owner** (its creator) or anyone
-with `sheet:manage`. **Move to Trash** is shown only to them, in both the list and the workbook's top bar. The server
-refuses anyone else with `403`.
+with `sheet:manage`. The owner needs no other permission: a creator who now holds only `sheet:read` can still trash,
+restore and delete their own workbooks. **Move to Trash** is shown only to the owner and `sheet:manage` holders, in both
+the list and the workbook's top bar. The server refuses anyone else with `403`.
 
-The **Trash** button on the list is shown to holders of `sheet:write` or `sheet:manage`. The Trash lists every trashed
-workbook you can read. **Restore** and **Delete permanently** (*This cannot be undone.*) appear only on rows you own, or
-on every row when you hold `sheet:manage`. Only a workbook already in the Trash can be deleted permanently.
+The **Trash** button on the list is shown to holders of `sheet:write` or `sheet:manage`, and to anyone whose list holds
+a workbook they own (so a read-only creator reaches it too). With `sheet:manage` the Trash lists every trashed workbook;
+otherwise it lists only the ones you own. **Restore** and **Delete permanently** (*This cannot be undone.*) are on each
+row listed. Only a workbook already in the Trash can be deleted permanently.
 
 ## Sharing and row-level access
 
@@ -221,6 +230,15 @@ Opening a workbook also needs read access on its source: the dataset (`dataset:r
 as the viewer under the engine's policy. See
 [Permissions](../../reference/permissions.md).
 
+To keep every window of a session on the same data, Egret pins an Iceberg table to its current snapshot when a tab
+opens. It reads the snapshot id from the table's `$history` with the engine's own delegating identity, not as you, so
+viewers need no grant on `$history`; every data read still runs as the viewer. If that read fails, Egret tries it as
+the viewer, and if that fails too the tab opens **live** (unpinned), so later windows can see newer data. When the engine refuses a read under
+its policy, the request answers `403 source_forbidden` naming the source, without the engine's message, and the screen
+says *You do not have access to* the object. See
+[Platform admins on the engines](../../deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines) for the
+policy that allows the snapshot read.
+
 ## Keyboard shortcuts
 
 | Keys | Action |
@@ -247,6 +265,18 @@ as the viewer under the engine's policy. See
   ([KI-461](../../known-issues.md#egret-sheets)).
 - No **Share** button, no way to add a tab and no **Open in Sheets** on a saved query in the UI yet; see
   [Known issues](../../known-issues.md#egret-sheets).
+- After a row-filter or mask change, sorting may take up to **5 minutes** to use the new policy when it breaks ties
+  between equal values (Egret caches the key columns it orders by).
+- The position index behind deep scrolling and **Go to row** is reused for up to **10 minutes**. On a table that is not
+  pinned to a snapshot, it can therefore lag up to 10 minutes behind a refresh of the source.
+- When Egret cannot prepare the rows for a view, the grid, the status bar and the Ctrl+Arrow jump say so in plain words
+  instead of an error code:
+
+  | Code | What the screen says |
+  |---|---|
+  | `window_build_too_large` | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
+  | `window_build_unavailable` | *The rows could not be prepared right now. Try again in a moment.*, with a **Retry** button |
+  | `sheets_not_enabled` | *Egret Sheets is not turned on for this workspace.* |
 
 ## Further reading
 

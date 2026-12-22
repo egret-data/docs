@@ -23,8 +23,6 @@ curl -X PUT "$BASE/api/admin/workspaces/$WS_ID/features" \
   -d '{"features": {"sheets": false}}'
 ```
 
-<!-- TODO(D1, screenshots from F6): sheets-features-switch-light.png — the Features tab with the Egret Sheets switch. -->
-
 Khi module tắt:
 
 - **Sheets** biến mất khỏi sidebar Explore và các nút **Open in Sheets** bị ẩn.
@@ -40,20 +38,22 @@ Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từ
 | Khoá | Giới hạn gì | Mặc định | Giá trị cho phép |
 |---|---|---|---|
 | `max_tabs` | Số data tab một workbook được chứa. Lần lưu có nhiều tab hơn bị từ chối | 20 | 1 – 20 |
-| `window_max_rows` | Số dòng một request window được lấy (lưới lấy dòng theo window khi bạn cuộn) | 500 | 1 – 500 |
-| `copy_max_cells` | Số ô một lần copy từ lưới được mang theo | 100.000 | 1 – 1.000.000 |
+| `window_max_rows` | Số dòng một request window được lấy (lưới lấy dòng theo window khi bạn cuộn). `POST …/window` có `limit` lớn hơn bị từ chối với `400`, `details.field` = `limit` | 500 | 1 – 500 |
+| `copy_max_cells` | Số ô một lần copy từ lưới được mang theo. API trả về giá trị này, nhưng lưới chưa đọc nó và dùng mức cố định 100.000 ([KI-464](known-issues.md#egret-sheets)) | 100.000 | 1 – 1.000.000 |
 
 Giá trị phải là số nguyên từ 1 trở lên; `null` bị từ chối. Hai giới hạn khác cố định trong code và không đổi được: 500 cột
 mỗi tab và 1 MiB mỗi tài liệu workbook.
 
 Bản phát hành này chưa có màn hình cài đặt cho giới hạn; đổi chúng qua API.
 
-<!-- TODO(D1, verify against F6): copy_max_cells is served by the API, but the grid (feat/r5-sheets-f5-status 1a881c8c0) does not read it yet; see KI-464. -->
+:::caution
+Giữ `window_max_rows` ở 500. Lưới luôn xin window tới 500 dòng và không đọc giới hạn này, nên giá trị nhỏ hơn làm các
+request lớn hơn của nó lỗi `400` ([KI-467](known-issues.md#egret-sheets)).
+:::
 
 ### Đọc giới hạn
 
-`GET /api/v1/ws/{ws}/sheets/settings` trả về giới hạn đang hiệu lực. Endpoint cần `sheet:read`, để lưới đọc được
-`copy_max_cells`.
+`GET /api/v1/ws/{ws}/sheets/settings` trả về giới hạn đang hiệu lực. Endpoint cần `sheet:read`, nên mọi người đọc đều xem được.
 
 ```json
 {"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000}

@@ -12,8 +12,9 @@ và column mask của chính họ được áp dụng, không phải của ngư�
 Dùng workbook khi bạn muốn xem từng dòng như trong bảng tính. Để dựng chart hoặc một trang số liệu, dùng
 [Charts](explore/charts/index.md) và [Dashboards](explore/dashboards/index.md).
 
-<!-- TODO(D1, screenshots from F6): sheets-list-light.png — the Sheets list with a few workbooks. -->
-<!-- TODO(D1, screenshots from F6): sheets-workbook-light.png and sheets-workbook-dark.png — a workbook on a 1M-row table with the status bar showing a selection summary. -->
+![Một workbook trên bảng 1.000.000 dòng: tab Orders và Customers, chip Data as of và số dòng ở thanh trạng thái](/img/platform/sheets/sheets-workbook-light.png)
+
+![Cùng workbook đó ở giao diện tối](/img/platform/sheets/sheets-workbook-dark.png)
 
 Một workbook có một hoặc nhiều **data tab**. Mỗi data tab hiển thị một nguồn và **chỉ đọc**: bạn thay đổi cách dữ liệu được
 hiển thị (sắp xếp, lọc, cột), không bao giờ thay đổi chính dữ liệu.
@@ -32,7 +33,10 @@ xuất hiện khi workspace bật module `sheets` (xem [Cài đặt và giới h
 Menu hành động của mỗi dòng có **Open**; khi có `sheet:write` thêm **Duplicate** (tạo *Copy of …*, do bạn sở hữu, không
 mang theo các share của bản gốc); và **Move to Trash** khi bạn sở hữu workbook hoặc có `sheet:manage`.
 
-Nếu module đang tắt, trang báo *Egret Sheets is not turned on for this workspace.*
+Nếu module đang tắt, trang báo *Egret Sheets is not turned on for this workspace.*, và liên kết tới một workbook cũng
+báo như vậy thay vì mở ra.
+
+![Danh sách Sheets với ba workbook, nút Trash và + Workbook](/img/platform/sheets/sheets-list-light.png)
 
 ## Tạo workbook
 
@@ -53,7 +57,7 @@ Bạn cần `sheet:write` và quyền đọc nguồn dữ liệu.
 3. Sửa **Workbook name** nếu muốn. Tên đi theo nguồn cho tới khi bạn đổi; nguồn SQL có tên *SQL query*.
 4. Nhấn **Create**. Workbook mở ra với một data tab trên nguồn đó.
 
-<!-- TODO(D1, screenshots from F6): sheets-new-workbook-light.png — the New workbook dialog on the Table source type. -->
+![Hộp thoại New workbook ở loại nguồn Table](/img/platform/sheets/sheets-new-workbook-light.png)
 
 ### Open in Sheets
 
@@ -110,7 +114,7 @@ Các toán tử lọc là **is**, **is not**, **contains**, **starts with**, **i
 **is not empty**. Bộ lọc đang áp dụng hiện thành chip phía trên lưới; bỏ một bộ lọc bằng nút **×** của nó. Thay đổi sắp xếp
 và lọc được lưu ngay và view mở lại với chúng, nên số dòng đi theo.
 
-<!-- TODO(D1, screenshots from F6): sheets-column-menu-light.png — the column menu open on a numeric column. -->
+![Menu cột mở trên cột số order_id](/img/platform/sheets/sheets-column-menu-light.png)
 
 Các lựa chọn **Format** là **General**, **Number (1,234)**, **Number (1,234.56)**, **Percent (12.3%)**, **US dollar
 ($1,234.56)**, **Date (2026-12-22)**, **Date (22/12/2026)**, **Date (Dec 22, 2026)** và **Plain text**. Định dạng số dành
@@ -145,11 +149,14 @@ tải. **Count** là số ô không rỗng; với cột không phải số chỉ
 
 ### Copy
 
-Chọn ô và nhấn Ctrl+C (⌘+C) để copy, rồi dán vào Excel hoặc Google Sheets. Cột bị mask được copy với giá trị đã mask.
-Giới hạn workspace `copy_max_cells` (xem [Cài đặt và giới hạn](explore/sheets/settings.md)) nhằm giới hạn số ô mỗi lần copy,
-nhưng lưới chưa áp dụng nó ([KI-464](known-issues.md#egret-sheets)).
+Chọn ô và nhấn Ctrl+C (⌘+C) để copy, rồi dán vào Excel hoặc Google Sheets. Clipboard nhận cả văn bản phân tách bằng tab
+lẫn một bảng HTML, nên khi dán vào bảng tính các ô vẫn tách riêng. Ô được copy đúng như đang hiển thị, theo định dạng của
+cột; cột bị mask được copy với giá trị đã mask. Các dòng chưa tải sẽ được lấy trước, nên copy một khoảng dài có thể mất
+một lúc.
 
-<!-- TODO(D1, verify against F6): grid copy behaviour. The S1 spec copies TSV + HTML through the grid's clipboard module with the copy_max_cells budget; at feat/r5-sheets-f4-workbook beb3a6e78 and feat/r5-sheets-f5-status 1a881c8c0 the grid still uses the built-in copy and nothing reads copy_max_cells. Re-check this section (and KI-464) when F6 lands. -->
+Mỗi lần copy mang tối đa **100.000 ô**. Vùng chọn lớn hơn bị từ chối trước khi đọc gì: *This selection has … cells. Copy
+takes up to 100000: select fewer cells.* Lưới dùng mức cố định này; nó chưa đọc giới hạn workspace `copy_max_cells`
+([KI-464](known-issues.md#egret-sheets)).
 
 ## Tự động lưu và phiên bản
 
@@ -169,7 +176,7 @@ Your edit is kept as an unsaved copy.* Nhấn **Reload** để tải version c�
 tên **Unsaved copy**, với **Preview unsaved copy** và **Restore unsaved copy**. Bản unsaved copy chỉ nằm trong tab trình
 duyệt của bạn; rời trang là mất.
 
-<!-- TODO(D1, screenshots from F6): sheets-history-light.png — the History panel with a restored version. -->
+![Bảng Version history với ba version; version hiện tại không khôi phục được](/img/platform/sheets/sheets-history-light.png)
 
 Nếu bạn có `sheet:read` nhưng không sửa được workbook, nó mở ở chế độ **View only**: *you can read this workbook but not
 change it.*
@@ -180,12 +187,14 @@ change it.*
 duplicate hoặc khôi phục một version của nó đều trả về `404`.
 
 Chuyển vào thùng rác, khôi phục và xoá vĩnh viễn được phép với **chủ sở hữu** workbook (người tạo) hoặc bất kỳ ai có
-`sheet:manage`. **Move to Trash** chỉ hiện cho họ, cả trên danh sách lẫn thanh trên cùng của workbook. Server từ chối
-người khác bằng `403`.
+`sheet:manage`. Chủ sở hữu không cần quyền nào khác: người tạo nay chỉ còn `sheet:read` vẫn chuyển vào thùng rác, khôi
+phục và xoá được workbook của mình. **Move to Trash** chỉ hiện cho chủ sở hữu và người có `sheet:manage`, cả trên danh
+sách lẫn thanh trên cùng của workbook. Server từ chối người khác bằng `403`.
 
-Nút **Trash** trên danh sách hiện với người có `sheet:write` hoặc `sheet:manage`. Trash liệt kê mọi workbook
-trong thùng rác mà bạn đọc được. **Restore** và **Delete permanently** (*This cannot be undone.*) chỉ hiện trên dòng bạn
-sở hữu, hoặc trên mọi dòng nếu bạn có `sheet:manage`. Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
+Nút **Trash** trên danh sách hiện với người có `sheet:write` hoặc `sheet:manage`, và với bất kỳ ai có trong danh sách một
+workbook do mình sở hữu (nên người tạo chỉ có quyền đọc cũng vào được). Có `sheet:manage` thì Trash liệt kê mọi workbook
+trong thùng rác; nếu không, chỉ liệt kê workbook bạn sở hữu. **Restore** và **Delete permanently** (*This cannot be
+undone.*) có trên mỗi dòng được liệt kê. Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
 
 ## Chia sẻ và quyền theo dòng
 
@@ -213,6 +222,15 @@ người xem đọc dưới danh tính của chính họ:
 Mở workbook còn cần quyền đọc nguồn: đối tượng dataset (`dataset:read`) hoặc saved query (`saved_query:read`), hoặc policy
 của engine với một bảng. Nguồn SQL phải là câu lệnh chỉ đọc và chạy dưới danh tính người xem theo policy của engine. Xem [Permissions](reference/permissions.md).
 
+Để mọi window trong một phiên đọc cùng một dữ liệu, Egret ghim (pin) bảng Iceberg vào snapshot hiện tại khi mở tab. Nó
+đọc snapshot id từ `$history` của bảng bằng danh tính ủy quyền (delegating identity) của engine, không phải bằng danh tính
+của bạn, nên người xem không cần quyền trên `$history`; mọi lần đọc dữ liệu vẫn chạy dưới danh tính người xem. Nếu lần đọc
+đó lỗi, Egret thử lại dưới danh tính người xem, và nếu vẫn lỗi thì tab mở ở chế độ **live** (không ghim), nên các window
+sau có thể thấy dữ liệu mới hơn. Khi engine từ chối một lần đọc theo policy, request trả về `403 source_forbidden` kèm tên
+nguồn, không kèm thông báo của engine, và màn hình báo *You do not have access to* đối tượng đó. Xem
+[Platform admins on the engines](deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines) về policy cho phép
+lần đọc snapshot này.
+
 ## Phím tắt
 
 | Phím | Tác dụng |
@@ -238,6 +256,18 @@ của engine với một bảng. Nguồn SQL phải là câu lệnh chỉ đọc
 - Chưa có nút **Refresh**; mở lại workbook để đọc dữ liệu mới. API có `POST …/tabs/{tab}/refresh` ([KI-461](known-issues.md#egret-sheets)).
 - Giao diện chưa có nút **Share**, chưa thêm được tab và saved query chưa có **Open in Sheets**; xem
   [Known issues](known-issues.md#egret-sheets).
+- Sau khi đổi row filter hoặc mask, việc sắp xếp có thể mất tới **5 phút** mới dùng policy mới khi phân định thứ tự giữa
+  các giá trị bằng nhau (Egret cache các cột khoá dùng để sắp xếp).
+- Chỉ mục vị trí dùng cho cuộn sâu và **Go to row** được dùng lại tới **10 phút**. Với bảng không được ghim snapshot, nó có
+  thể chậm tới 10 phút so với lần refresh nguồn.
+- Khi Egret không chuẩn bị được các dòng cho một view, lưới, thanh trạng thái và phím nhảy Ctrl+Mũi tên báo bằng câu dễ
+  hiểu thay vì mã lỗi:
+
+  | Mã | Màn hình báo |
+  |---|---|
+  | `window_build_too_large` | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
+  | `window_build_unavailable` | *The rows could not be prepared right now. Try again in a moment.*, kèm nút **Retry** |
+  | `sheets_not_enabled` | *Egret Sheets is not turned on for this workspace.* |
 
 ## Đọc thêm
 

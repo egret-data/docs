@@ -23,8 +23,6 @@ curl -X PUT "$BASE/api/admin/workspaces/$WS_ID/features" \
   -d '{"features": {"sheets": false}}'
 ```
 
-<!-- TODO(D1, screenshots from F6): sheets-features-switch-light.png — the Features tab with the Egret Sheets switch. -->
-
 With the module off:
 
 - **Sheets** disappears from the Explore sidebar and the **Open in Sheets** buttons are hidden.
@@ -40,20 +38,22 @@ be read and changed only while Egret Sheets is on for the workspace.
 | Key | What it limits | Default | Allowed values |
 |---|---|---|---|
 | `max_tabs` | Data tabs one workbook may hold. A save with more tabs is refused | 20 | 1 – 20 |
-| `window_max_rows` | Rows one window request may ask for (the grid fetches rows in windows as you scroll) | 500 | 1 – 500 |
-| `copy_max_cells` | Cells one copy from the grid may carry | 100,000 | 1 – 1,000,000 |
+| `window_max_rows` | Rows one window request may ask for (the grid fetches rows in windows as you scroll). A `POST …/window` with a larger `limit` is refused with `400`, `details.field` = `limit` | 500 | 1 – 500 |
+| `copy_max_cells` | Cells one copy from the grid may carry. The API serves it, but the grid does not read it yet and applies a fixed 100,000 ([KI-464](../../known-issues.md#egret-sheets)) | 100,000 | 1 – 1,000,000 |
 
 Values must be whole numbers of at least 1; `null` is refused. Two further limits are fixed in code and cannot be changed:
 500 columns per tab and 1 MiB per workbook document.
 
 There is no settings screen for the limits in this release; change them through the API.
 
-<!-- TODO(D1, verify against F6): copy_max_cells is served by the API, but the grid (feat/r5-sheets-f5-status 1a881c8c0) does not read it yet; see KI-464. -->
+:::caution
+Leave `window_max_rows` at 500. The grid always asks for windows of up to 500 rows and does not read this limit, so a
+lower value makes its larger requests fail with `400` ([KI-467](../../known-issues.md#egret-sheets)).
+:::
 
 ### Read the limits
 
-`GET /api/v1/ws/{ws}/sheets/settings` returns the effective limits. It needs `sheet:read`, so the grid can read
-`copy_max_cells`.
+`GET /api/v1/ws/{ws}/sheets/settings` returns the effective limits. It needs `sheet:read`, so any reader can see them.
 
 ```json
 {"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000}
