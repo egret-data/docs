@@ -5,7 +5,7 @@ sidebar_position: 5
 # Settings and limits
 
 Two things control Egret Sheets in a workspace: the **Egret Sheets** module switch, which turns the feature on or off, and
-three **limits** stored per workspace. This page is for platform and workspace admins.
+a few **limits and switches** stored per workspace. This page is for platform and workspace admins.
 
 ## Turn Egret Sheets on or off
 
@@ -40,12 +40,19 @@ be read and changed only while Egret Sheets is on for the workspace.
 | `max_tabs` | Tabs one workbook may hold, data tabs and sheet tabs together. A save with more tabs is refused | 20 | 1 – 20 |
 | `window_max_rows` | Rows one window request may ask for (the grid fetches rows in windows as you scroll). A `POST …/window` with a larger `limit` is refused with `400`, `details.field` = `limit`. The grid reads this value and sizes its windows to it (never above 500), so a smaller value means more, smaller requests, not failed ones | 500 | 1 – 500 |
 | `copy_max_cells` | Cells one copy from the grid may carry. The API serves it, but the grid does not read it yet and applies a fixed 100,000 ([KI-464](../../known-issues.md#egret-sheets)) | 100,000 | 1 – 1,000,000 |
+| `max_cells` | Filled cells one workbook may hold, all sheet tabs together. A change or save over it is refused with `413 sheet_too_large` | 200,000 | 1 – 200,000 |
+| `max_calc_columns` | Calculated columns one data tab may hold. A save with more is refused with `400`, `details.field` = `tabs[i].calculated` | 50 | 1 – 50 |
+| `max_sheet_rows` | Rows a sheet tab may use. A change that writes a row past it is refused with `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). A tab that already has rows past a lowered limit can still be edited but cannot grow | 100,000 | 1 – 100,000 |
+| `paste_from_data` | Whether cells copied from a data tab may be pasted into a sheet tab. `allow` writes the values and records `sheet.paste` in the audit log; `block` refuses the paste with `403 paste_blocked` and writes nothing. See [Sheet tabs → Copy, cut and paste](./sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 
-All three are whole numbers of at least 1, always present and never `null`: a read returns all three, and an update that
-sends `null` is refused. Two further limits are fixed in code and cannot be changed:
-500 columns per tab and 1 MiB per workbook document.
+`max_tabs`, `max_cells`, `max_calc_columns` and `max_sheet_rows` can only tighten the built-in limits: their largest
+allowed value is the default. A change applies from the next request; open workbooks need no reload.
 
-There is no settings screen for the limits in this release; change them through the API.
+Every key is always present and never `null`: a read returns all of them, and an update that sends `null` is refused. The
+numbers are whole numbers of at least 1; `paste_from_data` is the string `allow` or `block`. Two further limits are fixed
+in code and cannot be changed: 500 columns per tab and 1 MiB per workbook document.
+
+There is no settings screen for these in this release; change them through the API.
 
 ### Fixed limits for formulas and sheet tabs
 
@@ -53,19 +60,19 @@ These limits are fixed in code in this release and are not workspace settings:
 
 | Limit | Value |
 |---|---|
-| Calculated columns per data tab | 50 |
 | Formula length, nesting, parts | 8,192 characters, 64 levels, 2,000 parts |
-| Sheet tab size | 100,000 rows × 702 columns (A–ZZ) |
-| Filled cells per workbook, all sheet tabs together | 200,000 (`413 sheet_too_large`) |
+| Columns per sheet tab | 702 (A–ZZ) |
 | Cells touched by one change | 100,000 (`413 sheet_too_large`) |
 | Calculation time per change | 5 seconds (`503 sheet_eval_timeout`) |
 | Copy or paste in a sheet tab | 100,000 cells |
 
 `max_tabs` counts data tabs and sheet tabs together. See [Sheet tabs → Limits](./sheet-tabs.md#limits).
 
-<!-- TODO(B9): spec §7.4 lists sheets.max_cells, sheets.max_calc_columns, sheets.max_sheet_rows, sheets.model_cache_mb
-(EGRET_SHEETS__MODEL_CACHE_MB) and sheets.paste_from_data (allow | block). None is a setting yet; the B6 model cache uses a
-fixed 512 MB. Document the keys, and the paste switch (who may change it, the "paste_blocked" message), when B9 lands. -->
+### Server setting
+
+Sheet tabs keep a calculation model per viewer in memory on the server. `EGRET_SHEETS__MODEL_CACHE_MB` (`[sheets]
+model_cache_mb`) caps that cache for the whole server: 512 MB by default, 16 to 65,536. It is a deployment setting, not a
+workspace one; see [Configuration keys](../../reference/configuration-keys.md#sheets).
 
 A lower `window_max_rows` lowers the load one scroll puts on the engine at the price of more requests. The grid reads it
 when a tab loads its first rows. If you lower it while people have a workbook open, their grid gets one `400` on its next
@@ -78,7 +85,8 @@ could not be read: this workspace allows smaller reads than the grid asked for. 
 `GET /api/v1/ws/{ws}/sheets/settings` returns the effective limits. It needs `sheet:read`, so any reader can see them.
 
 ```json
-{"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000}
+{"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000, "max_cells": 200000,
+ "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow"}
 ```
 
 ### Change the limits
@@ -89,19 +97,27 @@ the others keep their value. The answer is the full set of effective limits afte
 ```bash
 curl -X PUT "$BASE/api/v1/ws/sales/sheets/settings" \
   -H 'Content-Type: application/json' -H "X-Egret-CSRF: $CSRF" -b cookies.txt \
-  -d '{"copy_max_cells": 50000}'
+  -d '{"copy_max_cells": 50000, "paste_from_data": "block"}'
 ```
 
 One unknown key or out-of-range value refuses the whole request with `400`, and the error's `details.field` names the
-key, for example *copy_max_cells must be between 1 and 1000000 (got 0)*. A change is written to the audit log as
+key, for example *copy_max_cells must be between 1 and 1000000 (got 0)* or *paste_from_data must be one of allow, block*. A change is written to the audit log as
 `sheet.settings_update` with the limits before and after; a request that changes nothing writes no event.
 
 ## Audit events
 
 Egret Sheets writes these events to the [audit log](../../control-plane/audit-log.md), each with the workbook id and
-version: `sheet.create`, `sheet.update` (the version only, not the document), `sheet.duplicate`, `sheet.trash`,
-`sheet.restore`, `sheet.delete`, `sheet.version_restore`, `sheet.open` and `sheet.refresh`, plus `sheet.settings_update`
-for the limits. Share changes are recorded by the shared object-grant audit with the kind `sheet`.
+version: `sheet.create`, `sheet.update`, `sheet.duplicate`, `sheet.trash`, `sheet.restore`, `sheet.delete`,
+`sheet.version_restore`, `sheet.open`, `sheet.refresh` and `sheet.paste`, plus `sheet.settings_update` for the settings.
+None of them carries cell values or the document:
+
+| Event | Detail |
+|---|---|
+| `sheet.update` for a document save | The version |
+| `sheet.update` for cell edits on a sheet tab | `tab`, `ops` (the number of changes in the request) and `cells_touched` |
+| `sheet.paste` | `tab` (where the values went), `from_data_tab` and `cells` (how many) |
+
+ Share changes are recorded by the shared object-grant audit with the kind `sheet`.
 
 ## Further reading
 

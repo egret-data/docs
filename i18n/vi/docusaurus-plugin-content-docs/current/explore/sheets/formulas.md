@@ -65,7 +65,10 @@ Bạn cần workbook mà bạn sửa được.
 Tên phải mới trong tab, không phân biệt hoa thường, so với cả cột nguồn lẫn cột tính toán: *A column named “…” already
 exists.* Một tab có tối đa **50** cột tính toán: *A tab can have at most 50 calculated columns.*
 
-<!-- TODO(B5): the server does not count calculated columns yet; only the dialog enforces 50. Check after B5. -->
+Server kiểm tra giới hạn workspace `max_calc_columns` (mặc định 50, xem [Cài đặt và giới hạn](explore/sheets/settings.md))
+khi lưu workbook. Lần lưu có nhiều cột tính toán hơn trên một tab bị từ chối với `400`, `details.field` =
+`tabs[i].calculated`: *at most 50 calculated columns per tab (got 51)*. Hộp thoại luôn đếm tới 50, nên khi giới hạn thấp hơn
+thì lần lưu mới báo từ chối.
 
 Cột mới được engine tính trên mọi dòng, dưới danh tính từng người xem, nên người có row filter chỉ thấy kết quả trên các
 dòng của mình.
@@ -75,20 +78,19 @@ dòng của mình.
 | Việc | Cách làm |
 |---|---|
 | Sửa công thức | Chọn **Edit formula** trong menu cột, hoặc chọn tiêu đề cột hay một ô bất kỳ của cột: công thức hiện trên thanh công thức phía trên lưới. Sửa rồi nhấn Enter; Esc trả lại công thức đã lưu |
-| Đổi tên | **Rename…** trong menu cột. Các công thức dùng tên cũ được viết lại theo tên mới |
+| Đổi tên | **Rename…** trong menu cột. Các công thức dùng tên cũ **chưa** được viết lại: chúng báo lỗi cho tới khi bạn sửa sang tên mới |
 | Xoá | **Delete column** trong menu cột, rồi **Delete** trong *Delete column “…”?*. Các công thức dùng cột này báo lỗi. Undo khôi phục lại |
 | Di chuyển | Kéo tiêu đề, hoặc **Move left** / **Move right** trong bảng **Columns** |
 | Định dạng | **Format** trong menu cột, như với cột nguồn |
 
-<!-- TODO(B5): "renames rewrite formulas" is the spec (§7.1 PUT); the rewrite is server-side and not on the B4/B6 branches yet. -->
+<!-- TODO(B5): renaming a calculated column does not rewrite formulas yet; see the English page. -->
 
 Khi chưa chọn gì hoặc đang chọn cột nguồn, thanh công thức báo *Select a calculated column to see and edit its formula.*
 Nếu bạn chỉ đọc được workbook, thanh hiện công thức nhưng không cho sửa.
 
 ### Sắp xếp, lọc và tóm tắt {#sort-filter-and-summarise}
 
-Cột tính toán được sắp xếp, lọc và tóm tắt trên engine như cột nguồn. Khi sắp xếp, giá trị đứng trước, rồi tới lỗi, rồi
-tới ô trống. Hộp **Filter…** của cột tính toán có thêm toán tử **is an error**, giữ lại các dòng mà công thức báo lỗi.
+Cột tính toán được sắp xếp, lọc và tóm tắt trên engine như cột nguồn. Hộp **Filter…** của cột tính toán có thêm toán tử **is an error**, giữ lại các dòng mà công thức báo lỗi.
 
 ## Quy tắc trên data tab {#rules-on-data-tabs}
 
@@ -104,7 +106,10 @@ Cột tính toán là một biểu thức SQL với một kiểu dữ liệu, n�
 - **Tra cứu** tìm trong một data tab **khác** trên **cùng database**, và chỉ tìm khớp chính xác, từ đầu đến cuối:
   - `XLOOKUP` với `match_mode` 0 và `search_mode` 1 (mặc định); chế độ khác bị từ chối.
   - `INDEX` chỉ ở dạng `INDEX(Tab[column], MATCH(value, Tab[key], 0))`; `MATCH` chỉ dùng trong dạng đó.
-  - `VLOOKUP` bị từ chối: *VLOOKUP works on sheet tabs; on data tabs use XLOOKUP*.
+  - `VLOOKUP` chỉ ở dạng `VLOOKUP(value, Tab[key], 1, FALSE)` (hoặc `0` thay cho FALSE). Vùng data tab chỉ có một cột,
+    nên hàm trả về chính khoá khớp; muốn lấy cột khác thì dùng `XLOOKUP`. Khớp gần đúng (`TRUE` hoặc bỏ đối số thứ tư) bị
+    từ chối với *On data tabs VLOOKUP finds exact matches only: end it with FALSE (or 0)*, còn số cột khác 1 bị từ chối với
+    *On data tabs VLOOKUP looks in one column, so the column number must be 1; use XLOOKUP to return another column*.
   - Tra cứu khác database bị từ chối: *Lookups work between data tabs on the same database*.
   - Khi một khoá xuất hiện nhiều lần, dòng đầu tiên thắng. Không khớp cho `#N/A`.
 - **`TODAY()` và `NOW()`** là thời điểm phiên của tab đọc dữ liệu, theo múi giờ của workspace. Chúng không đổi khi bạn cuộn.

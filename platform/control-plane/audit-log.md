@@ -74,6 +74,8 @@ These changes record a mutation entry. The detail holds names and ids only, neve
 | `warehouse:create`, `warehouse:delete` | A warehouse is created or deleted. | `name`, `workspace_id`, `storage_connection_id` (create) |
 | `database:create`, `database:update`, `database:delete` | A workspace database connection is created, changed or deleted. | `name`, `workspace_id` (never the host, options or credentials) |
 
+Egret Sheets records its own `sheet.*` events (for example `sheet.update`, `sheet.paste` and `sheet.settings_update`); see [Sheets settings → Audit events](explore/sheets/settings.md#audit-events) for each event's detail.
+
 A refused or failed call (for example a missing permission, or a name that already exists) records no change. A failed SMTP test still records nothing by design, because it changed nothing. An engine update whose follow-up re-materialize or final read fails after the apply is still recorded.
 
 ### Find out who did something

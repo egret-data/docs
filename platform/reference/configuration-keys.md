@@ -392,6 +392,16 @@ The Data Apps query gateway and the pods that run marimo. See [Data Apps](../exp
 |---|---|---|---|
 | `prefix` | `EGRET_APPS__STORAGE__PREFIX` | `apps/` | Object-key prefix for app drafts and versions. Must end with `/` and not start with `/`. |
 
+## sheets
+
+Server-wide settings of [Egret Sheets](explore/sheets/index.md). The per-workspace limits (`max_tabs`, `max_cells`,
+`paste_from_data`, …) are workspace settings, not configuration keys; see
+[Settings and limits](explore/sheets/settings.md).
+
+| Key | Environment variable | Default | Meaning |
+|---|---|---|---|
+| `model_cache_mb` | `EGRET_SHEETS__MODEL_CACHE_MB` | `512` | Memory cap, in MB, of the per-viewer cache of sheet-tab calculation models. 16 to 65,536; a value outside that range stops the server at startup. |
+
 ## Variables outside the configuration file
 
 These are read directly from the environment.

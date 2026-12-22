@@ -66,7 +66,10 @@ You need a workbook you can change.
 The name must be new in the tab, ignoring case, among both source and calculated columns: *A column named “…” already
 exists.* A tab holds at most **50** calculated columns: *A tab can have at most 50 calculated columns.*
 
-<!-- TODO(B5): the server does not count calculated columns yet; only the dialog enforces 50. Check after B5. -->
+The server checks the workspace limit `max_calc_columns` (50 by default, see [Settings and limits](./settings.md)) when
+the workbook is saved. A save with more calculated columns on one tab is refused with `400`, `details.field` =
+`tabs[i].calculated`: *at most 50 calculated columns per tab (got 51)*. The dialog always counts to 50, so with a lower
+limit the refusal comes from the save.
 
 The new column is computed on the engine over all rows, as each viewer, so a viewer with a row filter sees results over
 their own rows only.
@@ -76,20 +79,19 @@ their own rows only.
 | Do | How |
 |---|---|
 | Edit the formula | Choose **Edit formula** in the column menu, or select the column header or any of its cells: the formula appears in the formula bar above the grid. Change it and press Enter; Esc puts back the saved formula |
-| Rename | **Rename…** in the column menu. Formulas that use the old name are rewritten to the new one |
+| Rename | **Rename…** in the column menu. Formulas that use the old name are **not** rewritten yet: they show an error until you change them to the new name |
 | Delete | **Delete column** in the column menu, then **Delete** in *Delete column “…”?*. Formulas that used it show an error. Undo brings it back |
 | Move | Drag the header, or **Move left** / **Move right** in the **Columns** panel |
 | Format | **Format** in the column menu, as for a source column |
 
-<!-- TODO(B5): "renames rewrite formulas" is the spec (§7.1 PUT); the rewrite is server-side and not on the B4/B6 branches yet. -->
+<!-- TODO(B5): renaming a calculated column does not rewrite the formulas that use it (spec §7.1 PUT); as of B9 afd41eb68 only tab renames rewrite formulas. Update the Rename row when it does. -->
 
 When nothing or a source column is selected, the formula bar says *Select a calculated column to see and edit its
 formula.* If you can only read the workbook, it shows the formula without letting you change it.
 
 ### Sort, filter and summarise
 
-A calculated column sorts, filters and summarises on the engine like a source column. Sorting puts values first, then
-errors, then blanks. The **Filter…** dialog of a calculated column has one more operator, **is an error**, which keeps
+A calculated column sorts, filters and summarises on the engine like a source column. The **Filter…** dialog of a calculated column has one more operator, **is an error**, which keeps
 the rows where the formula gave an error.
 
 ## Rules on data tabs
@@ -107,7 +109,11 @@ A calculated column is one SQL expression with one type, so a few things differ 
 - **Lookups** look in **another** data tab on the **same database**, and find exact matches only, first to last:
   - `XLOOKUP` with `match_mode` 0 and `search_mode` 1 (the defaults); other modes are refused.
   - `INDEX` only as `INDEX(Tab[column], MATCH(value, Tab[key], 0))`; `MATCH` only inside that form.
-  - `VLOOKUP` is refused: *VLOOKUP works on sheet tabs; on data tabs use XLOOKUP*.
+  - `VLOOKUP` only as `VLOOKUP(value, Tab[key], 1, FALSE)` (or `0` for FALSE). A data-tab range is one column, so it
+    returns the matching key itself; use `XLOOKUP` to return another column. Approximate match (`TRUE` or no fourth
+    argument) is refused with *On data tabs VLOOKUP finds exact matches only: end it with FALSE (or 0)*, and a column
+    number other than 1 with *On data tabs VLOOKUP looks in one column, so the column number must be 1; use XLOOKUP to
+    return another column*.
   - Lookups across databases are refused: *Lookups work between data tabs on the same database*.
   - When a key appears more than once, the first row wins. No match gives `#N/A`.
 - **`TODAY()` and `NOW()`** are the time the tab's session read the data, in the workspace time zone. They do not move

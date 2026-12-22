@@ -57,9 +57,16 @@ A tab name is 1 to 31 characters and unique in the workbook, ignoring case. When
 | Does not start with `__` | *A tab name can't start with two underscores (__).* |
 | Unique | *Another tab is already called “…”. Choose a different name.* |
 
-If you click away from a refused name, the old name stays and Egret says *“…” was not saved:* with the reason.
+If you click away from a refused name, the old name stays and Egret says *“…” was not saved:* with the reason. The line
+clears itself after a few seconds.
 
-<!-- TODO(B6/B8): the server does not check tab names yet (doc::validate only checks keys); the rules above are enforced by the tab strip. Renaming a tab should rewrite formulas that refer to it (spec §4.1); not on the B6 branch. -->
+Renaming a tab rewrites every formula on every sheet tab that refers to it, including data-tab references such as
+`Orders[Revenue]`. The new name is written in quotes when it needs them: renaming *Inputs* to *Q1 plan* turns
+`=Inputs!A1` into `='Q1 plan'!A1`, and a name that looks like a cell, such as *Q2*, becomes `'Q2'!A1`. Text inside
+`"strings"` is never changed. Renaming a calculated column does not rewrite formulas yet (see
+[Formulas and calculated columns](./formulas.md#edit-rename-delete-move-and-format)).
+
+<!-- The tab-name rules above are checked by the tab strip; the server (doc::validate) checks tab keys only, as of B9 afd41eb68. -->
 
 ## Enter and edit cells
 
@@ -69,8 +76,14 @@ If you click away from a refused name, the old name stays and Egret says *“…
 | Edit a cell's content | Press F2 or Enter, or double-click it |
 | Keep the edit and move | Enter / Shift+Enter (down / up), Tab / Shift+Tab (right / left). After a run of Tab, Enter returns to the column where the run started |
 | Cancel the edit | Esc |
+| Put the same input in every selected cell | Type it, then Ctrl+Enter. References shift for each cell as in a fill |
+| Start a new line inside a cell | Alt+Enter while editing |
 | Clear the selection | Delete (contents only; formats stay) |
 | Start over in a cell | Backspace opens it empty |
+
+The **formula bar** above the grid shows the active cell's address and what is stored in it: the formula, not its result.
+Click it to edit the cell there, with the same help as in the cell; Enter or Tab keeps the edit and Esc cancels it. If you
+can only read the workbook, it shows the input without letting you change it.
 
 A formula starts with `=`; see [Formulas and calculated columns](./formulas.md) for the syntax, the editor and the
 errors. While you type a formula, the arrow keys point at cells; F2 switches between pointing and moving the cursor, and
@@ -81,9 +94,6 @@ To enter text that would otherwise be read as a formula or a number, start it wi
 
 The cell shows what you typed at once and the result when the server answers. Numbers, dates and times are aligned right,
 text left and errors centred in red; hover an error to read why.
-
-<!-- TODO(F3): Ctrl+Enter (same input into every selected cell, op set_all) and Alt+Enter (new line in a cell) are in the
-spec and the edit reducer but the cell editor does not send them; set_all also answers 501 until B8. -->
 
 ## Format cells
 
@@ -100,9 +110,18 @@ spec and the edit reducer but the cell editor does not send them; set_all also a
 On macOS use ⌘ instead of Ctrl. Number formats are Excel format codes, and the displayed text is formatted on the
 server, so a cell shows what Excel would show for the same code.
 
-<!-- TODO(F3/F6): a Format menu (Automatic, Number, Percent, Currency, Date, Time, Scientific, Custom format… up to 255
-characters, Bold/Italic/Underline, Align left/center/right) exists in chrome/FormatMenu.tsx but is not mounted in the
-workbook toolbar. Document it once it is reachable. -->
+The **Format** menu in the toolbar does the same for the selection, and more:
+
+| Item | What it does |
+|---|---|
+| **Automatic**, **Number**, **Percent**, **Currency**, **Date**, **Time**, **Scientific** | Sets the number format. **Automatic** removes it |
+| **Custom format…** | Opens **Custom number format** for any Excel format code, up to 255 characters (*A format code can have at most 255 characters.*); **Apply** sets it |
+| **Bold**, **Italic**, **Underline** | Turns each on or off |
+| **Align left**, **Align center**, **Align right** | Aligns the cell text |
+| **Clear formats** | Removes all formats from the selection and keeps the contents |
+| **Clear all** | Removes contents and formats |
+
+The menu is greyed out when you can only read the workbook.
 
 ## Rows and columns
 
@@ -120,7 +139,9 @@ It acts on every selected row or column when the one you clicked is part of the 
 Columns are **120 px** wide and rows **21 px** high by default. Drag a column header's edge to change the width (24 to
 2,000 px), or double-click it to fit the content.
 
-<!-- TODO(B8): insert_rows/delete_rows/insert_cols/delete_cols answer 501 until B8; the menu items exist in the UI. -->
+Inserting or deleting rows and columns rewrites the formulas on **every** sheet tab of the workbook, not only on the one
+you changed. A range that loses some of its rows or columns shrinks; a reference whose cells are all deleted, or that
+would be pushed past row 100,000 or column ZZ, becomes `#REF!`. Undo puts back the cells, formats, sizes and formulas.
 <!-- TODO(F3): rows cannot be resized from the UI; frozen rows draw a divider but do not stay pinned while scrolling. -->
 
 ## Copy, cut and paste
@@ -130,7 +151,7 @@ Select cells, then:
 | Keys | What happens |
 |---|---|
 | Ctrl+C | Copies the cells. A dashed border marks them; it stays so you can paste again, until Esc or you type in a cell |
-| Ctrl+X | Cuts them. The next paste moves the cells there, and formulas that pointed at them follow |
+| Ctrl+X | Cuts them. The next paste moves the cells there, and formulas on every sheet tab that pointed at them follow. Formulas that pointed at the cells the paste overwrites show `#REF!` |
 | Ctrl+V | Pastes. Inside the same workbook, formulas, formats and values come along and references shift as in Excel. A selection that is an exact multiple of the copied block repeats it |
 | Ctrl+Shift+V | Pastes values only, without formulas or formats |
 
@@ -146,11 +167,12 @@ with a leading `'`, so it stays text.
 the workbook sees them, whatever their own data access. The first time, Egret says so: *You pasted values from a data
 tab. They are saved in this sheet and everyone who can open the workbook sees them, whatever their data access. Use
 SUMIFS or XLOOKUP to show data that follows each viewer’s access.* The notice is shown once per browser. Each such paste
-is written to the audit log as `sheet.paste`.
+is written to the audit log as `sheet.paste`, with the tab, the data tab and the number of cells, never the values.
 
-<!-- TODO(B9): the admin switch sheets.paste_from_data (allow | block) is planned in B9 and not built. When blocked, the UI
-already says "Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show
-data-tab values instead." Document the switch on settings.md once B9 lands. Verify the sheet.paste audit event then too. -->
+A workspace admin can block these pastes with the `paste_from_data` setting (see
+[Settings and limits](./settings.md#limits)). Then nothing is pasted and Egret says *Your admin has turned off pasting
+values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* (over the API: `403
+paste_blocked`, *Your admin does not allow pasting data-tab values into sheet tabs; use SUMIFS or XLOOKUP instead*).
 
 A copy or a paste takes at most **100,000 cells**: *This selection has … cells. Copy takes up to 100,000: select fewer
 cells.* / *This paste would fill … cells. Paste up to 100,000 cells at a time.*
@@ -159,27 +181,39 @@ cells.* / *This paste would fill … cells. Paste up to 100,000 cells at a time.
 
 | Do | What happens |
 |---|---|
-| Drag the fill handle (the square at the corner of the selection) | Copies the selection into the cells you drag over, shifting references |
-| Hold Ctrl while you release | Continues a series instead: numbers, dates, *Mon…Sun*, *Jan…Dec*, *Item1, Item2…*, *Q1…Q4* |
+| Drag the fill handle (the square at the corner of the selection) | Continues the selection into the cells you drag over (see the series rules below). Formulas are copied with their references shifted. Dragging back inside the selection clears the cells you leave |
+| Hold Ctrl while you release | Also counts up from a single number (*1* gives *2, 3, …*) instead of repeating it |
 | Double-click the fill handle | Fills down as far as the block of data in the column to the left (or right) goes |
 | Ctrl+D / Ctrl+R | Copies the top row down / the left column right across the selection. With one cell selected, copies the cell above / to the left |
 
-<!-- TODO(B8): copy, move and fill ops (and the series rules, spec S2-9) answer 501 on the B6 branch; the UI sends them.
-Check the series list and the double-click rule against B8. -->
+The fill looks at the typed values and continues them by the first rule that fits; when none fits, it repeats them:
+
+| Values | Fill gives |
+|---|---|
+| One number | The same number again (with Ctrl: counts up by 1) |
+| Two or more numbers | Their trend: *1, 3* gives *5, 7, …*; uneven steps follow the best straight line, as in Excel |
+| Dates | The next days, or the same step as between the dates |
+| *Q1* … *Q4* | The next quarter, back to *Q1* after *Q4* |
+| *Mon* or *Monday*, *Jan* or *January* | The next day or month, wrapping, in the same style and case |
+| Text ending in a number, such as *Item1* or *Item09* | *Item2*, *Item10*, keeping the zeros |
+
+Filling up or left continues the values backwards.
 
 ## Undo, saving and conflicts
 
-Ctrl+Z undoes and Ctrl+Y (or Ctrl+Shift+Z) redoes, up to 100 steps. A paste or a fill is one step. An undo is saved like
-any edit, as a new version in **History**.
+Ctrl+Z undoes and Ctrl+Y (or Ctrl+Shift+Z) redoes, up to 100 steps. A paste or a fill is one step. Cell edits and
+workbook changes (adding, renaming, moving or deleting a tab, calculated columns) share one list, so Ctrl+Z undoes them
+in the order you made them. An undo is saved like any edit, as a new version in **History**.
 
 Every edit is saved at once. If it cannot be saved, a bar above the grid says why and further edits wait until you deal
 with it:
 
 | Status and code | When | What the bar says |
 |---|---|---|
-| `413 sheet_too_large` | The change would take the workbook over **200,000** filled cells, or touch more than **100,000** cells at once | *Not saved: this change would make the workbook too large. Remove some content, then try again.* |
+| `413 sheet_too_large` | The change would take the workbook over its filled-cell limit (`max_cells`, **200,000** by default), or touch more than **100,000** cells at once | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* or *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
 | `503 sheet_eval_timeout` | Calculating took longer than **5 seconds** | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
-| `400 invalid_op` | One change in the batch cannot apply, for example a cell outside the sheet or a size over 2,000 px | *Change N could not be applied: …* |
+| `400 invalid_op` | One change in the batch cannot apply, for example a cell outside the sheet, a row past the workspace's `max_sheet_rows`, or a size over 2,000 px | *Change N could not be applied: …* |
+| `403 paste_blocked` | A paste from a data tab while the workspace blocks it | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
 | `409 version_conflict` | Someone else saved the workbook since you opened it | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* with **Reload**. After the reload, **Unsaved changes** lists what you typed, with **Copy** |
 | `410 session_expired` | The tab's session is over 8 hours old | *This sheet's session expired. Reload to keep working.* |
 
@@ -195,6 +229,8 @@ The server's own messages, for API clients, are *This workbook can hold 200,000 
 | Enter / Shift+Enter, Tab / Shift+Tab | Keep the edit and move down / up, right / left |
 | Esc | Cancel the edit; clear the copy border |
 | Delete | Clear contents |
+| Ctrl+Enter | Put the input in every selected cell |
+| Alt+Enter (while editing) | New line in the cell |
 | F4 (in a formula) | Cycle `$` in the reference |
 | Ctrl+Shift+1 … 6 | Number, time, date, currency, percent, scientific format |
 | Ctrl+B / I / U | Bold / italic / underline |
@@ -202,18 +238,20 @@ The server's own messages, for API clients, are *This workbook can hold 200,000 
 | Ctrl+Shift+V | Paste values only |
 | Ctrl+D / Ctrl+R | Fill down / right |
 | Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Undo, redo |
-| Ctrl+PgDn / Ctrl+PgUp, Alt+↓ / Alt+↑ (on a tab) | Next / previous tab |
+| Ctrl+PgDn / Ctrl+PgUp, Alt+↓ / Alt+↑ | Next / previous tab, from the grid or the tab strip |
 | ← / →, Home / End (on a tab) | Move to the previous or next tab, or the first or last |
 | F2 or double-click (on a tab) | Rename the tab |
 
-On macOS use ⌘ instead of Ctrl. The tab keys work while a tab has keyboard focus.
+On macOS use ⌘ instead of Ctrl. The keys to switch tabs work from a grid (a data tab or a sheet tab) and from the tab
+strip, and the new tab's grid takes the focus; while you edit a cell or a formula they stay with the editor. Some
+browsers, Chrome among them, keep Ctrl+PgDn / Ctrl+PgUp for their own tabs; use Alt+↓ / Alt+↑ there.
 
 ## Limits
 
 | Limit | Value |
 |---|---|
-| Size of a sheet tab | 100,000 rows × 702 columns (A–ZZ) |
-| Filled cells in one workbook, all sheet tabs together | 200,000 |
+| Size of a sheet tab | `max_sheet_rows` rows (100,000 by default) × 702 columns (A–ZZ) |
+| Filled cells in one workbook, all sheet tabs together | `max_cells` (200,000 by default) |
 | Cells one change may touch | 100,000 |
 | Changes sent in one request | 500 (the grid splits a larger batch, still one undo step) |
 | Calculation time per change | 5 seconds |
@@ -222,7 +260,8 @@ On macOS use ⌘ instead of Ctrl. The tab keys work while a tab has keyboard foc
 | Copy or paste | 100,000 cells |
 | Tabs per workbook | `max_tabs` (20 by default) |
 
-These limits are fixed in this release; only `max_tabs` is a workspace setting.
+`max_tabs`, `max_cells` and `max_sheet_rows` are workspace settings and can only be lowered; the other limits are fixed in
+this release. A tab that already has rows past a lowered `max_sheet_rows` can still be edited, but cannot grow further.
 
 ## Further reading
 

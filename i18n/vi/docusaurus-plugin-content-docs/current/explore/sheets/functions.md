@@ -87,7 +87,7 @@ Xem [Công thức và cột tính toán](explore/sheets/formulas.md) về cú ph
 | Hàm | Cú pháp | Công dụng | Data | Sheet |
 |---|---|---|---|---|
 | XLOOKUP | `XLOOKUP(lookup, lookup_array, return_array, [if_not_found], [match_mode], [search_mode])` | Tìm một giá trị và trả về giá trị tương ứng | Khớp chính xác với data tab khác | Có |
-| VLOOKUP | `VLOOKUP(lookup, table, column, [approximate])` | Tìm dọc theo cột đầu tiên | Không: dùng XLOOKUP | Có |
+| VLOOKUP | `VLOOKUP(lookup, table, column, [approximate])` | Tìm dọc theo cột đầu tiên | Chỉ ở dạng `VLOOKUP(x, T[k], 1, FALSE)`: khớp chính xác, cột 1 | Có |
 | INDEX | `INDEX(range, row, [column])` | Giá trị tại một vị trí | Chỉ dạng `INDEX(T[c], MATCH(x, T[k], 0))` | Có |
 | MATCH | `MATCH(lookup, range, [type])` | Vị trí của một giá trị | Chỉ trong `INDEX` | Có |
 

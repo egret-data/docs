@@ -54,9 +54,15 @@ Tên tab dài 1 tới 31 ký tự và không trùng trong workbook, không phân
 | Không bắt đầu bằng `__` | *A tab name can't start with two underscores (__).* |
 | Không trùng | *Another tab is already called “…”. Choose a different name.* |
 
-Nếu bạn nhấp ra ngoài khi tên đang bị từ chối, tên cũ được giữ và Egret báo *“…” was not saved:* kèm lý do.
+Nếu bạn nhấp ra ngoài khi tên đang bị từ chối, tên cũ được giữ và Egret báo *“…” was not saved:* kèm lý do. Dòng báo tự
+tắt sau vài giây.
 
-<!-- TODO(B6/B8): the server does not check tab names yet; see the English page. -->
+Đổi tên một tab sẽ viết lại mọi công thức trên mọi sheet tab có nhắc tới nó, kể cả tham chiếu data tab như
+`Orders[Revenue]`. Tên mới được đặt trong dấu nháy khi cần: đổi *Inputs* thành *Q1 plan* biến `=Inputs!A1` thành
+`='Q1 plan'!A1`, và một tên trông giống ô, như *Q2*, thành `'Q2'!A1`. Chữ trong `"chuỗi"` không bao giờ bị đổi. Đổi tên cột
+tính toán chưa viết lại công thức (xem [Công thức và cột tính toán](explore/sheets/formulas.md#edit-rename-delete-move-and-format)).
+
+<!-- The tab-name rules above are checked by the tab strip; the server (doc::validate) checks tab keys only, as of B9 afd41eb68. -->
 
 ## Nhập và sửa ô {#enter-and-edit-cells}
 
@@ -66,8 +72,14 @@ Nếu bạn nhấp ra ngoài khi tên đang bị từ chối, tên cũ được 
 | Sửa nội dung ô | Nhấn F2 hoặc Enter, hoặc nhấp đúp |
 | Giữ nội dung và di chuyển | Enter / Shift+Enter (xuống / lên), Tab / Shift+Tab (phải / trái). Sau một chuỗi Tab, Enter quay về cột nơi chuỗi bắt đầu |
 | Huỷ sửa | Esc |
+| Đưa cùng một nội dung vào mọi ô đang chọn | Gõ nội dung, rồi Ctrl+Enter. Tham chiếu dịch chuyển theo từng ô như khi fill |
+| Xuống dòng trong một ô | Alt+Enter khi đang sửa |
 | Xoá vùng chọn | Delete (chỉ nội dung; định dạng giữ nguyên) |
 | Gõ lại từ đầu trong ô | Backspace mở ô trống |
+
+**Thanh công thức** phía trên lưới hiện địa chỉ ô đang chọn và nội dung được lưu trong ô: công thức, không phải kết quả.
+Nhấp vào để sửa ô ngay tại đó, với cùng trợ giúp như trong ô; Enter hoặc Tab giữ nội dung, Esc huỷ. Nếu bạn chỉ được đọc
+workbook, thanh hiện nội dung mà không cho sửa.
 
 Công thức bắt đầu bằng `=`; xem [Công thức và cột tính toán](explore/sheets/formulas.md) về cú pháp, trình soạn và lỗi.
 Khi gõ công thức, phím mũi tên trỏ vào ô; F2 chuyển giữa trỏ ô và di chuyển con trỏ, còn F4 xoay vòng
@@ -77,8 +89,6 @@ Khi gõ công thức, phím mũi tên trỏ vào ô; F2 chuyển giữa trỏ ô
 
 Ô hiện ngay những gì bạn gõ, và hiện kết quả khi server trả lời. Số, ngày và giờ căn phải, chữ căn trái, lỗi căn giữa màu
 đỏ; di chuột lên lỗi để đọc lý do.
-
-<!-- TODO(F3): Ctrl+Enter and Alt+Enter are not wired in the cell editor; see the English page. -->
 
 ## Định dạng ô {#format-cells}
 
@@ -95,7 +105,18 @@ Khi gõ công thức, phím mũi tên trỏ vào ô; F2 chuyển giữa trỏ ô
 Trên macOS dùng ⌘ thay cho Ctrl. Định dạng số là mã định dạng Excel, và chữ hiển thị được định dạng trên server, nên ô hiện
 đúng như Excel hiện với cùng mã.
 
-<!-- TODO(F3/F6): the Format menu is not mounted yet; see the English page. -->
+Menu **Format** trên thanh công cụ làm điều tương tự cho vùng chọn, và nhiều hơn:
+
+| Mục | Tác dụng |
+|---|---|
+| **Automatic**, **Number**, **Percent**, **Currency**, **Date**, **Time**, **Scientific** | Đặt định dạng số. **Automatic** bỏ định dạng |
+| **Custom format…** | Mở **Custom number format** để nhập mã định dạng Excel bất kỳ, tối đa 255 ký tự (*A format code can have at most 255 characters.*); **Apply** áp dụng |
+| **Bold**, **Italic**, **Underline** | Bật hoặc tắt từng kiểu |
+| **Align left**, **Align center**, **Align right** | Căn chữ trong ô |
+| **Clear formats** | Bỏ mọi định dạng của vùng chọn, giữ nội dung |
+| **Clear all** | Xoá cả nội dung lẫn định dạng |
+
+Menu bị làm mờ khi bạn chỉ được đọc workbook.
 
 ## Dòng và cột {#rows-and-columns}
 
@@ -113,7 +134,11 @@ Nhấp chuột phải vào tiêu đề cột, số dòng hoặc một ô (hoặc
 Mặc định cột rộng **120 px** và dòng cao **21 px**. Kéo mép tiêu đề cột để đổi độ rộng (24 tới 2.000 px), hoặc nhấp đúp để
 vừa nội dung.
 
-<!-- TODO(B8): insert/delete ops answer 501 until B8. TODO(F3): rows cannot be resized; frozen rows are not pinned while scrolling. -->
+Chèn hoặc xoá dòng, cột sẽ viết lại công thức trên **mọi** sheet tab của workbook, không chỉ tab bạn vừa đổi. Một vùng mất
+một phần dòng hoặc cột thì co lại; tham chiếu mà mọi ô của nó bị xoá, hoặc bị đẩy quá dòng 100.000 hay cột ZZ, thành
+`#REF!`. Undo trả lại ô, định dạng, kích thước và công thức.
+
+<!-- TODO(F3): rows cannot be resized; frozen rows are not pinned while scrolling. -->
 
 ## Copy, cắt và dán {#copy-cut-and-paste}
 
@@ -122,7 +147,7 @@ Chọn ô, rồi:
 | Phím | Kết quả |
 |---|---|
 | Ctrl+C | Copy các ô. Viền nét đứt đánh dấu chúng; viền giữ nguyên để bạn dán tiếp, tới khi nhấn Esc hoặc gõ vào một ô |
-| Ctrl+X | Cắt các ô. Lần dán kế tiếp chuyển ô tới đó, và công thức trỏ vào chúng đi theo |
+| Ctrl+X | Cắt các ô. Lần dán kế tiếp chuyển ô tới đó, và công thức trên mọi sheet tab trỏ vào chúng đi theo. Công thức trỏ vào các ô bị lần dán ghi đè hiện `#REF!` |
 | Ctrl+V | Dán. Trong cùng workbook, công thức, định dạng và giá trị đi kèm và tham chiếu dịch chuyển như trong Excel. Vùng chọn là bội số đúng của khối đã copy thì khối được lặp lại |
 | Ctrl+Shift+V | Chỉ dán giá trị, không công thức hay định dạng |
 
@@ -136,9 +161,12 @@ hoặc `@` được đánh dấu là chữ trong HTML, nên Excel không chạy 
 **Từ data tab.** Dán các ô copy từ data tab sẽ lưu giá trị vào sheet tab, nơi mọi người mở được workbook đều thấy, bất kể
 quyền dữ liệu của họ. Lần đầu, Egret báo: *You pasted values from a data tab. They are saved in this sheet and everyone who
 can open the workbook sees them, whatever their data access. Use SUMIFS or XLOOKUP to show data that follows each viewer’s
-access.* Thông báo hiện một lần cho mỗi trình duyệt. Mỗi lần dán như vậy được ghi vào audit log là `sheet.paste`.
+access.* Thông báo hiện một lần cho mỗi trình duyệt. Mỗi lần dán như vậy được ghi vào audit log là `sheet.paste`, kèm tab, data tab và số ô, không bao giờ kèm giá trị.
 
-<!-- TODO(B9): admin switch sheets.paste_from_data is planned in B9 and not built; see the English page. -->
+Admin của workspace có thể chặn kiểu dán này bằng cài đặt `paste_from_data` (xem
+[Cài đặt và giới hạn](explore/sheets/settings.md#limits)). Khi đó không gì được dán và Egret báo *Your admin has turned off
+pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* (qua API: `403
+paste_blocked`, *Your admin does not allow pasting data-tab values into sheet tabs; use SUMIFS or XLOOKUP instead*).
 
 Một lần copy hoặc dán tối đa **100.000 ô**: *This selection has … cells. Copy takes up to 100,000: select fewer cells.* /
 *This paste would fill … cells. Paste up to 100,000 cells at a time.*
@@ -147,26 +175,39 @@ Một lần copy hoặc dán tối đa **100.000 ô**: *This selection has … c
 
 | Làm | Kết quả |
 |---|---|
-| Kéo fill handle (ô vuông ở góc vùng chọn) | Copy vùng chọn vào các ô bạn kéo qua, dịch chuyển tham chiếu |
-| Giữ Ctrl khi thả | Tiếp tục chuỗi thay vì copy: số, ngày, *Mon…Sun*, *Jan…Dec*, *Item1, Item2…*, *Q1…Q4* |
+| Kéo fill handle (ô vuông ở góc vùng chọn) | Nối tiếp vùng chọn vào các ô bạn kéo qua (xem quy tắc chuỗi bên dưới). Công thức được copy với tham chiếu dịch chuyển. Kéo ngược vào trong vùng chọn sẽ xoá các ô bạn rời khỏi |
+| Giữ Ctrl khi thả | Đếm tăng cả từ một số đơn lẻ (*1* cho *2, 3, …*) thay vì lặp lại |
 | Nhấp đúp fill handle | Điền xuống tới hết khối dữ liệu ở cột bên trái (hoặc bên phải) |
 | Ctrl+D / Ctrl+R | Copy dòng trên cùng xuống / cột trái nhất sang phải trong vùng chọn. Khi chọn một ô, copy ô phía trên / bên trái |
 
-<!-- TODO(B8): copy, move and fill ops answer 501 on the B6 branch; see the English page. -->
+Fill xét các giá trị đã gõ và nối tiếp theo quy tắc đầu tiên khớp; nếu không quy tắc nào khớp, fill lặp lại chúng:
+
+| Giá trị | Fill cho |
+|---|---|
+| Một số | Lặp lại số đó (giữ Ctrl: đếm tăng 1) |
+| Hai số trở lên | Theo xu hướng: *1, 3* cho *5, 7, …*; bước không đều thì theo đường thẳng khớp nhất, như Excel |
+| Ngày | Các ngày tiếp theo, hoặc cùng bước như giữa các ngày |
+| *Q1* … *Q4* | Quý tiếp theo, quay về *Q1* sau *Q4* |
+| *Mon* hoặc *Monday*, *Jan* hoặc *January* | Ngày hoặc tháng tiếp theo, quay vòng, giữ kiểu viết và hoa thường |
+| Chữ kết thúc bằng số, như *Item1* hay *Item09* | *Item2*, *Item10*, giữ các số 0 |
+
+Fill lên trên hoặc sang trái nối tiếp các giá trị theo chiều ngược lại.
 
 ## Undo, lưu và xung đột {#undo-saving-and-conflicts}
 
-Ctrl+Z hoàn tác, Ctrl+Y (hoặc Ctrl+Shift+Z) làm lại, tối đa 100 bước. Một lần dán hoặc fill là một bước. Hoàn tác được lưu
-như mọi chỉnh sửa, thành một phiên bản mới trong **History**.
+Ctrl+Z hoàn tác, Ctrl+Y (hoặc Ctrl+Shift+Z) làm lại, tối đa 100 bước. Một lần dán hoặc fill là một bước. Chỉnh sửa ô và
+thay đổi workbook (thêm, đổi tên, di chuyển hoặc xoá tab, cột tính toán) dùng chung một danh sách, nên Ctrl+Z hoàn tác theo
+đúng thứ tự bạn đã làm. Hoàn tác được lưu như mọi chỉnh sửa, thành một phiên bản mới trong **History**.
 
 Mỗi chỉnh sửa được lưu ngay. Nếu không lưu được, một thanh phía trên lưới báo lý do và các chỉnh sửa tiếp theo chờ tới khi
 bạn xử lý:
 
 | Mã trạng thái | Khi nào | Thanh báo |
 |---|---|---|
-| `413 sheet_too_large` | Thay đổi làm workbook vượt **200.000** ô có dữ liệu, hoặc chạm hơn **100.000** ô một lúc | *Not saved: this change would make the workbook too large. Remove some content, then try again.* |
+| `413 sheet_too_large` | Thay đổi làm workbook vượt giới hạn ô có dữ liệu (`max_cells`, mặc định **200.000**), hoặc chạm hơn **100.000** ô một lúc | *Not saved: this workbook can hold 200,000 filled cells and this change would make 213,400. Remove some content, then try again.* hoặc *Not saved: this change touches 120,000 cells, more than the 100,000 cells one change can touch at once. Change a smaller range.* |
 | `503 sheet_eval_timeout` | Tính toán mất hơn **5 giây** | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
-| `400 invalid_op` | Một thay đổi trong lô không áp dụng được, ví dụ ô nằm ngoài sheet hoặc kích thước quá 2.000 px | *Change N could not be applied: …* |
+| `400 invalid_op` | Một thay đổi trong lô không áp dụng được, ví dụ ô nằm ngoài sheet, dòng vượt `max_sheet_rows` của workspace, hoặc kích thước quá 2.000 px | *Change N could not be applied: …* |
+| `403 paste_blocked` | Dán từ data tab khi workspace chặn | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
 | `409 version_conflict` | Người khác đã lưu workbook từ khi bạn mở | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* kèm **Reload**. Sau khi tải lại, **Unsaved changes** liệt kê những gì bạn đã gõ, kèm **Copy** |
 | `410 session_expired` | Phiên của tab đã quá 8 giờ | *This sheet's session expired. Reload to keep working.* |
 
@@ -182,6 +223,8 @@ Thông báo của server, cho client API, là *This workbook can hold 200,000 fi
 | Enter / Shift+Enter, Tab / Shift+Tab | Giữ nội dung và di chuyển xuống / lên, phải / trái |
 | Esc | Huỷ sửa; bỏ viền copy |
 | Delete | Xoá nội dung |
+| Ctrl+Enter | Đưa nội dung vào mọi ô đang chọn |
+| Alt+Enter (khi đang sửa) | Xuống dòng trong ô |
 | F4 (trong công thức) | Xoay vòng `$` trong tham chiếu |
 | Ctrl+Shift+1 … 6 | Định dạng số, giờ, ngày, tiền tệ, phần trăm, khoa học |
 | Ctrl+B / I / U | Đậm / nghiêng / gạch chân |
@@ -189,18 +232,20 @@ Thông báo của server, cho client API, là *This workbook can hold 200,000 fi
 | Ctrl+Shift+V | Chỉ dán giá trị |
 | Ctrl+D / Ctrl+R | Điền xuống / sang phải |
 | Ctrl+Z, Ctrl+Y hoặc Ctrl+Shift+Z | Hoàn tác, làm lại |
-| Ctrl+PgDn / Ctrl+PgUp, Alt+↓ / Alt+↑ (trên tab) | Tab kế tiếp / trước đó |
+| Ctrl+PgDn / Ctrl+PgUp, Alt+↓ / Alt+↑ | Tab kế tiếp / trước đó, từ lưới hoặc từ thanh tab |
 | ← / →, Home / End (trên tab) | Tới tab trước hoặc sau, hoặc tab đầu hoặc cuối |
 | F2 hoặc nhấp đúp (trên tab) | Đổi tên tab |
 
-Trên macOS dùng ⌘ thay cho Ctrl. Các phím trên tab hoạt động khi tab đang có focus bàn phím.
+Trên macOS dùng ⌘ thay cho Ctrl. Các phím chuyển tab hoạt động từ lưới (data tab hoặc sheet tab) và từ thanh tab, và lưới
+của tab mới nhận focus; khi bạn đang sửa ô hoặc công thức, các phím này thuộc về trình soạn. Một số trình duyệt, trong đó có
+Chrome, giữ Ctrl+PgDn / Ctrl+PgUp cho tab của chính trình duyệt; khi đó dùng Alt+↓ / Alt+↑.
 
 ## Giới hạn {#limits}
 
 | Giới hạn | Giá trị |
 |---|---|
-| Kích thước sheet tab | 100.000 dòng × 702 cột (A–ZZ) |
-| Ô có dữ liệu trong một workbook, cộng mọi sheet tab | 200.000 |
+| Kích thước sheet tab | `max_sheet_rows` dòng (mặc định 100.000) × 702 cột (A–ZZ) |
+| Ô có dữ liệu trong một workbook, cộng mọi sheet tab | `max_cells` (mặc định 200.000) |
 | Số ô một thay đổi được chạm tới | 100.000 |
 | Số thay đổi gửi trong một request | 500 (lưới tự chia lô lớn hơn, vẫn là một bước undo) |
 | Thời gian tính mỗi thay đổi | 5 giây |
@@ -209,7 +254,8 @@ Trên macOS dùng ⌘ thay cho Ctrl. Các phím trên tab hoạt động khi tab
 | Copy hoặc dán | 100.000 ô |
 | Số tab mỗi workbook | `max_tabs` (mặc định 20) |
 
-Các giới hạn này cố định trong bản này; chỉ `max_tabs` là cài đặt của workspace.
+`max_tabs`, `max_cells` và `max_sheet_rows` là cài đặt của workspace và chỉ có thể hạ xuống; các giới hạn còn lại cố định
+trong bản này. Tab đã có dòng vượt quá `max_sheet_rows` vừa hạ vẫn sửa được, nhưng không thể lớn thêm.
 
 ## Đọc thêm {#further-reading}
 

@@ -12,7 +12,7 @@ The same list feeds autocomplete and the argument help in the formula editor. Ov
 `GET /api/v1/ws/{ws}/sheets/functions` (needs `sheet:read`).
 
 <!-- TODO(B2): spec §8.3 generates this page from the Rust registry (gen-function-docs) with a drift test; the generator is
-not built yet. This copy is written by hand from egret_sheets_formula::registry at feat/r5-sheets-s2-b4 d50a1daaa, and the
+not built yet. This copy is written by hand from egret_sheets_formula::registry at feat/r5-sheets-s2-b4 6626bef81, and the
 Data column from the compiler on the same commit. Regenerate when the generator lands. -->
 
 See [Formulas and calculated columns](./formulas.md) for the syntax and the rules on data tabs.
@@ -89,7 +89,7 @@ See [Formulas and calculated columns](./formulas.md) for the syntax and the rule
 | Function | Syntax | What it does | Data | Sheet |
 |---|---|---|---|---|
 | XLOOKUP | `XLOOKUP(lookup, lookup_array, return_array, [if_not_found], [match_mode], [search_mode])` | Finds a value and returns the matching one | Exact match against another data tab | Yes |
-| VLOOKUP | `VLOOKUP(lookup, table, column, [approximate])` | Looks down the first column | No: use XLOOKUP | Yes |
+| VLOOKUP | `VLOOKUP(lookup, table, column, [approximate])` | Looks down the first column | Only as `VLOOKUP(x, T[k], 1, FALSE)`: exact match, column 1 | Yes |
 | INDEX | `INDEX(range, row, [column])` | Value at a position | Only as `INDEX(T[c], MATCH(x, T[k], 0))` | Yes |
 | MATCH | `MATCH(lookup, range, [type])` | Position of a value | Only inside `INDEX` | Yes |
 
