@@ -204,6 +204,10 @@ The same editor is used in the formula bar of a data tab, in **Add calculated co
 If the server cannot give formula help, the editor says *Formula help is not available yet. You can still save a
 formula; it is checked when the workbook saves.*
 
+![Add calculated column with =SU typed in Formula: autocomplete lists SUM, SUMIF and SUMIFS with their category, and SUM(value1, [value2], …) Adds numbers beside them](/img/platform/sheets/sheets-calc-dialog-autocomplete-light.png)
+
+![Add calculated column with =ROUND([@order_id]/2, typed: the argument help shows ROUND(value, digits) with digits in bold and The digits](/img/platform/sheets/sheets-formula-editor-signature-light.png)
+
 <!-- TODO(F2): clicking a header to insert [@Col] / Tab[Col] and the matching coloured borders on the grid exist in the editor but are not wired to the grid yet; document them when they are. -->
 
 ## Errors
@@ -218,7 +222,7 @@ row: *Division by zero: Cost is 0 in row 1,204*.
 | `#VALUE!` | *… is not a number*, *A value is not a valid date*, *A value has the wrong type*, a formula too large, a mixed result type, a refused lookup form or format code |
 | `#REF!` | *There is no column named …*, *There is no tab named …*, *This formula refers to itself through …*, *A column this formula uses was deleted* |
 | `#NAME?` | *Egret does not support … yet* (a function that is not in the list), *This formula is not valid* |
-| `#NUM!` | *A number is out of range* |
+| `#NUM!` | *A number is out of range*; *A date in this formula is out of range* (a sheet-tab formula whose date falls outside the dates Egret can calculate, such as `=DATE(2020,99999999,1)` or `=EDATE(1,99999999)`; the rest of the sheet calculates as usual) |
 | `#CIRC!` | A circular reference between sheet-tab cells |
 | `#ERROR!` | *This formula could not be read* (a sheet-tab formula the calculation engine cannot read safely) |
 
@@ -269,7 +273,7 @@ on the same data tab at the same level run as one query, split into several when
 | A data tab you cannot read | `#REF!` | *You do not have access to …* (the table) |
 | A column that is masked for you | `#VALUE!` | *The column … is masked for you* |
 | More than **20** data-tab queries in one calculation (one query per data tab and nesting level, more when a level has over 200 calls) | `#VALUE!` | *This sheet reads too many data-tab columns at once; split it into smaller sheets* |
-| The calculation ran out of time before the query was answered | `#VALUE!` | *The calculation ran out of time before this value could be read; try again* |
+| The value was not read: the 5-second calculation had no time left to start its query (a query that has already started is only given the time that is left) | `#VALUE!` | *The calculation ran out of time before this value could be read; try again* |
 | Columns of two data tabs in one function | `#VALUE!` | *Use columns of one data tab inside a single function* |
 | Columns of data tabs on two databases in one function | `#VALUE!` | *Data tabs on different databases cannot be used in one formula function* |
 | Data-tab calls that wait on each other | `#VALUE!` | *This formula refers to itself* |

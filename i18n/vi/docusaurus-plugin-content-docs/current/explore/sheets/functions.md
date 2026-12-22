@@ -11,8 +11,6 @@ does not support … yet*, kể cả khi Excel có hàm đó.
 Cùng danh sách này cấp dữ liệu cho gợi ý hàm và trợ giúp đối số trong trình soạn công thức. Qua API, đó là
 `GET /api/v1/ws/{ws}/sheets/functions` (cần `sheet:read`).
 
-<!-- TODO(B2): generated from the registry once gen-function-docs exists (spec §8.3); see the English page. -->
-
 Xem [Công thức và cột tính toán](explore/sheets/formulas.md) về cú pháp và quy tắc trên data tab.
 
 ## Toán học {#math}

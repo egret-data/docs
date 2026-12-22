@@ -55,6 +55,11 @@ an old workbook or version. Nothing is written when they refuse: `413 sheet_too_
 new workbook, so each data tab must be within `max_calc_columns`. A restored version over it is accepted when each such
 tab has the same calculated columns as the current version, or fewer.
 
+Saving a workbook works the same way. Over a lowered `max_cells`, a save that does not add filled cells (a rename, say)
+still passes; one that adds filled cells is refused with `413 sheet_too_large`. A sheet tab already saved may stay past a
+lowered `max_sheet_rows`, but a new sheet tab that copies another tab's content is held to it and refused with
+`400 invalid_input`, `details.field` = `tabs[i].content`.
+
 Every key is always present and never `null`: a read returns all of them, and an update that sends `null` is refused. The
 numbers are whole numbers of at least 1; `paste_from_data` is the string `allow` or `block`. Two further limits are fixed
 in code and cannot be changed: 500 columns per tab and 1 MiB per workbook document.

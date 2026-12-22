@@ -198,6 +198,10 @@ Cùng một trình soạn được dùng trên thanh công thức của data tab
 Nếu server chưa cung cấp được trợ giúp công thức, trình soạn báo *Formula help is not available yet. You can still save a
 formula; it is checked when the workbook saves.*
 
+![Add calculated column với =SU trong ô Formula: gợi ý hàm liệt kê SUM, SUMIF và SUMIFS kèm nhóm hàm, bên cạnh là SUM(value1, [value2], …) Adds numbers](/img/platform/sheets/sheets-calc-dialog-autocomplete-light.png)
+
+![Add calculated column với =ROUND([@order_id]/2, đang gõ: trợ giúp đối số hiện ROUND(value, digits) với digits in đậm và The digits](/img/platform/sheets/sheets-formula-editor-signature-light.png)
+
 <!-- TODO(F2): clicking a header to insert [@Col] / Tab[Col] and the matching coloured borders on the grid exist in the editor but are not wired to the grid yet; document them when they are. -->
 
 ## Lỗi {#errors}
@@ -212,7 +216,7 @@ zero: Cost is 0 in row 1,204*.
 | `#VALUE!` | *… is not a number*, *A value is not a valid date*, *A value has the wrong type*, công thức quá lớn, kết quả khác kiểu, dạng tra cứu hoặc mã định dạng bị từ chối |
 | `#REF!` | *There is no column named …*, *There is no tab named …*, *This formula refers to itself through …*, *A column this formula uses was deleted* |
 | `#NAME?` | *Egret does not support … yet* (hàm không có trong danh sách), *This formula is not valid* |
-| `#NUM!` | *A number is out of range* |
+| `#NUM!` | *A number is out of range*; *A date in this formula is out of range* (công thức sheet tab có ngày nằm ngoài khoảng Egret tính được, như `=DATE(2020,99999999,1)` hoặc `=EDATE(1,99999999)`; phần còn lại của sheet vẫn tính bình thường) |
 | `#CIRC!` | Tham chiếu vòng giữa các ô của sheet tab |
 | `#ERROR!` | *This formula could not be read* (công thức sheet tab mà engine tính toán không đọc được an toàn) |
 
@@ -262,7 +266,7 @@ data tab ở cùng mức chạy chung một truy vấn, và được tách thàn
 | Data tab bạn không đọc được | `#REF!` | *You do not have access to …* (tên bảng) |
 | Cột bị mask với bạn | `#VALUE!` | *The column … is masked for you* |
 | Hơn **20** truy vấn data tab trong một lần tính (mỗi data tab và mỗi tầng lồng nhau một truy vấn, nhiều hơn khi một tầng có trên 200 lời gọi) | `#VALUE!` | *This sheet reads too many data-tab columns at once; split it into smaller sheets* |
-| Lần tính hết thời gian trước khi truy vấn trả lời | `#VALUE!` | *The calculation ran out of time before this value could be read; try again* |
+| Giá trị không được đọc: lần tính 5 giây không còn thời gian để bắt đầu truy vấn (truy vấn đã bắt đầu thì chỉ được dùng phần thời gian còn lại) | `#VALUE!` | *The calculation ran out of time before this value could be read; try again* |
 | Cột của hai data tab trong một hàm | `#VALUE!` | *Use columns of one data tab inside a single function* |
 | Cột của data tab trên hai database trong một hàm | `#VALUE!` | *Data tabs on different databases cannot be used in one formula function* |
 | Các lời gọi data tab chờ lẫn nhau | `#VALUE!` | *This formula refers to itself* |

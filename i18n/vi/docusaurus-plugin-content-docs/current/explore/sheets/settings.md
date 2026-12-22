@@ -55,6 +55,11 @@ copy workbook hay version cũ. Khi bị từ chối thì không ghi gì: `413 sh
 workbook mới, nên mỗi data tab phải nằm trong `max_calc_columns`. Version khôi phục vượt giới hạn được chấp nhận khi mỗi tab
 như vậy có cùng các cột tính toán với version hiện tại, hoặc ít hơn.
 
+Lưu workbook cũng theo cách đó. Khi vượt `max_cells` vừa hạ, lần lưu không thêm ô có dữ liệu (ví dụ đổi tên) vẫn qua; lần
+lưu thêm ô có dữ liệu bị từ chối với `413 sheet_too_large`. Sheet tab đã lưu có thể giữ dòng vượt `max_sheet_rows` vừa hạ,
+nhưng sheet tab mới copy nội dung của tab khác phải nằm trong giới hạn này, nếu không bị từ chối với `400 invalid_input`,
+`details.field` = `tabs[i].content`.
+
 Mọi khoá luôn có mặt và không bao giờ là `null`: một lần đọc trả về tất cả, và lần cập nhật gửi `null` bị từ chối. Các khoá
 số là số nguyên từ 1 trở lên; `paste_from_data` là chuỗi `allow` hoặc `block`. Hai giới hạn khác cố định trong code và không
 đổi được: 500 cột mỗi tab và 1 MiB mỗi tài liệu workbook.
