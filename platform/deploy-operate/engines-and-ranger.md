@@ -158,7 +158,7 @@ Egret writes its own policies into the profile of every engine that delegates qu
 - On a Trino engine that impersonates with a delegator account, also `egret-delegator-impersonate` and
   `egret-delegator-history-snapshot`. The second lets the delegating identity `select` only the columns
   `snapshot_id`, `is_current_ancestor` and `made_current_at` of any `*$history` table, which is how
-  [Egret Sheets](../explore/sheets/index.md#permissions) pins a table to its current snapshot without each viewer needing
+  [Egret Sheets](explore/sheets/index.md#permissions) pins a table to its current snapshot without each viewer needing
   a grant on `$history`. It is an **override**: the delegator can always read snapshot ids from `$history`, even when an
   admin denies `$history`, but it reads no table data. `$files`, `$snapshots`, `$manifests`, `$partitions`, `$refs`,
   other `$history` columns and the table data itself follow the normal denies. It is written only for Trino engines
