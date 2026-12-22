@@ -266,9 +266,7 @@ viewers need no grant on `$history`; every data read still runs as the viewer. I
 the viewer, and if that fails too the tab opens **live** (unpinned), so later windows can see newer data. When the engine refuses a read under
 its policy, the request answers `403 source_forbidden` with the source in `object` (the message is *you do not have read
 access to* that source) and without the engine's own message. The screen says *You do not have access to* the object,
-followed by *Access requests lets you ask for it*, with the link. See
-[Platform admins on the engines](../../deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines) for the
-policy that allows the snapshot read.
+followed by *Access requests lets you ask for it*, with the link.
 
 ## Keyboard shortcuts
 

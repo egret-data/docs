@@ -256,9 +256,7 @@ của bạn, nên người xem không cần quyền trên `$history`; mọi lầ
 đó lỗi, Egret thử lại dưới danh tính người xem, và nếu vẫn lỗi thì tab mở ở chế độ **live** (không ghim), nên các window
 sau có thể thấy dữ liệu mới hơn. Khi engine từ chối một lần đọc theo policy, request trả về `403 source_forbidden` kèm tên
 nguồn, không kèm thông báo của engine, với nguồn nằm trong `object` (thông báo là *you do not have read access to* nguồn đó). Màn hình báo *You do not have access
-to* đối tượng đó, kèm *Access requests lets you ask for it* và liên kết. Xem
-[Platform admins on the engines](deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines) về policy cho phép
-lần đọc snapshot này.
+to* đối tượng đó, kèm *Access requests lets you ask for it* và liên kết.
 
 ## Phím tắt
 
