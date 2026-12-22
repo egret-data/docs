@@ -309,7 +309,7 @@ policy that allows the snapshot read.
   | `window_build_too_large` | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
   | `window_build_unavailable` | *The rows could not be prepared right now. Try again in a moment.*, with a **Retry** button |
   | `sheets_not_enabled` | *Egret Sheets is not turned on for this workspace.* |
-| `invalid_input` on `limit` (`400`) | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, with a **Retry** button |
+  | `invalid_input` on `limit` (`400`) | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, with a **Retry** button |
 
   The grid reads the workspace `window_max_rows` ([Settings and limits](./settings.md#limits)) before it loads rows and
   asks for windows no larger than that, up to 500, so a limit below 500 works. The last message appears only when the limit

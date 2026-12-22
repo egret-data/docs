@@ -298,7 +298,7 @@ lần đọc snapshot này.
   | `window_build_too_large` | *This view is too large to sort or scroll deeply. Add a filter or pick fewer columns.* |
   | `window_build_unavailable` | *The rows could not be prepared right now. Try again in a moment.*, kèm nút **Retry** |
   | `sheets_not_enabled` | *Egret Sheets is not turned on for this workspace.* |
-| `invalid_input` trên `limit` (`400`) | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, kèm nút **Retry** |
+  | `invalid_input` trên `limit` (`400`) | *The rows could not be read: this workspace allows smaller reads than the grid asked for. Retry to read the limit again.*, kèm nút **Retry** |
 
   Lưới đọc `window_max_rows` của workspace ([Cài đặt và giới hạn](explore/sheets/settings.md)) trước khi tải dòng và chỉ xin
   window không lớn hơn mức đó, tối đa 500, nên giới hạn dưới 500 vẫn dùng được. Thông báo cuối chỉ xuất hiện khi giới hạn

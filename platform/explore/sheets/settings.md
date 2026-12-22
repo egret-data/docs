@@ -76,15 +76,6 @@ One unknown key or out-of-range value refuses the whole request with `400`, and 
 key, for example *copy_max_cells must be between 1 and 1000000 (got 0)*. A change is written to the audit log as
 `sheet.settings_update` with the limits before and after; a request that changes nothing writes no event.
 
-## Engine policy for the snapshot read
-
-For admins of a Trino engine that impersonates with a delegator account: Egret creates the
-`egret-delegator-history-snapshot` policy, an **override** that lets the delegator `select` only the
-`snapshot_id`, `is_current_ancestor` and `made_current_at` columns of `*$history` tables. Sheets uses it to pin a table to
-its current snapshot when a tab opens. No other `$history` column, no other metadata table and no table data is opened by
-it, so viewers need no grant on `$history`. See
-[Platform admins on the engines](../../deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines).
-
 ## Audit events
 
 Egret Sheets writes these events to the [audit log](../../control-plane/audit-log.md), each with the workbook id and

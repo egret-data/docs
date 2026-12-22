@@ -75,14 +75,6 @@ Chỉ cần một khoá lạ hoặc một giá trị ngoài khoảng là cả re
 khoá, ví dụ *copy_max_cells must be between 1 and 1000000 (got 0)*. Mỗi thay đổi được ghi vào audit log dưới tên
 `sheet.settings_update` kèm giới hạn trước và sau; request không thay đổi gì thì không ghi sự kiện.
 
-## Policy engine cho lần đọc snapshot
-
-Dành cho admin của engine Trino ủy quyền bằng tài khoản delegator: Egret tạo policy `egret-delegator-history-snapshot`, một
-**override** cho phép delegator chỉ `select` các cột `snapshot_id`, `is_current_ancestor` và `made_current_at` của bảng
-`*$history`. Sheets dùng nó để ghim bảng vào snapshot hiện tại khi mở tab. Nó không mở cột `$history` nào khác, bảng
-metadata nào khác hay dữ liệu bảng, nên người xem không cần quyền trên `$history`. Xem
-[Platform admins on the engines](deploy-operate/engines-and-ranger.md#platform-admins-on-the-engines).
-
 ## Sự kiện audit
 
 Egret Sheets ghi các sự kiện sau vào [audit log](control-plane/audit-log.md), mỗi sự kiện kèm id và version của
