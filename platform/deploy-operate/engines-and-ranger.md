@@ -155,7 +155,7 @@ Egret writes its own policies into the profile of every engine that delegates qu
 - `egret-admin - <resources>` policies, one per resource hierarchy, give every **active** platform admin all access on
   the engine, by engine username. A disabled platform admin is not in them.
 - On Trino, three baseline policies: `egret-user-impersonate-self`, `egret-user-execute-query` and `egret-query-timeout`.
-- On a Trino engine that impersonates with a delegator account, also `egret-delegator-impersonate`. and
+- On a Trino engine that impersonates with a delegator account, also `egret-delegator-impersonate` and
   `egret-delegator-history-snapshot` (see [The delegator's snapshot read](#the-delegators-snapshot-read)).
 - On a StarRocks engine in impersonation mode, also `egret-delegator-impersonate`, on the resource `user`. It lets the delegator `egret_delegator` run `EXECUTE AS` for every user except `root`, `egret_delegator` and `egret_query_log`.
 
