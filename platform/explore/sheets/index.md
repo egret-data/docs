@@ -59,13 +59,14 @@ You need `sheet:write`, and read access to the source.
 ### Open in Sheets
 
 The same workbook can be started from where the data lives. Each place shows **Open in Sheets** only when the workspace
-has the module on and you hold `sheet:write`; the workbook is named after the source and opens at once.
+has the module on and you hold `sheet:write`. From SQL Lab and a dataset page the workbook is named after the source and
+opens at once; from a table page it opens **New workbook** with the source filled in, and you press **Create**.
 
 | Where | Source of the new workbook |
 |---|---|
 | **SQL Lab**, after a query finishes | The statement that ran, on the connection it ran on (only the selection, if you ran a selection), even if you have edited the editor since. Not offered for a statement with `{{param}}` placeholders |
 | A **dataset**'s page | That dataset |
-| A **table**, **view** or **materialized view** page under **Data** | That table. The workbook is created in the first workspace the catalog is assigned to where you have Sheets on and `sheet:write` |
+| A **table**, **view** or **materialized view** page under **Data** | That table, prefilled in the **New workbook** dialog. The workbook is created in the first workspace the catalog is assigned to where you have Sheets on and `sheet:write` |
 
 There is no **Open in Sheets** button on a saved query; use **New workbook → Saved query**
 ([KI-465](../../known-issues.md#egret-sheets)).
@@ -121,7 +122,7 @@ offered for numeric columns, date formats for date and timestamp columns.
 ### Columns
 
 **Columns** opens a panel listing every column, hidden ones included. For each column you can set the **Label**, change
-the **Format**, hide or show it, **Freeze up to this column**, **Move left** or **Move right**, and add a filter. You can
+the **Format**, hide or show it, **Freeze up to here**, **Move left** or **Move right**, and add a filter. You can
 also drag a header to reorder columns and drag a header edge to change the width.
 
 ### Tabs

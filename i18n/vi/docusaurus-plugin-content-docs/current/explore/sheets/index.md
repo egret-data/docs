@@ -58,13 +58,14 @@ Bạn cần `sheet:write` và quyền đọc nguồn dữ liệu.
 ### Open in Sheets
 
 Bạn cũng có thể tạo workbook ngay tại nơi chứa dữ liệu. Mỗi nơi chỉ hiện **Open in Sheets** khi workspace bật module và bạn
-có `sheet:write`; workbook được đặt tên theo nguồn và mở ngay.
+có `sheet:write`. Từ SQL Lab và trang dataset, workbook được đặt tên theo nguồn và mở ngay; từ trang table, hộp
+**New workbook** mở ra với nguồn đã điền sẵn và bạn bấm **Create**.
 
 | Nơi | Nguồn của workbook mới |
 |---|---|
 | **SQL Lab**, sau khi truy vấn chạy xong | Câu lệnh đã chạy, trên kết nối nó đã chạy (chỉ đoạn chọn nếu bạn chạy đoạn chọn), kể cả khi bạn đã sửa editor sau đó. Không có với câu lệnh chứa placeholder `{{param}}` |
 | Trang của một **dataset** | Dataset đó |
-| Trang **table**, **view** hoặc **materialized view** trong **Data** | Bảng đó. Workbook được tạo trong workspace đầu tiên mà catalog được gán, nơi bạn bật Sheets và có `sheet:write` |
+| Trang **table**, **view** hoặc **materialized view** trong **Data** | Bảng đó, điền sẵn trong hộp **New workbook**. Workbook được tạo trong workspace đầu tiên mà catalog được gán, nơi bạn bật Sheets và có `sheet:write` |
 
 Saved query không có nút **Open in Sheets**; dùng **New workbook → Saved query** ([KI-465](known-issues.md#egret-sheets)).
 
@@ -118,7 +119,7 @@ cho cột số, định dạng ngày cho cột date và timestamp.
 ### Cột
 
 **Columns** mở một bảng liệt kê mọi cột, kể cả cột ẩn. Với mỗi cột bạn có thể đặt **Label**, đổi **Format**, ẩn hoặc hiện,
-**Freeze up to this column**, **Move left** hoặc **Move right**, và thêm bộ lọc. Bạn cũng có thể kéo tiêu đề để đổi thứ tự
+**Freeze up to here**, **Move left** hoặc **Move right**, và thêm bộ lọc. Bạn cũng có thể kéo tiêu đề để đổi thứ tự
 cột và kéo mép tiêu đề để đổi độ rộng.
 
 ### Tab
