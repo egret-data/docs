@@ -8,7 +8,7 @@ description: REST endpoints in the dashboards group.
 
 BI dashboards: CRUD, layout (tabs + cards), folders, trash + bookmarks.
 
-This page lists 15 endpoints (OpenAPI tag `dashboards`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 16 endpoints (OpenAPI tag `dashboards`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -19,6 +19,7 @@ This page lists 15 endpoints (OpenAPI tag `dashboards`). It is generated from `o
 | DELETE | `/api/ws/{workspace}/dashboards/{id}` | `db_remove` | Delete a dashboard |
 | POST | `/api/ws/{workspace}/dashboards/{id}/bookmark` | `db_bookmark_add` | Bookmark a dashboard |
 | DELETE | `/api/ws/{workspace}/dashboards/{id}/bookmark` | `db_bookmark_remove` | Remove a dashboard bookmark |
+| POST | `/api/ws/{workspace}/dashboards/{id}/cards/sheet-chart` | `db_add_sheet_chart_card` | Add a workbook chart tab to a dashboard |
 | POST | `/api/ws/{workspace}/dashboards/{id}/cards/{card_id}/data` | `db_card_run` | Run a dashboard card's query |
 | PUT | `/api/ws/{workspace}/dashboards/{id}/certification` | `db_set_certification` | Set a dashboard certification |
 | POST | `/api/ws/{workspace}/dashboards/{id}/duplicate` | `db_duplicate` | Duplicate a dashboard |
@@ -30,7 +31,7 @@ This page lists 15 endpoints (OpenAPI tag `dashboards`). It is generated from `o
 
 ## GET `/api/ws/{workspace}/dashboards`
 
-Operation id: `db_list`. Auth: Session cookie. Forbidden (403): Missing dashboard:read permission.
+Operation id: `db_list`. Auth: Session cookie. Forbidden (403): Missing dashboard:read permission, or dashboard:manage when `?trashed=true`.
 
 List dashboards
 
@@ -58,7 +59,7 @@ List dashboards
 |---|---|
 | 200 | Dashboards in the workspace |
 | 401 | Not authenticated |
-| 403 | Missing dashboard:read permission |
+| 403 | Missing dashboard:read permission, or dashboard:manage when `?trashed=true` |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dashboards`
@@ -153,7 +154,7 @@ Get a dashboard
 | 200 | Dashboard detail (tabs + cards) |
 | 401 | Not authenticated |
 | 403 | Missing dashboard:read permission |
-| 404 | No such dashboard in this workspace |
+| 404 | No such dashboard in this workspace, or it is in the trash and you cannot manage it |
 | 500 | Internal error |
 
 ## PUT `/api/ws/{workspace}/dashboards/{id}`
@@ -294,9 +295,56 @@ Remove a dashboard bookmark
 | 404 | No such dashboard in this workspace |
 | 500 | Internal error |
 
+## POST `/api/ws/{workspace}/dashboards/{id}/cards/sheet-chart`
+
+Operation id: `db_add_sheet_chart_card`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No manage access to the dashboard or no read access to the workbook.
+
+Add a workbook chart tab to a dashboard
+
+Appends a `sheet_chart` card below the last card (`size_x` 6, `size_y` 4). Needs `dashboard:manage` and manage on the dashboard, and `sheet:read` and read on the workbook; `tab_key` must name a chart tab. The card runs as each dashboard viewer.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Dashboard id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `SheetChartCardCreate`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `workbook_id` | string (uuid) | yes |  |
+| `tab_key` | string | yes | Key of a `chart` tab of the workbook. |
+| `dashboard_tab_id` | string (uuid), nullable | no | Dashboard tab to put the card on; `null` for the first tab or a dashboard without tabs. |
+
+**Response 201 (application/json)**: `DashboardCardDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `chart_id` | string, nullable | no |  |
+| `card_type` | string | yes |  |
+| `grid_col` | integer (int32) | yes |  |
+| `grid_row` | integer (int32) | yes |  |
+| `size_x` | integer (int32) | yes |  |
+| `size_y` | integer (int32) | yes |  |
+| `options` | object | yes |  |
+| `tab_id` | string, nullable | no |  |
+
+| Status | Meaning |
+|---|---|
+| 201 | The new card |
+| 400 | The tab is not a chart tab, or `dashboard_tab_id` is not a tab of this dashboard (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | No manage access to the dashboard or no read access to the workbook |
+| 404 | No such dashboard, workbook or tab |
+| 410 | The workbook is in the trash (`sheet_chart_gone`) |
+| 500 | Internal error |
+| 503 | This server has no workbook module (`sheets_not_enabled`) |
+
 ## POST `/api/ws/{workspace}/dashboards/{id}/cards/{card_id}/data`
 
-Operation id: `db_card_run`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No dashboard:read grant on this dashboard.
+Operation id: `db_card_run`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No dashboard:read grant on this dashboard, or the card's dataset is Blocked for the caller.
 
 Run a dashboard card's query
 
@@ -322,15 +370,17 @@ The body is OPTIONAL (a body-less call runs the saved query unfiltered). Incomin
 |---|---|---|---|
 | `columns` | ColumnMeta[] | yes |  |
 | `rows` | object[][] | yes | Row-major cell values; each inner vec is one row aligned to `columns`. |
+| `sheet_chart` | SheetChartInfo | no |  |
 
 | Status | Meaning |
 |---|---|
-| 200 | The card's chart SAVED query (with dashboard filters), executed: columns + rows |
+| 200 | The card's chart SAVED query (with dashboard filters), executed: columns + rows. A `sheet_chart` card runs its workbook chart tab as the viewer, ignores dashboard filters and carries `sheet_chart` |
 | 400 | Card has no chart, its saved spec is invalid, or a filter references an unknown column |
 | 401 | Not authenticated |
-| 403 | No dashboard:read grant on this dashboard |
-| 404 | No such dashboard, or the card is not on this dashboard |
-| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
+| 403 | No dashboard:read grant on this dashboard, or the card's dataset is Blocked for the caller |
+| 404 | No such dashboard or card, the card is not on this dashboard, or the dashboard, card's chart or its dataset is in the trash and you cannot manage it |
+| 410 | A `sheet_chart` card whose workbook is in the trash or whose chart tab was deleted (`sheet_chart_gone`) |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), the source table does not exist (`source_table_missing`, with `table`), or a Trino physical source names no catalog and the connection... |
 | 500 | Internal error |
 | 502 | Query engine error |
 
@@ -517,7 +567,7 @@ List a dashboard's revisions
 | 200 | Revision history, newest first (at most 20 — see migration 0107) |
 | 401 | Not authenticated |
 | 403 | Missing dashboard:read permission |
-| 404 | No such dashboard in this workspace |
+| 404 | No such dashboard in this workspace, or it is in the trash and you cannot manage it |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dashboards/{id}/revisions/{revision_id}/revert`
