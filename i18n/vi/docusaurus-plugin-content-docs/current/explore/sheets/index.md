@@ -253,6 +253,23 @@ kiểm tra theo từng workbook, nên quyền cấp cho cả workspace hiện m�
 hoặc một workbook chỉ hiện những workbook đó. **Restore** và **Delete permanently** (*This cannot be undone.*) có trên mỗi
 dòng được liệt kê. Chỉ workbook đã nằm trong thùng rác mới xoá vĩnh viễn được.
 
+### Chia sẻ và tag khi đối tượng nằm trong thùng rác {#trashed-sharing}
+
+Quy tắc này áp dụng cho workbook và cho mọi loại đối tượng có thùng rác: dataset, chart, dashboard, data app, workflow
+và alert. Saved query và folder không có thùng rác.
+
+- Chia sẻ hoặc gắn tag cho một đối tượng trong thùng rác trả **404**, kể cả với admin workspace. Hãy khôi phục đối tượng
+  trước.
+- Liệt kê share, gỡ share và gỡ tag vẫn chạy với người quản lý được đối tượng (với workbook là `sheet:manage`), nên một
+  share tạo trước khi đối tượng vào thùng rác vẫn thu hồi được mà không cần khôi phục.
+- Danh sách tag (`GET /api/ws/{workspace}/objects/{kind}/{id}/tags`) trả **404** cho đối tượng trong thùng rác với người
+  đọc không quản lý được nó, giống như khi mở chính đối tượng. Người quản lý vẫn thấy tag.
+- Người không quản lý được đối tượng nhận cùng một câu trả lời cho đối tượng trong thùng rác và đối tượng bình thường
+  (thường là **403**), nên câu trả lời không cho thấy đối tượng đang nằm trong thùng rác.
+
+Bản tiếng Anh của quy tắc nằm ở trang
+[Shared objects](/platform/workspace-settings/shared-objects#trashed-objects).
+
 ## Độ mới của dữ liệu {#data-freshness}
 
 Khi mở một tab, Egret đọc snapshot Iceberg hiện tại của từng bảng phía sau và **ghim** (pin) tab vào các snapshot đó, nên

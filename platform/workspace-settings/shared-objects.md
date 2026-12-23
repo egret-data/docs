@@ -61,6 +61,20 @@ Open the **⋯** menu on a row (**Actions for \<object\>**):
 | **Manage sharing…** | Opens the object's own sharing dialog, where you can change roles, set expiry, block or remove principals. |
 | **Who can access?** | Opens the [Access Explorer](../control-plane/access-control/access-explorer.md) for this object, so you see everyone who can reach it and why. |
 
+## Trashed objects
+
+A trashed object cannot gain access, but the shares it already has can still be cleaned up:
+
+- Sharing or tagging a trashed dataset, chart, dashboard, Egret Sheets workbook, data app, workflow or alert answers
+  **404**, even for a workspace admin. Restore the object first. Saved queries and folders have no Trash.
+- Listing, removing and untagging still work on a trashed object for anyone who can manage it, so a share made before the
+  object was trashed can be revoked without restoring it.
+- The object's tag list (`GET /api/ws/{workspace}/objects/{kind}/{id}/tags`) answers **404** for a trashed object to a
+  reader who cannot manage it, the same as opening the object itself. People who can manage the object still see its
+  tags.
+- Someone who cannot manage the object gets the same answer for a trashed object as for a live one (usually **403**), so
+  the answer never shows that an object is in the Trash.
+
 ## Example
 
 The dashboard *Finance KPIs* is shared with the group `data-team` as `ws_editor` until 2026-12-31, and with `tester@egret.local` as `ws_viewer` with no expiry. The page shows two rows, both for *Finance KPIs*, and one carries an expiry date.
