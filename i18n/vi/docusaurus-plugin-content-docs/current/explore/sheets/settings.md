@@ -1,11 +1,11 @@
 ---
-sidebar_position: 2
+sidebar_position: 5
 ---
 
 # Cài đặt và giới hạn
 
-Hai thứ điều khiển Egret Sheets trong một workspace: công tắc module **Egret Sheets**, bật hoặc tắt tính năng, và ba
-**giới hạn** lưu theo từng workspace. Trang này dành cho admin nền tảng và admin workspace.
+Hai thứ điều khiển Egret Sheets trong một workspace: công tắc module **Egret Sheets**, bật hoặc tắt tính năng, và một số
+**giới hạn và công tắc** lưu theo từng workspace. Trang này dành cho admin nền tảng và admin workspace.
 
 ## Bật hoặc tắt Egret Sheets
 
@@ -30,22 +30,66 @@ Khi module tắt:
   (người gọi chưa có session vẫn nhận `401`).
 - Không có gì bị xoá. Workbook, version và share quay lại như cũ khi bạn bật lại module.
 
-## Giới hạn
+## Giới hạn {#limits}
 
 Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từng đặt giới hạn thì dùng giá trị mặc định. Chỉ đọc và
 đổi được giới hạn khi Egret Sheets đang bật cho workspace.
 
 | Khoá | Giới hạn gì | Mặc định | Giá trị cho phép |
 |---|---|---|---|
-| `max_tabs` | Số data tab một workbook được chứa. Lần lưu có nhiều tab hơn bị từ chối | 20 | 1 – 20 |
+| `max_tabs` | Số tab (data tab và sheet tab cộng lại) một workbook được chứa. Lần lưu có nhiều tab hơn bị từ chối | 20 | 1 – 20 |
 | `window_max_rows` | Số dòng một request window được lấy (lưới lấy dòng theo window khi bạn cuộn). `POST …/window` có `limit` lớn hơn bị từ chối với `400`, `details.field` = `limit`. Lưới đọc giá trị này và chia window theo nó (không bao giờ quá 500), nên giá trị nhỏ hơn nghĩa là nhiều request nhỏ hơn, không phải request lỗi | 500 | 1 – 500 |
 | `copy_max_cells` | Số ô một lần copy từ lưới được mang theo. API trả về giá trị này, nhưng lưới chưa đọc nó và dùng mức cố định 100.000 ([KI-464](known-issues.md#egret-sheets)) | 100.000 | 1 – 1.000.000 |
+| `max_cells` | Số ô có dữ liệu một workbook được chứa, cộng mọi sheet tab. Thay đổi hoặc lần lưu vượt mức bị từ chối với `413 sheet_too_large` | 200.000 | 1 – 200.000 |
+| `max_calc_columns` | Số cột tính toán một data tab được chứa. Lần lưu có nhiều hơn bị từ chối với `400`, `details.field` = `tabs[i].calculated`. Tab đã vượt giới hạn vừa hạ vẫn lưu được khi giữ nguyên hoặc bớt cột tính toán (xem [Công thức](explore/sheets/formulas.md#add-a-calculated-column)) | 50 | 1 – 50 |
+| `max_sheet_rows` | Số dòng một sheet tab được dùng. Thay đổi ghi vào dòng vượt mức bị từ chối với `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). Tab đã có dòng vượt mức vừa hạ vẫn sửa, di chuyển, xoá nội dung và thu nhỏ được, nhưng không thêm được ô mới vượt mức (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100.000 | 1 – 100.000 |
+| `paste_from_data` | Có cho dán ô copy từ data tab vào sheet tab không. `allow` ghi giá trị và ghi `sheet.paste` vào audit log; `block` từ chối lần dán với `403 paste_blocked` và không ghi gì. Xem [Sheet tab → Copy, cắt và dán](explore/sheets/sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 
-Cả ba là số nguyên từ 1 trở lên, luôn có mặt và không bao giờ là `null`: một lần đọc trả về cả ba, và lần cập nhật gửi
-`null` bị từ chối. Hai giới hạn khác cố định trong code và không đổi được: 500 cột
-mỗi tab và 1 MiB mỗi tài liệu workbook.
+`max_tabs`, `max_cells`, `max_calc_columns` và `max_sheet_rows` chỉ có thể siết chặt giới hạn sẵn có: giá trị lớn nhất được
+phép chính là mặc định. Thay đổi có hiệu lực từ request kế tiếp; workbook đang mở không cần tải lại.
 
-Bản phát hành này chưa có màn hình cài đặt cho giới hạn; đổi chúng qua API.
+**Duplicate** và khôi phục một **version** cũng kiểm tra giới hạn hiện tại, nên không thể lách giới hạn vừa hạ bằng cách
+copy workbook hay version cũ. Khi bị từ chối thì không ghi gì: `413 sheet_too_large` cho `max_cells`, hoặc
+`400 invalid_input` với `details.field` = `tabs` (`max_tabs`), `tabs[i].calculated` (`max_calc_columns`) hoặc
+`tabs[i].content` (*this sheet tab uses row …, past this workspace's limit of … rows per sheet tab*). Bản duplicate là
+workbook mới, nên mỗi data tab phải nằm trong `max_calc_columns`. Version khôi phục vượt giới hạn được chấp nhận khi mỗi tab
+như vậy có cùng các cột tính toán với version hiện tại, hoặc ít hơn.
+
+Lưu workbook cũng theo cách đó. Khi vượt `max_cells` vừa hạ, lần lưu không thêm ô có dữ liệu (ví dụ đổi tên) vẫn qua; lần
+lưu thêm ô có dữ liệu bị từ chối với `413 sheet_too_large`. Sheet tab đã lưu có thể giữ dòng vượt `max_sheet_rows` vừa hạ,
+nhưng sheet tab mới copy nội dung của tab khác phải nằm trong giới hạn này, nếu không bị từ chối với `400 invalid_input`,
+`details.field` = `tabs[i].content`.
+
+Mọi khoá luôn có mặt và không bao giờ là `null`: một lần đọc trả về tất cả, và lần cập nhật gửi `null` bị từ chối. Các khoá
+số là số nguyên từ 1 trở lên; `paste_from_data` là chuỗi `allow` hoặc `block`. Hai giới hạn khác cố định trong code và không
+đổi được: 500 cột mỗi tab và 1 MiB mỗi tài liệu workbook.
+
+`paste_from_data` = `block` là **hướng dẫn, không phải biện pháp bảo mật**. Trình duyệt báo cho server rằng ô đến từ data
+tab, nên công tắc này chặn lần dán trong lưới Egret nhưng không chặn người gõ hoặc copy giá trị theo cách khác, hay gọi API
+không kèm cờ đó. Ai đọc được data tab vẫn có thể đưa những gì họ thấy vào sheet tab. Để giữ dữ liệu khỏi ai đó, hãy dùng
+[quyền truy cập dữ liệu](data-governance/overview.md) và chỉ chia sẻ workbook với người được xem.
+
+Bản phát hành này chưa có màn hình cho các cài đặt này; đổi chúng qua API.
+
+### Giới hạn cố định cho công thức và sheet tab
+
+Các giới hạn sau cố định trong code ở bản này, không phải cài đặt của workspace:
+
+| Giới hạn | Giá trị |
+|---|---|
+| Độ dài, độ lồng, số thành phần của công thức | 8.192 ký tự, 64 mức, 2.000 thành phần |
+| Số cột mỗi sheet tab | 702 (A–ZZ) |
+| Số ô một lần thay đổi được chạm tới | 100.000 (`413 sheet_too_large`) |
+| Thời gian tính mỗi lần thay đổi | 5 giây, kể cả thời gian chờ server (`503 sheet_eval_timeout`) |
+| Copy hoặc dán trong sheet tab | 100.000 ô |
+
+`max_tabs` đếm cả data tab lẫn sheet tab. Xem [Sheet tab → Giới hạn](explore/sheets/sheet-tabs.md#limits).
+
+### Cài đặt server {#server-setting}
+
+Sheet tab giữ một mô hình tính toán cho mỗi người xem trong bộ nhớ của server. `EGRET_SHEETS__MODEL_CACHE_MB` (`[sheets]
+model_cache_mb`) giới hạn bộ nhớ đệm đó cho toàn server: mặc định 512 MB, từ 16 tới 65.536. Đây là cài đặt triển khai, không
+phải cài đặt workspace; xem [Configuration keys](reference/configuration-keys.md#sheets).
 
 `window_max_rows` thấp hơn giảm tải mỗi lần cuộn lên engine, đổi lại là nhiều request hơn. Lưới đọc nó khi tab tải những dòng
 đầu tiên. Nếu bạn hạ giá trị trong lúc người khác đang mở workbook, lưới của họ nhận một `400` ở request lớn kế tiếp, đọc
@@ -57,7 +101,8 @@ workspace allows smaller reads than the grid asked for. Retry to read the limit 
 `GET /api/v1/ws/{ws}/sheets/settings` trả về giới hạn đang hiệu lực. Endpoint cần `sheet:read`, nên mọi người đọc đều xem được.
 
 ```json
-{"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000}
+{"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000, "max_cells": 200000,
+ "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow"}
 ```
 
 ### Đổi giới hạn
@@ -68,22 +113,31 @@ còn lại giữ nguyên giá trị. Phản hồi là toàn bộ giới hạn đ
 ```bash
 curl -X PUT "$BASE/api/v1/ws/sales/sheets/settings" \
   -H 'Content-Type: application/json' -H "X-Egret-CSRF: $CSRF" -b cookies.txt \
-  -d '{"copy_max_cells": 50000}'
+  -d '{"copy_max_cells": 50000, "paste_from_data": "block"}'
 ```
 
 Chỉ cần một khoá lạ hoặc một giá trị ngoài khoảng là cả request bị từ chối với `400`, và `details.field` của lỗi nêu tên
-khoá, ví dụ *copy_max_cells must be between 1 and 1000000 (got 0)*. Mỗi thay đổi được ghi vào audit log dưới tên
+khoá, ví dụ *copy_max_cells must be between 1 and 1000000 (got 0)* hoặc *paste_from_data must be one of allow, block*. Mỗi thay đổi được ghi vào audit log dưới tên
 `sheet.settings_update` kèm giới hạn trước và sau; request không thay đổi gì thì không ghi sự kiện.
 
-## Sự kiện audit
+## Sự kiện audit {#audit-events}
 
 Egret Sheets ghi các sự kiện sau vào [audit log](control-plane/audit-log.md), mỗi sự kiện kèm id và version của
-workbook: `sheet.create`, `sheet.update` (chỉ version, không kèm tài liệu), `sheet.duplicate`, `sheet.trash`,
-`sheet.restore`, `sheet.delete`, `sheet.version_restore`, `sheet.open` và `sheet.refresh`, cùng `sheet.settings_update`
-cho giới hạn. Thay đổi share được ghi bởi audit chung của object grant với kind `sheet`.
+workbook: `sheet.create`, `sheet.update`, `sheet.duplicate`, `sheet.trash`, `sheet.restore`, `sheet.delete`,
+`sheet.version_restore`, `sheet.open`, `sheet.refresh` và `sheet.paste`, cùng `sheet.settings_update` cho cài đặt. Không sự
+kiện nào mang giá trị ô hay tài liệu:
+
+| Sự kiện | Chi tiết |
+|---|---|
+| `sheet.update` khi lưu tài liệu | Version |
+| `sheet.update` khi sửa ô trên sheet tab | `tab`, `ops` (số thay đổi trong request) và `cells_touched` |
+| `sheet.paste` | `tab` (nơi nhận giá trị), `from_data_tab` và `cells` (số ô) |
+
+ Thay đổi share được ghi bởi audit chung của object grant với kind `sheet`.
 
 ## Đọc thêm
 
 - [Egret Sheets](explore/sheets/index.md)
+- [Sheet tab](explore/sheets/sheet-tabs.md)
 - [Workspace details → Features](control-plane/workspaces/workspace-detail.md#features)
 - [Egret Sheets API](reference/rest-api/sheets.md)

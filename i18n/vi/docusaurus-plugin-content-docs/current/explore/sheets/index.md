@@ -15,7 +15,8 @@ Dùng workbook khi bạn muốn xem từng dòng như trong bảng tính. Để 
 ![Một workbook trên bảng 1.000.000 dòng: tab Orders và Customers, chip Data as of và số dòng ở thanh trạng thái](/img/platform/sheets/sheets-workbook-light.png)
 
 Một workbook có một hoặc nhiều **data tab**. Mỗi data tab hiển thị một nguồn và **chỉ đọc**: bạn thay đổi cách dữ liệu được
-hiển thị (sắp xếp, lọc, cột), không bao giờ thay đổi chính dữ liệu.
+hiển thị (sắp xếp, lọc, cột), không bao giờ thay đổi chính dữ liệu. Bạn có thể thêm [cột tính toán](explore/sheets/formulas.md) vào data tab, và thêm **sheet tab**, lưới A1 tự do
+cho dữ liệu nhập và bảng tổng hợp (xem [Sheet tab](explore/sheets/sheet-tabs.md)).
 
 :::note
 Trong bản phát hành này data tab được xây dựng cho database **Trino**. Trên engine khác (StarRocks), đếm dòng, tóm tắt
@@ -174,8 +175,8 @@ và xoá cần workbook bạn sửa được.
 
 Từ bàn phím, ← và → chuyển giữa các tab (quay vòng ở hai đầu), Home và End tới tab đầu và cuối, Enter hoặc Space mở tab.
 
-Giao diện trong bản này chưa thêm được tab: workbook mới có một tab, và chỉ thêm tab qua API (tối đa `max_tabs`, mặc định
-20; [KI-463](known-issues.md#egret-sheets)).
+Menu còn có **Duplicate**, **Move left** và **Move right**, và nút **+** cuối dải tab thêm một sheet tab hoặc data tab,
+tối đa `max_tabs` (mặc định 20). Xem [Sheet tab](explore/sheets/sheet-tabs.md#manage-tabs).
 
 ### Thanh trạng thái và tóm tắt vùng chọn
 
@@ -227,10 +228,12 @@ Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu ngư�
 version của họ. Chỉnh sửa của bạn nằm trong **History** dưới tên **Unsaved copy**, với **Preview unsaved copy** và
 **Restore unsaved copy**. Bản unsaved copy chỉ nằm trong tab trình duyệt của bạn; rời trang là mất.
 
+![Thanh tiêu đề sau xung đột: This workbook changed elsewhere. Your edit is kept as an unsaved copy., với Reload](/img/platform/sheets/sheets-conflict-light.png)
+
 ![Bảng Version history với ba version; version hiện tại không khôi phục được](/img/platform/sheets/sheets-history-light.png)
 
-Nếu bạn có `sheet:read` nhưng không sửa được workbook, nó mở ở chế độ **View only**: *you can read this workbook but not
-change it.*
+Nếu bạn có `sheet:read` nhưng không có `sheet:write`, hoặc không sửa được workbook này, nó mở ở chế độ **View only**: *you
+can read this workbook but not change it.*
 
 ## Thùng rác {#trash}
 
@@ -316,6 +319,9 @@ tượng đó, kèm *Access requests lets you ask for it* và liên kết.
 
 ## Phím tắt
 
+Các phím này dùng trên data tab. Sheet tab có thêm phím sửa ô, định dạng, dán và fill; xem
+[Sheet tab](explore/sheets/sheet-tabs.md#keyboard-shortcuts).
+
 | Phím | Tác dụng |
 |---|---|
 | Mũi tên, Tab, Shift+Tab, Enter, Shift+Enter | Di chuyển ô đang chọn |
@@ -334,7 +340,8 @@ tượng đó, kèm *Access requests lets you ask for it* và liên kết.
 
 - Data tab được xây dựng cho Trino; trên StarRocks, các lần đọc đếm dòng, tóm tắt, điểm biên và window sâu trả về
   `400 unsupported_engine`.
-- Data tab chỉ đọc: không sửa, dán, công thức hay cột tính toán trong bản này.
+- Data tab chỉ đọc: không sửa, không dán. Công thức nằm trong [cột tính toán](explore/sheets/formulas.md) hoặc trên
+  [sheet tab](explore/sheets/sheet-tabs.md), với [giới hạn riêng](explore/sheets/sheet-tabs.md#limits).
 - Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị
   từ chối với `413`, hiện là *This workbook is too large to save…*; xem
   [Tự động lưu và phiên bản](#tự-động-lưu-và-phiên-bản)).
@@ -344,7 +351,7 @@ tượng đó, kèm *Access requests lets you ask for it* và liên kết.
   không được lưu: sau khi khởi động lại, hoặc trên một replica API khác, lần đọc sâu đầu tiên của một view dựng lại nó.
   (Thiết kế dự định dùng một bảng Postgres; bản này giữ trong bộ nhớ, tối đa 256 view mỗi tiến trình;
   [KI-470](known-issues.md#egret-sheets).)
-- Giao diện chưa có nút **Share**, chưa thêm được tab và saved query chưa có **Open in Sheets**; xem
+- Giao diện chưa có nút **Share** và saved query chưa có **Open in Sheets**; xem
   [Known issues](known-issues.md#egret-sheets).
 - Sau khi đổi row filter hoặc mask, việc sắp xếp có thể mất tới **5 phút** mới dùng policy mới khi phân định thứ tự giữa
   các giá trị bằng nhau (Egret cache các cột khoá dùng để sắp xếp).
@@ -374,6 +381,9 @@ tượng đó, kèm *Access requests lets you ask for it* và liên kết.
 
 ## Đọc thêm
 
+- [Công thức và cột tính toán](explore/sheets/formulas.md)
+- [Danh sách hàm](explore/sheets/functions.md)
+- [Sheet tab](explore/sheets/sheet-tabs.md)
 - [Cài đặt và giới hạn](explore/sheets/settings.md)
 - [Egret Sheets API](reference/rest-api/sheets.md)
 - [Permissions](reference/permissions.md)
