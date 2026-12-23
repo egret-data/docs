@@ -72,7 +72,7 @@ with *This formula could not be read*.
 You need a workbook you can change.
 
 1. Open the column menu of the column the new one should follow and choose **Add calculated column**. (In the
-   **Columns** panel, **Add calculated column** adds it at the end.)
+   **Columns** pane, opened with **Data → Columns…**, **Add calculated column** adds it at the end.)
 2. In **Add calculated column**, type a **Name** and the **Formula**, for example `=[@Revenue]-[@Cost]`.
 3. Press **Add column** (or Enter).
 
@@ -111,7 +111,7 @@ their own rows only.
 | Edit the formula | Choose **Edit formula** in the column menu, or select the column header or any of its cells: the formula appears in the formula bar above the grid. Change it and press Enter; Esc puts back the saved formula |
 | Rename | **Rename…** in the column menu. Formulas that use the old name are rewritten when the workbook saves: `[@Old]` in the same tab and `Tab[Old]` in other tabs. Renaming a data tab rewrites `Tab[…]` the same way |
 | Delete | **Delete column** in the column menu, then **Delete** in *Delete column “…”?*. Formulas that used it show an error. Undo brings it back |
-| Move | Drag the header, or **Move left** / **Move right** in the **Columns** panel |
+| Move | Drag the header, or **Move left** / **Move right** in the **Columns** pane |
 | Format | **Format** in the column menu, as for a source column |
 
 ![The column menu of the calculated column Ratio, with Rename…, Edit formula, Format, Add calculated column and Delete column](/img/platform/sheets/sheets-calc-column-menu-light.png)

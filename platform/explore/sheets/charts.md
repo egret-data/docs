@@ -9,14 +9,16 @@ A **chart tab** draws a data tab, a pivot or a range of a sheet tab with the sam
 also become a tile on a [dashboard](../dashboards/cards.md#sheet-chart-cards), where it still runs as the person looking
 at it.
 
-![A bar chart built on a pivot, with the chart editor on the right](/img/platform/sheets/sheets-s3-chart-pivot-light.png)
+![A bar chart built on a pivot, with the chart editor in the side panel on the right](/img/platform/sheets/sheets-s3-chart-pivot-light.png)
 
 You need `sheet:write` to add or change a chart. Charts on data tabs and pivots need **Trino**; a range chart reads the
 sheet's values and needs no engine.
 
 ## Insert a chart
 
-Press **Insert → Chart**. Where the chart reads from depends on where you are:
+Choose **Insert → Chart** in the menu bar, or press **Insert chart** on the toolbar. The chart tab opens with its editor in
+the [side panel](./index.md#side-panel); close it with **×** to see the chart at full width, and reopen it with
+**View → Pivot or chart editor**. Where the chart reads from depends on where you are:
 
 | You are on | The chart reads |
 |---|---|
@@ -24,7 +26,7 @@ Press **Insert → Chart**. Where the chart reads from depends on where you are:
 | A pivot tab | The pivot: you can pick only its row and column fields and its values, and the pivot's filters and date grouping apply |
 | A sheet tab with cells selected | The selected range (**Chart (range)**). With no selection the item is greyed out |
 
-The **source picker** at the top of the chart tab can switch between a data tab, a pivot and a range afterwards.
+The **Source** picker at the top of the editor can switch between a data tab, a pivot and a range afterwards.
 
 ## Chart types
 

@@ -11,7 +11,7 @@ Khác với data tab, sheet tab do bạn sửa. Egret lưu **những gì bạn g
 thước dòng, cột. Egret không bao giờ lưu **kết quả** của công thức: kết quả được tính trên server cho từng người mở
 workbook, nên một công thức trên data tab cho mỗi người xem tổng trên các dòng của chính họ.
 
-![Sheet tab Plan cạnh data tab Orders trên thanh tab, thanh công thức ở A1 và menu Format đang mở: các định dạng số, Custom format…, Bold, Italic, Underline, căn lề, Clear formats và Clear all](/img/platform/sheets/sheets-sheet-tab-light.png)
+![Sheet tab Plan cạnh data tab Orders trên thanh tab, name box hiện A1 và menu Format của thanh menu đang mở: các định dạng số, số chữ số thập phân, Custom format…, Bold, Italic, Underline, căn lề và Clear formatting](/img/platform/sheets/sheets-sheet-tab-light.png)
 
 ## Thêm tab {#add-a-tab}
 
@@ -109,18 +109,21 @@ Khi gõ công thức, phím mũi tên trỏ vào ô; F2 chuyển giữa trỏ ô
 Trên macOS dùng ⌘ thay cho Ctrl. Định dạng số là mã định dạng Excel, và chữ hiển thị được định dạng trên server, nên ô hiện
 đúng như Excel hiện với cùng mã.
 
-Menu **Format** trên thanh công cụ làm điều tương tự cho vùng chọn, và nhiều hơn:
+Menu **Format** trên thanh menu làm điều tương tự cho vùng chọn, và nhiều hơn. Thanh công cụ có nút cho các mục hay dùng
+nhất (**Format as currency**, **Format as percent**, số chữ số thập phân, **Bold**, **Italic**, **Underline**), cùng hai nút
+thả xuống **More number formats** và **Align** cho phần còn lại:
 
 | Mục | Tác dụng |
 |---|---|
-| **Automatic**, **Number**, **Percent**, **Currency**, **Date**, **Time**, **Scientific** | Đặt định dạng số. **Automatic** bỏ định dạng |
+| **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific** | Đặt định dạng số. **Automatic** bỏ định dạng; **Plain text** hiện nội dung đúng như đã gõ |
+| **Decrease decimal places**, **Increase decimal places** | Bớt hoặc thêm một chữ số thập phân trên định dạng hiện tại (bắt đầu từ `#,##0` nếu chưa có) |
 | **Custom format…** | Mở **Custom number format** để nhập mã định dạng Excel bất kỳ, tối đa 255 ký tự (*A format code can have at most 255 characters.*); **Apply** áp dụng |
 | **Bold**, **Italic**, **Underline** | Bật hoặc tắt từng kiểu |
 | **Align left**, **Align center**, **Align right** | Căn chữ trong ô |
-| **Clear formats** | Bỏ mọi định dạng của vùng chọn, giữ nội dung |
-| **Clear all** | Xoá cả nội dung lẫn định dạng |
+| **Clear formatting** | Bỏ mọi định dạng của vùng chọn, giữ nội dung |
 
-Menu bị làm mờ khi bạn chỉ được đọc workbook.
+**Edit → Delete values** (hoặc phím Delete) xoá nội dung và giữ định dạng. Các mục **Format** bị mờ trên các tab khác và
+khi bạn chỉ được đọc workbook; rê chuột lên để xem lý do.
 
 ## Dòng và cột {#rows-and-columns}
 
@@ -208,7 +211,7 @@ Fill lên trên hoặc sang trái nối tiếp các giá trị theo chiều ngư
 
 Ctrl+Z hoàn tác, Ctrl+Y (hoặc Ctrl+Shift+Z) làm lại, tối đa 100 bước. Một lần dán hoặc fill là một bước. Chỉnh sửa ô và
 thay đổi workbook (thêm, đổi tên, di chuyển hoặc xoá tab, cột tính toán) dùng chung một danh sách, nên Ctrl+Z hoàn tác theo
-đúng thứ tự bạn đã làm. Hoàn tác được lưu như mọi chỉnh sửa, thành một phiên bản mới trong **History**.
+đúng thứ tự bạn đã làm. Hoàn tác được lưu như mọi chỉnh sửa, thành một phiên bản mới trong **Version history**.
 
 Mỗi chỉnh sửa được lưu ngay. Nếu không lưu được, một thanh phía trên lưới báo lý do và các chỉnh sửa tiếp theo chờ tới khi
 bạn xử lý:

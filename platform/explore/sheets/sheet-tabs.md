@@ -11,7 +11,7 @@ Unlike a data tab, a sheet tab is yours to edit. Egret stores **what you type** 
 formats and the row and column sizes. It never stores the **results** of formulas: they are worked out on the server for
 each person who opens the workbook, so a formula over a data tab shows each viewer the total over their own rows.
 
-![The sheet tab Plan next to the data tab Orders in the tab strip, with the formula bar showing A1 and the Format menu open: number formats, Custom format…, Bold, Italic, Underline, alignment, Clear formats and Clear all](/img/platform/sheets/sheets-sheet-tab-light.png)
+![The sheet tab Plan next to the data tab Orders in the tab strip, with the name box showing A1 and the Format menu of the menu bar open: number formats, decimal places, Custom format…, Bold, Italic, Underline, alignment and Clear formatting](/img/platform/sheets/sheets-sheet-tab-light.png)
 
 ## Add a tab
 
@@ -115,18 +115,21 @@ text left and errors centred in red; hover an error to read why.
 On macOS use ⌘ instead of Ctrl. Number formats are Excel format codes, and the displayed text is formatted on the
 server, so a cell shows what Excel would show for the same code.
 
-The **Format** menu in the toolbar does the same for the selection, and more:
+The **Format** menu in the menu bar does the same for the selection, and more. The toolbar has buttons for the most used
+items (**Format as currency**, **Format as percent**, the decimal places, **Bold**, **Italic**, **Underline**), and the
+**More number formats** and **Align** drop-downs for the rest:
 
 | Item | What it does |
 |---|---|
-| **Automatic**, **Number**, **Percent**, **Currency**, **Date**, **Time**, **Scientific** | Sets the number format. **Automatic** removes it |
+| **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific** | Sets the number format. **Automatic** removes it; **Plain text** shows the input as typed |
+| **Decrease decimal places**, **Increase decimal places** | One fewer or one more decimal place on the current format (from `#,##0` when there is none) |
 | **Custom format…** | Opens **Custom number format** for any Excel format code, up to 255 characters (*A format code can have at most 255 characters.*); **Apply** sets it |
 | **Bold**, **Italic**, **Underline** | Turns each on or off |
 | **Align left**, **Align center**, **Align right** | Aligns the cell text |
-| **Clear formats** | Removes all formats from the selection and keeps the contents |
-| **Clear all** | Removes contents and formats |
+| **Clear formatting** | Removes all formats from the selection and keeps the contents |
 
-The menu is greyed out when you can only read the workbook.
+**Edit → Delete values** (or Delete) removes the contents and keeps the formats. The **Format** items are greyed out on
+other tabs and when you can only read the workbook; hover one to see why.
 
 ## Rows and columns
 
@@ -215,7 +218,7 @@ Filling up or left continues the values backwards.
 
 Ctrl+Z undoes and Ctrl+Y (or Ctrl+Shift+Z) redoes, up to 100 steps. A paste or a fill is one step. Cell edits and
 workbook changes (adding, renaming, moving or deleting a tab, calculated columns) share one list, so Ctrl+Z undoes them
-in the order you made them. An undo is saved like any edit, as a new version in **History**.
+in the order you made them. An undo is saved like any edit, as a new version in **Version history**.
 
 Every edit is saved at once. If it cannot be saved, a bar above the grid says why and further edits wait until you deal
 with it:

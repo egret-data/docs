@@ -9,7 +9,7 @@ tổng, tổng phụ và phần trăm. Con số do query engine tính trên **m�
 lưới, và chạy với tư cách **chính bạn**: hai người mở cùng một workbook thấy tổng của các dòng của riêng mình, với mask cột
 của riêng mình.
 
-![Pivot của Amount theo tháng và region, hiển thị theo phần trăm của tổng chung, có dòng Grand totals](/img/platform/sheets/sheets-s3-pivot-light.png)
+![Pivot của Amount theo tháng và region, hiển thị theo phần trăm của tổng chung, có dòng Grand totals; trình soạn pivot mở trong side panel bên phải](/img/platform/sheets/sheets-s3-pivot-light.png)
 
 Bạn cần `sheet:write` để thêm hoặc sửa pivot và `sheet:read` để xem. Pivot chạy trên database **Trino**, giống data tab có
 [cột tính toán](explore/sheets/formulas.md). Trên engine khác, pivot trả lời *Pivots and charts need a Trino connection.*
@@ -17,14 +17,19 @@ Bạn cần `sheet:write` để thêm hoặc sửa pivot và `sheet:read` để 
 ## Chèn pivot {#insert-a-pivot}
 
 1. Mở workbook và chọn **data tab** cần tóm tắt.
-2. Nhấn **Insert → Pivot table** trên thanh công cụ. Một tab mới, *Pivot 1*, mở cạnh data tab.
+2. Chọn **Insert → Pivot table** trên thanh menu, hoặc nhấn **Insert pivot table** trên thanh công cụ. Một tab mới,
+   *Pivot 1*, mở cạnh data tab, với trình soạn pivot trong [side panel](explore/sheets/index.md#side-panel) bên phải.
 3. Thêm field vào các vùng (xem bên dưới). Kết quả vẽ lại sau mỗi thay đổi.
 
-**Insert** là nơi duy nhất thêm pivot hoặc chart. Nút **+** ở cuối dải tab chỉ thêm sheet tab hoặc data tab.
+**Insert** (hoặc các nút của nó trên thanh công cụ) là nơi duy nhất thêm pivot hoặc chart. Nút **+** ở đầu dải tab chỉ
+thêm sheet tab hoặc data tab.
+
+Bảng pivot chiếm cả tab; trình soạn nằm bên cạnh. Đóng panel (**×**) giữ nguyên pivot, và **View → Pivot or chart editor**
+mở lại trình soạn. Mở một tab pivot sẽ tự mở trình soạn của nó.
 
 ## Field và các vùng {#fields-and-zones}
 
-Danh sách **Fields** bên trái là các cột của tab nguồn như bạn thấy, gồm cả cột tính toán, kèm biểu tượng kiểu. Ô **Search
+Danh sách **Fields** ở đầu trình soạn là các cột của tab nguồn như bạn thấy, gồm cả cột tính toán, kèm biểu tượng kiểu. Ô **Search
 fields…** lọc danh sách. Cột bị ẩn ở data tab vẫn có trong danh sách (ẩn chỉ là chuyện hiển thị).
 
 | Vùng | Đặt gì vào | Tối đa |
@@ -133,22 +138,24 @@ Pivot dùng **session** của data tab nó đọc, nên lưới, pivot và mọi
 mở mọi tab của workbook.
 
 Xoá một data tab mà pivot hoặc chart đang dùng sẽ hỏi *Also delete Revenue by region and Revenue chart?* và xoá chúng cùng
-nhau trong một bước hoàn tác. Nếu chart nằm trên dashboard, hộp thoại nói rõ. Undo, Redo và **History** bao cả pivot và chart
+nhau trong một bước hoàn tác. Nếu chart nằm trên dashboard, hộp thoại nói rõ. Undo, Redo và **Version history** bao cả pivot và chart
 như mọi chỉnh sửa khác.
 
 ## Điện thoại và màn hình hẹp {#phone-and-narrow-screens}
 
-Ở 768 px, danh sách field và các vùng xếp chồng phía trên bảng. Ở 390 px pivot **đọc được**: bạn cuộn kết quả và mở các dòng của một ô. Danh sách field và các vùng được bố trí cho màn hình rộng hơn, nhưng ở độ rộng này không có gì tắt việc sửa: pivot là view only với bạn thường khi bạn không có `sheet:write` (xem [Roles](./roles.md)), hoặc khi server từ chối một lần lưu.
+Trình soạn luôn nằm trong side panel ở mọi độ rộng. Ở 768 px nó chiếm khoảng nửa chiều rộng, cạnh bảng. Ở 390 px pivot **đọc được**: bạn cuộn kết quả và mở các dòng của một ô. Danh sách field và các vùng được bố trí cho màn hình rộng hơn, nhưng ở độ rộng này không có gì tắt việc sửa: pivot là view only với bạn thường khi bạn không có `sheet:write` (xem [Roles](./roles.md)), hoặc khi server từ chối một lần lưu.
 
-![Pivot ở 768 px: danh sách field và các vùng xếp chồng phía trên bảng](/img/platform/sheets/sheets-s3-pivot-768.png)
+![Pivot ở 768 px: bảng bên trái, trình soạn pivot với Fields, Rows, Columns và Values trong side panel bên phải](/img/platform/sheets/sheets-s3-pivot-768.png)
 
-Ở 390 px bảng cuộn ngang trong khung của nó; bản thân trang không cuộn ngang.
+Ở 390 px trình soạn che gần hết tab; đóng nó bằng **×** để đọc kết quả. Bảng cuộn ngang trong khung của nó; bản thân trang
+không cuộn ngang.
 
-![Bảng pivot ở 390 px, đã cuộn tới kết quả](/img/platform/sheets/sheets-s3-pivot-result-390.png)
+![Tab pivot ở 390 px, trình soạn mở che gần hết chiều rộng](/img/platform/sheets/sheets-s3-pivot-result-390.png)
 
-Tab biểu đồ xếp phần chỉnh sửa phía trên biểu đồ khi dưới 769 px, và thẻ trên dashboard vừa với cột hẹp:
+Trên màn hình hẹp, trình soạn chart cũng che gần hết biểu đồ cho tới khi bạn đóng nó, và thẻ trên dashboard vừa với cột
+hẹp:
 
-![Biểu đồ Sheets ở 390 px, phần chỉnh sửa phía trên biểu đồ](/img/platform/sheets/sheets-s3-chart-390.png)
+![Biểu đồ Sheets ở 390 px, trình soạn chart mở trong side panel](/img/platform/sheets/sheets-s3-chart-390.png)
 ![Thẻ biểu đồ Sheets trên dashboard ở 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
 
 ## Giới hạn {#limits}
