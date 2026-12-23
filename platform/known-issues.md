@@ -69,7 +69,7 @@ How each resolved row was closed — the platform PR and the reason — is recor
 
 | ID | Area | Type | Sev | Description |
 |---|---|---|---|---|
-| KI-461 | Egret Sheets | Gap | S3 | No **Refresh** button: a workbook reads fresh data only when it is reopened. The API has `POST /api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/refresh`. |
+| KI-461 | Egret Sheets | Gap | S3 | **Data → Refresh** (or **Refresh** on the toolbar) opens the current data tab again and re-pins it to the latest snapshots. What remains: there is no refresh schedule, no per-workbook refresh setting and no way to refresh every tab at once, and the screen does not call `POST /api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/refresh`. |
 | KI-462 | Egret Sheets | Gap | S3 | No **Share** control on the workbook screen. A workbook can be shared only through `PUT /api/ws/{workspace}/objects/sheet/{id}/grants`; after that its shares show and can be changed under **Shared objects**. |
 | KI-464 | Egret Sheets | Gap | S3 | Grid copy applies a fixed cap of 100,000 cells and does not read the workspace `copy_max_cells` limit, so changing that limit has no effect on the grid yet. The copy itself puts tab-separated text and an HTML table on the clipboard. |
 | KI-465 | Egret Sheets | Gap | S3 | No **Open in Sheets** on a saved query, and SQL Lab withholds it for a statement with `{{param}}` placeholders. *Workaround:* **New workbook → Saved query**, or a statement without parameters. |

@@ -247,7 +247,7 @@ press F2 on it to rename it. In the name field, Enter keeps the new name and Esc
 “…”?* and warns that *Undo brings it back until you leave the screen*; confirm with **Delete tab**. **Delete** is greyed
 out on the last tab. Renaming and deleting need a workbook you can change.
 
-![The tab menu open on the Customers tab, with Rename and Delete](/img/platform/sheets/sheets-tab-menu-light.png)
+![The tab menu open on the Customers tab, with Rename, Duplicate, Move left, Move right (greyed out on the last tab) and Delete](/img/platform/sheets/sheets-tab-menu-light.png)
 
 From the keyboard, ← and → move between tabs (wrapping at the ends), Home and End go to the first and last tab, and Enter
 or Space opens the tab.

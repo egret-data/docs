@@ -242,7 +242,7 @@ hoặc nhấn F2 trên tab để đổi tên. Trong ô tên, Enter giữ tên m�
 *Undo brings it back until you leave the screen*; xác nhận bằng **Delete tab**. **Delete** bị mờ ở tab cuối cùng. Đổi tên
 và xoá cần workbook bạn sửa được.
 
-![Menu tab mở trên tab Customers, với Rename và Delete](/img/platform/sheets/sheets-tab-menu-light.png)
+![Menu tab mở trên tab Customers, với Rename, Duplicate, Move left, Move right (bị làm mờ ở tab cuối) và Delete](/img/platform/sheets/sheets-tab-menu-light.png)
 
 Từ bàn phím, ← và → chuyển giữa các tab (quay vòng ở hai đầu), Home và End tới tab đầu và cuối, Enter hoặc Space mở tab.
 
