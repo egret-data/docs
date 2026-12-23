@@ -70,7 +70,7 @@ tab, nên công tắc này chặn lần dán trong lưới Egret nhưng không c
 không kèm cờ đó. Ai đọc được data tab vẫn có thể đưa những gì họ thấy vào sheet tab. Để giữ dữ liệu khỏi ai đó, hãy dùng
 [quyền truy cập dữ liệu](data-governance/overview.md) và chỉ chia sẻ workbook với người được xem.
 
-Bản phát hành này chưa có màn hình cho các cài đặt này; đổi chúng qua API.
+Ba giới hạn import, export và lịch được đặt trên [màn hình cài đặt](#settings-screen); các giới hạn còn lại chỉ đặt qua API.
 
 ### Giới hạn cố định cho công thức và sheet tab
 
@@ -120,6 +120,42 @@ curl -X PUT "$BASE/api/v1/ws/sales/sheets/settings" \
 Chỉ cần một khoá lạ hoặc một giá trị ngoài khoảng là cả request bị từ chối với `400`, và `details.field` của lỗi nêu tên
 khoá, ví dụ *copy_max_cells must be between 1 and 1000000 (got 0)* hoặc *paste_from_data must be one of allow, block*. Mỗi thay đổi được ghi vào audit log dưới tên
 `sheet.settings_update` kèm giới hạn trước và sau; request không thay đổi gì thì không ghi sự kiện.
+
+## Màn hình cài đặt {#settings-screen}
+
+Admin workspace có quyền `sheet:manage` đặt giới hạn nhập, xuất và lịch trên một màn hình: vào
+**Manage → Workspace settings → Egret Sheets**. Mục này chỉ hiện khi module Egret Sheets đang bật cho workspace.
+Người không có `sheet:manage` mở trang sẽ chỉ thấy dòng *Only a workspace admin can change the Egret Sheets settings.*
+
+![Workspace settings → Egret Sheets với ba giới hạn và danh sách lịch](/img/platform/sheets/sheets-admin-settings-light.png)
+
+### Import, export và lịch
+
+Đổi giá trị rồi bấm **Save limits**. Nút bị tắt, kèm lý do bên cạnh, khi chưa có gì thay đổi hoặc một giá trị không hợp lệ.
+
+| Trường | Tác dụng | Giá trị cho phép |
+|---|---|---|
+| **Largest import (MB)** | Tệp `.xlsx`, `.csv` hoặc `.tsv` lớn nhất một người được tải lên workbook. Tệp lớn hơn bị từ chối trước khi đọc | Số nguyên từ 1 đến 100. Chỉ hạ thấp được từ mặc định 100 |
+| **Most rows in one export** | Một lần xuất dừng ở số dòng này và báo là đã bị cắt. Bộ lọc dòng và mask vẫn áp dụng cho mọi dòng được ghi | Số nguyên từ 1 đến 1.000.000. Chỉ hạ thấp được từ mặc định 1.000.000 |
+| **Refresh schedules** | **Allowed** cho phép owner hẹn lịch làm mới workbook. **Blocked** từ chối lịch mới; lịch đã có vẫn chạy | **Allowed** (mặc định) hoặc **Blocked** |
+
+Giá trị có dấu thập phân, dấu trừ hoặc nằm ngoài khoảng sẽ hiện *Enter a whole number from … to …* dưới trường và không
+lưu được. Owner vẫn tạm dừng hoặc xóa được lịch của mình khi lịch bị chặn.
+
+:::note
+Lưu ba trường này cần phần server đi kèm bản Egret Sheets 4. Chúng được phát hành cùng bản đó.
+:::
+
+### Schedules
+
+Danh sách **Schedules** liệt kê mọi workbook trong workspace có lịch làm mới: workbook, owner, lịch và múi giờ, lần chạy
+tới và kết quả lần chạy gần nhất.
+
+- Bấm **Pause** ở một dòng để dừng lịch đó; dòng chuyển sang **Paused**. Admin chỉ tạm dừng được: lịch giữ nguyên cài đặt,
+  owner bật lại từ phần cài đặt làm mới của workbook.
+- Khi chưa có lịch nào, danh sách hiện *No schedules yet*.
+- Người mở được trang nhưng không đọc được danh sách (server trả `403`) thấy *Only a workspace admin can see the
+  schedules.* thay cho danh sách. Các giới hạn phía trên vẫn dùng được.
 
 ## Sự kiện audit {#audit-events}
 

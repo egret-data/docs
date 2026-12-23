@@ -70,7 +70,7 @@ data tab, so the switch stops pastes made in the Egret grid but not someone who 
 calls the API without that flag. Anyone who can read a data tab can still put what they see into a sheet tab. To keep
 data from people, use [data access](../../data-governance/overview.md) and share workbooks only with people who may see it.
 
-There is no settings screen for these in this release; change them through the API.
+The three import, export and schedule limits are set on the [settings screen](#settings-screen); the others only through the API.
 
 ### Fixed limits for formulas and sheet tabs
 
@@ -123,6 +123,44 @@ curl -X PUT "$BASE/api/v1/ws/sales/sheets/settings" \
 One unknown key or out-of-range value refuses the whole request with `400`, and the error's `details.field` names the
 key, for example *copy_max_cells must be between 1 and 1000000 (got 0)* or *paste_from_data must be one of allow, block*. A change is written to the audit log as
 `sheet.settings_update` with the limits before and after; a request that changes nothing writes no event.
+
+## Settings screen {#settings-screen}
+
+Workspace admins with the `sheet:manage` permission can set the import, export and schedule limits on a screen: go to
+**Manage → Workspace settings → Egret Sheets**. The entry shows only while the Egret Sheets module is on for the workspace.
+A person without `sheet:manage` who opens the page sees *Only a workspace admin can change the Egret Sheets settings.*
+and nothing else.
+
+![Workspace settings → Egret Sheets with the three limits and the list of schedules](/img/platform/sheets/sheets-admin-settings-light.png)
+
+### Import, export and schedules
+
+Change the values and press **Save limits**. The button stays off, with the reason beside it, while nothing has changed
+or a value is not valid.
+
+| Field | What it does | Allowed values |
+|---|---|---|
+| **Largest import (MB)** | The biggest `.xlsx`, `.csv` or `.tsv` file a person may upload to a workbook. A larger file is refused before it is read | Whole numbers from 1 to 100. Can only be lowered from the default of 100 |
+| **Most rows in one export** | An export stops at this many rows and says it was cut. Row filters and masks still apply to every row written | Whole numbers from 1 to 1,000,000. Can only be lowered from the default of 1,000,000 |
+| **Refresh schedules** | **Allowed** lets owners schedule a workbook refresh. **Blocked** refuses new schedules; existing ones keep running | **Allowed** (default) or **Blocked** |
+
+A value with a decimal point, a minus sign or a number outside the range shows *Enter a whole number from … to …* under the
+field and cannot be saved. Owners can still pause or delete their own schedules while schedules are blocked.
+
+:::note
+Saving the three fields needs the server side that ships with the Egret Sheets 4 release. They ship together with it.
+:::
+
+### Schedules
+
+The **Schedules** list shows every workbook in the workspace that has a refresh schedule: the workbook, its owner, the
+schedule and its time zone, the next run and the result of the last run.
+
+- Press **Pause** on a row to stop that schedule. The row then shows **Paused**. Admins can only pause: the schedule keeps
+  its settings, and the owner turns it on again from the workbook's refresh settings.
+- With no schedules the list says *No schedules yet*.
+- A person who may open the page but cannot read the list (the server answers `403`) sees *Only a workspace admin can see
+  the schedules.* in place of the list. The limits above still work.
 
 ## Audit events
 
