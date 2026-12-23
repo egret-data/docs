@@ -138,7 +138,7 @@ như mọi chỉnh sửa khác.
 
 ## Điện thoại và màn hình hẹp {#phone-and-narrow-screens}
 
-Ở 768 px, danh sách field và các vùng xếp chồng phía trên bảng. Ở 390 px pivot **đọc được**: bạn cuộn kết quả và mở các dòng của một ô. Dựng và sửa pivot (danh sách field và các vùng) cần màn hình rộng hơn; không có chế độ chỉ xem nào tự bật.
+Ở 768 px, danh sách field và các vùng xếp chồng phía trên bảng. Ở 390 px pivot **đọc được**: bạn cuộn kết quả và mở các dòng của một ô. Danh sách field và các vùng được bố trí cho màn hình rộng hơn, nhưng ở độ rộng này không có gì tắt việc sửa: pivot là view only với bạn thường khi bạn không có `sheet:write` (xem [Roles](./roles.md)), hoặc khi server từ chối một lần lưu.
 
 ![Pivot ở 768 px: danh sách field và các vùng xếp chồng phía trên bảng](/img/platform/sheets/sheets-s3-pivot-768.png)
 
