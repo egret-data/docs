@@ -109,7 +109,7 @@ Drill cần `sheet:write` vì nó thêm một tab. Nó được ghi vào audit l
 
 - Pivot chạy quá một giây hiện thời gian đã chạy và nút **Cancel**. Kết quả cũ vẫn ở trên màn hình, mờ đi, cho đến khi kết quả
   mới về. Lần chạy quá **60 giây** dừng với *This pivot took more than 60 seconds. Add a filter or remove a field.*
-- **Quá nặng.** Nếu engine cần nhiều bộ nhớ hơn mức cho phép (thường là count distinct trên bảng lớn), lần chạy dừng với *This pivot needs more memory than the engine allows. Remove a count distinct or add a filter.* API trả `422 viz_too_heavy`.
+- **Quá nặng.** Nếu engine cần nhiều bộ nhớ hơn mức cho phép (thường là count distinct trên bảng lớn), lần chạy dừng với *This pivot needs more memory than the engine allows. Remove a count distinct or add a filter.* API trả `422 viz_too_heavy`. Trên tab chart, câu thông báo là *This chart needs more memory than the engine allows. Remove a count distinct or add a filter.*
 - Pivot giữ tối đa **10.000 dòng kết quả** (workspace có thể hạ xuống, xem [Cài đặt và giới hạn](explore/sheets/settings.md#limits)).
   Vượt mức đó bảng bị cắt và một thanh báo *This pivot has more than 10,000 rows. Add a filter or remove a field.*
 - **Lỗi bị bỏ ra.** Nếu cột tính toán có ô lỗi, pivot bỏ các dòng đó khỏi phép tổng hợp và cho biết bao nhiêu dòng: *12 rows

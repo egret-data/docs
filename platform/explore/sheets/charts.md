@@ -75,6 +75,9 @@ Before you move a workbook to the Trash or delete a chart tab, Egret tells you o
 A chart runs and fails like a pivot: the same **Cancel** after a second, 60-second limit, 10,000 rows, and the same plain
 messages for a missing field, a deleted source or no access. See [Pivot tables](./pivots.md#running-warnings-and-errors).
 
+If the engine runs out of memory, the chart tab says *This chart needs more memory than the engine allows. Remove a count
+distinct or add a filter.* (the API answers `422 viz_too_heavy`).
+
 ## Further reading
 
 - [Pivot tables](./pivots.md)

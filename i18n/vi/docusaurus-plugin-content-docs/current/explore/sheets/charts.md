@@ -72,6 +72,8 @@ on 2 dashboards*). Vẫn xoá thì ô báo chart đã bị xoá.
 Chart chạy và lỗi như pivot: cùng nút **Cancel** sau một giây, giới hạn 60 giây, 10.000 dòng và cùng các thông báo đơn giản
 cho field thiếu, nguồn bị xoá hay không có quyền. Xem [Pivot table](explore/sheets/pivots.md#running-warnings-and-errors).
 
+Nếu engine hết bộ nhớ, tab chart hiện *This chart needs more memory than the engine allows. Remove a count distinct or add a filter.* (API trả `422 viz_too_heavy`).
+
 ## Đọc thêm {#further-reading}
 
 - [Pivot table](explore/sheets/pivots.md)
