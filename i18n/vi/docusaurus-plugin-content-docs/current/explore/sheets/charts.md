@@ -45,6 +45,13 @@ vùng chứa tối đa **10.000 ô**. Ô công thức lỗi bị bỏ ra, kèm c
 
 Chart vùng **không nhóm theo ngày**: dùng cột chữ hoặc số cho X-axis, hoặc dựng chart trên data tab nếu cần tháng hay tuần.
 
+## Danh mục trống {#empty-categories}
+
+Trên chart dựng từ data tab hoặc pivot, các dòng có giá trị X-axis trống không bị mất. Khi X-axis là field **chữ**, nhóm trống
+được vẽ thành một cột riêng có nhãn **(blank)**, cùng chữ mà pivot dùng, và thẻ trên dashboard vẽ y như vậy. Khi X-axis là
+field **ngày** hoặc **số**, các dòng có giá trị trống bị bỏ ra, vì giá trị trống không có chỗ trên trục thời gian hay trục
+số. Chart trong [Explore](explore/charts/index.md) không đổi.
+
 ## Save to dashboard {#save-to-dashboard}
 
 1. Mở chart tab và nhấn **Save to dashboard**.

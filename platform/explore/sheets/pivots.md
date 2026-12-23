@@ -125,6 +125,8 @@ fields, never the values.
   how many: *12 rows of Net have errors and are left out*.
 - **Masked.** When a policy masks a field for you, the pivot says so once: *Some values are masked for you.* Masked
   dimensions show their masked labels.
+- **Waiting for the save.** A pivot or chart runs against the saved workbook. While its tab is not in the saved
+  workbook yet (a slow or failed autosave), the pane says *Waiting for the workbook to save…* instead of staying empty.
 - A field that left the source: *This pivot uses Region, which is no longer in Sales. Remove it or pick another field.*
 - Sum or average on a text field: *Sum works on numbers; Region is text. Use Count or Count distinct.*
 - The source tab was deleted: *The data tab this chart uses was deleted.*

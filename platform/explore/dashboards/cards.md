@@ -77,6 +77,7 @@ On the card:
 - The **title** is the chart tab's name unless you set another. Under it are the workbook's name and **Open in Sheets**.
 - The card always shows the workbook's **current** version, read again every time the dashboard loads, so a change to the chart tab shows on the dashboard.
 - **Each viewer sees their own data.** The card runs as the person looking at the dashboard, never as the author of the chart or the owner of the workbook: row filters and column masks apply per person, so two viewers can see different totals on the same card.
+- **Empty text categories are drawn as a bar.** When the X-axis is a text field, rows with an empty value appear as a **(blank)** bar; empty dates and numbers are left out ([Charts in Sheets](../sheets/charts#empty-categories)).
 - **Dashboard filters do not apply.** The card menu says *Not linked to dashboard filters*, and a dashboard's date-grouping choice does not change it.
 - A viewer who may see the dashboard but may **not read the workbook** still sees the chart drawn from their own rows. The card then has the neutral title *Chart from Sheets* and no workbook name or **Open in Sheets** link. A chart over a **sheet-tab range** is the exception: it needs read access to the workbook, and the card says *You do not have access to the data behind this chart.* with a link to [Access requests](../../workspace-settings/access-requests.md).
 - If the workbook is in the Trash or the chart tab was deleted, the card says *This chart's workbook or tab was deleted.*

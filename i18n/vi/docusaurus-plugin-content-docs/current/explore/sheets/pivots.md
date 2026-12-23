@@ -122,6 +122,9 @@ Drill cần `sheet:write` vì nó thêm một tab. Nó được ghi vào audit l
 - Mỗi người chạy được cùng lúc bốn pivot hoặc chart; cái thứ năm chờ với *Too many pivots are calculating at once. Try again
   in a moment.*
 
+> **Chờ lưu.** Pivot hoặc chart chạy trên workbook đã lưu. Khi tab của nó chưa nằm trong workbook đã lưu (autosave
+> chậm hoặc lỗi), khung hiện *Waiting for the workbook to save…* thay vì để trống.
+
 ## Độ tươi của dữ liệu và Reload {#data-freshness-and-reload}
 
 Pivot dùng **session** của data tab nó đọc, nên lưới, pivot và mọi chart trên nó cùng thấy một ảnh chụp (chip **Data as of**).

@@ -48,6 +48,13 @@ error are left out, with a warning that counts them.
 A range chart has **no date grouping**: use a text or number column for the X-axis, or build the chart on a data tab if you
 need months or weeks.
 
+## Empty categories
+
+On a chart built on a data tab or a pivot, rows whose X-axis value is empty are not lost. When the X-axis is a **text**
+field, the empty group is drawn as its own bar labelled **(blank)**, the same word a pivot uses, and the dashboard tile
+draws it the same way. When the X-axis is a **date** or a **number** field, rows with an empty value are left out,
+because an empty value has no place on a time or number axis. Charts in [Explore](../charts/index.md) are not changed by this.
+
 ## Save to dashboard
 
 1. Open the chart tab and press **Save to dashboard**.
