@@ -24,8 +24,11 @@ Bạn cần `sheet:write` để thêm hoặc sửa pivot và `sheet:read` để 
 **Insert** (hoặc các nút của nó trên thanh công cụ) là nơi duy nhất thêm pivot hoặc chart. Nút **+** ở đầu dải tab chỉ
 thêm sheet tab hoặc data tab.
 
-Bảng pivot chiếm cả tab; trình soạn nằm bên cạnh. Đóng panel (**×**) giữ nguyên pivot, và **View → Pivot or chart editor**
-mở lại trình soạn. Mở một tab pivot sẽ tự mở trình soạn của nó.
+Bảng pivot chiếm cả tab; trình soạn nằm bên cạnh. Đóng panel (**×**) giữ nguyên pivot. Hàng phía trên kết quả hiện tên
+pivot và, khi trình soạn đang đóng, nút **Edit**: nhấn nút đó, hoặc nhấp đúp vào hàng, để mở lại trình soạn.
+**View → Pivot or chart editor** cũng làm vậy. Mở một tab pivot sẽ tự mở trình soạn của nó.
+
+![Pivot 1 khi trình soạn đã đóng: pivot chiếm cả tab, hàng phía trên có tên tab và nút Edit](/img/platform/sheets/sheets-pivot-result-header-light.png)
 
 ## Field và các vùng {#fields-and-zones}
 
@@ -123,7 +126,8 @@ Drill cần `sheet:write` vì nó thêm một tab. Nó được ghi vào audit l
   nhãn đã mask.
 - Field không còn trong nguồn: *This pivot uses Region, which is no longer in Sales. Remove it or pick another field.*
 - Sum hoặc average trên field chữ: *Sum works on numbers; Region is text. Use Count or Count distinct.*
-- Data tab nguồn đã bị xoá: *The data tab this chart uses was deleted.*
+- Data tab nguồn đã bị xoá: *The data tab this chart uses was deleted.* Với pivot: *The data tab this pivot uses was
+  deleted. Delete this pivot or pick another source.* Câu này cũng hiện trong side panel, chỗ trình soạn lẽ ra nằm.
 - Không có quyền với nguồn: panel quen thuộc *You do not have access to …* với liên kết tới [Access requests](workspace-settings/access-requests.md).
 - Mỗi người chạy được cùng lúc bốn pivot hoặc chart; cái thứ năm chờ với *Too many pivots are calculating at once. Try again
   in a moment.*
@@ -143,19 +147,18 @@ như mọi chỉnh sửa khác.
 
 ## Điện thoại và màn hình hẹp {#phone-and-narrow-screens}
 
-Trình soạn luôn nằm trong side panel ở mọi độ rộng. Ở 768 px nó chiếm khoảng nửa chiều rộng, cạnh bảng. Ở 390 px pivot **đọc được**: bạn cuộn kết quả và mở các dòng của một ô. Danh sách field và các vùng được bố trí cho màn hình rộng hơn, nhưng ở độ rộng này không có gì tắt việc sửa: pivot là view only với bạn thường khi bạn không có `sheet:write` (xem [Roles](./roles.md)), hoặc khi server từ chối một lần lưu.
+Ở 768 px trở xuống, side panel là bottom sheet: trình soạn chiếm phần dưới màn hình (tối đa 45% chiều cao) và kết quả vẫn hiện phía trên. Ở 390 px pivot **đọc được**: bạn cuộn kết quả và mở các dòng của một ô. Danh sách field và các vùng được bố trí cho màn hình rộng hơn, nhưng ở độ rộng này không có gì tắt việc sửa: pivot là view only với bạn thường khi bạn không có `sheet:write` (xem [Roles](./roles.md)), hoặc khi server từ chối một lần lưu.
 
-![Pivot ở 768 px: bảng bên trái, trình soạn pivot với Fields, Rows, Columns và Values trong side panel bên phải](/img/platform/sheets/sheets-s3-pivot-768.png)
+![Pivot ở 768 px: bảng với hàng tiêu đề và dải tab ở trên, trình soạn pivot với Fields và Rows trong bottom sheet bên dưới](/img/platform/sheets/sheets-s3-pivot-768.png)
 
-Ở 390 px trình soạn che gần hết tab; đóng nó bằng **×** để đọc kết quả. Bảng cuộn ngang trong khung của nó; bản thân trang
-không cuộn ngang.
+Ở 390 px, hàng tiêu đề kết quả và vài dòng đầu hiện phía trên sheet; đóng nó bằng **×**, hoặc cuộn, để đọc thêm. Bảng cuộn
+ngang trong khung của nó; bản thân trang không cuộn ngang.
 
-![Tab pivot ở 390 px, trình soạn mở che gần hết chiều rộng](/img/platform/sheets/sheets-s3-pivot-result-390.png)
+![Tab pivot ở 390 px: Pivot 1 và các dòng đầu ở trên, trình soạn pivot trong bottom sheet bên dưới](/img/platform/sheets/sheets-s3-pivot-result-390.png)
 
-Trên màn hình hẹp, trình soạn chart cũng che gần hết biểu đồ cho tới khi bạn đóng nó, và thẻ trên dashboard vừa với cột
-hẹp:
+Trình soạn chart cũng là bottom sheet như vậy, biểu đồ nằm phía trên, và thẻ trên dashboard vừa với cột hẹp:
 
-![Biểu đồ Sheets ở 390 px, trình soạn chart mở trong side panel](/img/platform/sheets/sheets-s3-chart-390.png)
+![Biểu đồ Sheets ở 390 px: Chart 1 với Save to dashboard và phần trên của các cột ở trên, trình soạn chart trong bottom sheet bên dưới](/img/platform/sheets/sheets-s3-chart-390.png)
 ![Thẻ biểu đồ Sheets trên dashboard ở 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
 
 ## Giới hạn {#limits}

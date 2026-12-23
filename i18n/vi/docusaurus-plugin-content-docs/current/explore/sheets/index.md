@@ -162,8 +162,13 @@ Cả workbook có **một thanh công thức**. Nội dung của nó tuỳ theo 
 Mỗi lúc chỉ mở một panel: mở panel khác sẽ thay nó. Kéo mép trái để đổi độ rộng; **×** (*Close panel*) hoặc Esc đóng panel
 và trả focus về chỗ cũ.
 
-Tab pivot hoặc chart tự mở trình soạn của nó trong panel. Đóng trình soạn giữ nguyên pivot hoặc chart;
-**View → Pivot or chart editor** mở lại. Xem [Pivot table](explore/sheets/pivots.md) và [Chart](explore/sheets/charts.md).
+Tab pivot hoặc chart tự mở trình soạn của nó trong panel. Đóng trình soạn giữ nguyên pivot hoặc chart.
+Để mở lại, nhấn **Edit** ở hàng phía trên kết quả, nhấp đúp vào hàng đó, hoặc chọn **View → Pivot or chart editor**. Xem
+[Pivot table](explore/sheets/pivots.md) và [Chart](explore/sheets/charts.md).
+
+Khi màn hình hẹp hơn 769 px (768 px trở xuống), panel thành **bottom sheet**: rộng hết màn hình, nằm sát mép dưới và cao
+tối đa 45% chiều cao màn hình. Ở đó không kéo đổi kích thước được. Kết quả vẫn hiện phía trên nó, và cuối trang có chừa
+chỗ để bạn cuộn dải tab và thanh trạng thái ra khỏi sheet.
 
 Cột boolean hiện một ô tick không bấm được; khi copy cho ra `TRUE` hoặc `FALSE`. Một đường liền đánh dấu mép các cột được
 cố định (freeze).
@@ -260,8 +265,12 @@ tải. **Count** là số ô không rỗng; với cột không phải số chỉ
 - Vùng chọn trên nhiều cột hiện *Select cells in one column to see a summary*.
 - Khoảng hơn 100.000 dòng hiện *Selection too large to summarise*. Chọn cả cột thì tóm tắt mọi dòng của view.
 
-Trên sheet tab, thanh trạng thái hiện số đếm, tổng và trung bình của các ô đang chọn. Trên tab pivot hoặc chart, nó chỉ hiện
-**Data as of** của data tab mà tab đó đọc.
+Trên sheet tab, thanh trạng thái hiện **Sum**, **Avg** và **Count** của các ô đang chọn (Sum và Avg hiện khi có ít nhất
+hai ô là số). **Sum** chính xác và hiện đủ mọi chữ số: `0.1 + 0.2` là `0.3`, tổng 20 chữ số không bị làm tròn. **Avg**
+được làm tròn tới hai chữ số thập phân. Trên tab pivot hoặc chart, thanh trạng thái chỉ hiện **Data as of** của data tab
+mà tab đó đọc.
+
+![Chọn D2:D7 trên sheet tab với 0.1, 0.2, 1234.5678, 0.07, 19.99 và 5; thanh trạng thái hiện Sum 1,259.9278, Avg 209.99 và Count 6](/img/platform/sheets/sheets-status-sheet-sum-light.png)
 
 ![Mười ô được chọn trong cột order_id; thanh trạng thái hiện 1,000,000 rows, Go to row và Count, Sum, Avg, Min, Max của vùng chọn](/img/platform/sheets/sheets-status-summary-light.png)
 

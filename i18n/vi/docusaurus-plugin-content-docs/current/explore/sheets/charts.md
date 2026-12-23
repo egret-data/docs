@@ -16,7 +16,8 @@ không cần engine.
 ## Chèn chart {#insert-a-chart}
 
 Chọn **Insert → Chart** trên thanh menu, hoặc nhấn **Insert chart** trên thanh công cụ. Chart tab mở cùng trình soạn trong
-[side panel](explore/sheets/index.md#side-panel); đóng nó bằng **×** để xem chart toàn chiều rộng, và mở lại bằng
+[side panel](explore/sheets/index.md#side-panel); đóng nó bằng **×** để xem chart toàn chiều rộng. Để mở lại, nhấn
+**Edit** ở hàng phía trên chart (chỉ hiện khi bạn được sửa workbook), nhấp đúp vào hàng đó, hoặc chọn
 **View → Pivot or chart editor**. Chart đọc từ đâu tuỳ bạn đang ở đâu:
 
 | Bạn đang ở | Chart đọc |
@@ -26,6 +27,8 @@ Chọn **Insert → Chart** trên thanh menu, hoặc nhấn **Insert chart** tr�
 | Sheet tab đang chọn ô | Vùng đã chọn (**Chart (range)**). Không chọn gì thì mục bị mờ |
 
 Ô chọn **Source** ở đầu trình soạn đổi được giữa data tab, pivot và vùng sau đó.
+
+![Chart 1 khi trình soạn đã đóng: biểu đồ cột chiếm cả tab, hàng phía trên có Save to dashboard và Edit](/img/platform/sheets/sheets-chart-result-header-light.png)
 
 ## Loại chart {#chart-types}
 

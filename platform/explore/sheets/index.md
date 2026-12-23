@@ -165,8 +165,13 @@ There is **one formula bar** for the whole workbook. What it shows depends on th
 the grid stays in view. Only one panel is open at a time: opening another replaces it. Drag its left edge to change its
 width; **×** (*Close panel*) or Esc closes it and puts focus back where it was.
 
-A pivot or chart tab opens its editor in the panel by itself. Closing the editor keeps the pivot or chart as it is;
-**View → Pivot or chart editor** opens it again. See [Pivot tables](./pivots.md) and [Charts](./charts.md).
+A pivot or chart tab opens its editor in the panel by itself. Closing the editor keeps the pivot or chart as it is.
+To open it again, press **Edit** in the row above the result, double-click that row, or choose **View → Pivot or chart
+editor**. See [Pivot tables](./pivots.md) and [Charts](./charts.md).
+
+Below 769 px wide (768 px and narrower) the panel is a **bottom sheet** instead: it spans the full width, sits on the
+bottom edge and takes at most 45% of the screen height. It cannot be resized there. The result stays in view above it,
+and the page keeps room at its end, so you can scroll the tabs and status bar clear of the sheet.
 
 Boolean columns show a check box that cannot be ticked; a copy gives `TRUE` or `FALSE`. A solid line marks the edge of the
 frozen columns.
@@ -268,8 +273,12 @@ given and the other four stay empty.
 - A range of more than 100,000 rows shows *Selection too large to summarise*. Selecting the whole column summarises
   every row of the view.
 
-On a sheet tab the status bar shows the count, sum and average of the selected cells. On a pivot or chart tab it shows
-only **Data as of** of the data tab it reads.
+On a sheet tab the status bar shows **Sum**, **Avg** and **Count** of the selected cells (Sum and Avg once at least
+two of them are numbers). **Sum** is exact and shows every digit: `0.1 + 0.2` is `0.3`, and a 20-digit total is not
+rounded. **Avg** is rounded to two decimal places. On a pivot or chart tab the status bar shows only **Data as of** of the
+data tab it reads.
+
+![D2:D7 selected on a sheet tab with 0.1, 0.2, 1234.5678, 0.07, 19.99 and 5; the status bar shows Sum 1,259.9278, Avg 209.99 and Count 6](/img/platform/sheets/sheets-status-sheet-sum-light.png)
 
 ![Ten cells selected in the order_id column; the status bar shows 1,000,000 rows, Go to row and the Count, Sum, Avg, Min and Max of the selection](/img/platform/sheets/sheets-status-summary-light.png)
 

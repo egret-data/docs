@@ -25,8 +25,12 @@ connection.*
 **Insert** (or its toolbar buttons) is the one place that adds a pivot or a chart. The **+** at the start of the tab strip
 adds only a sheet tab or a data tab.
 
-The pivot table fills the tab; the editor sits beside it. Closing the panel (**×**) keeps the pivot as it is, and
-**View → Pivot or chart editor** opens the editor again. Opening a pivot tab opens its editor by itself.
+The pivot table fills the tab; the editor sits beside it. Closing the panel (**×**) keeps the pivot as it is. A row
+above the result shows the pivot's name and, while the editor is closed, an **Edit** button: press it, or double-click
+the row, to open the editor again. **View → Pivot or chart editor** does the same. Opening a pivot tab opens its editor
+by itself.
+
+![Pivot 1 with the editor closed: the pivot fills the tab, with the tab name and an Edit button in the row above it](/img/platform/sheets/sheets-pivot-result-header-light.png)
 
 ## Fields and zones
 
@@ -137,7 +141,8 @@ fields, never the values.
   workbook yet (a slow or failed autosave), the pane says *Waiting for the workbook to save…* instead of staying empty.
 - A field that left the source: *This pivot uses Region, which is no longer in Sales. Remove it or pick another field.*
 - Sum or average on a text field: *Sum works on numbers; Region is text. Use Count or Count distinct.*
-- The source tab was deleted: *The data tab this chart uses was deleted.*
+- The source tab was deleted: *The data tab this chart uses was deleted.* On a pivot: *The data tab this pivot uses was
+  deleted. Delete this pivot or pick another source.* The same message shows in the side panel, where the editor would be.
 - No access to the source: the usual *You do not have access to …* panel with a link to [Access requests](../../workspace-settings/access-requests.md).
 - Four pivots or charts can run at once per person; a fifth waits with *Too many pivots are calculating at once. Try again in a
   moment.*
@@ -154,19 +159,18 @@ any other edit.
 
 ## Phone and narrow screens
 
-The editor stays in the side panel at every width. At 768 px it takes about half the width beside the table. At 390 px a pivot is **readable**: you can scroll the result and open a cell's rows. The field list and the zones are laid out for a wider screen, but nothing at this width turns editing off: a pivot is view only for you usually when you lack `sheet:write` (see [Roles](./roles.md)), or when the server refuses a save.
+At 768 px and narrower the side panel is a bottom sheet: the editor takes the lower part of the screen (at most 45% of its height) and the result stays visible above it. At 390 px a pivot is **readable**: you can scroll the result and open a cell's rows. The field list and the zones are laid out for a wider screen, but nothing at this width turns editing off: a pivot is view only for you usually when you lack `sheet:write` (see [Roles](./roles.md)), or when the server refuses a save.
 
-![The pivot at 768 px: the table on the left, the pivot editor with Fields, Rows, Columns and Values in the side panel on the right](/img/platform/sheets/sheets-s3-pivot-768.png)
+![The pivot at 768 px: the table with its header row and the tab strip on top, the pivot editor with Fields and Rows in a bottom sheet below](/img/platform/sheets/sheets-s3-pivot-768.png)
 
-At 390 px the editor covers most of the tab; close it with **×** to read the result. The table scrolls sideways inside its
-own box; the page itself does not.
+At 390 px the result header and the first rows show above the sheet; close it with **×**, or scroll, to read more. The
+table scrolls sideways inside its own box; the page itself does not.
 
-![The pivot tab at 390 px with the editor open over most of the width](/img/platform/sheets/sheets-s3-pivot-result-390.png)
+![The pivot tab at 390 px: Pivot 1 and its first rows above, the pivot editor in a bottom sheet below](/img/platform/sheets/sheets-s3-pivot-result-390.png)
 
-On a narrow screen the chart editor likewise covers most of the chart until you close it, and a dashboard tile fits the
-narrow column:
+The chart editor is a bottom sheet in the same way, with the chart above it, and a dashboard tile fits the narrow column:
 
-![A Sheets chart at 390 px, the chart editor open in the side panel](/img/platform/sheets/sheets-s3-chart-390.png)
+![A Sheets chart at 390 px: Chart 1 with Save to dashboard and the top of the bars above, the chart editor in a bottom sheet below](/img/platform/sheets/sheets-s3-chart-390.png)
 ![A Sheets chart tile on a dashboard at 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
 
 ## Limits
