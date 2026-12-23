@@ -809,6 +809,7 @@ Runs the tab's saved `viz`, or `draft` (an unsaved edit, validated the same way)
 | 403 | No read access to the workbook or its source (`source_forbidden`), or the session belongs to another user (`session_forbidden`) |
 | 404 | No such workbook or tab |
 | 410 | The session expired (`session_expired`); open the tab again |
+| 422 | The engine refused the run for a resource limit: memory, CPU, scanned bytes or time (`viz_too_heavy`); remove a count distinct or add a filter |
 | 429 | Too many pivots are calculating at once for this viewer (`too_many_runs`) |
 | 500 | Internal error |
 | 501 | Not built yet (`not_implemented`) |

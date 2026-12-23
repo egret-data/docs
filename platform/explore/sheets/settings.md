@@ -88,9 +88,11 @@ These limits are fixed in code in this release and are not workspace settings:
 
 ### Server setting
 
-Sheet tabs keep a calculation model per viewer in memory on the server, and pivots and charts keep their results per viewer too (60 seconds, never shared between people). `EGRET_SHEETS__MODEL_CACHE_MB` (`[sheets]
+Sheet tabs keep a calculation model per viewer in memory on the server. Pivots and charts keep their results per viewer too (60 seconds, never shared between people). `EGRET_SHEETS__MODEL_CACHE_MB` (`[sheets]
 model_cache_mb`) caps that cache for the whole server: 512 MB by default, 16 to 65,536. It is a deployment setting, not a
-workspace one; see [Configuration keys](../../reference/configuration-keys.md#sheets). `EGRET_SHEETS__VIZ_CACHE_MB` (`[sheets] viz_cache_mb`) caps the result cache of pivots and charts: 64 MB by default, 1 to 16,384.
+workspace one; see [Configuration keys](../../reference/configuration-keys.md#sheets).
+
+`EGRET_SHEETS__VIZ_CACHE_MB` (`[sheets] viz_cache_mb`) caps the result cache of pivots and charts: 64 MB by default, 1 to 16,384.
 
 A lower `window_max_rows` lowers the load one scroll puts on the engine at the price of more requests. The grid reads it
 when a tab loads its first rows. If you lower it while people have a workbook open, their grid gets one `400` on its next

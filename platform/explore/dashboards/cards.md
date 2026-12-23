@@ -81,7 +81,7 @@ On the card:
 - **Dashboard filters do not apply.** The card menu says *Not linked to dashboard filters*, and a dashboard's date-grouping choice does not change it.
 - A viewer who may see the dashboard but may **not read the workbook** still sees the chart drawn from their own rows. The card then has the neutral title *Chart from Sheets* and no workbook name or **Open in Sheets** link. A chart over a **sheet-tab range** is the exception: it needs read access to the workbook, and the card says *You do not have access to the data behind this chart.* with a link to [Access requests](../../workspace-settings/access-requests.md).
 - If the workbook is in the Trash or the chart tab was deleted, the card says *This chart's workbook or tab was deleted.*
-- A chart that fails to run shows a plain message in the card (a missing field, no Trino connection, a run over 60 seconds); see [Pivot tables](../sheets/pivots#running-warnings-and-errors).
+- A chart that fails to run shows a plain message in the card (a missing field, no Trino connection, a run over 60 seconds, or *This chart needs more memory than the engine allows. Remove a count distinct or add a filter.* when the engine runs out of memory); see [Pivot tables](../sheets/pivots#running-warnings-and-errors).
 
 To remove the card, delete it like any card.
 

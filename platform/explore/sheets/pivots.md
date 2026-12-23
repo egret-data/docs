@@ -118,6 +118,9 @@ fields, never the values.
 - A pivot that takes more than a second shows how long it has been running and a **Cancel** button. The earlier result stays
   on screen, dimmed, until the new one arrives. A run that takes more than **60 seconds** stops with *This pivot took
   more than 60 seconds. Add a filter or remove a field.*
+- **Too heavy.** If the engine needs more memory than it allows (typically a count distinct on a large table), the run
+  stops with *This pivot needs more memory than the engine allows. Remove a count distinct or add a filter.* The API
+  answers `422 viz_too_heavy`.
 - A pivot holds at most **10,000 result rows** (a workspace can lower this, see
   [Settings and limits](./settings.md#limits)). Past it the table is cut and a bar says *This pivot has more than
   10,000 rows. Add a filter or remove a field.*

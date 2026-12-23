@@ -286,7 +286,7 @@ A query never runs longer than the time left of the calculation (see the 5-secon
 [Sheet tabs](./sheet-tabs.md#limits)).
 
 Results read from data tabs are reused for at most **60 seconds**; after that the next calculation reads them again, so a
-change to your access (a new row filter or mask, or a revoked grant) shows in sheet-tab cells within about a minute.
+change to your access (a new row filter or mask, or a grant revoked at the engine) shows in sheet-tab cells within about a minute.
 
 If you lose access to a data tab after the workbook opened, the cells that use it give `#REF!` with *There is no tab named …* instead of *You do not have access to …*.
 
