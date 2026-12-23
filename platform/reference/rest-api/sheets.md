@@ -644,6 +644,7 @@ Open a workbook tab
 | Status | Meaning |
 |---|---|
 | 200 | Data tab: session pin, column metadata and data timestamp. Sheet tab: session and the computed grid (`sheet`, first 50,000 cells by row) |
+| 400 | A pivot or chart tab whose source tab was deleted (`viz_source_missing`) |
 | 401 | Not authenticated |
 | 403 | No read access to the workbook or source (`source_forbidden`) |
 | 404 | No such workbook or tab |

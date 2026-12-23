@@ -97,7 +97,11 @@ là số thập phân.
 Nhấp đúp vào một giá trị hoặc một tổng, hoặc focus vào nó và nhấn **Enter**. Egret thêm một **data tab** mới có đúng các dòng
 tạo nên ô đó: cùng nguồn, cùng cột tính toán, bộ lọc của pivot cộng một bộ lọc cho mỗi nhóm dòng và cột của ô. Một nhóm ngày
 trở thành khoảng (*từ ngày đầu, trước nhóm kế tiếp*). Số dòng của tab mới bằng **Count of rows** của ô. Một ô tổng drill theo
-các nhóm nó giữ và bỏ qua các nhóm đã gộp.
+các nhóm nó giữ và bỏ qua các nhóm đã gộp. Nhóm **(blank)** của một cột nguồn drill bằng toán tử lọc `is_null`; nhóm **(blank)**
+của một cột tính toán còn gồm cả các dòng mà công thức trả lỗi, nên drill bằng `is_blank` (trống **hoặc** lỗi), một toán tử của API Sheets.
+
+Nếu data tab mà pivot hoặc biểu đồ đọc đã bị xóa, mở pivot hoặc biểu đồ đó trả `400 viz_source_missing` và tab báo như vậy;
+chọn nguồn khác hoặc xóa nó.
 
 Drill cần `sheet:write` vì nó thêm một tab. Nó được ghi vào audit log là `sheet.drill` kèm số field, không bao giờ kèm giá trị.
 
@@ -130,7 +134,7 @@ như mọi chỉnh sửa khác.
 
 ## Điện thoại và màn hình hẹp {#phone-and-narrow-screens}
 
-Ở 768 px, danh sách field và các vùng xếp chồng phía trên bảng. Ở 390 px pivot chỉ **xem**.
+Ở 768 px, danh sách field và các vùng xếp chồng phía trên bảng. Ở 390 px pivot **đọc được**: bạn cuộn kết quả và mở các dòng của một ô. Dựng và sửa pivot (danh sách field và các vùng) cần màn hình rộng hơn; không có chế độ chỉ xem nào tự bật.
 
 ![Pivot ở 768 px: danh sách field và các vùng xếp chồng phía trên bảng](/img/platform/sheets/sheets-s3-pivot-768.png)
 

@@ -103,7 +103,12 @@ value is a decimal.
 Double-click a value or a total, or focus it and press **Enter**. Egret adds a new **data tab** with exactly the rows
 that make up the cell: same source, same calculated columns, the pivot's filters plus one filter per row and column group of
 the cell. A date bucket becomes a range (*from the first day, before the next bucket*). The new tab's row count equals the
-cell's **Count of rows**. A total drills on the groups it keeps and ignores the ones it rolls up.
+cell's **Count of rows**. A total drills on the groups it keeps and ignores the ones it rolls up. The **(blank)** group of a source column
+drills with the filter operator `is_null`; the **(blank)** group of a calculated column also holds the rows where the formula
+returns an error, so it drills with `is_blank` (empty **or** error), an operator of the Sheets API.
+
+If the data tab a pivot or chart reads has been deleted, opening the pivot or chart answers `400 viz_source_missing` and the
+tab says so; pick another source or delete it.
 
 Drilling needs `sheet:write`, because it adds a tab. It is recorded in the audit log as `sheet.drill` with the number of
 fields, never the values.
@@ -139,7 +144,7 @@ any other edit.
 
 ## Phone and narrow screens
 
-At 768 px the field list and the zones stack above the table. At 390 px a pivot is **view only**.
+At 768 px the field list and the zones stack above the table. At 390 px a pivot is **readable**: you can scroll the result and open a cell's rows. Building and editing a pivot (the field list and the zones) needs a wider screen; nothing switches to a view-only mode by itself.
 
 ![The pivot at 768 px: field list and zones stacked above the table](/img/platform/sheets/sheets-s3-pivot-768.png)
 
