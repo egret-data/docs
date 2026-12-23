@@ -150,7 +150,7 @@ any other edit.
 
 ## Phone and narrow screens
 
-At 768 px the field list and the zones stack above the table. At 390 px a pivot is **readable**: you can scroll the result and open a cell's rows. Building and editing a pivot (the field list and the zones) needs a wider screen; nothing switches to a view-only mode by itself.
+At 768 px the field list and the zones stack above the table. At 390 px a pivot is **readable**: you can scroll the result and open a cell's rows. The field list and the zones are laid out for a wider screen, but nothing at this width turns editing off: a pivot is view only for you only when you lack `sheet:write` (see [Roles](./roles.md)).
 
 ![The pivot at 768 px: field list and zones stacked above the table](/img/platform/sheets/sheets-s3-pivot-768.png)
 
