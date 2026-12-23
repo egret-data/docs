@@ -141,6 +141,17 @@ any other edit.
 
 At 768 px the field list and the zones stack above the table. At 390 px a pivot is **view only**.
 
+![The pivot at 768 px: field list and zones stacked above the table](/img/platform/sheets/sheets-s3-pivot-768.png)
+
+At 390 px the table scrolls sideways inside its own box; the page itself does not.
+
+![The pivot table at 390 px, scrolled to the result](/img/platform/sheets/sheets-s3-pivot-result-390.png)
+
+The chart tab stacks its editor above the chart below 769 px, and a dashboard tile fits the narrow column:
+
+![A Sheets chart at 390 px, the editor above the chart](/img/platform/sheets/sheets-s3-chart-390.png)
+![A Sheets chart tile on a dashboard at 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
+
 ## Limits
 
 See [Known limitations](../../known-limitations.md#egret-sheets-pivots-and-charts).

@@ -132,6 +132,17 @@ như mọi chỉnh sửa khác.
 
 Ở 768 px, danh sách field và các vùng xếp chồng phía trên bảng. Ở 390 px pivot chỉ **xem**.
 
+![Pivot ở 768 px: danh sách field và các vùng xếp chồng phía trên bảng](/img/platform/sheets/sheets-s3-pivot-768.png)
+
+Ở 390 px bảng cuộn ngang trong khung của nó; bản thân trang không cuộn ngang.
+
+![Bảng pivot ở 390 px, đã cuộn tới kết quả](/img/platform/sheets/sheets-s3-pivot-result-390.png)
+
+Tab biểu đồ xếp phần chỉnh sửa phía trên biểu đồ khi dưới 769 px, và thẻ trên dashboard vừa với cột hẹp:
+
+![Biểu đồ Sheets ở 390 px, phần chỉnh sửa phía trên biểu đồ](/img/platform/sheets/sheets-s3-chart-390.png)
+![Thẻ biểu đồ Sheets trên dashboard ở 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
+
 ## Giới hạn {#limits}
 
 Xem [Giới hạn đã biết](known-limitations.md#egret-sheets-pivots-and-charts).
