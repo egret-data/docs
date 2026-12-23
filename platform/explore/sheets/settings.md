@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 9
 ---
 
 # Settings and limits
@@ -44,8 +44,9 @@ be read and changed only while Egret Sheets is on for the workspace.
 | `max_calc_columns` | Calculated columns one data tab may hold. A save with more is refused with `400`, `details.field` = `tabs[i].calculated`. A tab already over a lowered limit can still be saved while it keeps or reduces its calculated columns (see [Formulas](./formulas.md#add-a-calculated-column)) | 50 | 1 – 50 |
 | `max_sheet_rows` | Rows a sheet tab may use. A change that writes a row past it is refused with `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). A tab that already has rows past a lowered limit can still be edited, moved, cleared and shrunk, but no new cell can be added past the limit (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100,000 | 1 – 100,000 |
 | `paste_from_data` | Whether cells copied from a data tab may be pasted into a sheet tab. `allow` writes the values and records `sheet.paste` in the audit log; `block` refuses the paste with `403 paste_blocked` and writes nothing. See [Sheet tabs → Copy, cut and paste](./sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
+| `viz_max_rows` | Rows one pivot or chart result may hold. Past it the result is cut and a warning says so ([Pivot tables](./pivots.md#running-warnings-and-errors)). It can only lower the built-in limit | 10,000 | 100 – 10,000 |
 
-`max_tabs`, `max_cells`, `max_calc_columns` and `max_sheet_rows` can only tighten the built-in limits: their largest
+`max_tabs`, `max_cells`, `max_calc_columns`, `max_sheet_rows` and `viz_max_rows` can only tighten the built-in limits: their largest
 allowed value is the default. A change applies from the next request; open workbooks need no reload.
 
 **Duplicate** and restoring a **version** check the current limits too, so a lowered limit cannot be got round by copying
@@ -87,9 +88,9 @@ These limits are fixed in code in this release and are not workspace settings:
 
 ### Server setting
 
-Sheet tabs keep a calculation model per viewer in memory on the server. `EGRET_SHEETS__MODEL_CACHE_MB` (`[sheets]
+Sheet tabs keep a calculation model per viewer in memory on the server, and pivots and charts keep their results per viewer too (60 seconds, never shared between people). `EGRET_SHEETS__MODEL_CACHE_MB` (`[sheets]
 model_cache_mb`) caps that cache for the whole server: 512 MB by default, 16 to 65,536. It is a deployment setting, not a
-workspace one; see [Configuration keys](../../reference/configuration-keys.md#sheets).
+workspace one; see [Configuration keys](../../reference/configuration-keys.md#sheets). `EGRET_SHEETS__VIZ_CACHE_MB` (`[sheets] viz_cache_mb`) caps the result cache of pivots and charts: 64 MB by default, 1 to 16,384.
 
 A lower `window_max_rows` lowers the load one scroll puts on the engine at the price of more requests. The grid reads it
 when a tab loads its first rows. If you lower it while people have a workbook open, their grid gets one `400` on its next
@@ -103,7 +104,7 @@ could not be read: this workspace allows smaller reads than the grid asked for. 
 
 ```json
 {"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000, "max_cells": 200000,
- "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow"}
+ "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000}
 ```
 
 ### Change the limits
@@ -125,7 +126,7 @@ key, for example *copy_max_cells must be between 1 and 1000000 (got 0)* or *past
 
 Egret Sheets writes these events to the [audit log](../../control-plane/audit-log.md), each with the workbook id and
 version: `sheet.create`, `sheet.update`, `sheet.duplicate`, `sheet.trash`, `sheet.restore`, `sheet.delete`,
-`sheet.version_restore`, `sheet.open`, `sheet.refresh` and `sheet.paste`, plus `sheet.settings_update` for the settings.
+`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.drill` (a pivot drill-through: the number of fields, no values) and `sheet.dashboard_add` (a chart saved to a dashboard), plus `sheet.settings_update` for the settings.
 None of them carries cell values or the document:
 
 | Event | Detail |
@@ -140,5 +141,6 @@ None of them carries cell values or the document:
 
 - [Egret Sheets](./index.md)
 - [Sheet tabs](./sheet-tabs.md)
+- [Pivot tables](./pivots.md) and [Charts](./charts.md)
 - [Workspace details → Features](../../control-plane/workspaces/workspace-detail.md#features)
 - [Egret Sheets API](../../reference/rest-api/sheets.md)

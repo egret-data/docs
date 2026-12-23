@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Cards and card settings
 
-Everything on a dashboard grid is a **card**. A card is either a saved chart or one of four content cards: **heading**, **text**, **link** and **iframe**. This page lists what each card does and every setting you can change on it in edit mode.
+Everything on a dashboard grid is a **card**. A card is either a saved chart, a [sheet chart](#sheet-chart-cards) or one of four content cards: **heading**, **text**, **link** and **iframe**. This page lists what each card does and every setting you can change on it in edit mode.
 
 ![The settings panel for a bar chart card, with Title, Description, On click and the card options](/img/platform/dashboards/edit-card-settings.png)
 
@@ -65,6 +65,24 @@ Press **Visualization** on the card toolbar to open the **Visualization** panel.
 ![The Visualization panel for a line chart card](/img/platform/dashboards/edit-viz-panel.png)
 
 An override stores only the settings you changed, so the card keeps following the chart for everything else. The query (metrics, dimensions, filters, row limit) cannot be overridden here; edit the chart for that. **Reset to chart defaults** at the top of the panel removes all overrides on the card. The panel's number formats and slice lists use the card's own result, so they reflect the data under the current filters.
+
+## Sheet chart cards
+
+A **sheet chart card** shows a chart tab of an [Egret Sheets](../sheets) workbook. You add one from the workbook, with **Save to dashboard** on the chart tab ([Charts in Sheets](../sheets/charts#save-to-dashboard)).
+
+![A dashboard with one sheet chart card: the chart, its title and Open in Sheets](/img/platform/sheets/sheets-s3-dashboard-tile-light.png)
+
+On the card:
+
+- The **title** is the chart tab's name unless you set another. Under it are the workbook's name and **Open in Sheets**.
+- The card always shows the workbook's **current** version, read again every time the dashboard loads, so a change to the chart tab shows on the dashboard.
+- **Each viewer sees their own data.** The card runs as the person looking at the dashboard, never as the author of the chart or the owner of the workbook: row filters and column masks apply per person, so two viewers can see different totals on the same card.
+- **Dashboard filters do not apply.** The card menu says *Not linked to dashboard filters*, and a dashboard's date-grouping choice does not change it.
+- A viewer who may see the dashboard but may **not read the workbook** still sees the chart drawn from their own rows. The card then has the neutral title *Chart from Sheets* and no workbook name or **Open in Sheets** link. A chart over a **sheet-tab range** is the exception: it needs read access to the workbook, and the card says *You do not have access to the data behind this chart.* with a link to [Access requests](../../workspace-settings/access-requests.md).
+- If the workbook is in the Trash or the chart tab was deleted, the card says *This chart's workbook or tab was deleted.*
+- A chart that fails to run shows a plain message in the card (a missing field, no Trino connection, a run over 60 seconds); see [Pivot tables](../sheets/pivots#running-warnings-and-errors).
+
+To remove the card, delete it like any card.
 
 ## Heading cards
 
@@ -134,6 +152,7 @@ Iframe cards have no title, no description, no auto height and cannot host filte
 ## Limits and known issues
 
 - The card description supports plain text only.
+- Sheet chart cards ignore dashboard filters and temporal overrides ([Known limitations](../../known-limitations.md#egret-sheets-pivots-and-charts)).
 
 ## Further reading
 

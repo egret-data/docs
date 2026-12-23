@@ -401,6 +401,7 @@ Server-wide settings of [Egret Sheets](explore/sheets/index.md). The per-workspa
 | Key | Environment variable | Default | Meaning |
 |---|---|---|---|
 | `model_cache_mb` | `EGRET_SHEETS__MODEL_CACHE_MB` | `512` | Memory cap, in MB, of the per-viewer cache of sheet-tab calculation models. 16 to 65,536; a value outside that range stops the server at startup. |
+| `viz_cache_mb` | `EGRET_SHEETS__VIZ_CACHE_MB` | `64` | Memory cap, in MB, of the per-viewer cache of pivot and chart results. 1 to 16,384. |
 
 ## Variables outside the configuration file
 

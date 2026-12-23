@@ -48,6 +48,10 @@ The **Display** tab starts with **Totals**:
 
 Below are the **Formatting** rows for the dimensions and metrics. See [Column formatting and number formats](./column-formatting).
 
+### Show values as
+
+Each value can show the number itself or a share of a total: **% of grand total**, **% of row total** or **% of column total**. Set it on the **Display** tab, under **Show values as**: one select per value (**Show … as**). A percentage has one decimal; when the total it divides by is zero or empty the cell shows **—**. The shares are worked out in the browser from the totals the query already returns, so a change needs no new query. The same choice exists for pivots in [Egret Sheets](../sheets/pivots#show-values-as).
+
 ## Conditional formatting
 
 The pivot table has a **Conditional formatting** tab. Rules apply to the **Values** (metric) columns only, and the **Highlight whole row** option is not offered. See [Conditional formatting](./conditional-formatting).

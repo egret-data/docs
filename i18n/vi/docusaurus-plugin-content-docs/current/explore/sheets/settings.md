@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 9
 ---
 
 # Cài đặt và giới hạn
@@ -44,6 +44,7 @@ Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từ
 | `max_calc_columns` | Số cột tính toán một data tab được chứa. Lần lưu có nhiều hơn bị từ chối với `400`, `details.field` = `tabs[i].calculated`. Tab đã vượt giới hạn vừa hạ vẫn lưu được khi giữ nguyên hoặc bớt cột tính toán (xem [Công thức](explore/sheets/formulas.md#add-a-calculated-column)) | 50 | 1 – 50 |
 | `max_sheet_rows` | Số dòng một sheet tab được dùng. Thay đổi ghi vào dòng vượt mức bị từ chối với `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). Tab đã có dòng vượt mức vừa hạ vẫn sửa, di chuyển, xoá nội dung và thu nhỏ được, nhưng không thêm được ô mới vượt mức (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100.000 | 1 – 100.000 |
 | `paste_from_data` | Có cho dán ô copy từ data tab vào sheet tab không. `allow` ghi giá trị và ghi `sheet.paste` vào audit log; `block` từ chối lần dán với `403 paste_blocked` và không ghi gì. Xem [Sheet tab → Copy, cắt và dán](explore/sheets/sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
+| `viz_max_rows` | Số dòng tối đa một kết quả pivot hoặc chart được giữ. Vượt mức đó kết quả bị cắt và có cảnh báo ([Pivot table](explore/sheets/pivots.md#running-warnings-and-errors)). Chỉ hạ thấp được mức có sẵn | 10.000 | 100 – 10.000 |
 
 `max_tabs`, `max_cells`, `max_calc_columns` và `max_sheet_rows` chỉ có thể siết chặt giới hạn sẵn có: giá trị lớn nhất được
 phép chính là mặc định. Thay đổi có hiệu lực từ request kế tiếp; workbook đang mở không cần tải lại.
@@ -61,7 +62,7 @@ nhưng sheet tab mới copy nội dung của tab khác phải nằm trong giới
 `details.field` = `tabs[i].content`.
 
 Mọi khoá luôn có mặt và không bao giờ là `null`: một lần đọc trả về tất cả, và lần cập nhật gửi `null` bị từ chối. Các khoá
-số là số nguyên từ 1 trở lên; `paste_from_data` là chuỗi `allow` hoặc `block`. Hai giới hạn khác cố định trong code và không
+số là số nguyên (từ 1 trở lên, và từ 100 trở lên với `viz_max_rows`); `paste_from_data` là chuỗi `allow` hoặc `block`. Hai giới hạn khác cố định trong code và không
 đổi được: 500 cột mỗi tab và 1 MiB mỗi tài liệu workbook.
 
 `paste_from_data` = `block` là **hướng dẫn, không phải biện pháp bảo mật**. Trình duyệt báo cho server rằng ô đến từ data
@@ -88,7 +89,7 @@ Các giới hạn sau cố định trong code ở bản này, không phải cài
 ### Cài đặt server {#server-setting}
 
 Sheet tab giữ một mô hình tính toán cho mỗi người xem trong bộ nhớ của server. `EGRET_SHEETS__MODEL_CACHE_MB` (`[sheets]
-model_cache_mb`) giới hạn bộ nhớ đệm đó cho toàn server: mặc định 512 MB, từ 16 tới 65.536. Đây là cài đặt triển khai, không
+model_cache_mb`) giới hạn bộ nhớ đệm đó cho toàn server: mặc định 512 MB, từ 16 tới 65.536. `EGRET_SHEETS__VIZ_CACHE_MB` (`[sheets] viz_cache_mb`) giới hạn cache kết quả pivot và chart (theo từng người xem, 60 giây, không chia sẻ giữa người với người): mặc định 64 MB, từ 1 tới 16.384. Đây là cài đặt triển khai, không
 phải cài đặt workspace; xem [Configuration keys](reference/configuration-keys.md#sheets).
 
 `window_max_rows` thấp hơn giảm tải mỗi lần cuộn lên engine, đổi lại là nhiều request hơn. Lưới đọc nó khi tab tải những dòng
@@ -102,7 +103,7 @@ workspace allows smaller reads than the grid asked for. Retry to read the limit 
 
 ```json
 {"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000, "max_cells": 200000,
- "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow"}
+ "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000}
 ```
 
 ### Đổi giới hạn
@@ -124,7 +125,7 @@ khoá, ví dụ *copy_max_cells must be between 1 and 1000000 (got 0)* hoặc *p
 
 Egret Sheets ghi các sự kiện sau vào [audit log](control-plane/audit-log.md), mỗi sự kiện kèm id và version của
 workbook: `sheet.create`, `sheet.update`, `sheet.duplicate`, `sheet.trash`, `sheet.restore`, `sheet.delete`,
-`sheet.version_restore`, `sheet.open`, `sheet.refresh` và `sheet.paste`, cùng `sheet.settings_update` cho cài đặt. Không sự
+`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.drill` (drill-through của pivot: số field, không có giá trị) và `sheet.dashboard_add` (chart được lưu vào dashboard), cùng `sheet.settings_update` cho cài đặt. Không sự
 kiện nào mang giá trị ô hay tài liệu:
 
 | Sự kiện | Chi tiết |
@@ -139,5 +140,6 @@ kiện nào mang giá trị ô hay tài liệu:
 
 - [Egret Sheets](explore/sheets/index.md)
 - [Sheet tab](explore/sheets/sheet-tabs.md)
+- [Pivot table](explore/sheets/pivots.md) và [Chart](explore/sheets/charts.md)
 - [Workspace details → Features](control-plane/workspaces/workspace-detail.md#features)
 - [Egret Sheets API](reference/rest-api/sheets.md)
