@@ -260,6 +260,10 @@ per workbook, so a workspace-wide grant shows every trashed workbook, while a gr
 shows only those. **Restore** and **Delete permanently** (*This cannot be undone.*) are on each
 row listed. Only a workbook already in the Trash can be deleted permanently.
 
+A trashed workbook cannot be shared or tagged (the server answers 404), and its tag list answers 404 to anyone
+without `sheet:manage`. Existing shares can still be removed. See
+[Shared objects](../../workspace-settings/shared-objects.md#trashed-objects).
+
 ## Data freshness
 
 When a tab opens, Egret reads the current Iceberg snapshot of each table behind it and **pins** the tab to those
