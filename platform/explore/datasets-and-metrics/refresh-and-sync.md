@@ -52,7 +52,7 @@ Press the pencil (**Edit**) in the header, or choose **Edit** in the row menu. T
 - **Description**, optional.
 - **SQL query**, for virtual datasets only: an editor with SQL colouring. The note under it reads *The query result becomes the dataset. After changing it, click Refresh to re-sync the columns.*
 
-Press **Save**. The toast says *Saved*, or *Saved — Refresh to re-sync columns* when the SQL changed. **Cancel** closes the form; if you have unsaved edits, the browser asks *Discard unsaved changes?* and the page warns you before you navigate away.
+Press **Save**. The toast says *Saved*, or *Saved — Refresh to re-sync columns* when the SQL changed. **Cancel** closes the form. If you have unsaved edits, a dialog asks *Discard unsaved changes?* with the note *Your edits to this dataset have not been saved.* **Discard changes** closes the form and drops the edits; **Keep editing** leaves the form open with your edits intact. The page also warns you before you navigate away with unsaved edits.
 
 A physical dataset has only **Name** and **Description**. Its source table cannot be changed; create a new dataset instead.
 

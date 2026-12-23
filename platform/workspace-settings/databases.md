@@ -86,7 +86,7 @@ Press **Test** on the row (its accessible name is **Test connection for \<name\>
 
 ## Edit a connection
 
-Press **Edit**. The dialog is *Update the connection details. Leave password blank to keep the current secret.* It carries all the fields, including **Governed data**, because saving replaces the whole connection. Closing a changed form asks *Discard unsaved changes?*
+Press **Edit**. The dialog is *Update the connection details. Leave password blank to keep the current secret.* It carries all the fields, including **Governed data**, because saving replaces the whole connection. Closing a changed form (**Cancel**, Esc or a click outside the dialog) opens a second dialog, *Discard unsaved changes?*, with the note *Your edits to this connection have not been saved.* **Discard changes** closes the form and drops the edits; **Keep editing** returns to the form with your edits intact.
 
 ## Delete a connection
 
