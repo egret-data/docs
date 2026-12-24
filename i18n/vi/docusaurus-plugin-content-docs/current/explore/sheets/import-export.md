@@ -113,7 +113,7 @@ bao giờ thành công thức.
 
 Nếu sheet làm workbook vượt giới hạn ô có dữ liệu (`max_cells`, mặc định 200.000), bản xem trước báo đỏ (*This sheet has
 … filled cells; a workbook holds 200,000. Import fewer rows or columns.*) và **Import** bị mờ. Bản tải lên được giữ một
-giờ; sau đó **Import** báo *This upload has expired. Drop the file again.*
+giờ; sau đó **Import** báo *This upload has expired. Upload the file again.*
 
 Trên điện thoại, hộp thoại gần như chiếm cả màn hình và bảng xem trước cuộn ngang:
 

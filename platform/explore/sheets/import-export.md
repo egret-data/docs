@@ -118,7 +118,7 @@ A value that starts with `=` is imported as text, never as a formula.
 
 If the sheet would take the workbook over its filled-cell limit (`max_cells`, 200,000 by default), the preview says so
 in red (*This sheet has … filled cells; a workbook holds 200,000. Import fewer rows or columns.*) and **Import** is
-greyed out. An upload is kept for an hour; after that **Import** says *This upload has expired. Drop the file again.*
+greyed out. An upload is kept for an hour; after that **Import** says *This upload has expired. Upload the file again.*
 
 On a phone the dialog takes almost the whole screen and the preview table scrolls sideways:
 
