@@ -28,7 +28,9 @@ workbook can still export it, because exporting does not change it.
    - **Export selection as Excel (.xlsx)** or **Export selection as CSV**: only the selected cells. Greyed out with
      *Select cells on a data or sheet tab to export them* when nothing is selected, and on pivot and chart tabs.
 
-You can also right-click a tab in the tab strip and choose **Download as CSV** or **Download as Excel (.xlsx)**.
+You can also right-click a tab in the tab strip and choose **Download as CSV** or **Download as Excel (.xlsx)**. On a
+chart tab the items read **Download data as CSV** and **Download data as Excel (.xlsx)**: the file holds the chart's
+result table.
 
 The file holds the tab as **you** see it:
 
@@ -70,9 +72,14 @@ tabs. When the file is ready the browser downloads it and the line says *Downloa
 The file becomes a **new sheet tab** at the end of the tab strip, and Egret opens it. Ctrl+Z removes it again in one
 step. Nothing is added if you press **Cancel**; the upload is deleted.
 
-Egret reads the file's content to tell its format, not its name. Files saved as `.xls`, `.xlsb` or `.ods`, and
-password-protected Excel files, are refused with *Save the file as .xlsx or .csv and try again.* A file over the
-workspace's `import_max_mb` (100 MB by default) is refused with *This file is … MB; the limit is … MB.*
+A file whose name does not end in `.xlsx`, `.csv` or `.tsv` is refused before it is uploaded, with *Save the file as
+.xlsx or .csv and try again.*, and so is a file over the workspace's `import_max_mb` (100 MB by default), with *This file
+is … MB; the limit is … MB.* Egret then reads the uploaded file's content to tell its format: files saved as `.xls`,
+`.xlsb` or `.ods` under another name, and password-protected Excel files, get the same *Save the file as .xlsx or .csv
+and try again.*
+
+A file dropped where it cannot be imported (you can only view the workbook, an import dialog is already open, or the
+workbook has the most tabs allowed) is ignored; the browser does not open it.
 
 **Import file…** is greyed out while an import dialog is open (*Finish the import that is open first*) and when the
 workbook already has the most tabs allowed.
@@ -91,7 +98,11 @@ workbook already has the most tabs allowed.
 | Type, per column | *Text*, *Number*, *Percent*, *Date*, *Date and time* or *True/false*. The type Egret detected is listed first |
 | **Tab name** | The new tab's name, checked by the same [rules](./sheet-tabs.md#tab-names) as any tab |
 
-The table shows the first rows of the file, with the number of rows and filled cells below it.
+The table shows the first rows of the file, with the number of rows and filled cells below it. Changing the worksheet,
+the encoding or the delimiter reads the preview again but keeps a tab name you typed and the types you chose for
+columns that still have the same place and name.
+
+If you close the dialog while **Import** is running, the tab is still added once the file is stored.
 
 **Cells that don't fit.** A cell that does not match its column's type is shown in red, and the column says how many
 (*1 cell does not fit*). Such cells import **as text**, so nothing is lost. When you change a column's type, the column

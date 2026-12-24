@@ -29,6 +29,8 @@ Người xem của workspace (`ws_viewer`) không có thao tác nào: các mục
      *Select cells on a data or sheet tab to export them* khi chưa chọn gì, và trên tab pivot, tab chart.
 
 Bạn cũng có thể nhấp chuột phải vào một tab trên dải tab và chọn **Download as CSV** hoặc **Download as Excel (.xlsx)**.
+Trên chart tab, hai mục này là **Download data as CSV** và **Download data as Excel (.xlsx)**: file chứa bảng kết quả
+của biểu đồ.
 
 File chứa tab đúng như **bạn** thấy:
 
@@ -69,9 +71,13 @@ sàng, trình duyệt tự tải về và dòng đó báo *Downloaded …*; đó
 File trở thành một **sheet tab mới** ở cuối dải tab, và Egret mở tab đó. Ctrl+Z gỡ nó đi trong một bước. Nhấn **Cancel**
 thì không có gì được thêm; bản tải lên bị xoá.
 
-Egret đọc nội dung file để biết định dạng, không dựa vào tên file. File lưu dạng `.xls`, `.xlsb` hoặc `.ods`, và file
-Excel có mật khẩu, bị từ chối với *Save the file as .xlsx or .csv and try again.* File lớn hơn `import_max_mb` của
-workspace (mặc định 100 MB) bị từ chối với *This file is … MB; the limit is … MB.*
+File có tên không kết thúc bằng `.xlsx`, `.csv` hoặc `.tsv` bị từ chối trước khi tải lên, với *Save the file as .xlsx
+or .csv and try again.*; file lớn hơn `import_max_mb` của workspace (mặc định 100 MB) cũng vậy, với *This file is … MB;
+the limit is … MB.* Sau đó Egret đọc nội dung file đã tải lên để biết định dạng: file `.xls`, `.xlsb` hoặc `.ods` đổi
+tên, và file Excel có mật khẩu, nhận cùng câu *Save the file as .xlsx or .csv and try again.*
+
+File thả vào lúc không import được (bạn chỉ xem được workbook, đang có hộp thoại import mở, hoặc workbook đã có số tab
+tối đa) bị bỏ qua; trình duyệt không mở file đó.
 
 **Import file…** bị mờ khi đang có hộp thoại import mở (*Finish the import that is open first*) và khi workbook đã có
 số tab tối đa.
@@ -90,7 +96,10 @@ số tab tối đa.
 | Kiểu, cho từng cột | *Text*, *Number*, *Percent*, *Date*, *Date and time* hoặc *True/false*. Kiểu Egret nhận ra đứng đầu danh sách |
 | **Tab name** | Tên của tab mới, kiểm tra theo cùng [quy tắc](explore/sheets/sheet-tabs.md#tab-names) như mọi tab |
 
-Bảng hiện những dòng đầu của file, bên dưới là số dòng và số ô có dữ liệu.
+Bảng hiện những dòng đầu của file, bên dưới là số dòng và số ô có dữ liệu. Đổi worksheet, encoding hoặc delimiter sẽ đọc
+lại bản xem trước nhưng giữ tên tab bạn đã gõ và kiểu bạn đã chọn cho những cột vẫn cùng vị trí và cùng tên.
+
+Nếu bạn đóng hộp thoại khi **Import** đang chạy, tab vẫn được thêm khi file đã lưu xong.
 
 **Ô không khớp kiểu.** Ô không khớp kiểu của cột được tô đỏ, và cột báo có bao nhiêu ô như vậy (*1 cell does not fit*).
 Các ô đó được import **dạng chữ**, nên không mất gì. Khi bạn đổi kiểu một cột, cột báo *Cells that do not fit import as
