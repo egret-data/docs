@@ -28,7 +28,8 @@ adds only a sheet tab or a data tab.
 The pivot table fills the tab; the editor sits beside it. Closing the panel (**×**) keeps the pivot as it is. A row
 above the result shows the pivot's name and, while the editor is closed, an **Edit** button: press it, or double-click
 the row, to open the editor again. **View → Pivot or chart editor** does the same. Opening a pivot tab opens its editor
-by itself.
+by itself. Without `sheet:write` (see [Roles](./roles.md)) the row shows only the name: **Edit** is hidden and a
+double-click does nothing, because a viewer cannot change the pivot.
 
 ![Pivot 1 with the editor closed: the pivot fills the tab, with the tab name and an Edit button in the row above it](/img/platform/sheets/sheets-pivot-result-header-light.png)
 

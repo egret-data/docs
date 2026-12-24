@@ -163,7 +163,9 @@ Mỗi lúc chỉ mở một panel: mở panel khác sẽ thay nó. Kéo mép tr�
 và trả focus về chỗ cũ.
 
 Tab pivot hoặc chart tự mở trình soạn của nó trong panel. Đóng trình soạn giữ nguyên pivot hoặc chart.
-Để mở lại, nhấn **Edit** ở hàng phía trên kết quả, nhấp đúp vào hàng đó, hoặc chọn **View → Pivot or chart editor**. Xem
+Để mở lại, nhấn **Edit** ở hàng phía trên kết quả, nhấp đúp vào hàng đó, hoặc chọn **View → Pivot or chart editor**.
+Không có `sheet:write` thì hàng đó chỉ hiện tên: nút **Edit** bị ẩn và nhấp đúp không làm gì, vì người chỉ xem không sửa
+được pivot hay chart. Xem
 [Pivot table](explore/sheets/pivots.md) và [Chart](explore/sheets/charts.md).
 
 Khi màn hình hẹp hơn 769 px (768 px trở xuống), panel thành **bottom sheet**: rộng hết màn hình, nằm sát mép dưới và cao

@@ -26,7 +26,9 @@ thêm sheet tab hoặc data tab.
 
 Bảng pivot chiếm cả tab; trình soạn nằm bên cạnh. Đóng panel (**×**) giữ nguyên pivot. Hàng phía trên kết quả hiện tên
 pivot và, khi trình soạn đang đóng, nút **Edit**: nhấn nút đó, hoặc nhấp đúp vào hàng, để mở lại trình soạn.
-**View → Pivot or chart editor** cũng làm vậy. Mở một tab pivot sẽ tự mở trình soạn của nó.
+**View → Pivot or chart editor** cũng làm vậy. Mở một tab pivot sẽ tự mở trình soạn của nó. Không có `sheet:write`
+(xem [Vai trò](./roles.md)) thì hàng đó chỉ hiện tên: nút **Edit** bị ẩn và nhấp đúp không làm gì, vì người chỉ xem
+không sửa được pivot.
 
 ![Pivot 1 khi trình soạn đã đóng: pivot chiếm cả tab, hàng phía trên có tên tab và nút Edit](/img/platform/sheets/sheets-pivot-result-header-light.png)
 

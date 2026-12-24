@@ -167,7 +167,8 @@ width; **×** (*Close panel*) or Esc closes it and puts focus back where it was.
 
 A pivot or chart tab opens its editor in the panel by itself. Closing the editor keeps the pivot or chart as it is.
 To open it again, press **Edit** in the row above the result, double-click that row, or choose **View → Pivot or chart
-editor**. See [Pivot tables](./pivots.md) and [Charts](./charts.md).
+editor**. Without `sheet:write` the row shows only the name: **Edit** is hidden and a double-click does nothing, because
+a viewer cannot change the pivot or chart. See [Pivot tables](./pivots.md) and [Charts](./charts.md).
 
 Below 769 px wide (768 px and narrower) the panel is a **bottom sheet** instead: it spans the full width, sits on the
 bottom edge and takes at most 45% of the screen height. It cannot be resized there. The result stays in view above it,
