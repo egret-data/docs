@@ -111,7 +111,7 @@ the screen: they are now in the **Edit**, **Data** and **File** menus.
 
 | Menu | Items |
 |---|---|
-| **File** | **New workbook**, **Open…** (the Sheets list), **Make a copy**, **Import file…**, **Export as Excel (.xlsx)**, **Export current sheet as CSV**, **Version history**, **Move to trash** |
+| **File** | **New workbook**, **Open…** (the Sheets list), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
@@ -123,8 +123,8 @@ An item that cannot run is greyed out, and hovering it says why: for example *Se
 for **Format** items on a data tab, *Open a data tab to use this* for **Refresh** on a sheet tab, or *You can view this
 workbook but not edit it* for every editing item in a **View only** workbook. Some items to note:
 
-- **Import file…** and the two **Export** items are greyed out with *Arrives with import and export (S4)*: they are
-  placeholders for a later release.
+- **Import file…** and the **Export** items are described in [Import and export](./import-export.md). The **Export**
+  items are left out of the menu for anyone without `sheet:export`.
 - **Paste** in the menu is greyed out because a browser menu cannot read the clipboard; press **Ctrl+V** (⌘+V).
 - **Format**, **Cut** and **Delete values** work on [sheet tabs](./sheet-tabs.md). A data tab's display formats are set in
   its [column menu](#sort-and-filter).
@@ -399,7 +399,7 @@ Sharing gives access to the **workbook**, never to the data behind it. Each view
 | `sheet:read` | See **Sheets**, list and open workbooks you can read, read their data, read the limits | `ws_viewer`, `ws_editor`, `ws_admin` |
 | `sheet:write` | Create, edit and duplicate workbooks; trash, restore and delete the ones you own | `ws_editor`, `ws_admin` |
 | `sheet:manage` | Share workbooks; see trashed workbooks in the Trash; trash, restore and delete workbooks you do not own. Checked per workbook: a folder or workbook grant covers only those | `ws_admin` |
-| `sheet:export` | Reserved for export, which arrives in a later phase; no route checks it yet | `ws_editor`, `ws_admin` |
+| `sheet:export` | With read access to a workbook, download its tabs or a selection as CSV or Excel (see [Import and export](./import-export.md)). Without it the export items are hidden and the server answers `403 export_forbidden` | `ws_editor`, `ws_admin` |
 | `query:run` | Needed in addition to `sheet:write` to add a **SQL** tab (create, save) and, with `sheet:read`, to open one | `ws_editor`, `ws_admin` |
 
 A **SQL** tab runs arbitrary SQL, so creating a workbook with one, saving a document that adds one, and opening one need
@@ -497,6 +497,7 @@ These keys work on data tabs. **Help → Keyboard shortcuts** lists the menu sho
 - [Formulas and calculated columns](./formulas.md)
 - [Functions reference](./functions.md)
 - [Sheet tabs](./sheet-tabs.md)
+- [Import and export](./import-export.md)
 - [Settings and limits](./settings.md)
 - [Egret Sheets API](../../reference/rest-api/sheets.md)
 - [Permissions](../../reference/permissions.md)

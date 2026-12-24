@@ -45,6 +45,8 @@ be read and changed only while Egret Sheets is on for the workspace.
 | `max_sheet_rows` | Rows a sheet tab may use. A change that writes a row past it is refused with `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). A tab that already has rows past a lowered limit can still be edited, moved, cleared and shrunk, but no new cell can be added past the limit (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100,000 | 1 – 100,000 |
 | `paste_from_data` | Whether cells copied from a data tab may be pasted into a sheet tab. `allow` writes the values and records `sheet.paste` in the audit log; `block` refuses the paste with `403 paste_blocked` and writes nothing. See [Sheet tabs → Copy, cut and paste](./sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 | `viz_max_rows` | Rows one pivot or chart result may hold. Past it the result is cut and a warning says so ([Pivot tables](./pivots.md#running-warnings-and-errors)). It can only lower the built-in limit | 10,000 | 100 – 10,000 |
+| `export_max_rows` | Rows one export may write. Past it the file is cut and the Downloads box says *Only the first … rows were exported (workspace limit).* An Excel file also stops at 1,048,575 rows. See [Import and export](./import-export.md#progress-and-cancel) | 1,000,000 | 1 – 1,000,000 |
+| `import_max_mb` | Size of one imported file, in MB. A larger upload is refused with `413 import_too_large` (*This file is … MB; the limit is … MB.*) | 100 | 1 – 100 |
 
 `max_tabs`, `max_cells`, `max_calc_columns`, `max_sheet_rows` and `viz_max_rows` can only tighten the built-in limits: their largest
 allowed value is the default. A change applies from the next request; open workbooks need no reload.
@@ -106,7 +108,8 @@ could not be read: this workspace allows smaller reads than the grid asked for. 
 
 ```json
 {"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000, "max_cells": 200000,
- "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000}
+ "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000,
+ "export_max_rows": 1000000, "import_max_mb": 100}
 ```
 
 ### Change the limits

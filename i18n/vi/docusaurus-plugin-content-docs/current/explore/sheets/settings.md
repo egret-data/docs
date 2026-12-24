@@ -45,6 +45,8 @@ Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từ
 | `max_sheet_rows` | Số dòng một sheet tab được dùng. Thay đổi ghi vào dòng vượt mức bị từ chối với `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). Tab đã có dòng vượt mức vừa hạ vẫn sửa, di chuyển, xoá nội dung và thu nhỏ được, nhưng không thêm được ô mới vượt mức (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100.000 | 1 – 100.000 |
 | `paste_from_data` | Có cho dán ô copy từ data tab vào sheet tab không. `allow` ghi giá trị và ghi `sheet.paste` vào audit log; `block` từ chối lần dán với `403 paste_blocked` và không ghi gì. Xem [Sheet tab → Copy, cắt và dán](explore/sheets/sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 | `viz_max_rows` | Số dòng tối đa một kết quả pivot hoặc chart được giữ. Vượt mức đó kết quả bị cắt và có cảnh báo ([Pivot table](explore/sheets/pivots.md#running-warnings-and-errors)). Chỉ hạ thấp được mức có sẵn | 10.000 | 100 – 10.000 |
+| `export_max_rows` | Số dòng tối đa một lần export được ghi. Vượt mức đó file bị cắt và hộp Downloads báo *Only the first … rows were exported (workspace limit).* File Excel còn dừng ở 1.048.575 dòng. Xem [Import và export](explore/sheets/import-export.md#progress-and-cancel) | 1.000.000 | 1 – 1.000.000 |
+| `import_max_mb` | Dung lượng tối đa của một file import, tính bằng MB. Upload lớn hơn bị từ chối với `413 import_too_large` (*This file is … MB; the limit is … MB.*) | 100 | 1 – 100 |
 
 `max_tabs`, `max_cells`, `max_calc_columns` và `max_sheet_rows` chỉ có thể siết chặt giới hạn sẵn có: giá trị lớn nhất được
 phép chính là mặc định. Thay đổi có hiệu lực từ request kế tiếp; workbook đang mở không cần tải lại.
@@ -103,7 +105,8 @@ workspace allows smaller reads than the grid asked for. Retry to read the limit 
 
 ```json
 {"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000, "max_cells": 200000,
- "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000}
+ "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000,
+ "export_max_rows": 1000000, "import_max_mb": 100}
 ```
 
 ### Đổi giới hạn

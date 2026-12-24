@@ -110,7 +110,7 @@ nay nằm trong menu **Edit**, **Data** và **File**.
 
 | Menu | Mục |
 |---|---|
-| **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export as Excel (.xlsx)**, **Export current sheet as CSV**, **Version history**, **Move to trash** |
+| **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
@@ -122,8 +122,8 @@ Mục nào không chạy được thì bị mờ, rê chuột lên sẽ thấy l
 mục **Format** trên data tab, *Open a data tab to use this* cho **Refresh** trên sheet tab, hoặc *You can view this
 workbook but not edit it* cho mọi mục chỉnh sửa trong workbook **View only**. Một số điểm cần lưu ý:
 
-- **Import file…** và hai mục **Export** bị mờ với *Arrives with import and export (S4)*: đây là chỗ giữ sẵn cho một bản
-  sau.
+- **Import file…** và các mục **Export** được mô tả trong [Import và export](explore/sheets/import-export.md). Các mục
+  **Export** không có trong menu với người không có `sheet:export`.
 - **Paste** trong menu bị mờ vì menu của trình duyệt không đọc được clipboard; nhấn **Ctrl+V** (⌘+V).
 - **Format**, **Cut** và **Delete values** dùng trên [sheet tab](explore/sheets/sheet-tabs.md). Định dạng hiển thị của data
   tab đặt trong [menu cột](#sắp-xếp-và-lọc).
@@ -401,7 +401,7 @@ quyền vào **workbook**, không bao giờ vào dữ liệu phía sau. Mỗi ng
 | `sheet:read` | Thấy **Sheets**, liệt kê và mở workbook bạn đọc được, đọc dữ liệu, đọc giới hạn | `ws_viewer`, `ws_editor`, `ws_admin` |
 | `sheet:write` | Tạo, sửa và duplicate workbook; chuyển vào thùng rác, khôi phục và xoá workbook bạn sở hữu | `ws_editor`, `ws_admin` |
 | `sheet:manage` | Chia sẻ workbook; xem workbook trong thùng rác; chuyển vào thùng rác, khôi phục và xoá workbook bạn không sở hữu. Kiểm tra theo từng workbook: quyền cấp trên folder hoặc workbook chỉ áp dụng cho những workbook đó | `ws_admin` |
-| `sheet:export` | Dành cho tính năng export ở giai đoạn sau; chưa route nào kiểm tra | `ws_editor`, `ws_admin` |
+| `sheet:export` | Cùng quyền đọc workbook, cho phép tải tab hoặc vùng chọn về dạng CSV hoặc Excel (xem [Import và export](explore/sheets/import-export.md)). Không có quyền này thì các mục export bị ẩn và server trả `403 export_forbidden` | `ws_editor`, `ws_admin` |
 | `query:run` | Cần thêm cùng `sheet:write` để thêm tab **SQL** (tạo, lưu) và, cùng `sheet:read`, để mở tab đó | `ws_editor`, `ws_admin` |
 
 Tab **SQL** chạy SQL tuỳ ý, nên tạo workbook có tab SQL, lưu tài liệu có thêm tab SQL và mở tab SQL đều cần `query:run` của
@@ -494,6 +494,7 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** liệt kê
 - [Công thức và cột tính toán](explore/sheets/formulas.md)
 - [Danh sách hàm](explore/sheets/functions.md)
 - [Sheet tab](explore/sheets/sheet-tabs.md)
+- [Import và export](explore/sheets/import-export.md)
 - [Cài đặt và giới hạn](explore/sheets/settings.md)
 - [Egret Sheets API](reference/rest-api/sheets.md)
 - [Permissions](reference/permissions.md)

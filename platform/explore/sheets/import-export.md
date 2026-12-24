@@ -1,0 +1,116 @@
+---
+sidebar_position: 5
+---
+
+# Import and export
+
+Download a tab, or the cells you selected, as a CSV or Excel file, and bring a CSV or Excel file into a workbook as a new
+[sheet tab](./sheet-tabs.md). Both live in the **File** menu of the workbook screen.
+
+![The File menu of the workbook Revenue 2026 on the data tab Orders: Import file…, Export tab as Excel (.xlsx), Export tab as CSV, and the two Export selection items greyed out with Select cells on a data or sheet tab to export them](/img/platform/sheets/sheets-file-menu-io-light.png)
+
+## Who can import and export
+
+| Action | You need |
+|---|---|
+| Export a tab or a selection | Read access to the workbook and the `sheet:export` permission (seeded for `ws_editor` and `ws_admin`) |
+| Import a file | A workbook you can change (`sheet:write` and write access to the workbook) |
+
+A workspace viewer (`ws_viewer`) gets neither: the **Export** items are not in the **File** menu at all, and
+**Import file…** is greyed out with *You can view this workbook but not edit it*. An editor who can only read one
+workbook can still export it, because exporting does not change it.
+
+## Export
+
+1. Open the tab you want. To export part of it, select the cells first (on a data tab or a sheet tab).
+2. Open **File** and choose one of:
+   - **Export tab as Excel (.xlsx)** or **Export tab as CSV**: the whole tab.
+   - **Export selection as Excel (.xlsx)** or **Export selection as CSV**: only the selected cells. Greyed out with
+     *Select cells on a data or sheet tab to export them* when nothing is selected, and on pivot and chart tabs.
+
+You can also right-click a tab in the tab strip and choose **Download as CSV** or **Download as Excel (.xlsx)**.
+
+The file holds the tab as **you** see it:
+
+| Tab | What the file holds |
+|---|---|
+| Data tab | Every row of the view, with its filters, sort, visible columns (in their order) and calculated columns, as of the snapshot on screen. Masked values stay masked and row filters stay applied |
+| Sheet tab | The values of the used cells (formula results, not the formulas) |
+| Pivot or chart tab | The result table, flat |
+
+The first row holds the column names. The file is named *Workbook - Tab.csv* or *Workbook - Tab.xlsx*.
+
+### Progress and cancel
+
+The export runs on the server. A **Downloads** box at the bottom right of the screen shows each export with the rows
+written so far (*Exporting Revenue 2026 - Orders.xlsx… 120,000 rows*) and a **Cancel** button. It stays while you switch
+tabs. When the file is ready the browser downloads it and the line says *Downloaded …*; close it with **×**.
+
+![The Downloads box at the bottom right: Exporting Revenue 2026 - Orders.xlsx… 120,000 rows, with Cancel](/img/platform/sheets/sheets-export-progress-light.png)
+
+- **The download is one-time.** The file is deleted once it has been downloaded, and after one hour if it never was.
+  Reloading the page does not bring an export back. To get the file again, export again. A used or expired file says
+  *This download has expired or was already used. Export again.*
+- **Row limit.** An export writes at most the workspace's `export_max_rows` rows (1,000,000 by default; Excel files also
+  stop at Excel's own 1,048,575 rows). Past it the file is cut and the line says *Only the first 1,000,000 rows were
+  exported (workspace limit).* See [Settings and limits](./settings.md#limits).
+- You can run **two** exports at a time: *You already have 2 downloads in progress. Wait for one to finish.*
+- An export that runs longer than 10 minutes stops: *The export took more than 10 minutes. Add a filter or export fewer
+  columns.*
+- Without `sheet:export` the server refuses the export with `403 export_forbidden` (*You can open this workbook but not
+  download its data. Ask a workspace admin for export rights.*).
+
+## Import
+
+1. Open **File → Import file…** and pick an `.xlsx`, `.csv` or `.tsv` file, or drop the file anywhere on the workbook's
+   grid.
+2. The file is uploaded and a preview opens (see below).
+3. Check each column's type, set the tab name and press **Import**.
+
+The file becomes a **new sheet tab** at the end of the tab strip, and Egret opens it. Ctrl+Z removes it again in one
+step. Nothing is added if you press **Cancel**; the upload is deleted.
+
+Egret reads the file's content to tell its format, not its name. Files saved as `.xls`, `.xlsb` or `.ods`, and
+password-protected Excel files, are refused with *Save the file as .xlsx or .csv and try again.* A file over the
+workspace's `import_max_mb` (100 MB by default) is refused with *This file is … MB; the limit is … MB.*
+
+**Import file…** is greyed out while an import dialog is open (*Finish the import that is open first*) and when the
+workbook already has the most tabs allowed.
+
+### The preview
+
+![The import preview for Customers.xlsx: Worksheet, Date order, Decimal separator, First row is column names; a type select per column with 1 cell does not fit under First order and Cells that do not fit import as text under Credit limit; 1,284 rows · 7,704 filled cells; the tab name Customers; Cancel and Import](/img/platform/sheets/sheets-import-preview-light.png)
+
+| Control | What it does |
+|---|---|
+| **Worksheet** (Excel) | Which worksheet to import. Hidden worksheets are listed with *(hidden)* |
+| **Encoding**, **Delimiter** (CSV) | How the text is read. Egret detects both; change them when the preview looks wrong (for example *Windows-1258 (Vietnamese)*) |
+| **Date order** | How dates such as *03/04/2026* are read: *Day/Month/Year*, *Month/Day/Year* or *Year/Month/Day* |
+| **Decimal separator** | *Point (1,234.5)* or *Comma (1.234,5)* |
+| **First row is column names** | On: the first row names the columns. Off: it is imported as data, and the columns are named A, B, C… |
+| Type, per column | *Text*, *Number*, *Percent*, *Date*, *Date and time* or *True/false*. The type Egret detected is listed first |
+| **Tab name** | The new tab's name, checked by the same [rules](./sheet-tabs.md#tab-names) as any tab |
+
+The table shows the first rows of the file, with the number of rows and filled cells below it.
+
+**Cells that don't fit.** A cell that does not match its column's type is shown in red, and the column says how many
+(*1 cell does not fit*). Such cells import **as text**, so nothing is lost. When you change a column's type, the column
+says *Cells that do not fit import as text*. A value with a leading zero, such as a phone number or a tax code
+(*0912345678*), makes the column *Text* so the zero is kept.
+
+Below the table, notes say what else Egret changed, for example that formulas were imported as their last calculated
+values, that a merged range keeps its value only in its top-left cell, or that text longer than 32,767 characters was cut.
+A value that starts with `=` is imported as text, never as a formula.
+
+If the sheet would take the workbook over its filled-cell limit (`max_cells`, 200,000 by default), the preview says so
+in red (*This sheet has … filled cells; a workbook holds 200,000. Import fewer rows or columns.*) and **Import** is
+greyed out. An upload is kept for an hour; after that **Import** says *This upload has expired. Drop the file again.*
+
+On a phone the dialog takes almost the whole screen and the preview table scrolls sideways:
+
+![The import preview at 390 px wide: the options stack, the preview table scrolls sideways, Import and Cancel at the bottom](/img/platform/sheets/sheets-import-preview-390.png)
+
+## Further reading
+
+- [Sheet tabs](./sheet-tabs.md)
+- [Settings and limits](./settings.md)

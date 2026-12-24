@@ -293,8 +293,9 @@ The last column is what a fresh install grants; your roles may differ.
   (`GET …/sheets/settings`) needs the workspace grant. **Duplicate** needs `sheet:read` on the source and `sheet:write`.
   The data itself is still read as you on the engine.
 - `sheet:manage` covers **sharing and the Trash** of workbooks: a workbook's owner can always move it to the Trash, restore
-  it and delete it for good; anyone else needs `sheet:manage`. `sheet:export` is in the catalog and seeded, but no route
-  checks it yet: exporting a workbook arrives in a later phase. See [Egret Sheets](explore/sheets/index.md#permissions).
+  it and delete it for good; anyone else needs `sheet:manage`. `sheet:export`, together with read access to a workbook,
+  lets you download its tabs or a selection as CSV or Excel; without it the server answers `403 export_forbidden`.
+  Importing a file needs `sheet:write`. See [Import and export](explore/sheets/import-export.md).
 - Egret Sheets pins a table to its current Iceberg snapshot by reading the table's `$history` metadata table **as the
   engine's service account** (the delegator), under the managed policy `egret-delegator-history-snapshot`, so a viewer
   needs no grant on `$history`. Only when that read fails does Sheets read `$history` as the viewer, and when the viewer
