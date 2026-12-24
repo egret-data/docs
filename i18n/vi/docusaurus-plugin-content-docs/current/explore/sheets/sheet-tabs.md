@@ -11,7 +11,7 @@ Khác với data tab, sheet tab do bạn sửa. Egret lưu **những gì bạn g
 thước dòng, cột. Egret không bao giờ lưu **kết quả** của công thức: kết quả được tính trên server cho từng người mở
 workbook, nên một công thức trên data tab cho mỗi người xem tổng trên các dòng của chính họ.
 
-![Sheet tab Budget đã định dạng: tiêu đề gộp qua A1:E1 chữ đậm màu trắng trên nền xanh đậm, hàng tiêu đề nền xám với đường kẻ dày bên dưới, viền mảnh quanh bảng, cột Owner gộp từng hai hàng trên nền vàng, một số màu đỏ và hàng tổng chữ đậm trên nền xanh lá dưới đường kẻ đôi](/img/platform/sheets/sheets-format-sheet-light.png)
+![Sheet tab Budget đã định dạng: tiêu đề gộp qua A1:E1 chữ đậm màu trắng trên nền xanh đậm, hàng tiêu đề nền xám với đường kẻ dày bên dưới, viền mảnh quanh bảng, cột Owner gộp từng hai hàng trên nền vàng, một số màu đỏ, cột Note có chữ xuống dòng và một mục bị gạch ngang, và hàng tổng chữ đậm trên nền xanh lá dưới đường kẻ đôi](/img/platform/sheets/sheets-format-sheet-light.png)
 
 ## Thêm tab {#add-a-tab}
 

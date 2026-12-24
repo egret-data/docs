@@ -11,7 +11,7 @@ Unlike a data tab, a sheet tab is yours to edit. Egret stores **what you type** 
 formats and the row and column sizes. It never stores the **results** of formulas: they are worked out on the server for
 each person who opens the workbook, so a formula over a data tab shows each viewer the total over their own rows.
 
-![The sheet tab Budget with formatting: a title merged across A1:E1 in white bold text on a dark blue fill, a grey header row with a thick line under it, thin borders round the table, the Owner column merged two rows at a time on a yellow fill, a red number and a bold total row on a green fill under a double line](/img/platform/sheets/sheets-format-sheet-light.png)
+![The sheet tab Budget with formatting: a title merged across A1:E1 in white bold text on a dark blue fill, a grey header row with a thick line under it, thin borders round the table, the Owner column merged two rows at a time on a yellow fill, a red number, a Note column with wrapped text and one struck-through entry, and a bold total row on a green fill under a double line](/img/platform/sheets/sheets-format-sheet-light.png)
 
 ## Add a tab
 
