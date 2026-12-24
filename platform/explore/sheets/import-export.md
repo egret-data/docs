@@ -72,14 +72,17 @@ tabs. When the file is ready the browser downloads it and the line says *Downloa
 The file becomes a **new sheet tab** at the end of the tab strip, and Egret opens it. Ctrl+Z removes it again in one
 step. Nothing is added if you press **Cancel**; the upload is deleted.
 
-A file whose name does not end in `.xlsx`, `.csv` or `.tsv` is refused before it is uploaded, with *Save the file as
-.xlsx or .csv and try again.*, and so is a file over the workspace's `import_max_mb` (100 MB by default), with *This file
-is … MB; the limit is … MB.* Egret then reads the uploaded file's content to tell its format: files saved as `.xls`,
-`.xlsb` or `.ods` under another name, and password-protected Excel files, get the same *Save the file as .xlsx or .csv
-and try again.*
+A file whose name ends in anything other than `.xlsx`, `.csv` or `.tsv` (in any case) is refused before it is uploaded,
+even when the browser reports it as CSV, with *Save the file as .xlsx or .csv and try again.* A name with no extension
+is judged by the type the browser reports. A file over the workspace's `import_max_mb` (100 MB by default) is refused
+too, with *This file is … MB; the limit is … MB.* Egret then reads the uploaded file's content to tell its format: files
+saved as `.xls`, `.xlsb` or `.ods` under another name, and password-protected Excel files, get the same *Save the file
+as .xlsx or .csv and try again.*
 
-A file dropped where it cannot be imported (you can only view the workbook, an import dialog is already open, or the
-workbook has the most tabs allowed) is ignored; the browser does not open it.
+A file dropped where it cannot be imported (you can only view the workbook, or an import dialog is already open) is
+ignored; the browser does not open it. When the workbook already has the most tabs allowed, the file is not uploaded
+and Egret shows the same reason as the greyed-out **Import file…** item (*This workbook already has the most tabs
+allowed (…).*).
 
 **Import file…** is greyed out while an import dialog is open (*Finish the import that is open first*) and when the
 workbook already has the most tabs allowed.
