@@ -114,7 +114,7 @@ nay nằm trong menu **Edit**, **Data** và **File**.
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
-| **Format** | Định dạng số (**Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**), **Decrease decimal places**, **Increase decimal places**, **Custom format…**, **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Align left**, **Align center**, **Align right**, **Clear formatting** |
+| **Format** | **Number ▸**, **Text ▸** (đậm, nghiêng, gạch chân, gạch ngang, font, cỡ chữ), **Alignment ▸** (căn ngang, căn dọc, xuống dòng), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); xem [Định dạng ô](./sheet-tabs.md#format-cells) |
 | **Data** | **Refresh**, **Columns…** |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
 

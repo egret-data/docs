@@ -11,7 +11,7 @@ Unlike a data tab, a sheet tab is yours to edit. Egret stores **what you type** 
 formats and the row and column sizes. It never stores the **results** of formulas: they are worked out on the server for
 each person who opens the workbook, so a formula over a data tab shows each viewer the total over their own rows.
 
-![The sheet tab Plan next to the data tab Orders in the tab strip, with the name box showing A1 and the Format menu of the menu bar open: number formats, decimal places, Custom format…, Bold, Italic, Underline, alignment and Clear formatting](/img/platform/sheets/sheets-sheet-tab-light.png)
+![The sheet tab Budget with formatting: a title merged across A1:E1 in white bold text on a dark blue fill, a grey header row with a thick line under it, thin borders round the table, the Owner column merged two rows at a time on a yellow fill, a red number and a bold total row on a green fill under a double line](/img/platform/sheets/sheets-format-sheet-light.png)
 
 ## Add a tab
 
@@ -111,25 +111,109 @@ text left and errors centred in red; hover an error to read why.
 | Ctrl+Shift+5 | Percent | `0%` |
 | Ctrl+Shift+6 | Scientific | `0.00E+00` |
 | Ctrl+B, Ctrl+I, Ctrl+U | Bold, italic, underline (on or off, following the active cell) | |
+| Ctrl+\ | Clear formatting | |
 
 On macOS use ⌘ instead of Ctrl. Number formats are Excel format codes, and the displayed text is formatted on the
 server, so a cell shows what Excel would show for the same code.
 
-The **Format** menu in the menu bar does the same for the selection, and more. The toolbar has buttons for the most used
-items (**Format as currency**, **Format as percent**, the decimal places, **Bold**, **Italic**, **Underline**), and the
-**More number formats** and **Align** drop-downs for the rest:
+### The Format menu
 
-| Item | What it does |
+The **Format** menu in the menu bar acts on the selection. Its items are grouped in submenus:
+
+![The Format menu open on the merged title cell A1 of the sheet tab Budget, with the Merge cells submenu showing Merge all, Merge horizontally and Merge vertically greyed out with the reason Select two or more cells to merge, and Unmerge available](/img/platform/sheets/sheets-format-menu-light.png)
+
+![The same Format menu and Merge cells submenu in the dark theme](/img/platform/sheets/sheets-format-menu-dark.png)
+
+| Submenu or item | What it holds |
 |---|---|
-| **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific** | Sets the number format. **Automatic** removes it; **Plain text** shows the input as typed |
-| **Decrease decimal places**, **Increase decimal places** | One fewer or one more decimal place on the current format (from `#,##0` when there is none) |
-| **Custom format…** | Opens **Custom number format** for any Excel format code, up to 255 characters (*A format code can have at most 255 characters.*); **Apply** sets it |
-| **Bold**, **Italic**, **Underline** | Turns each on or off |
-| **Align left**, **Align center**, **Align right** | Aligns the cell text |
-| **Clear formatting** | Removes all formats from the selection and keeps the contents |
+| **Number ▸** | **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**; **Decrease decimal places** and **Increase decimal places** (one fewer or one more on the current format, from `#,##0` when there is none); **Custom format…** for any Excel format code up to 255 characters. **Automatic** removes the format; **Plain text** shows the input as typed |
+| **Text ▸** | **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Strikethrough**; **Font ▸** (Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman, Verdana); **Font size ▸** (6 to 36 pt; 10 pt by default) |
+| **Alignment ▸** | **Align left**, **Align center**, **Align right**; **Vertical align ▸** (**Top**, **Middle**, **Bottom**); **Wrapping ▸** (**Overflow**, the default, runs long text into empty cells on the right; **Wrap** breaks it into lines inside the cell; **Clip** cuts it at the cell edge) |
+| **Merge cells ▸** | **Merge all**, **Merge horizontally**, **Merge vertically**, **Unmerge** (see [Merge cells](#merge-cells)) |
+| **Borders ▸** | Border presets (see [Borders](#borders)) |
+| **Text colour ▸**, **Fill colour ▸** | The colour palette (see [Colours](#colours)) |
+| **Paint format** | Copies the formats of the selection to the next cells you select |
+| **Clear formatting** (Ctrl+\\) | Removes all formats from the selection (number format, font, colours, alignment, borders) and keeps the contents |
 
-**Edit → Delete values** (or Delete) removes the contents and keeps the formats. The **Format** items are greyed out on
-other tabs and when you can only read the workbook; hover one to see why.
+The items are greyed out when you can only read the workbook, and on other tabs (*Select a cell on a sheet tab to format
+it*); hover one to see why. **Edit → Delete values** (or Delete) removes the contents and keeps the formats.
+
+### The toolbar
+
+The toolbar above the grid has the most used items, in groups: **Undo**, **Redo** and **Paint format**; **Format as
+currency**, **Format as percent**, the decimal places and **More number formats**; the **Font** and **Font size**
+drop-downs; **Bold**, **Italic**, **Underline**, **Strikethrough**, **Text colour** and **Fill colour**; the **Align**,
+**Vertical align** and **Wrap** drop-downs; the **Merge** drop-down and **Borders**; then the insert and data buttons. A
+button is pressed when the active cell has that format, and a drop-down ticks the active cell's choice.
+
+The toolbar is one Tab stop: Tab moves into it and on to the grid, and ← / → move between its buttons.
+
+On a screen narrower than 768 px the toolbar stays a single row that scrolls sideways (swipe it, or move with ← / →); on
+wider screens it wraps onto a second row when it does not fit.
+
+![The workbook on a 390 px wide phone screen: the toolbar is one row scrolled to its end, showing Text colour, Fill colour, the alignment drop-downs, Merge, Borders and the insert buttons, above the Budget sheet](/img/platform/sheets/sheets-format-toolbar-390.png)
+
+### Colours
+
+**Text colour** and **Fill colour** (in the toolbar or the **Format** menu) open the same palette: ten columns of colours
+in six rows, from black and greys to saturated and darker shades. Click a colour, or move with the arrow keys and press
+Enter, to apply it to the selection.
+
+To use another colour, type it as `#rrggbb` (for example `#1e3a8a`) in the box under the palette and press **Apply**; **Apply**
+stays greyed out until the code is valid. **Reset** removes the colour: text goes back to the theme's text colour and the
+fill to none.
+
+![The Fill colour palette open from the toolbar over the selection B3:D6: a 10 by 6 grid of colours, the #rrggbb input with Apply, and Reset](/img/platform/sheets/sheets-format-colour-light.png)
+
+A cell with a fill and no text colour of its own uses the theme's text colour, so in the dark theme its text is light. Set
+a text colour too when you want a filled cell to read the same in both themes.
+
+### Merge cells
+
+Select two or more cells, then pick an item of **Format → Merge cells** or the toolbar's **Merge** drop-down:
+
+| Item | Result |
+|---|---|
+| **Merge all** | The whole selection becomes one cell |
+| **Merge horizontally** | Each row of the selection becomes one cell |
+| **Merge vertically** | Each column of the selection becomes one cell |
+| **Unmerge** | Splits every merged area that the selection touches back into single cells |
+
+A merged area keeps the **value and format of its upper-left cell** (of the whole selection, of each row or of each
+column). When another cell in the area holds a value, Egret asks first: *Merge cells?* — *Merging keeps only the
+upper-left value.* **OK** merges and drops those values; **Cancel** leaves the cells as they were. Undo brings the values
+back. A selection of more than 50,000 cells always asks.
+
+![The Merge cells? dialog over the selection B3:C4, which holds four numbers: Merging keeps only the upper-left value, with Cancel and OK](/img/platform/sheets/sheets-format-merge-confirm-light.png)
+
+A merged area shows and selects as one cell: clicking any part of it selects the whole area, the name box shows its
+upper-left address, and the arrow keys step over it in one move. The merge items are greyed out with *Select two or more
+cells to merge* for a single cell, and **Unmerge** with *The selection holds no merged cells*.
+
+### Borders
+
+**Format → Borders** and the toolbar's **Borders** button offer the same presets: **All borders**, **Outer borders**,
+**Inner borders**, **Horizontal borders**, **Vertical borders**, **Top border**, **Bottom border**, **Left border**,
+**Right border** and **Clear borders**.
+
+The menu draws thin black lines. The toolbar's **Borders** popover also has a **Border style** list (thin, medium, thick,
+dashed, dotted, double) and a **Border colour** palette: choose them first, then press a preset.
+
+![The Borders popover open from the toolbar over B3:D6: the ten presets in two columns, the Border style list set to thin, and the Border colour palette with its #rrggbb input](/img/platform/sheets/sheets-format-borders-light.png)
+
+### Paint format
+
+**Paint format** (the paint-roller button, or **Format → Paint format**) copies formats from one place to another:
+
+1. Select the cells whose formats you want.
+2. Press **Paint format**. The button stays pressed.
+3. Select the cells to format. They take the formats (number format, font, colours, alignment and borders); their
+   contents do not change.
+
+A click applies the formats once. Double-click the button to keep it on, so you can paint several places; press it again
+or Esc to stop.
+
+<!-- TODO(G7a-BE): fonts, colours, borders and merges are sent to the server as cell ops; check that they persist and export once the backend lands. -->
 
 ## Rows and columns
 
@@ -249,6 +333,7 @@ The server's own messages, for API clients, are *This workbook can hold 200,000 
 | F4 (in a formula) | Cycle `$` in the reference |
 | Ctrl+Shift+1 … 6 | Number, time, date, currency, percent, scientific format |
 | Ctrl+B / I / U | Bold / italic / underline |
+| Ctrl+\ | Clear formatting |
 | Ctrl+C / X / V | Copy / cut / paste |
 | Ctrl+Shift+V | Paste values only |
 | Ctrl+D / Ctrl+R | Fill down / right |
