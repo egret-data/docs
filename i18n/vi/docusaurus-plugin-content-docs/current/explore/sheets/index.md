@@ -266,8 +266,10 @@ tải. **Count** là số ô không rỗng; với cột không phải số chỉ
 - Khoảng hơn 100.000 dòng hiện *Selection too large to summarise*. Chọn cả cột thì tóm tắt mọi dòng của view.
 
 Trên sheet tab, thanh trạng thái hiện **Sum**, **Avg** và **Count** của các ô đang chọn (Sum và Avg hiện khi có ít nhất
-hai ô là số). **Sum** chính xác và hiện đủ mọi chữ số: `0.1 + 0.2` là `0.3`, tổng 20 chữ số không bị làm tròn. **Avg**
-được làm tròn tới hai chữ số thập phân. Trên tab pivot hoặc chart, thanh trạng thái chỉ hiện **Data as of** của data tab
+hai ô là số). **Sum** chính xác: `0.1 + 0.2` là `0.3`, tổng có tới 30 chữ số phần nguyên được hiện đủ, không bị làm
+tròn. Quá 30 chữ số phần nguyên, Sum và Avg chuyển sang dạng mũ ngắn với sáu chữ số có nghĩa, cắt bớt chứ không làm
+tròn, và bỏ phần thập phân: tổng 47 chữ số bắt đầu bằng `1234567` hiện là `1.23456e+46`. **Avg** được làm tròn tới hai
+chữ số thập phân. Trên tab pivot hoặc chart, thanh trạng thái chỉ hiện **Data as of** của data tab
 mà tab đó đọc.
 
 ![Chọn D2:D7 trên sheet tab với 0.1, 0.2, 1234.5678, 0.07, 19.99 và 5; thanh trạng thái hiện Sum 1,259.9278, Avg 209.99 và Count 6](/img/platform/sheets/sheets-status-sheet-sum-light.png)

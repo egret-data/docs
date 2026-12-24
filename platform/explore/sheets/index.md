@@ -274,8 +274,10 @@ given and the other four stay empty.
   every row of the view.
 
 On a sheet tab the status bar shows **Sum**, **Avg** and **Count** of the selected cells (Sum and Avg once at least
-two of them are numbers). **Sum** is exact and shows every digit: `0.1 + 0.2` is `0.3`, and a 20-digit total is not
-rounded. **Avg** is rounded to two decimal places. On a pivot or chart tab the status bar shows only **Data as of** of the
+two of them are numbers). **Sum** is exact: `0.1 + 0.2` is `0.3`, and a total of up to 30 integer digits is shown in full,
+not rounded. Past 30 integer digits Sum and Avg switch to a short exponent form with six significant digits, cut
+rather than rounded, and no decimals: a 47-digit total starting `1234567` shows as `1.23456e+46`. **Avg** is rounded
+to two decimal places. On a pivot or chart tab the status bar shows only **Data as of** of the
 data tab it reads.
 
 ![D2:D7 selected on a sheet tab with 0.1, 0.2, 1234.5678, 0.07, 19.99 and 5; the status bar shows Sum 1,259.9278, Avg 209.99 and Count 6](/img/platform/sheets/sheets-status-sheet-sum-light.png)
