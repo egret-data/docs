@@ -9,7 +9,7 @@ and Egret shows totals, subtotals and percentages. The numbers are computed by t
 may read**, not over the rows already loaded in the grid, and they run as **you**: two people who open the same workbook
 see the totals of their own rows, with their own column masks.
 
-![A pivot of Amount by month and region, shown as a percentage of the grand total, with a Grand totals row](/img/platform/sheets/sheets-s3-pivot-light.png)
+![A pivot of Amount by month and region, shown as a percentage of the grand total, with a Grand totals row; the pivot editor is open in the side panel on the right](/img/platform/sheets/sheets-s3-pivot-light.png)
 
 You need `sheet:write` to add or change a pivot and `sheet:read` to look at one. Pivots work on **Trino** databases, like
 data tabs with [calculated columns](./formulas.md). On another engine the pivot answers *Pivots and charts need a Trino
@@ -18,15 +18,19 @@ connection.*
 ## Insert a pivot
 
 1. Open a workbook and select the **data tab** you want to summarise.
-2. Press **Insert → Pivot table** in the toolbar. A new tab, *Pivot 1*, opens next to the data tab.
+2. Choose **Insert → Pivot table** in the menu bar, or press **Insert pivot table** on the toolbar. A new tab, *Pivot 1*,
+   opens next to the data tab, with the pivot editor in the [side panel](./index.md#side-panel) on the right.
 3. Add fields to the zones (see below). The result redraws after every change.
 
-**Insert** is the one place that adds a pivot or a chart. The **+** at the end of the tab strip adds only a sheet tab or a
-data tab.
+**Insert** (or its toolbar buttons) is the one place that adds a pivot or a chart. The **+** at the start of the tab strip
+adds only a sheet tab or a data tab.
+
+The pivot table fills the tab; the editor sits beside it. Closing the panel (**×**) keeps the pivot as it is, and
+**View → Pivot or chart editor** opens the editor again. Opening a pivot tab opens its editor by itself.
 
 ## Fields and zones
 
-The **Fields** list on the left holds the columns of the source tab as you see them, calculated columns included, with a
+The **Fields** list at the top of the editor holds the columns of the source tab as you see them, calculated columns included, with a
 type icon. **Search fields…** narrows the list. A column hidden in the data tab is still listed (hiding is a display
 choice).
 
@@ -145,22 +149,24 @@ as of** chip). **Reload** reads the source again and redraws the pivot and the c
 the data tab those use, not every tab of the workbook.
 
 Deleting a data tab that a pivot or chart uses asks *Also delete Revenue by region and Revenue chart?* and deletes them
-together in one undoable step. If a chart is on a dashboard, the dialog says so. Undo, Redo and **History** cover pivots and charts like
+together in one undoable step. If a chart is on a dashboard, the dialog says so. Undo, Redo and **Version history** cover pivots and charts like
 any other edit.
 
 ## Phone and narrow screens
 
-At 768 px the field list and the zones stack above the table. At 390 px a pivot is **readable**: you can scroll the result and open a cell's rows. The field list and the zones are laid out for a wider screen, but nothing at this width turns editing off: a pivot is view only for you usually when you lack `sheet:write` (see [Roles](./roles.md)), or when the server refuses a save.
+The editor stays in the side panel at every width. At 768 px it takes about half the width beside the table. At 390 px a pivot is **readable**: you can scroll the result and open a cell's rows. The field list and the zones are laid out for a wider screen, but nothing at this width turns editing off: a pivot is view only for you usually when you lack `sheet:write` (see [Roles](./roles.md)), or when the server refuses a save.
 
-![The pivot at 768 px: field list and zones stacked above the table](/img/platform/sheets/sheets-s3-pivot-768.png)
+![The pivot at 768 px: the table on the left, the pivot editor with Fields, Rows, Columns and Values in the side panel on the right](/img/platform/sheets/sheets-s3-pivot-768.png)
 
-At 390 px the table scrolls sideways inside its own box; the page itself does not.
+At 390 px the editor covers most of the tab; close it with **×** to read the result. The table scrolls sideways inside its
+own box; the page itself does not.
 
-![The pivot table at 390 px, scrolled to the result](/img/platform/sheets/sheets-s3-pivot-result-390.png)
+![The pivot tab at 390 px with the editor open over most of the width](/img/platform/sheets/sheets-s3-pivot-result-390.png)
 
-The chart tab stacks its editor above the chart below 769 px, and a dashboard tile fits the narrow column:
+On a narrow screen the chart editor likewise covers most of the chart until you close it, and a dashboard tile fits the
+narrow column:
 
-![A Sheets chart at 390 px, the editor above the chart](/img/platform/sheets/sheets-s3-chart-390.png)
+![A Sheets chart at 390 px, the chart editor open in the side panel](/img/platform/sheets/sheets-s3-chart-390.png)
 ![A Sheets chart tile on a dashboard at 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
 
 ## Limits

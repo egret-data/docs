@@ -12,7 +12,7 @@ and column masks apply, not the author's.
 Use a workbook when you want to look through rows the way you would in a spreadsheet. To build charts or a page of
 figures, use [Charts](../charts/index.md) and [Dashboards](../dashboards/index.md) instead.
 
-![A workbook on a 1,000,000-row table: the Orders and Customers tabs, the Data as of chip and the row count in the status bar](/img/platform/sheets/sheets-workbook-light.png)
+![A workbook on a 1,000,000-row table: the menu bar and toolbar above the grid, the name box showing A1 and the formula bar, and at the bottom the Orders and Customers tabs, the row count, Go to row and Data as of](/img/platform/sheets/sheets-workbook-light.png)
 
 A workbook holds one or more **data tabs**. Each data tab shows one source and is **read-only**: you change how the data is
 shown (sort, filters, columns), never the data itself. You can add [calculated columns](./formulas.md) to a data tab, and
@@ -90,9 +90,83 @@ If you cannot read the source, the page says *You do not have access to* the obj
 
 ## Work with a workbook
 
-The top bar holds the workbook name (edit it in place), the save state, **Undo** and **Redo**, **Columns**, **History** and
-**Move to Trash** (owner or `sheet:manage` only). Under it is the tab strip, with a **Data as of** chip showing when the data was read (in UTC).
-See [Data freshness](#data-freshness) for what that time means.
+The workbook screen is laid out like a desktop spreadsheet, top to bottom:
+
+- **Title row**: the workbook name (edit it in place) and the save state.
+- **Menu bar**: **File**, **Edit**, **View**, **Insert**, **Format**, **Data** and **Help** (see [Menus](#menus)).
+- **Toolbar**: one row of icon buttons for the most used menu items: **Undo**, **Redo**, number formats, **Bold**,
+  **Italic**, **Underline**, alignment, **Insert pivot table**, **Insert chart** and **Refresh**. Hover a button for its
+  name and shortcut.
+- **Name box and formula bar** (see [Name box and formula bar](#name-box-and-formula-bar)).
+- **The grid** of the active tab, with the **side panel** on its right when one is open (see
+  [Side panel](#side-panel)).
+- **Tabs and status bar** at the bottom: the tab strip on the left, the status bar to its right, and **Data as of** at
+  the right end, showing when the data was read (in UTC). See [Data freshness](#data-freshness) for what that time
+  means.
+
+The **Undo**, **Redo**, **Columns**, **History** and **Move to Trash** buttons of earlier releases are gone from the top of
+the screen: they are now in the **Edit**, **Data** and **File** menus.
+
+### Menus
+
+| Menu | Items |
+|---|---|
+| **File** | **New workbook**, **Open…** (the Sheets list), **Make a copy**, **Import file…**, **Export as Excel (.xlsx)**, **Export current sheet as CSV**, **Version history**, **Move to trash** |
+| **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
+| **View** | **Gridlines**, **Pivot or chart editor**, **Data connections panel** |
+| **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
+| **Format** | Number formats (**Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**), **Decrease decimal places**, **Increase decimal places**, **Custom format…**, **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Align left**, **Align center**, **Align right**, **Clear formatting** |
+| **Data** | **Refresh**, **Columns…** |
+| **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
+
+An item that cannot run is greyed out, and hovering it says why: for example *Select a cell on a sheet tab to format it*
+for **Format** items on a data tab, *Open a data tab to use this* for **Refresh** on a sheet tab, or *You can view this
+workbook but not edit it* for every editing item in a **View only** workbook. Some items to note:
+
+- **Import file…** and the two **Export** items are greyed out with *Arrives with import and export (S4)*: they are
+  placeholders for a later release.
+- **Paste** in the menu is greyed out because a browser menu cannot read the clipboard; press **Ctrl+V** (⌘+V).
+- **Format**, **Cut** and **Delete values** work on [sheet tabs](./sheet-tabs.md). A data tab's display formats are set in
+  its [column menu](#sort-and-filter).
+- **Gridlines** turns the grid lines of sheet tabs on or off. The choice is kept in your browser, for every workbook.
+- **Data → Refresh** opens the data tab again, as reopening the workbook does (see [Data freshness](#data-freshness)).
+- **Move to trash** is greyed out unless you own the workbook or hold `sheet:manage` (see [Trash](#trash)).
+
+The menu bar is one Tab stop: ← and → move between the menus, ↓ or Enter opens one, and Esc closes it and gives focus
+back to the menu name. The toolbar is one Tab stop too: ← and → move between its buttons, Home and End go to the first and
+last.
+
+### Name box and formula bar
+
+The **name box** left of the formula bar shows the active cell (`B5`) or the selected range (`A1:D20`). Type an address in
+it and press Enter to jump there:
+
+| You type | Goes to |
+|---|---|
+| `B5` | That cell of the active tab |
+| `A1:D20` | Selects that range of the active tab |
+| `Sheet2!C3`, `'Sheet 2'!C3` | That cell of another tab (quote a name with spaces; `''` is a quote inside the name) |
+| `Orders` | The tab of that name (case does not matter) |
+
+An address outside the grid, an unknown tab or a formula is refused with a short message under the box (for example *This
+sheet has 702 columns.*); Esc puts the current address back and returns to the grid. The **▾** next to the box (*Go to
+tab*) lists every tab.
+
+There is **one formula bar** for the whole workbook. What it shows depends on the tab:
+
+- On a **sheet tab**, the active cell's input, which you edit as in the cell (see [Sheet tabs](./sheet-tabs.md)).
+- On a **data tab**, the formula of the selected [calculated column](./formulas.md#edit-rename-delete-move-and-format);
+  any other column shows *Select a calculated column to see and edit its formula.*
+- On a **pivot** or **chart** tab, the kind of tab (*Pivot table* or *Chart*).
+
+### Side panel
+
+**Version history**, **Columns** and the **pivot** and **chart** editors open in one panel on the right of the grid, so
+the grid stays in view. Only one panel is open at a time: opening another replaces it. Drag its left edge to change its
+width; **×** (*Close panel*) or Esc closes it and puts focus back where it was.
+
+A pivot or chart tab opens its editor in the panel by itself. Closing the editor keeps the pivot or chart as it is;
+**View → Pivot or chart editor** opens it again. See [Pivot tables](./pivots.md) and [Charts](./charts.md).
 
 Boolean columns show a check box that cannot be ticked; a copy gives `TRUE` or `FALSE`. A solid line marks the edge of the
 frozen columns.
@@ -162,7 +236,7 @@ offered for numeric columns, date formats for date and timestamp columns.
 
 ### Columns
 
-**Columns** opens a panel listing every column, hidden ones included. For each column you can set the **Label**, change
+**Data → Columns…** (or **View → Data connections panel**) opens the **Columns** pane in the side panel, listing every column, hidden ones included. For each column you can set the **Label**, change
 the **Format**, hide or show it, **Freeze up to here**, **Move left** or **Move right**, and add a filter. You can
 also drag a header to reorder columns and drag a header edge to change the width.
 
@@ -173,17 +247,19 @@ press F2 on it to rename it. In the name field, Enter keeps the new name and Esc
 “…”?* and warns that *Undo brings it back until you leave the screen*; confirm with **Delete tab**. **Delete** is greyed
 out on the last tab. Renaming and deleting need a workbook you can change.
 
-![The tab menu open on the Customers tab, with Rename and Delete](/img/platform/sheets/sheets-tab-menu-light.png)
+![The tab menu open on the Customers tab, with Rename, Duplicate, Move left, Move right (greyed out on the last tab) and Delete](/img/platform/sheets/sheets-tab-menu-light.png)
 
 From the keyboard, ← and → move between tabs (wrapping at the ends), Home and End go to the first and last tab, and Enter
 or Space opens the tab.
 
-The menu also has **Duplicate**, **Move left** and **Move right**, and **+** at the end of the strip adds a sheet tab or a
-data tab, up to `max_tabs` (20 by default). See [Sheet tabs](./sheet-tabs.md#manage-tabs).
+The menu also has **Duplicate**, **Move left** and **Move right**. The tab strip sits under the grid. **+** (*Add sheet*) at
+its left adds a sheet tab or a data tab, up to `max_tabs` (20 by default); **Insert → Sheet** and **Insert → Data table…**
+do the same. The **☰** button next to it (*All sheets*) lists every tab, which helps when long names or many tabs do not fit;
+the active tab always scrolls into view. See [Sheet tabs](./sheet-tabs.md#manage-tabs).
 
 ### Status bar and selection summary
 
-The status bar under the grid shows the row count (*Counting rows…* until it is known) and **Go to row**. Select cells in
+The status bar, at the bottom to the right of the tabs, shows a data tab's row count (*Counting rows…* until it is known) and **Go to row**. Select cells in
 one column and it shows **Count**, **Sum**, **Avg**, **Min** and **Max**, computed by the engine on the full selection,
 not on the rows already loaded. **Count** is the number of non-empty cells; for a non-numeric column only **Count** is
 given and the other four stay empty.
@@ -191,6 +267,9 @@ given and the other four stay empty.
 - A selection across several columns shows *Select cells in one column to see a summary*.
 - A range of more than 100,000 rows shows *Selection too large to summarise*. Selecting the whole column summarises
   every row of the view.
+
+On a sheet tab the status bar shows the count, sum and average of the selected cells. On a pivot or chart tab it shows
+only **Data as of** of the data tab it reads.
 
 ![Ten cells selected in the order_id column; the status bar shows 1,000,000 rows, Go to row and the Count, Sum, Avg, Min and Max of the selection](/img/platform/sheets/sheets-status-summary-light.png)
 
@@ -224,14 +303,14 @@ document again cannot succeed; your next edit tries to save again. Leaving the p
 Every save is a new **version**. Saves by the same person within 60 seconds are merged into one version, and a workbook
 keeps its last 200 versions.
 
-**History** opens the **Version history** panel on the right, beside the grid rather than over it, so the grid stays in
-view while you browse. The **×** button (*Close version history*) closes it. Each entry shows the author, the time and a
+**File → Version history** opens the **Version history** pane in the [side panel](#side-panel), beside the grid rather
+than over it, so the grid stays in view while you browse. **×** (*Close panel*) closes it. Each entry shows the author, the time and a
 label such as *Restored from v12*.
 **Preview** shows that version; **Restore** writes it back as a **new** version, so nothing is overwritten.
 
 Each save sends the workbook's `ETag` back as `If-Match`. If someone else saved the workbook since you opened it, the
 server answers `409` and the title says *This workbook changed
-elsewhere. Your edit is kept as an unsaved copy.* Press **Reload** to load their version. Your edit is listed in **History**
+elsewhere. Your edit is kept as an unsaved copy.* Press **Reload** to load their version. Your edit is listed in **Version history**
 as **Unsaved copy**, with **Preview unsaved copy** and **Restore unsaved copy**. The unsaved copy lives in your browser
 tab only; it is gone when you leave the page.
 
@@ -244,13 +323,13 @@ this workbook but not change it.*
 
 ## Trash
 
-**Move to Trash** (in the workbook or the list) hides a workbook from the list. A trashed workbook is read-only: saving it,
+**Move to Trash** (in the list) or **File → Move to trash** (in the workbook) hides a workbook from the list. A trashed workbook is read-only: saving it,
 duplicating it or restoring one of its versions answers `404`.
 
 Moving to the Trash, restoring and deleting permanently are allowed for the workbook's **owner** (its creator) or anyone
 with `sheet:manage`. The owner needs no other permission: a creator who now holds only `sheet:read` can still trash,
-restore and delete their own workbooks. **Move to Trash** is shown only to the owner and `sheet:manage` holders, in both
-the list and the workbook's top bar. The server refuses anyone else with `403`.
+restore and delete their own workbooks. In the list, **Move to Trash** is shown only to the owner and `sheet:manage` holders; in the
+workbook, **File → Move to trash** is greyed out for anyone else. The server refuses anyone else with `403`.
 
 The **Trash** button on the list is shown to holders of `sheet:manage`, and to the creator of a workbook that is in the
 Trash. A person with `sheet:write` alone, who has trashed nothing, does not see it, because it would lead to an empty
@@ -275,8 +354,9 @@ sources, views, tables on StarRocks or without a catalog, and when neither the e
 the table's `$history` (see [Permissions](#permissions)). The chip still shows the time the tab was opened; it does not tell a live tab from a pinned
 one ([KI-469](../../known-issues.md#egret-sheets)).
 
-To read newer data, reopen the workbook. The API also has `POST …/tabs/{tab}/refresh`, which re-pins the tab to the
-current snapshots; there is no **Refresh** button in this release ([KI-461](../../known-issues.md#egret-sheets)).
+To read newer data, press **Data → Refresh** (or **Refresh** on the toolbar) on a data tab: it opens the tab again, which
+pins it to the current snapshots, as reopening the workbook does. The API also has `POST …/tabs/{tab}/refresh`, which
+re-pins the tab; the screen does not call it in this release ([KI-461](../../known-issues.md#egret-sheets)).
 
 Only a pinned tab gets a **session**: the open answers a signed `session` token (and `pinned: true`) that every read
 of the tab sends back. A live tab (a SQL source, a view, or a table that could not be pinned) gets `session: null` and
@@ -337,7 +417,7 @@ followed by *Access requests lets you ask for it*, with the link.
 
 ## Keyboard shortcuts
 
-These keys work on data tabs. Sheet tabs add editing, formatting, paste and fill keys; see
+These keys work on data tabs. **Help → Keyboard shortcuts** lists the menu shortcuts in the workbook. Sheet tabs add editing, formatting, paste and fill keys; see
 [Sheet tabs](./sheet-tabs.md#keyboard-shortcuts).
 
 | Keys | Action |
@@ -348,7 +428,10 @@ These keys work on data tabs. Sheet tabs add editing, formatting, paste and fill
 | Ctrl+G (⌘+G) | **Go to row** |
 | Ctrl+C (⌘+C) | Copy the selection |
 | Right-click a header, Shift+F10, context-menu key | Open the column menu (of the active cell's column, from the keyboard) |
-| Esc | Close a menu or dialog; focus goes back to the grid |
+| Ctrl+Z, Ctrl+Y (⌘ on macOS) | **Undo**, **Redo** |
+| ← / → (in the menu bar), ↓ or Enter, Esc | Move between menus, open one, close it |
+| Enter (in the name box) | Jump to the typed cell, range or tab; Esc returns to the grid |
+| Esc | Close a menu, dialog or the side panel; focus goes back to where it was |
 | ← / →, Home / End (on a tab) | Move to the previous or next tab, or the first or last |
 | Enter or Space (on a tab) | Open the tab |
 | F2 or double-click (on a tab) | Rename the tab |
@@ -363,7 +446,7 @@ These keys work on data tabs. Sheet tabs add editing, formatting, paste and fill
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger
   save is refused with `413`, shown as *This workbook is too large to save…*; see
   [Autosave and versions](#autosave-and-versions)).
-- There is no **Refresh** button yet; reopen the workbook to read fresh data. The API has `POST …/tabs/{tab}/refresh`
+- **Data → Refresh** only opens the tab again; there is no refresh schedule or refresh setting yet. The API has `POST …/tabs/{tab}/refresh`
   ([KI-461](../../known-issues.md#egret-sheets)).
 - The position index (the boundary index behind deep scrolling, sorting and **Go to row**) is held in the memory of the
   API server process. It is not saved: after a restart, or on another API replica, the first deep read of a view builds

@@ -12,7 +12,7 @@ và column mask của chính họ được áp dụng, không phải của ngư�
 Dùng workbook khi bạn muốn xem từng dòng như trong bảng tính. Để dựng chart hoặc một trang số liệu, dùng
 [Charts](explore/charts/index.md) và [Dashboards](explore/dashboards/index.md).
 
-![Một workbook trên bảng 1.000.000 dòng: tab Orders và Customers, chip Data as of và số dòng ở thanh trạng thái](/img/platform/sheets/sheets-workbook-light.png)
+![Một workbook trên bảng 1.000.000 dòng: thanh menu và thanh công cụ phía trên lưới, ô name box hiện A1 và thanh công thức, phía dưới là tab Orders và Customers, số dòng, Go to row và Data as of](/img/platform/sheets/sheets-workbook-light.png)
 
 Một workbook có một hoặc nhiều **data tab**. Mỗi data tab hiển thị một nguồn và **chỉ đọc**: bạn thay đổi cách dữ liệu được
 hiển thị (sắp xếp, lọc, cột), không bao giờ thay đổi chính dữ liệu. Bạn có thể thêm [cột tính toán](explore/sheets/formulas.md) vào data tab, và thêm **sheet tab**, lưới A1 tự do
@@ -90,9 +90,80 @@ Nếu bạn không đọc được nguồn, trang báo *You do not have access t
 
 ## Làm việc với workbook
 
-Thanh trên cùng có tên workbook (sửa trực tiếp), trạng thái lưu, **Undo** và **Redo**, **Columns**, **History** và
-**Move to Trash** (chỉ chủ sở hữu hoặc `sheet:manage`). Bên dưới là dải tab, với chip **Data as of** cho biết lúc dữ liệu
-được đọc (theo UTC). Xem [Độ mới của dữ liệu](#data-freshness) để biết thời điểm đó nghĩa là gì.
+Màn hình workbook bố trí giống một bảng tính trên máy tính, từ trên xuống:
+
+- **Dòng tiêu đề**: tên workbook (sửa trực tiếp) và trạng thái lưu.
+- **Thanh menu**: **File**, **Edit**, **View**, **Insert**, **Format**, **Data** và **Help** (xem [Menu](#menus)).
+- **Thanh công cụ**: một hàng nút biểu tượng cho các mục menu hay dùng nhất: **Undo**, **Redo**, định dạng số, **Bold**,
+  **Italic**, **Underline**, căn lề, **Insert pivot table**, **Insert chart** và **Refresh**. Rê chuột lên nút để xem tên
+  và phím tắt.
+- **Name box và thanh công thức** (xem [Name box và thanh công thức](#name-box-and-formula-bar)).
+- **Lưới** của tab đang mở, với **side panel** bên phải khi có panel đang mở (xem [Side panel](#side-panel)).
+- **Tab và thanh trạng thái** ở dưới cùng: dải tab bên trái, thanh trạng thái bên phải nó, và **Data as of** ở đầu bên
+  phải, cho biết lúc dữ liệu được đọc (theo UTC). Xem [Độ mới của dữ liệu](#data-freshness) để biết thời điểm đó nghĩa là
+  gì.
+
+Các nút **Undo**, **Redo**, **Columns**, **History** và **Move to Trash** của các bản trước không còn ở đầu màn hình: chúng
+nay nằm trong menu **Edit**, **Data** và **File**.
+
+### Menu {#menus}
+
+| Menu | Mục |
+|---|---|
+| **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export as Excel (.xlsx)**, **Export current sheet as CSV**, **Version history**, **Move to trash** |
+| **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
+| **View** | **Gridlines**, **Pivot or chart editor**, **Data connections panel** |
+| **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
+| **Format** | Định dạng số (**Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**), **Decrease decimal places**, **Increase decimal places**, **Custom format…**, **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Align left**, **Align center**, **Align right**, **Clear formatting** |
+| **Data** | **Refresh**, **Columns…** |
+| **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
+
+Mục nào không chạy được thì bị mờ, rê chuột lên sẽ thấy lý do: ví dụ *Select a cell on a sheet tab to format it* cho các
+mục **Format** trên data tab, *Open a data tab to use this* cho **Refresh** trên sheet tab, hoặc *You can view this
+workbook but not edit it* cho mọi mục chỉnh sửa trong workbook **View only**. Một số điểm cần lưu ý:
+
+- **Import file…** và hai mục **Export** bị mờ với *Arrives with import and export (S4)*: đây là chỗ giữ sẵn cho một bản
+  sau.
+- **Paste** trong menu bị mờ vì menu của trình duyệt không đọc được clipboard; nhấn **Ctrl+V** (⌘+V).
+- **Format**, **Cut** và **Delete values** dùng trên [sheet tab](explore/sheets/sheet-tabs.md). Định dạng hiển thị của data
+  tab đặt trong [menu cột](#sắp-xếp-và-lọc).
+- **Gridlines** bật hoặc tắt đường lưới của sheet tab. Lựa chọn được giữ trong trình duyệt của bạn, cho mọi workbook.
+- **Data → Refresh** mở lại data tab, giống như mở lại workbook (xem [Độ mới của dữ liệu](#data-freshness)).
+- **Move to trash** bị mờ trừ khi bạn là chủ sở hữu workbook hoặc có `sheet:manage` (xem [Thùng rác](#trash)).
+
+Thanh menu là một điểm dừng Tab: ← và → chuyển giữa các menu, ↓ hoặc Enter mở menu, Esc đóng menu và trả focus về tên menu.
+Thanh công cụ cũng là một điểm dừng Tab: ← và → chuyển giữa các nút, Home và End tới nút đầu và cuối.
+
+### Name box và thanh công thức {#name-box-and-formula-bar}
+
+**Name box** bên trái thanh công thức hiện ô đang chọn (`B5`) hoặc vùng chọn (`A1:D20`). Gõ một địa chỉ vào đó rồi nhấn
+Enter để nhảy tới:
+
+| Bạn gõ | Đi tới |
+|---|---|
+| `B5` | Ô đó của tab đang mở |
+| `A1:D20` | Chọn vùng đó của tab đang mở |
+| `Sheet2!C3`, `'Sheet 2'!C3` | Ô đó của tab khác (đặt tên có khoảng trắng trong dấu nháy; `''` là một dấu nháy trong tên) |
+| `Orders` | Tab có tên đó (không phân biệt hoa thường) |
+
+Địa chỉ nằm ngoài lưới, tab không tồn tại hoặc một công thức đều bị từ chối, kèm thông báo ngắn dưới ô (ví dụ *This sheet
+has 702 columns.*); Esc đặt lại địa chỉ hiện tại và quay về lưới. Nút **▾** cạnh ô (*Go to tab*) liệt kê mọi tab.
+
+Cả workbook có **một thanh công thức**. Nội dung của nó tuỳ theo tab:
+
+- Trên **sheet tab**, nội dung đã gõ của ô đang chọn, sửa như trong ô (xem [Sheet tab](explore/sheets/sheet-tabs.md)).
+- Trên **data tab**, công thức của [cột tính toán](explore/sheets/formulas.md#edit-rename-delete-move-and-format) đang chọn;
+  cột khác hiện *Select a calculated column to see and edit its formula.*
+- Trên tab **pivot** hoặc **chart**, loại tab (*Pivot table* hoặc *Chart*).
+
+### Side panel {#side-panel}
+
+**Version history**, **Columns** và trình soạn **pivot**, **chart** mở trong một panel bên phải lưới, nên lưới vẫn hiện.
+Mỗi lúc chỉ mở một panel: mở panel khác sẽ thay nó. Kéo mép trái để đổi độ rộng; **×** (*Close panel*) hoặc Esc đóng panel
+và trả focus về chỗ cũ.
+
+Tab pivot hoặc chart tự mở trình soạn của nó trong panel. Đóng trình soạn giữ nguyên pivot hoặc chart;
+**View → Pivot or chart editor** mở lại. Xem [Pivot table](explore/sheets/pivots.md) và [Chart](explore/sheets/charts.md).
 
 Cột boolean hiện một ô tick không bấm được; khi copy cho ra `TRUE` hoặc `FALSE`. Một đường liền đánh dấu mép các cột được
 cố định (freeze).
@@ -160,7 +231,7 @@ cho cột số, định dạng ngày cho cột date và timestamp.
 
 ### Cột
 
-**Columns** mở một bảng liệt kê mọi cột, kể cả cột ẩn. Với mỗi cột bạn có thể đặt **Label**, đổi **Format**, ẩn hoặc hiện,
+**Data → Columns…** (hoặc **View → Data connections panel**) mở mục **Columns** trong side panel, liệt kê mọi cột, kể cả cột ẩn. Với mỗi cột bạn có thể đặt **Label**, đổi **Format**, ẩn hoặc hiện,
 **Freeze up to here**, **Move left** hoặc **Move right**, và thêm bộ lọc. Bạn cũng có thể kéo tiêu đề để đổi thứ tự
 cột và kéo mép tiêu đề để đổi độ rộng.
 
@@ -171,21 +242,26 @@ hoặc nhấn F2 trên tab để đổi tên. Trong ô tên, Enter giữ tên m�
 *Undo brings it back until you leave the screen*; xác nhận bằng **Delete tab**. **Delete** bị mờ ở tab cuối cùng. Đổi tên
 và xoá cần workbook bạn sửa được.
 
-![Menu tab mở trên tab Customers, với Rename và Delete](/img/platform/sheets/sheets-tab-menu-light.png)
+![Menu tab mở trên tab Customers, với Rename, Duplicate, Move left, Move right (bị làm mờ ở tab cuối) và Delete](/img/platform/sheets/sheets-tab-menu-light.png)
 
 Từ bàn phím, ← và → chuyển giữa các tab (quay vòng ở hai đầu), Home và End tới tab đầu và cuối, Enter hoặc Space mở tab.
 
-Menu còn có **Duplicate**, **Move left** và **Move right**, và nút **+** cuối dải tab thêm một sheet tab hoặc data tab,
-tối đa `max_tabs` (mặc định 20). Xem [Sheet tab](explore/sheets/sheet-tabs.md#manage-tabs).
+Menu còn có **Duplicate**, **Move left** và **Move right**. Dải tab nằm dưới lưới. Nút **+** (*Add sheet*) bên trái dải tab
+thêm một sheet tab hoặc data tab, tối đa `max_tabs` (mặc định 20); **Insert → Sheet** và **Insert → Data table…** cũng làm
+vậy. Nút **☰** cạnh đó (*All sheets*) liệt kê mọi tab, hữu ích khi tên dài hoặc nhiều tab không vừa; tab đang mở luôn được
+cuộn vào tầm nhìn. Xem [Sheet tab](explore/sheets/sheet-tabs.md#manage-tabs).
 
 ### Thanh trạng thái và tóm tắt vùng chọn
 
-Thanh trạng thái dưới lưới hiện số dòng (*Counting rows…* cho tới khi biết) và **Go to row**. Chọn các ô trong một cột, nó
+Thanh trạng thái, ở dưới cùng bên phải dải tab, hiện số dòng của data tab (*Counting rows…* cho tới khi biết) và **Go to row**. Chọn các ô trong một cột, nó
 hiện **Count**, **Sum**, **Avg**, **Min** và **Max**, do engine tính trên toàn bộ vùng chọn, không chỉ trên các dòng đã
 tải. **Count** là số ô không rỗng; với cột không phải số chỉ có **Count**, bốn giá trị còn lại để trống.
 
 - Vùng chọn trên nhiều cột hiện *Select cells in one column to see a summary*.
 - Khoảng hơn 100.000 dòng hiện *Selection too large to summarise*. Chọn cả cột thì tóm tắt mọi dòng của view.
+
+Trên sheet tab, thanh trạng thái hiện số đếm, tổng và trung bình của các ô đang chọn. Trên tab pivot hoặc chart, nó chỉ hiện
+**Data as of** của data tab mà tab đó đọc.
 
 ![Mười ô được chọn trong cột order_id; thanh trạng thái hiện 1,000,000 rows, Go to row và Count, Sum, Avg, Min, Max của vùng chọn](/img/platform/sheets/sheets-status-summary-light.png)
 
@@ -219,13 +295,13 @@ lần chỉnh sửa tiếp theo của bạn sẽ thử lưu lại. Rời trang v
 Mỗi lần lưu là một **version** mới. Các lần lưu của cùng một người trong vòng 60 giây được gộp thành một version, và mỗi
 workbook giữ 200 version gần nhất.
 
-**History** mở bảng **Version history** ở bên phải, nằm cạnh lưới chứ không đè lên, nên lưới vẫn hiện khi bạn xem lịch sử.
-Nút **×** (*Close version history*) đóng bảng. Mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*.
+**File → Version history** mở mục **Version history** trong [side panel](#side-panel), nằm cạnh lưới chứ không đè lên,
+nên lưới vẫn hiện khi bạn xem lịch sử. **×** (*Close panel*) đóng panel. Mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*.
 **Preview** hiển thị version đó; **Restore** ghi nó lại thành một version **mới**, nên không có gì bị ghi đè.
 
 Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu người khác đã lưu workbook kể từ lúc bạn mở, server trả về
 `409` và tiêu đề báo *This workbook changed elsewhere. Your edit is kept as an unsaved copy.* Nhấn **Reload** để tải
-version của họ. Chỉnh sửa của bạn nằm trong **History** dưới tên **Unsaved copy**, với **Preview unsaved copy** và
+version của họ. Chỉnh sửa của bạn nằm trong **Version history** dưới tên **Unsaved copy**, với **Preview unsaved copy** và
 **Restore unsaved copy**. Bản unsaved copy chỉ nằm trong tab trình duyệt của bạn; rời trang là mất.
 
 ![Thanh tiêu đề sau xung đột: This workbook changed elsewhere. Your edit is kept as an unsaved copy., với Reload](/img/platform/sheets/sheets-conflict-light.png)
@@ -237,13 +313,13 @@ can read this workbook but not change it.*
 
 ## Thùng rác {#trash}
 
-**Move to Trash** (trong workbook hoặc trong danh sách) ẩn workbook khỏi danh sách. Workbook trong thùng rác chỉ đọc: lưu,
+**Move to Trash** (trong danh sách) hoặc **File → Move to trash** (trong workbook) ẩn workbook khỏi danh sách. Workbook trong thùng rác chỉ đọc: lưu,
 duplicate hoặc khôi phục một version của nó đều trả về `404`.
 
 Chuyển vào thùng rác, khôi phục và xoá vĩnh viễn được phép với **chủ sở hữu** workbook (người tạo) hoặc bất kỳ ai có
 `sheet:manage`. Chủ sở hữu không cần quyền nào khác: người tạo nay chỉ còn `sheet:read` vẫn chuyển vào thùng rác, khôi
-phục và xoá được workbook của mình. **Move to Trash** chỉ hiện cho chủ sở hữu và người có `sheet:manage`, cả trên danh
-sách lẫn thanh trên cùng của workbook. Server từ chối người khác bằng `403`.
+phục và xoá được workbook của mình. Trên danh sách, **Move to Trash** chỉ hiện cho chủ sở hữu và người có `sheet:manage`;
+trong workbook, **File → Move to trash** bị mờ với người khác. Server từ chối người khác bằng `403`.
 
 Nút **Trash** trên danh sách hiện với người có `sheet:manage`, và với người tạo một workbook đang nằm trong thùng rác.
 Người chỉ có `sheet:write` mà chưa chuyển workbook nào vào thùng rác thì không thấy nút, vì nó dẫn tới một trang trống.
@@ -280,8 +356,9 @@ Tab không ghim được sẽ mở ở chế độ **live**: mỗi lần đọc 
 bảng trên StarRocks hoặc không có catalog, và khi bạn không được đọc `$history` của bảng (xem [Quyền](#permissions)). Chip
 vẫn hiện thời điểm mở tab; nó không phân biệt tab live với tab đã ghim ([KI-469](known-issues.md#egret-sheets)).
 
-Để đọc dữ liệu mới hơn, mở lại workbook. API cũng có `POST …/tabs/{tab}/refresh`, ghim lại tab vào các snapshot hiện tại;
-bản này chưa có nút **Refresh** ([KI-461](known-issues.md#egret-sheets)).
+Để đọc dữ liệu mới hơn, chọn **Data → Refresh** (hoặc nút **Refresh** trên thanh công cụ) trên data tab: nó mở lại tab,
+ghim tab vào các snapshot hiện tại, giống như mở lại workbook. API cũng có `POST …/tabs/{tab}/refresh`, ghim lại tab; màn
+hình chưa gọi endpoint này trong bản này ([KI-461](known-issues.md#egret-sheets)).
 
 Chỉ tab đã ghim mới có **session**: lệnh open trả về một token `session` có chữ ký (và `pinned: true`) mà mọi lần đọc của
 tab gửi lại. Tab live (nguồn SQL, view, hoặc bảng không ghim được) nhận `session: null` và `pinned: false`; nó không có gì
@@ -336,7 +413,7 @@ tượng đó, kèm *Access requests lets you ask for it* và liên kết.
 
 ## Phím tắt
 
-Các phím này dùng trên data tab. Sheet tab có thêm phím sửa ô, định dạng, dán và fill; xem
+Các phím này dùng trên data tab. **Help → Keyboard shortcuts** liệt kê phím tắt của menu ngay trong workbook. Sheet tab có thêm phím sửa ô, định dạng, dán và fill; xem
 [Sheet tab](explore/sheets/sheet-tabs.md#keyboard-shortcuts).
 
 | Phím | Tác dụng |
@@ -347,7 +424,10 @@ Các phím này dùng trên data tab. Sheet tab có thêm phím sửa ô, địn
 | Ctrl+G (⌘+G) | **Go to row** |
 | Ctrl+C (⌘+C) | Copy vùng chọn |
 | Nhấp chuột phải vào tiêu đề, Shift+F10, phím context-menu | Mở menu cột (của cột chứa ô đang chọn, khi dùng bàn phím) |
-| Esc | Đóng menu hoặc hộp thoại; focus quay về lưới |
+| Ctrl+Z, Ctrl+Y (⌘ trên macOS) | **Undo**, **Redo** |
+| ← / → (trên thanh menu), ↓ hoặc Enter, Esc | Chuyển giữa các menu, mở, đóng menu |
+| Enter (trong name box) | Nhảy tới ô, vùng hoặc tab đã gõ; Esc quay về lưới |
+| Esc | Đóng menu, hộp thoại hoặc side panel; focus quay về chỗ cũ |
 | ← / →, Home / End (trên tab) | Tới tab trước hoặc sau, hoặc tab đầu hoặc cuối |
 | Enter hoặc Space (trên tab) | Mở tab |
 | F2 hoặc nhấp đúp (trên tab) | Đổi tên tab |
@@ -362,7 +442,7 @@ Các phím này dùng trên data tab. Sheet tab có thêm phím sửa ô, địn
 - Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị
   từ chối với `413`, hiện là *This workbook is too large to save…*; xem
   [Tự động lưu và phiên bản](#tự-động-lưu-và-phiên-bản)).
-- Chưa có nút **Refresh**; mở lại workbook để đọc dữ liệu mới. API có `POST …/tabs/{tab}/refresh`
+- **Data → Refresh** chỉ mở lại tab; chưa có lịch hay cài đặt refresh. API có `POST …/tabs/{tab}/refresh`
   ([KI-461](known-issues.md#egret-sheets)).
 - Chỉ mục vị trí (chỉ mục biên dùng cho cuộn sâu, sắp xếp và **Go to row**) nằm trong bộ nhớ của tiến trình API server. Nó
   không được lưu: sau khi khởi động lại, hoặc trên một replica API khác, lần đọc sâu đầu tiên của một view dựng lại nó.

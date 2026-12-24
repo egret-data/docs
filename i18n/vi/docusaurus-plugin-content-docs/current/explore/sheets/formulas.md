@@ -72,8 +72,8 @@ hay không): *This formula covers more than 4,194,304 cells; use smaller ranges*
 
 Bạn cần workbook mà bạn sửa được.
 
-1. Mở menu của cột mà cột mới sẽ đứng sau và chọn **Add calculated column**. (Trong bảng **Columns**, nút **Add calculated
-   column** thêm cột vào cuối.)
+1. Mở menu của cột mà cột mới sẽ đứng sau và chọn **Add calculated column**. (Trong mục **Columns**, mở bằng **Data → Columns…**,
+   nút **Add calculated column** thêm cột vào cuối.)
 2. Trong **Add calculated column**, nhập **Name** và **Formula**, ví dụ `=[@Revenue]-[@Cost]`.
 3. Nhấn **Add column** (hoặc Enter).
 
@@ -112,7 +112,7 @@ dòng của mình.
 | Sửa công thức | Chọn **Edit formula** trong menu cột, hoặc chọn tiêu đề cột hay một ô bất kỳ của cột: công thức hiện trên thanh công thức phía trên lưới. Sửa rồi nhấn Enter; Esc trả lại công thức đã lưu |
 | Đổi tên | **Rename…** trong menu cột. Các công thức dùng tên cũ được viết lại khi lưu workbook: `[@Cũ]` trong cùng tab và `Tab[Cũ]` ở tab khác. Đổi tên data tab cũng viết lại `Tab[…]` như vậy |
 | Xoá | **Delete column** trong menu cột, rồi **Delete** trong *Delete column “…”?*. Các công thức dùng cột này báo lỗi. Undo khôi phục lại |
-| Di chuyển | Kéo tiêu đề, hoặc **Move left** / **Move right** trong bảng **Columns** |
+| Di chuyển | Kéo tiêu đề, hoặc **Move left** / **Move right** trong mục **Columns** |
 | Định dạng | **Format** trong menu cột, như với cột nguồn |
 
 ![Menu cột của cột tính toán Ratio, với Rename…, Edit formula, Format, Add calculated column và Delete column](/img/platform/sheets/sheets-calc-column-menu-light.png)

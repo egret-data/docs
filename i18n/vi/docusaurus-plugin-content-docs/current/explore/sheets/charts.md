@@ -8,14 +8,16 @@ sidebar_position: 7
 [chart Explore](explore/charts/index.md). Nó vẫn nối với nguồn: **Reload** vẽ lại với dữ liệu mới. Chart cũng có thể thành
 một ô trên [dashboard](explore/dashboards/cards.md#sheet-chart-cards), nơi nó vẫn chạy với tư cách người đang xem.
 
-![Chart cột dựng trên một pivot, trình chỉnh sửa chart ở bên phải](/img/platform/sheets/sheets-s3-chart-pivot-light.png)
+![Chart cột dựng trên một pivot, trình chỉnh sửa chart trong side panel bên phải](/img/platform/sheets/sheets-s3-chart-pivot-light.png)
 
 Bạn cần `sheet:write` để thêm hoặc sửa chart. Chart trên data tab và pivot cần **Trino**; chart vùng đọc giá trị của sheet và
 không cần engine.
 
 ## Chèn chart {#insert-a-chart}
 
-Nhấn **Insert → Chart**. Chart đọc từ đâu tuỳ bạn đang ở đâu:
+Chọn **Insert → Chart** trên thanh menu, hoặc nhấn **Insert chart** trên thanh công cụ. Chart tab mở cùng trình soạn trong
+[side panel](explore/sheets/index.md#side-panel); đóng nó bằng **×** để xem chart toàn chiều rộng, và mở lại bằng
+**View → Pivot or chart editor**. Chart đọc từ đâu tuỳ bạn đang ở đâu:
 
 | Bạn đang ở | Chart đọc |
 |---|---|
@@ -23,7 +25,7 @@ Nhấn **Insert → Chart**. Chart đọc từ đâu tuỳ bạn đang ở đâu
 | Pivot tab | Pivot: chỉ chọn được field Rows, Columns và giá trị của pivot, và bộ lọc cùng cách nhóm ngày của pivot được áp dụng |
 | Sheet tab đang chọn ô | Vùng đã chọn (**Chart (range)**). Không chọn gì thì mục bị mờ |
 
-**Source picker** ở đầu chart tab đổi được giữa data tab, pivot và vùng sau đó.
+Ô chọn **Source** ở đầu trình soạn đổi được giữa data tab, pivot và vùng sau đó.
 
 ## Loại chart {#chart-types}
 
