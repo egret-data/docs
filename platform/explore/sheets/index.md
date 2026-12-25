@@ -373,6 +373,27 @@ To read newer data, press **Data → Refresh** (or **Refresh** on the toolbar) o
 pins it to the current snapshots, as reopening the workbook does. The API also has `POST …/tabs/{tab}/refresh`, which
 re-pins the tab; the screen does not call it in this release ([KI-461](../../known-issues.md#egret-sheets)).
 
+### Refresh point
+
+By default a workbook reads the latest data each time a tab opens (refresh mode `on_open`). In the modes `manual` and
+`scheduled` it has a **refresh point** instead: one snapshot per table, shared by everyone who opens the workbook. The
+mode and the schedule are set through the API only (`GET` and `PUT /api/v1/ws/{ws}/sheets/{id}/refresh`), and
+`POST …/refresh/run` moves the point to the current data. The screen has no setting for them in this release.
+
+With a refresh point:
+
+- Data tabs, [sheet-tab formulas](./formulas.md#data-tabs-in-sheet-tab-formulas) that read them, pivots and charts on
+  them, and [sheet chart cards](../dashboards/cards.md#sheet-chart-cards) on dashboards all read the data of the point.
+- **Data as of** on a data tab shows the time of the point, and **Data → Refresh** opens the tab at the same point again.
+  The API's `POST …/tabs/{tab}/refresh` reads the latest data for the caller only and leaves the point where it is.
+- Each viewer still reads as themselves: the point fixes which data is read, never who may read it.
+- A source that cannot be pinned is read live, and a table the point does not hold yet is read at its latest snapshot.
+
+Iceberg tables keep old snapshots for a limited time. When the engine no longer keeps the point's snapshot of a table, the
+data tab and everything that reads it use the **latest** data. The API says so with the warning `point_expired` in the
+answer that opens the data tab, or a sheet tab whose formulas read it. **No screen shows this notice yet**; on a data tab,
+**Data as of** then shows the time the tab was opened instead of the time of the point.
+
 Only a pinned tab gets a **session**: the open answers a signed `session` token (and `pinned: true`) that every read
 of the tab sends back. A live tab (a SQL source, a view, or a table that could not be pinned) gets `session: null` and
 `pinned: false`; it has nothing to expire and each read sees the current data.
@@ -461,7 +482,8 @@ These keys work on data tabs. **Help → Keyboard shortcuts** lists the menu sho
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger
   save is refused with `413`, shown as *This workbook is too large to save…*; see
   [Autosave and versions](#autosave-and-versions)).
-- **Data → Refresh** only opens the tab again; there is no refresh schedule or refresh setting yet. The API has `POST …/tabs/{tab}/refresh`
+- **Data → Refresh** only opens the tab again; the screen has no refresh schedule or refresh setting yet (the API has
+  both, see [Refresh point](#refresh-point)). The API also has `POST …/tabs/{tab}/refresh`
   ([KI-461](../../known-issues.md#egret-sheets)).
 - The position index (the boundary index behind deep scrolling, sorting and **Go to row**) is held in the memory of the
   API server process. It is not saved: after a restart, or on another API replica, the first deep read of a view builds

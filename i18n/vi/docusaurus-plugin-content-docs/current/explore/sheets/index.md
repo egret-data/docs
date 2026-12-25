@@ -376,6 +376,28 @@ vẫn hiện thời điểm mở tab; nó không phân biệt tab live với tab
 ghim tab vào các snapshot hiện tại, giống như mở lại workbook. API cũng có `POST …/tabs/{tab}/refresh`, ghim lại tab; màn
 hình chưa gọi endpoint này trong bản này ([KI-461](known-issues.md#egret-sheets)).
 
+### Điểm refresh {#refresh-point}
+
+Mặc định, workbook đọc dữ liệu mới nhất mỗi lần mở tab (chế độ refresh `on_open`). Ở chế độ `manual` và `scheduled`,
+workbook có một **điểm refresh**: mỗi bảng một snapshot, dùng chung cho mọi người mở workbook. Chế độ và lịch chỉ đặt được
+qua API (`GET` và `PUT /api/v1/ws/{ws}/sheets/{id}/refresh`), còn `POST …/refresh/run` chuyển điểm tới dữ liệu hiện tại.
+Màn hình chưa có cài đặt cho phần này trong bản này.
+
+Khi có điểm refresh:
+
+- Data tab, [công thức sheet tab](explore/sheets/formulas.md#data-tabs-in-sheet-tab-formulas) đọc data tab, pivot và chart
+  trên data tab, và [card chart từ sheet](explore/dashboards/cards.md#sheet-chart-cards) trên dashboard đều đọc dữ liệu của
+  điểm đó.
+- **Data as of** trên data tab hiện thời điểm của điểm refresh, và **Data → Refresh** mở lại tab ở đúng điểm đó. Endpoint
+  `POST …/tabs/{tab}/refresh` của API đọc dữ liệu mới nhất chỉ cho người gọi và không dời điểm refresh.
+- Mỗi người xem vẫn đọc dưới danh tính của mình: điểm refresh quyết định đọc dữ liệu nào, không quyết định ai được đọc.
+- Nguồn không ghim được thì đọc live; bảng chưa có trong điểm refresh thì đọc ở snapshot mới nhất.
+
+Bảng Iceberg chỉ giữ snapshot cũ trong một thời gian. Khi engine không còn giữ snapshot của điểm refresh cho một bảng, data
+tab và mọi thứ đọc nó dùng dữ liệu **mới nhất**. API báo việc này bằng cảnh báo `point_expired` trong câu trả lời khi mở data
+tab, hoặc khi mở sheet tab có công thức đọc nó. **Chưa màn hình nào hiện thông báo này**; trên data tab, **Data as of** khi
+đó hiện lúc tab được mở thay vì thời điểm của điểm refresh.
+
 Chỉ tab đã ghim mới có **session**: lệnh open trả về một token `session` có chữ ký (và `pinned: true`) mà mọi lần đọc của
 tab gửi lại. Tab live (nguồn SQL, view, hoặc bảng không ghim được) nhận `session: null` và `pinned: false`; nó không có gì
 để hết hạn và mỗi lần đọc thấy dữ liệu hiện tại.
@@ -458,7 +480,8 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** liệt kê
 - Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị
   từ chối với `413`, hiện là *This workbook is too large to save…*; xem
   [Tự động lưu và phiên bản](#tự-động-lưu-và-phiên-bản)).
-- **Data → Refresh** chỉ mở lại tab; chưa có lịch hay cài đặt refresh. API có `POST …/tabs/{tab}/refresh`
+- **Data → Refresh** chỉ mở lại tab; màn hình chưa có lịch hay cài đặt refresh (API có cả hai, xem
+  [Điểm refresh](#refresh-point)). API cũng có `POST …/tabs/{tab}/refresh`
   ([KI-461](known-issues.md#egret-sheets)).
 - Chỉ mục vị trí (chỉ mục biên dùng cho cuộn sâu, sắp xếp và **Go to row**) nằm trong bộ nhớ của tiến trình API server. Nó
   không được lưu: sau khi khởi động lại, hoặc trên một replica API khác, lần đọc sâu đầu tiên của một view dựng lại nó.
