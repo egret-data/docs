@@ -49,7 +49,7 @@ choice).
 Drag a field from the list into a zone, drag chips to reorder them (the order is the nesting order), and press **×** on a
 chip to remove it. A field can sit in one of Rows and Columns, not both.
 
-![A field being dragged into the Values zone](/img/platform/sheets/sheets-s3-pivot-drag-light.png)
+![A field being dragged into the Values zone, which is highlighted](/img/platform/sheets/sheets-s3-pivot-drag-light.png)
 
 **Keyboard.** Every field has a **⋯** menu with **Add to Rows**, **Add to Columns**, **Add to Values** and **Add to
 Filters**. On a chip, Delete removes it from its zone. Nothing needs a mouse.
@@ -102,7 +102,7 @@ Press **Totals** above the table to choose **Show row totals** and **Show column
 fields, a **Subtotals for** switch per row field except the last. A group can be collapsed with the **–** beside its
 heading and opened with **+**.
 
-![The Totals popover with row totals, column totals and subtotals switches](/img/platform/sheets/sheets-s3-pivot-totals-light.png)
+![The Totals popover with the Show row totals, Show column totals and Condense duplicate totals switches](/img/platform/sheets/sheets-s3-pivot-totals-light.png)
 
 Totals come from the database (`GROUPING SETS`), not from adding up what is on screen, so they are exact, even when a
 value is a decimal.

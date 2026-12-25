@@ -91,7 +91,7 @@ số tab tối đa.
 
 ### Bản xem trước {#the-preview}
 
-![Bản xem trước khi import Customers.xlsx: Worksheet, Date order, Decimal separator, First row is column names; mỗi cột có ô chọn kiểu, cột First order báo 1 cell does not fit, cột Credit limit báo Cells that do not fit import as text; 1,284 rows · 7,704 filled cells; tên tab Customers; Cancel và Import](/img/platform/sheets/sheets-import-preview-light.png)
+![Bản xem trước khi import Customers.xlsx: Worksheet, Date order, Decimal separator, First row is column names; mỗi cột có ô chọn kiểu, cột First order báo 1 cell does not fit và ô đó màu đỏ; 1,284 rows · 7,704 filled cells; tên tab Customers; Cancel và Import](/img/platform/sheets/sheets-import-preview-light.png)
 
 | Điều khiển | Tác dụng |
 |---|---|

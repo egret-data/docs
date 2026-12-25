@@ -15,7 +15,7 @@ Egret Sheets hiểu công thức Excel ở hai nơi:
 Cả hai dùng cùng cú pháp Excel và cùng danh sách hàm; xem [Danh sách hàm](explore/sheets/functions.md) để biết hàm nào
 dùng được ở đâu.
 
-![Cột tính toán Ratio được chọn trên data tab Orders: công thức =[@order_id]/[@status] hiện trên thanh công thức, và khi rê chuột lên ô #DIV/0! hiện Division by zero in row 2](/img/platform/sheets/sheets-calc-column-light.png)
+![Cột tính toán Fee rate được chọn trên data tab Orders: công thức =[@fee]/[@amount] hiện trên thanh công thức, và khi rê chuột lên ô #DIV/0! hiện Division by zero in row 2](/img/platform/sheets/sheets-calc-column-light.png)
 
 ## Viết công thức {#write-a-formula}
 
@@ -115,7 +115,7 @@ dòng của mình.
 | Di chuyển | Kéo tiêu đề, hoặc **Move left** / **Move right** trong mục **Columns** |
 | Định dạng | **Format** trong menu cột, như với cột nguồn |
 
-![Menu cột của cột tính toán Ratio, với Rename…, Edit formula, Format, Add calculated column và Delete column](/img/platform/sheets/sheets-calc-column-menu-light.png)
+![Menu cột của cột tính toán Fee rate, với Rename…, Edit formula, Format, Add calculated column và Delete column](/img/platform/sheets/sheets-calc-column-menu-light.png)
 
 Khi chưa chọn gì hoặc đang chọn cột nguồn, thanh công thức báo *Select a calculated column to see and edit its formula.*
 Nếu bạn chỉ đọc được workbook, thanh hiện công thức nhưng không cho sửa.
@@ -200,7 +200,7 @@ formula; it is checked when the workbook saves.*
 
 ![Add calculated column với =SU trong ô Formula: gợi ý hàm liệt kê SUM, SUMIF và SUMIFS kèm nhóm hàm, bên cạnh là SUM(value1, [value2], …) Adds numbers](/img/platform/sheets/sheets-calc-dialog-autocomplete-light.png)
 
-![Add calculated column với =ROUND([@order_id]/2, đang gõ: trợ giúp đối số hiện ROUND(value, digits) với digits in đậm và The digits](/img/platform/sheets/sheets-formula-editor-signature-light.png)
+![Add calculated column với =ROUND([@amount]/2, đang gõ: trợ giúp đối số hiện ROUND(value, digits) với digits in đậm và The digits](/img/platform/sheets/sheets-formula-editor-signature-light.png)
 
 <!-- TODO(F2): clicking a header to insert [@Col] / Tab[Col] and the matching coloured borders on the grid exist in the editor but are not wired to the grid yet; document them when they are. -->
 

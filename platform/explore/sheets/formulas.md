@@ -15,7 +15,7 @@ Egret Sheets understands Excel formulas in two places:
 Both use the same Excel syntax and the same list of functions; see the [Functions reference](./functions.md) for which
 function works where.
 
-![The calculated column Ratio selected on the Orders data tab: its formula =[@order_id]/[@status] in the formula bar, and the hover on a #DIV/0! cell says Division by zero in row 2](/img/platform/sheets/sheets-calc-column-light.png)
+![The calculated column Fee rate selected on the Orders data tab: its formula =[@fee]/[@amount] in the formula bar, and the hover on a #DIV/0! cell says Division by zero in row 2](/img/platform/sheets/sheets-calc-column-light.png)
 
 ## Write a formula
 
@@ -114,7 +114,7 @@ their own rows only.
 | Move | Drag the header, or **Move left** / **Move right** in the **Columns** pane |
 | Format | **Format** in the column menu, as for a source column |
 
-![The column menu of the calculated column Ratio, with Rename…, Edit formula, Format, Add calculated column and Delete column](/img/platform/sheets/sheets-calc-column-menu-light.png)
+![The column menu of the calculated column Fee rate, with Rename…, Edit formula, Format, Add calculated column and Delete column](/img/platform/sheets/sheets-calc-column-menu-light.png)
 
 When nothing or a source column is selected, the formula bar says *Select a calculated column to see and edit its
 formula.* If you can only read the workbook, it shows the formula without letting you change it.
@@ -206,7 +206,7 @@ formula; it is checked when the workbook saves.*
 
 ![Add calculated column with =SU typed in Formula: autocomplete lists SUM, SUMIF and SUMIFS with their category, and SUM(value1, [value2], …) Adds numbers beside them](/img/platform/sheets/sheets-calc-dialog-autocomplete-light.png)
 
-![Add calculated column with =ROUND([@order_id]/2, typed: the argument help shows ROUND(value, digits) with digits in bold and The digits](/img/platform/sheets/sheets-formula-editor-signature-light.png)
+![Add calculated column with =ROUND([@amount]/2, typed: the argument help shows ROUND(value, digits) with digits in bold and The digits](/img/platform/sheets/sheets-formula-editor-signature-light.png)
 
 <!-- TODO(F2): clicking a header to insert [@Col] / Tab[Col] and the matching coloured borders on the grid exist in the editor but are not wired to the grid yet; document them when they are. -->
 

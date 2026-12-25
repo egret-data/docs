@@ -186,6 +186,11 @@ table tr:nth-child(2n) {
   border-radius: 10px;
   box-shadow: 0 6px 24px rgba(15, 30, 40, 0.08);
 }
+/* Phone screenshots are taken at 390 px and twice that in the file: show them at the phone's size, not the page's. */
+.markdown img[src*='-390.'],
+.markdown img[src*='-390-'] {
+  width: 390px;
+}
 .markdown img[src$='.svg'] {
   border: 0;
   box-shadow: none;

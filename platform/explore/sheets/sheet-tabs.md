@@ -113,7 +113,8 @@ text left and errors centred in red; hover an error to read why.
 | Ctrl+B, Ctrl+I, Ctrl+U | Bold, italic, underline (on or off, following the active cell) | |
 | Ctrl+\ | Clear formatting | |
 
-On macOS use ⌘ instead of Ctrl. Number formats are Excel format codes, and the displayed text is formatted on the
+On macOS use ⌘ instead of Ctrl, and ⌃⇧1 to ⌃⇧6 for the number formats (see [Keyboard shortcuts](#keyboard-shortcuts)).
+Number formats are Excel format codes, and the displayed text is formatted on the
 server, so a cell shows what Excel would show for the same code.
 
 ### The Format menu
@@ -127,7 +128,7 @@ The **Format** menu in the menu bar acts on the selection. Its items are grouped
 | Submenu or item | What it holds |
 |---|---|
 | **Number ▸** | **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**; **Decrease decimal places** and **Increase decimal places** (one fewer or one more on the current format, from `#,##0` when there is none); **Custom format…** for an Excel format code of up to 100 characters. **Automatic** removes the format; **Plain text** shows the input as typed |
-| **Text ▸** | **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Strikethrough**; **Font ▸** (Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman, Verdana); **Font size ▸** (6 to 36 pt; 10 pt by default) |
+| **Text ▸** | **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Strikethrough**; **Font ▸** (Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman, Verdana); **Font size ▸** (6 to 36 pt; 10 pt by default; the toolbar box takes up to 72) |
 | **Alignment ▸** | **Align left**, **Align center**, **Align right**; **Vertical align ▸** (**Top**, **Middle**, **Bottom**); **Wrapping ▸** (**Overflow**, the default, runs long text into empty cells on the right; **Wrap** breaks it into lines inside the cell; **Clip** cuts it at the cell edge) |
 | **Merge cells ▸** | **Merge all**, **Merge horizontally**, **Merge vertically**, **Unmerge** (see [Merge cells](#merge-cells)) |
 | **Borders ▸** | Border presets (see [Borders](#borders)) |
@@ -140,18 +141,37 @@ it*); hover one to see why. **Edit → Delete values** (or Delete) removes the c
 
 ### The toolbar
 
-The toolbar above the grid has the most used items, in groups: **Undo**, **Redo** and **Paint format**; **Format as
-currency**, **Format as percent**, the decimal places and **More number formats**; the **Font** and **Font size**
-drop-downs; **Bold**, **Italic**, **Underline**, **Strikethrough**, **Text colour** and **Fill colour**; the **Align**,
-**Vertical align** and **Wrap** drop-downs; the **Merge** drop-down and **Borders**; then the insert and data buttons. A
-button is pressed when the active cell has that format, and a drop-down ticks the active cell's choice.
+The toolbar above the grid has the most used items, left to right: **Undo**, **Redo** and **Paint format**; **Zoom**;
+**Format as currency**, **Format as percent**, **Decrease decimal places**, **Increase decimal places** and **123** (*More
+number formats*); the **Font** and **Font size** boxes; **Bold**, **Italic**, **Underline**, **Strikethrough** and **Text
+colour**; **Fill colour**, **Borders** and **Merge**; **Align**, **Vertical align** and **Wrap**; **Insert chart** and
+**Insert pivot table**; and **Refresh**. A button is pressed when the active cell has that format, and a drop-down ticks the
+active cell's choice.
 
-The toolbar is one Tab stop: Tab moves into it and on to the grid, and ← / → move between its buttons.
+![The whole toolbar on a wide screen, under the menu bar: undo, redo and paint format, zoom at 100%, the number formats, the Font box showing Default, the Font size box showing 10 between − and +, the text, fill, border, merge and alignment buttons, and the insert and refresh buttons](/img/platform/sheets/sheets-toolbar-light.png)
 
-On a screen narrower than 768 px the toolbar stays a single row that scrolls sideways (swipe it, or move with ← / →); on
-wider screens it wraps onto a second row when it does not fit.
+The toolbar is always one row. What does not fit goes under **…** (*More*) at its right end, so on a phone most buttons are
+there:
 
-![The workbook on a 390 px wide phone screen: the toolbar is one row scrolled to its end, showing Text colour, Fill colour, the alignment drop-downs, Merge, Borders and the insert buttons, above the Budget sheet](/img/platform/sheets/sheets-format-toolbar-390.png)
+![The workbook on a 390 px wide phone screen with More open: a panel under the toolbar with the number formats, the Font and Font size boxes, the text, colour, border, merge and alignment buttons, above the Budget sheet](/img/platform/sheets/sheets-format-toolbar-390.png)
+
+The toolbar is one Tab stop: Tab moves into it and on to the grid, ← / → move between its controls, and Esc goes back to the
+grid.
+
+### Font and font size
+
+- **Font** shows the active cell's font, each name drawn in its own typeface. **Default** is the font of Egret itself, Inter.
+  It comes with Egret, so nobody has to install it. The other fonts are used when the viewer's computer has them.
+- **Font size** takes a whole number from **6 to 72**. Type it and press Enter, pick one from the list, or press **−** and
+  **+** to change it by one. Esc, or leaving the box without Enter, keeps the old size.
+
+### Zoom
+
+**Zoom** in the toolbar (or **View → Zoom**) shows the grid at 50%, 75%, 90%, 100%, 125%, 150% or 200%. It works on data tabs
+and sheet tabs, also for someone who can only read the workbook. The zoom is yours: it is kept in this browser, for every
+workbook, and never saved in the workbook, so nobody else sees it change.
+
+![The Zoom menu open in the toolbar with 150% ticked, over the Budget sheet drawn one and a half times larger](/img/platform/sheets/sheets-zoom-light.png)
 
 ### Colours
 
@@ -163,7 +183,7 @@ To use another colour, type it as `#rrggbb` (for example `#1e3a8a`) in the box u
 stays greyed out until the code is valid. **Reset** removes the colour: text goes back to the theme's text colour and the
 fill to none.
 
-![The Fill colour palette open from the toolbar over the selection B3:D6: a 10 by 6 grid of colours, the #rrggbb input with Apply, and Reset](/img/platform/sheets/sheets-format-colour-light.png)
+![The Fill colour palette open from the toolbar over the selection F3:F6: a 10 by 6 grid of colours, the #rrggbb input with Apply, and Reset](/img/platform/sheets/sheets-format-colour-light.png)
 
 A cell with a fill and no text colour of its own uses the theme's text colour, so in the dark theme its text is light. Set
 a text colour too when you want a filled cell to read the same in both themes.
@@ -199,7 +219,7 @@ cells to merge* for a single cell, and **Unmerge** with *The selection holds no 
 The menu draws thin black lines. The toolbar's **Borders** popover also has a **Border style** list (thin, medium, thick,
 dashed, dotted, double) and a **Border colour** palette: choose them first, then press a preset.
 
-![The Borders popover open from the toolbar over B3:D6: the ten presets in two columns, the Border style list set to thin, and the Border colour palette with its #rrggbb input](/img/platform/sheets/sheets-format-borders-light.png)
+![The Borders popover open from the toolbar over F3:F6: the ten presets in two columns, the Border style list set to thin, and the Border colour palette with its #rrggbb input](/img/platform/sheets/sheets-format-borders-light.png)
 
 ### Paint format
 
@@ -229,8 +249,8 @@ It acts on every selected row or column when the one you clicked is part of the 
 | **Freeze up to column C** / **row 5** | Keeps the columns left of and including C, or the rows up to 5, in view |
 | **Unfreeze all** | Shown when something is frozen |
 
-Columns are **120 px** wide and rows **21 px** high by default. Drag a column header's edge to change the width (24 to
-2,000 px), or double-click it to fit the content.
+Columns are **120 px** wide and rows **21 px** high by default. Drag a column header's edge to change the width (50 to
+500 px, at any zoom), or double-click the edge to fit the column to its content.
 
 Inserting or deleting rows and columns rewrites the formulas on **every** sheet tab of the workbook, not only on the one
 you changed. A range that loses some of its rows or columns shrinks; a reference whose cells are all deleted, or that
@@ -322,30 +342,70 @@ The server's own messages, for API clients, are *This workbook can hold 200,000 
 
 ## Keyboard shortcuts
 
-| Keys | Action |
-|---|---|
-| Typing | Replace the active cell |
-| F2, Enter, double-click | Edit the active cell |
-| Enter / Shift+Enter, Tab / Shift+Tab | Keep the edit and move down / up, right / left |
-| Esc | Cancel the edit; clear the copy border |
-| Delete | Clear contents |
-| Ctrl+Enter | Put the input in every selected cell |
-| Alt+Enter (while editing) | New line in the cell |
-| F4 (in a formula) | Cycle `$` in the reference |
-| Ctrl+Shift+1 … 6 | Number, time, date, currency, percent, scientific format |
-| Ctrl+B / I / U | Bold / italic / underline |
-| Ctrl+\ | Clear formatting |
-| Ctrl+C / X / V | Copy / cut / paste |
-| Ctrl+Shift+V | Paste values only |
-| Ctrl+D / Ctrl+R | Fill down / right |
-| Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Undo, redo |
-| Ctrl+PgDn / Ctrl+PgUp, Alt+↓ / Alt+↑ | Next / previous tab, from the grid or the tab strip |
-| ← / →, Home / End (on a tab) | Move to the previous or next tab, or the first or last |
-| F2 or double-click (on a tab) | Rename the tab |
+**Help → Keyboard shortcuts** shows the shortcuts of your own system in the workbook.
 
-On macOS use ⌘ instead of Ctrl. The keys to switch tabs work from a grid (a data tab or a sheet tab) and from the tab
-strip, and the new tab's grid takes the focus; while you edit a cell or a formula they stay with the editor. Some
-browsers, Chrome among them, keep Ctrl+PgDn / Ctrl+PgUp for their own tabs; use Alt+↓ / Alt+↑ there.
+### Edit cells
+
+| Windows and Linux | macOS | Action |
+|---|---|---|
+| Typing | Typing | Replace the active cell |
+| F2 or Enter | F2 or Enter | Edit the active cell (or double-click it) |
+| Enter / Shift+Enter, Tab / Shift+Tab | Enter / ⇧Enter, Tab / ⇧Tab | Keep the edit and move down / up, right / left |
+| Esc | Esc | Cancel the edit; clear the copy border |
+| Delete | Delete | Delete values; formats stay |
+| Ctrl+Enter | ⌘Enter | Put the input in every selected cell (while editing) |
+| Alt+Enter | ⌥Enter | New line in the cell (while editing) |
+| F4 | F4 | Cycle `$` in the reference (in a formula) |
+| Ctrl+Z | ⌘Z | Undo |
+| Ctrl+Y or Ctrl+Shift+Z | ⇧⌘Z | Redo |
+| Ctrl+C / Ctrl+X / Ctrl+V | ⌘C / ⌘X / ⌘V | Copy / cut / paste |
+| Ctrl+Shift+V | ⇧⌘V | Paste values only |
+| Ctrl+D / Ctrl+R | ⌘D / ⌘R | Fill down / right |
+
+### Format
+
+| Windows and Linux | macOS | Action |
+|---|---|---|
+| Ctrl+B / Ctrl+I / Ctrl+U | ⌘B / ⌘I / ⌘U | Bold / italic / underline |
+| Ctrl+Shift+1 | ⌃⇧1 | Number format |
+| Ctrl+Shift+2 | ⌃⇧2 | Time format |
+| Ctrl+Shift+3 | ⌃⇧3 | Date format |
+| Ctrl+Shift+4 | ⌃⇧4 | Currency format |
+| Ctrl+Shift+5 | ⌃⇧5 | Percent format |
+| Ctrl+Shift+6 | ⌃⇧6 | Scientific format |
+| Ctrl+\ | ⌘\ | Clear formatting |
+
+On macOS the number formats use ⌃ (Control), because ⇧⌘3, ⇧⌘4 and ⇧⌘5 take screenshots.
+
+### Move around
+
+| Windows and Linux | macOS | Action |
+|---|---|---|
+| Ctrl+↑ / Ctrl+↓ / Ctrl+← / Ctrl+→ | ⌘↑ / ⌘↓ / ⌘← / ⌘→ | Go to the edge of the data in that direction; add Shift to extend the selection to it |
+| Alt+↓ or Ctrl+Shift+PgDn | ⌥↓ or ⌃⇧PgDn | Next tab, from the grid or the tab strip |
+| Alt+↑ or Ctrl+Shift+PgUp | ⌥↑ or ⌃⇧PgUp | Previous tab |
+| ← / →, Home / End | ← / →, Home / End | On a tab: the previous or next tab, the first or last |
+| F2 | F2 | On a tab: rename it (or double-click it) |
+| F6 / Shift+F6 | F6 / ⇧F6 | Next / previous part of the screen: menu bar, toolbar, name box, grid, side panel, tabs. While you edit a cell or a formula the key does nothing, so no text is lost |
+
+The keys that switch tabs work from a grid (a data tab or a sheet tab) and from the tab strip, and the new tab's grid takes
+the focus. Ctrl+PgDn and Ctrl+PgUp without Shift stay with the browser, which uses them for its own tabs.
+
+### Menus
+
+| Windows and Linux | macOS | Action |
+|---|---|---|
+| Alt+Shift+F | ⌃⌥F | Open the **File** menu |
+| Alt+Shift+E | ⌃⌥E | Open the **Edit** menu |
+| Alt+Shift+V | ⌃⌥V | Open the **View** menu |
+| Alt+Shift+I | ⌃⌥I | Open the **Insert** menu |
+| Alt+Shift+O | ⌃⌥O | Open the **Format** menu |
+| Alt+Shift+D | ⌃⌥D | Open the **Data** menu |
+| Alt+Shift+H | ⌃⌥H | Open the **Help** menu |
+| Shift+F10 or the Menu key | ⇧F10 | Open the row and column menu of the active cell |
+| Ctrl+/ | ⌘/ | Open **Keyboard shortcuts**, this list in the workbook |
+
+While a dialog, a menu or a colour palette is open, the shortcuts do nothing to the cells behind it.
 
 ## Limits
 

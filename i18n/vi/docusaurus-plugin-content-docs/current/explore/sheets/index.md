@@ -12,7 +12,7 @@ và column mask của chính họ được áp dụng, không phải của ngư�
 Dùng workbook khi bạn muốn xem từng dòng như trong bảng tính. Để dựng chart hoặc một trang số liệu, dùng
 [Charts](explore/charts/index.md) và [Dashboards](explore/dashboards/index.md).
 
-![Một workbook trên bảng 1.000.000 dòng: thanh menu và thanh công cụ phía trên lưới, ô name box hiện A1 và thanh công thức, phía dưới là tab Orders và Customers, số dòng, Go to row và Data as of](/img/platform/sheets/sheets-workbook-light.png)
+![Một workbook trên bảng đơn hàng 1.000.000 dòng: thanh menu và thanh công cụ phía trên lưới, ô name box hiện A1 và thanh công thức, phía dưới là tab Orders và Customers, số dòng, Go to row và Data as of](/img/platform/sheets/sheets-workbook-light.png)
 
 Một workbook có một hoặc nhiều **data tab**. Mỗi data tab hiển thị một nguồn và **chỉ đọc**: bạn thay đổi cách dữ liệu được
 hiển thị (sắp xếp, lọc, cột), không bao giờ thay đổi chính dữ liệu. Bạn có thể thêm [cột tính toán](explore/sheets/formulas.md) vào data tab, và thêm **sheet tab**, lưới A1 tự do
@@ -63,7 +63,7 @@ Bạn cần `sheet:write` và quyền đọc nguồn dữ liệu.
 3. Sửa **Workbook name** nếu muốn. Tên đi theo nguồn cho tới khi bạn đổi; nguồn SQL có tên *SQL query*.
 4. Nhấn **Create**. Workbook mở ra với một data tab trên nguồn đó.
 
-![Hộp thoại New workbook ở loại nguồn Table](/img/platform/sheets/sheets-new-workbook-light.png)
+![Hộp thoại New workbook ở loại nguồn Table, đã điền iceberg, sales, orders và tên workbook Revenue 2026](/img/platform/sheets/sheets-new-workbook-light.png)
 
 ### Open in Sheets
 
@@ -94,9 +94,9 @@ Màn hình workbook bố trí giống một bảng tính trên máy tính, từ 
 
 - **Dòng tiêu đề**: tên workbook (sửa trực tiếp) và trạng thái lưu.
 - **Thanh menu**: **File**, **Edit**, **View**, **Insert**, **Format**, **Data** và **Help** (xem [Menu](#menus)).
-- **Thanh công cụ**: một hàng nút biểu tượng cho các mục menu hay dùng nhất: **Undo**, **Redo**, định dạng số, **Bold**,
-  **Italic**, **Underline**, căn lề, **Insert pivot table**, **Insert chart** và **Refresh**. Rê chuột lên nút để xem tên
-  và phím tắt.
+- **Thanh công cụ**: một hàng gồm các mục menu hay dùng nhất: **Undo**, **Redo**, zoom, định dạng số, font và cỡ chữ, định
+  dạng chữ và ô, căn lề, **Insert chart**, **Insert pivot table** và **Refresh**. Phần không đủ chỗ nằm trong **…** (*More*).
+  Rê chuột lên nút để xem tên và phím tắt; xem [Thanh công cụ](explore/sheets/sheet-tabs.md#the-toolbar).
 - **Name box và thanh công thức** (xem [Name box và thanh công thức](#name-box-and-formula-bar)).
 - **Lưới** của tab đang mở, với **side panel** bên phải khi có panel đang mở (xem [Side panel](#side-panel)).
 - **Tab và thanh trạng thái** ở dưới cùng: dải tab bên trái, thanh trạng thái bên phải nó, và **Data as of** ở đầu bên
@@ -112,7 +112,7 @@ nay nằm trong menu **Edit**, **Data** và **File**.
 |---|---|
 | **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
-| **View** | **Gridlines**, **Pivot or chart editor**, **Data connections panel** |
+| **View** | **Gridlines**, **Zoom ▸** (xem [Zoom](explore/sheets/sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (đậm, nghiêng, gạch chân, gạch ngang, font, cỡ chữ), **Alignment ▸** (căn ngang, căn dọc, xuống dòng), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); xem [Định dạng ô](./sheet-tabs.md#format-cells) |
 | **Data** | **Refresh**, **Columns…** |
@@ -132,7 +132,9 @@ workbook but not edit it* cho mọi mục chỉnh sửa trong workbook **View on
 - **Move to trash** bị mờ trừ khi bạn là chủ sở hữu workbook hoặc có `sheet:manage` (xem [Thùng rác](#trash)).
 
 Thanh menu là một điểm dừng Tab: ← và → chuyển giữa các menu, ↓ hoặc Enter mở menu, Esc đóng menu và trả focus về tên menu.
-Thanh công cụ cũng là một điểm dừng Tab: ← và → chuyển giữa các nút, Home và End tới nút đầu và cuối.
+Alt+Shift cùng một chữ cái (⌃⌥ trên macOS) mở menu ngay từ lưới, và Esc khi đó trả về đúng ô cũ. Thanh công cụ cũng là một
+điểm dừng Tab: ← và → chuyển giữa các nút, Home và End tới nút đầu và cuối. F6 chuyển từ phần này sang phần kế tiếp của màn
+hình.
 
 ### Name box và thanh công thức {#name-box-and-formula-bar}
 
@@ -240,7 +242,7 @@ cho cột số, định dạng ngày cho cột date và timestamp.
 
 **Data → Columns…** (hoặc **View → Data connections panel**) mở mục **Columns** trong side panel, liệt kê mọi cột, kể cả cột ẩn. Với mỗi cột bạn có thể đặt **Label**, đổi **Format**, ẩn hoặc hiện,
 **Freeze up to here**, **Move left** hoặc **Move right**, và thêm bộ lọc. Bạn cũng có thể kéo tiêu đề để đổi thứ tự
-cột và kéo mép tiêu đề để đổi độ rộng.
+cột, kéo mép tiêu đề để đổi độ rộng, hoặc nhấp đúp vào mép để cột vừa với nội dung.
 
 ### Tab
 
@@ -249,7 +251,7 @@ hoặc nhấn F2 trên tab để đổi tên. Trong ô tên, Enter giữ tên m�
 *Undo brings it back until you leave the screen*; xác nhận bằng **Delete tab**. **Delete** bị mờ ở tab cuối cùng. Đổi tên
 và xoá cần workbook bạn sửa được.
 
-![Menu tab mở trên tab Customers, với Rename, Duplicate, Move left, Move right (bị làm mờ ở tab cuối) và Delete](/img/platform/sheets/sheets-tab-menu-light.png)
+![Menu tab mở trên tab Customers, với Rename, Duplicate, Move left, Move right (bị làm mờ ở tab cuối), Delete, Download as CSV và Download as Excel (.xlsx)](/img/platform/sheets/sheets-tab-menu-light.png)
 
 Từ bàn phím, ← và → chuyển giữa các tab (quay vòng ở hai đầu), Home và End tới tab đầu và cuối, Enter hoặc Space mở tab.
 
@@ -276,7 +278,7 @@ mà tab đó đọc.
 
 ![Chọn D2:D7 trên sheet tab với 0.1, 0.2, 1234.5678, 0.07, 19.99 và 5; thanh trạng thái hiện Sum 1,259.9278, Avg 209.99 và Count 6](/img/platform/sheets/sheets-status-sheet-sum-light.png)
 
-![Mười ô được chọn trong cột order_id; thanh trạng thái hiện 1,000,000 rows, Go to row và Count, Sum, Avg, Min, Max của vùng chọn](/img/platform/sheets/sheets-status-summary-light.png)
+![Mười ô được chọn trong cột amount; thanh trạng thái hiện 1,000,000 rows, Go to row và Count, Sum, Avg, Min, Max của vùng chọn](/img/platform/sheets/sheets-status-summary-light.png)
 
 ### Copy
 
@@ -320,7 +322,7 @@ version của họ. Chỉnh sửa của bạn nằm trong **Version history** d�
 Nếu có người lưu đúng lúc một sheet tab đang được đọc, Egret tự đọc lại. Khi việc đó lặp lại nhiều lần, tab báo *The
 workbook changed while it was being read, so this part could not be shown.* Nhấn **Try again**.
 
-![Thanh tiêu đề sau xung đột: This workbook changed elsewhere. Your edit is kept as an unsaved copy., với Reload](/img/platform/sheets/sheets-conflict-light.png)
+![Dưới tên workbook sau xung đột: This workbook changed elsewhere. Your edit is kept as an unsaved copy., với Reload](/img/platform/sheets/sheets-conflict-light.png)
 
 ![Bảng Version history với ba version; version hiện tại không khôi phục được](/img/platform/sheets/sheets-history-light.png)
 
@@ -429,7 +431,7 @@ tượng đó, kèm *Access requests lets you ask for it* và liên kết.
 
 ## Phím tắt
 
-Các phím này dùng trên data tab. **Help → Keyboard shortcuts** liệt kê phím tắt của menu ngay trong workbook. Sheet tab có thêm phím sửa ô, định dạng, dán và fill; xem
+Các phím này dùng trên data tab. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ trên macOS) liệt kê phím tắt ngay trong workbook. Sheet tab có thêm phím sửa ô, định dạng, dán và fill; xem
 [Sheet tab](explore/sheets/sheet-tabs.md#keyboard-shortcuts).
 
 | Phím | Tác dụng |
@@ -441,6 +443,9 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** liệt kê
 | Ctrl+C (⌘+C) | Copy vùng chọn |
 | Nhấp chuột phải vào tiêu đề, Shift+F10, phím context-menu | Mở menu cột (của cột chứa ô đang chọn, khi dùng bàn phím) |
 | Ctrl+Z, Ctrl+Y (⌘ trên macOS) | **Undo**, **Redo** |
+| Alt+Shift+F, E, V, I, O, D, H (⌃⌥ trên macOS) | Mở menu **File**, **Edit**, **View**, **Insert**, **Format**, **Data** hoặc **Help** |
+| F6 / Shift+F6 | Phần kế tiếp / trước đó của màn hình |
+| Alt+↓ / Alt+↑ (⌥ trên macOS) | Tab kế tiếp / trước đó |
 | ← / → (trên thanh menu), ↓ hoặc Enter, Esc | Chuyển giữa các menu, mở, đóng menu |
 | Enter (trong name box) | Nhảy tới ô, vùng hoặc tab đã gõ; Esc quay về lưới |
 | Esc | Đóng menu, hộp thoại hoặc side panel; focus quay về chỗ cũ |

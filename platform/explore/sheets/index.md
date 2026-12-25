@@ -12,7 +12,7 @@ and column masks apply, not the author's.
 Use a workbook when you want to look through rows the way you would in a spreadsheet. To build charts or a page of
 figures, use [Charts](../charts/index.md) and [Dashboards](../dashboards/index.md) instead.
 
-![A workbook on a 1,000,000-row table: the menu bar and toolbar above the grid, the name box showing A1 and the formula bar, and at the bottom the Orders and Customers tabs, the row count, Go to row and Data as of](/img/platform/sheets/sheets-workbook-light.png)
+![A workbook on a 1,000,000-row orders table: the menu bar and toolbar above the grid, the name box showing A1 and the formula bar, and at the bottom the Orders and Customers tabs, the row count, Go to row and Data as of](/img/platform/sheets/sheets-workbook-light.png)
 
 A workbook holds one or more **data tabs**. Each data tab shows one source and is **read-only**: you change how the data is
 shown (sort, filters, columns), never the data itself. You can add [calculated columns](./formulas.md) to a data tab, and
@@ -63,7 +63,7 @@ You need `sheet:write`, and read access to the source.
 3. Edit **Workbook name** if you like. It follows the source until you change it; a SQL source is called *SQL query*.
 4. Press **Create**. The workbook opens with one data tab on that source.
 
-![The New workbook dialog on the Table source type](/img/platform/sheets/sheets-new-workbook-light.png)
+![The New workbook dialog on the Table source type, with iceberg, sales, orders and the workbook name Revenue 2026 filled in](/img/platform/sheets/sheets-new-workbook-light.png)
 
 ### Open in Sheets
 
@@ -94,9 +94,9 @@ The workbook screen is laid out like a desktop spreadsheet, top to bottom:
 
 - **Title row**: the workbook name (edit it in place) and the save state.
 - **Menu bar**: **File**, **Edit**, **View**, **Insert**, **Format**, **Data** and **Help** (see [Menus](#menus)).
-- **Toolbar**: one row of icon buttons for the most used menu items: **Undo**, **Redo**, number formats, **Bold**,
-  **Italic**, **Underline**, alignment, **Insert pivot table**, **Insert chart** and **Refresh**. Hover a button for its
-  name and shortcut.
+- **Toolbar**: one row with the most used menu items: **Undo**, **Redo**, zoom, number formats, font and size, text and cell
+  formats, alignment, **Insert chart**, **Insert pivot table** and **Refresh**. What does not fit is under **…** (*More*).
+  Hover a button for its name and shortcut; see [The toolbar](./sheet-tabs.md#the-toolbar).
 - **Name box and formula bar** (see [Name box and formula bar](#name-box-and-formula-bar)).
 - **The grid** of the active tab, with the **side panel** on its right when one is open (see
   [Side panel](#side-panel)).
@@ -113,7 +113,7 @@ the screen: they are now in the **Edit**, **Data** and **File** menus.
 |---|---|
 | **File** | **New workbook**, **Open…** (the Sheets list), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
-| **View** | **Gridlines**, **Pivot or chart editor**, **Data connections panel** |
+| **View** | **Gridlines**, **Zoom ▸** (see [Zoom](./sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (bold, italic, underline, strikethrough, font, font size), **Alignment ▸** (horizontal, vertical, wrapping), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); see [Format cells](./sheet-tabs.md#format-cells) |
 | **Data** | **Refresh**, **Columns…** |
@@ -133,8 +133,9 @@ workbook but not edit it* for every editing item in a **View only** workbook. So
 - **Move to trash** is greyed out unless you own the workbook or hold `sheet:manage` (see [Trash](#trash)).
 
 The menu bar is one Tab stop: ← and → move between the menus, ↓ or Enter opens one, and Esc closes it and gives focus
-back to the menu name. The toolbar is one Tab stop too: ← and → move between its buttons, Home and End go to the first and
-last.
+back to the menu name. Alt+Shift and a letter (⌃⌥ on macOS) opens a menu from the grid, and Esc then goes back to the same
+cell. The toolbar is one Tab stop too: ← and → move between its buttons, Home and End go to the first and last. F6 moves from
+one part of the screen to the next.
 
 ### Name box and formula bar
 
@@ -244,7 +245,8 @@ offered for numeric columns, date formats for date and timestamp columns.
 
 **Data → Columns…** (or **View → Data connections panel**) opens the **Columns** pane in the side panel, listing every column, hidden ones included. For each column you can set the **Label**, change
 the **Format**, hide or show it, **Freeze up to here**, **Move left** or **Move right**, and add a filter. You can
-also drag a header to reorder columns and drag a header edge to change the width.
+also drag a header to reorder columns, drag a header edge to change the width, or double-click the edge to fit the column to
+its content.
 
 ### Tabs
 
@@ -253,7 +255,7 @@ press F2 on it to rename it. In the name field, Enter keeps the new name and Esc
 “…”?* and warns that *Undo brings it back until you leave the screen*; confirm with **Delete tab**. **Delete** is greyed
 out on the last tab. Renaming and deleting need a workbook you can change.
 
-![The tab menu open on the Customers tab, with Rename, Duplicate, Move left, Move right (greyed out on the last tab) and Delete](/img/platform/sheets/sheets-tab-menu-light.png)
+![The tab menu open on the Customers tab, with Rename, Duplicate, Move left, Move right (greyed out on the last tab), Delete, Download as CSV and Download as Excel (.xlsx)](/img/platform/sheets/sheets-tab-menu-light.png)
 
 From the keyboard, ← and → move between tabs (wrapping at the ends), Home and End go to the first and last tab, and Enter
 or Space opens the tab.
@@ -283,7 +285,7 @@ data tab it reads.
 
 ![D2:D7 selected on a sheet tab with 0.1, 0.2, 1234.5678, 0.07, 19.99 and 5; the status bar shows Sum 1,259.9278, Avg 209.99 and Count 6](/img/platform/sheets/sheets-status-sheet-sum-light.png)
 
-![Ten cells selected in the order_id column; the status bar shows 1,000,000 rows, Go to row and the Count, Sum, Avg, Min and Max of the selection](/img/platform/sheets/sheets-status-summary-light.png)
+![Ten cells selected in the amount column; the status bar shows 1,000,000 rows, Go to row and the Count, Sum, Avg, Min and Max of the selection](/img/platform/sheets/sheets-status-summary-light.png)
 
 ### Copy
 
@@ -329,7 +331,7 @@ tab only; it is gone when you leave the page.
 If a save lands while a sheet tab is being read, Egret reads it again on its own. When that keeps happening, the tab says
 *The workbook changed while it was being read, so this part could not be shown.* Press **Try again**.
 
-![The title bar after a conflict: This workbook changed elsewhere. Your edit is kept as an unsaved copy., with Reload](/img/platform/sheets/sheets-conflict-light.png)
+![Under the workbook name after a conflict: This workbook changed elsewhere. Your edit is kept as an unsaved copy., with Reload](/img/platform/sheets/sheets-conflict-light.png)
 
 ![The Version history panel with three versions; the current one cannot be restored](/img/platform/sheets/sheets-history-light.png)
 
@@ -432,7 +434,7 @@ followed by *Access requests lets you ask for it*, with the link.
 
 ## Keyboard shortcuts
 
-These keys work on data tabs. **Help → Keyboard shortcuts** lists the menu shortcuts in the workbook. Sheet tabs add editing, formatting, paste and fill keys; see
+These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on macOS) lists the shortcuts in the workbook. Sheet tabs add editing, formatting, paste and fill keys; see
 [Sheet tabs](./sheet-tabs.md#keyboard-shortcuts).
 
 | Keys | Action |
@@ -444,6 +446,9 @@ These keys work on data tabs. **Help → Keyboard shortcuts** lists the menu sho
 | Ctrl+C (⌘+C) | Copy the selection |
 | Right-click a header, Shift+F10, context-menu key | Open the column menu (of the active cell's column, from the keyboard) |
 | Ctrl+Z, Ctrl+Y (⌘ on macOS) | **Undo**, **Redo** |
+| Alt+Shift+F, E, V, I, O, D, H (⌃⌥ on macOS) | Open the **File**, **Edit**, **View**, **Insert**, **Format**, **Data** or **Help** menu |
+| F6 / Shift+F6 | Next / previous part of the screen |
+| Alt+↓ / Alt+↑ (⌥ on macOS) | Next / previous tab |
 | ← / → (in the menu bar), ↓ or Enter, Esc | Move between menus, open one, close it |
 | Enter (in the name box) | Jump to the typed cell, range or tab; Esc returns to the grid |
 | Esc | Close a menu, dialog or the side panel; focus goes back to where it was |
