@@ -281,6 +281,7 @@ but no new cell can be added past the limit.
 
 ## Further reading
 
+- [Import and export](./import-export.md)
 - [Formulas and calculated columns](./formulas.md)
 - [Functions reference](./functions.md)
 - [Settings and limits](./settings.md)

@@ -45,6 +45,8 @@ Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từ
 | `max_sheet_rows` | Số dòng một sheet tab được dùng. Thay đổi ghi vào dòng vượt mức bị từ chối với `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). Tab đã có dòng vượt mức vừa hạ vẫn sửa, di chuyển, xoá nội dung và thu nhỏ được, nhưng không thêm được ô mới vượt mức (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100.000 | 1 – 100.000 |
 | `paste_from_data` | Có cho dán ô copy từ data tab vào sheet tab không. `allow` ghi giá trị và ghi `sheet.paste` vào audit log; `block` từ chối lần dán với `403 paste_blocked` và không ghi gì. Xem [Sheet tab → Copy, cắt và dán](explore/sheets/sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 | `viz_max_rows` | Số dòng tối đa một kết quả pivot hoặc chart được giữ. Vượt mức đó kết quả bị cắt và có cảnh báo ([Pivot table](explore/sheets/pivots.md#running-warnings-and-errors)). Chỉ hạ thấp được mức có sẵn | 10.000 | 100 – 10.000 |
+| `export_max_rows` | Số dòng tối đa một lần export được ghi. Vượt mức đó file bị cắt và hộp Downloads báo *Only the first … rows were exported (workspace limit).* File Excel còn dừng ở 1.048.575 dòng. Xem [Import và export](explore/sheets/import-export.md#progress-and-cancel) | 1.000.000 | 1 – 1.000.000 |
+| `import_max_mb` | Dung lượng tối đa của một file import, tính bằng MB. Upload lớn hơn bị từ chối với `413 import_too_large` (*This file is … MB; the limit is … MB.*) | 100 | 1 – 100 |
 
 `max_tabs`, `max_cells`, `max_calc_columns` và `max_sheet_rows` chỉ có thể siết chặt giới hạn sẵn có: giá trị lớn nhất được
 phép chính là mặc định. Thay đổi có hiệu lực từ request kế tiếp; workbook đang mở không cần tải lại.
@@ -70,7 +72,7 @@ tab, nên công tắc này chặn lần dán trong lưới Egret nhưng không c
 không kèm cờ đó. Ai đọc được data tab vẫn có thể đưa những gì họ thấy vào sheet tab. Để giữ dữ liệu khỏi ai đó, hãy dùng
 [quyền truy cập dữ liệu](data-governance/overview.md) và chỉ chia sẻ workbook với người được xem.
 
-Bản phát hành này chưa có màn hình cho các cài đặt này; đổi chúng qua API.
+Ba giới hạn import, export và lịch được đặt trên [màn hình cài đặt](#settings-screen); các giới hạn còn lại chỉ đặt qua API.
 
 ### Giới hạn cố định cho công thức và sheet tab
 
@@ -103,7 +105,8 @@ workspace allows smaller reads than the grid asked for. Retry to read the limit 
 
 ```json
 {"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000, "max_cells": 200000,
- "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000}
+ "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000,
+ "export_max_rows": 1000000, "import_max_mb": 100}
 ```
 
 ### Đổi giới hạn
@@ -120,6 +123,47 @@ curl -X PUT "$BASE/api/v1/ws/sales/sheets/settings" \
 Chỉ cần một khoá lạ hoặc một giá trị ngoài khoảng là cả request bị từ chối với `400`, và `details.field` của lỗi nêu tên
 khoá, ví dụ *copy_max_cells must be between 1 and 1000000 (got 0)* hoặc *paste_from_data must be one of allow, block*. Mỗi thay đổi được ghi vào audit log dưới tên
 `sheet.settings_update` kèm giới hạn trước và sau; request không thay đổi gì thì không ghi sự kiện.
+
+## Màn hình cài đặt {#settings-screen}
+
+Admin workspace có quyền `sheet:manage` đặt giới hạn nhập, xuất và lịch trên một màn hình: vào
+**Manage → Workspace settings → Egret Sheets**. Mục này chỉ hiện khi module Egret Sheets đang bật cho workspace.
+Người không có `sheet:manage` mở trang sẽ chỉ thấy dòng *Only a workspace admin can change the Egret Sheets settings.*
+
+![Workspace settings → Egret Sheets với ba giới hạn và danh sách lịch](/img/platform/sheets/sheets-admin-settings-light.png)
+
+### Import, export và lịch
+
+Đổi giá trị rồi bấm **Save limits**. Nút bị tắt, kèm lý do bên cạnh, khi chưa có gì thay đổi hoặc một giá trị không hợp lệ.
+
+| Trường | Tác dụng | Giá trị cho phép |
+|---|---|---|
+| **Largest import (MB)** | Tệp `.xlsx`, `.csv` hoặc `.tsv` lớn nhất một người được tải lên workbook. Tệp lớn hơn bị từ chối trước khi đọc | Số nguyên từ 1 đến 100. Chỉ hạ thấp được từ mặc định 100 |
+| **Most rows in one export** | Một lần xuất dừng ở số dòng này và báo là đã bị cắt. Bộ lọc dòng và mask vẫn áp dụng cho mọi dòng được ghi | Số nguyên từ 1 đến 1.000.000. Chỉ hạ thấp được từ mặc định 1.000.000 |
+| **Refresh schedules** | **Allowed** cho phép owner hẹn lịch làm mới workbook. **Blocked** từ chối lịch mới; lịch đã có vẫn chạy | **Allowed** (mặc định) hoặc **Blocked** |
+
+Giá trị có dấu thập phân, dấu trừ hoặc nằm ngoài khoảng sẽ hiện *Enter a whole number from … to …* dưới trường và không
+lưu được. Owner vẫn tạm dừng hoặc xóa được lịch của mình khi lịch bị chặn.
+
+:::note
+Lưu ba trường này cần phần server đi kèm bản Egret Sheets 4. Chúng được phát hành cùng bản đó.
+:::
+
+### Schedules
+
+Danh sách **Schedules** liệt kê mọi workbook trong workspace có lịch làm mới: workbook, owner, lịch và múi giờ, lần chạy
+tới và kết quả lần chạy gần nhất.
+
+- Bấm **Pause** ở một dòng để dừng lịch đó; dòng chuyển sang **Paused**. Admin chỉ tạm dừng được: lịch giữ nguyên cài đặt,
+  owner bật lại từ phần cài đặt làm mới của workbook.
+- Khi chưa có lịch nào, danh sách hiện *No schedules yet*.
+- Người mở được trang nhưng không đọc được danh sách (server trả `403`) thấy *Only a workspace admin can see the
+  schedules.* thay cho danh sách. Các giới hạn phía trên vẫn dùng được.
+
+:::warning Lịch cần workflow worker và scheduler
+Với Helm chart, cả hai mặc định tắt: lịch vẫn lưu được và vẫn hiện lần chạy tới, nhưng không bao giờ chạy. Đặt
+`workflow.workerEnabled: true` và `workflow.schedulerEnabled: true`. Bản demo đã bật sẵn cả hai.
+:::
 
 ## Sự kiện audit {#audit-events}
 

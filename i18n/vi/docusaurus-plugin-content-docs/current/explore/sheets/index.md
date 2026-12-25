@@ -110,7 +110,7 @@ nay nằm trong menu **Edit**, **Data** và **File**.
 
 | Menu | Mục |
 |---|---|
-| **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export as Excel (.xlsx)**, **Export current sheet as CSV**, **Version history**, **Move to trash** |
+| **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
@@ -122,8 +122,8 @@ Mục nào không chạy được thì bị mờ, rê chuột lên sẽ thấy l
 mục **Format** trên data tab, *Open a data tab to use this* cho **Refresh** trên sheet tab, hoặc *You can view this
 workbook but not edit it* cho mọi mục chỉnh sửa trong workbook **View only**. Một số điểm cần lưu ý:
 
-- **Import file…** và hai mục **Export** bị mờ với *Arrives with import and export (S4)*: đây là chỗ giữ sẵn cho một bản
-  sau.
+- **Import file…** và các mục **Export** được mô tả trong [Import và export](explore/sheets/import-export.md). Các mục
+  **Export** không có trong menu với người không có `sheet:export`.
 - **Paste** trong menu bị mờ vì menu của trình duyệt không đọc được clipboard; nhấn **Ctrl+V** (⌘+V).
 - **Format**, **Cut** và **Delete values** dùng trên [sheet tab](explore/sheets/sheet-tabs.md). Định dạng hiển thị của data
   tab đặt trong [menu cột](#sắp-xếp-và-lọc).
@@ -162,8 +162,15 @@ Cả workbook có **một thanh công thức**. Nội dung của nó tuỳ theo 
 Mỗi lúc chỉ mở một panel: mở panel khác sẽ thay nó. Kéo mép trái để đổi độ rộng; **×** (*Close panel*) hoặc Esc đóng panel
 và trả focus về chỗ cũ.
 
-Tab pivot hoặc chart tự mở trình soạn của nó trong panel. Đóng trình soạn giữ nguyên pivot hoặc chart;
-**View → Pivot or chart editor** mở lại. Xem [Pivot table](explore/sheets/pivots.md) và [Chart](explore/sheets/charts.md).
+Tab pivot hoặc chart tự mở trình soạn của nó trong panel. Đóng trình soạn giữ nguyên pivot hoặc chart.
+Để mở lại, nhấn **Edit** ở hàng phía trên kết quả, nhấp đúp vào hàng đó, hoặc chọn **View → Pivot or chart editor**.
+Không có `sheet:write` thì hàng đó chỉ hiện tên: nút **Edit** bị ẩn và nhấp đúp không làm gì, vì người chỉ xem không sửa
+được pivot hay chart. Xem
+[Pivot table](explore/sheets/pivots.md) và [Chart](explore/sheets/charts.md).
+
+Khi màn hình hẹp hơn 769 px (768 px trở xuống), panel thành **bottom sheet**: rộng hết màn hình, nằm sát mép dưới và cao
+tối đa 45% chiều cao màn hình. Ở đó không kéo đổi kích thước được. Kết quả vẫn hiện phía trên nó, và cuối trang có chừa
+chỗ để bạn cuộn dải tab và thanh trạng thái ra khỏi sheet.
 
 Cột boolean hiện một ô tick không bấm được; khi copy cho ra `TRUE` hoặc `FALSE`. Một đường liền đánh dấu mép các cột được
 cố định (freeze).
@@ -260,8 +267,14 @@ tải. **Count** là số ô không rỗng; với cột không phải số chỉ
 - Vùng chọn trên nhiều cột hiện *Select cells in one column to see a summary*.
 - Khoảng hơn 100.000 dòng hiện *Selection too large to summarise*. Chọn cả cột thì tóm tắt mọi dòng của view.
 
-Trên sheet tab, thanh trạng thái hiện số đếm, tổng và trung bình của các ô đang chọn. Trên tab pivot hoặc chart, nó chỉ hiện
-**Data as of** của data tab mà tab đó đọc.
+Trên sheet tab, thanh trạng thái hiện **Sum**, **Avg** và **Count** của các ô đang chọn (Sum và Avg hiện khi có ít nhất
+hai ô là số). **Sum** chính xác: `0.1 + 0.2` là `0.3`, tổng có tới 30 chữ số phần nguyên được hiện đủ, không bị làm
+tròn. Quá 30 chữ số phần nguyên, Sum và Avg chuyển sang dạng mũ ngắn với sáu chữ số có nghĩa, cắt bớt chứ không làm
+tròn, và bỏ phần thập phân: tổng 47 chữ số bắt đầu bằng `1234567` hiện là `1.23456e+46`. **Avg** được làm tròn tới hai
+chữ số thập phân. Trên tab pivot hoặc chart, thanh trạng thái chỉ hiện **Data as of** của data tab
+mà tab đó đọc.
+
+![Chọn D2:D7 trên sheet tab với 0.1, 0.2, 1234.5678, 0.07, 19.99 và 5; thanh trạng thái hiện Sum 1,259.9278, Avg 209.99 và Count 6](/img/platform/sheets/sheets-status-sheet-sum-light.png)
 
 ![Mười ô được chọn trong cột order_id; thanh trạng thái hiện 1,000,000 rows, Go to row và Count, Sum, Avg, Min, Max của vùng chọn](/img/platform/sheets/sheets-status-summary-light.png)
 
@@ -388,7 +401,7 @@ quyền vào **workbook**, không bao giờ vào dữ liệu phía sau. Mỗi ng
 | `sheet:read` | Thấy **Sheets**, liệt kê và mở workbook bạn đọc được, đọc dữ liệu, đọc giới hạn | `ws_viewer`, `ws_editor`, `ws_admin` |
 | `sheet:write` | Tạo, sửa và duplicate workbook; chuyển vào thùng rác, khôi phục và xoá workbook bạn sở hữu | `ws_editor`, `ws_admin` |
 | `sheet:manage` | Chia sẻ workbook; xem workbook trong thùng rác; chuyển vào thùng rác, khôi phục và xoá workbook bạn không sở hữu. Kiểm tra theo từng workbook: quyền cấp trên folder hoặc workbook chỉ áp dụng cho những workbook đó | `ws_admin` |
-| `sheet:export` | Dành cho tính năng export ở giai đoạn sau; chưa route nào kiểm tra | `ws_editor`, `ws_admin` |
+| `sheet:export` | Cùng quyền đọc workbook, cho phép tải tab hoặc vùng chọn về dạng CSV hoặc Excel (xem [Import và export](explore/sheets/import-export.md)). Không có quyền này thì các mục export bị ẩn và server trả `403 export_forbidden` | `ws_editor`, `ws_admin` |
 | `query:run` | Cần thêm cùng `sheet:write` để thêm tab **SQL** (tạo, lưu) và, cùng `sheet:read`, để mở tab đó | `ws_editor`, `ws_admin` |
 
 Tab **SQL** chạy SQL tuỳ ý, nên tạo workbook có tab SQL, lưu tài liệu có thêm tab SQL và mở tab SQL đều cần `query:run` của
@@ -481,6 +494,7 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** liệt kê
 - [Công thức và cột tính toán](explore/sheets/formulas.md)
 - [Danh sách hàm](explore/sheets/functions.md)
 - [Sheet tab](explore/sheets/sheet-tabs.md)
+- [Import và export](explore/sheets/import-export.md)
 - [Cài đặt và giới hạn](explore/sheets/settings.md)
 - [Egret Sheets API](reference/rest-api/sheets.md)
 - [Permissions](reference/permissions.md)

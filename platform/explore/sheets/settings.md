@@ -45,6 +45,8 @@ be read and changed only while Egret Sheets is on for the workspace.
 | `max_sheet_rows` | Rows a sheet tab may use. A change that writes a row past it is refused with `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). A tab that already has rows past a lowered limit can still be edited, moved, cleared and shrunk, but no new cell can be added past the limit (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100,000 | 1 – 100,000 |
 | `paste_from_data` | Whether cells copied from a data tab may be pasted into a sheet tab. `allow` writes the values and records `sheet.paste` in the audit log; `block` refuses the paste with `403 paste_blocked` and writes nothing. See [Sheet tabs → Copy, cut and paste](./sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 | `viz_max_rows` | Rows one pivot or chart result may hold. Past it the result is cut and a warning says so ([Pivot tables](./pivots.md#running-warnings-and-errors)). It can only lower the built-in limit | 10,000 | 100 – 10,000 |
+| `export_max_rows` | Rows one export may write. Past it the file is cut and the Downloads box says *Only the first … rows were exported (workspace limit).* An Excel file also stops at 1,048,575 rows. See [Import and export](./import-export.md#progress-and-cancel) | 1,000,000 | 1 – 1,000,000 |
+| `import_max_mb` | Size of one imported file, in MB. A larger upload is refused with `413 import_too_large` (*This file is … MB; the limit is … MB.*) | 100 | 1 – 100 |
 
 `max_tabs`, `max_cells`, `max_calc_columns`, `max_sheet_rows` and `viz_max_rows` can only tighten the built-in limits: their largest
 allowed value is the default. A change applies from the next request; open workbooks need no reload.
@@ -70,7 +72,7 @@ data tab, so the switch stops pastes made in the Egret grid but not someone who 
 calls the API without that flag. Anyone who can read a data tab can still put what they see into a sheet tab. To keep
 data from people, use [data access](../../data-governance/overview.md) and share workbooks only with people who may see it.
 
-There is no settings screen for these in this release; change them through the API.
+The three import, export and schedule limits are set on the [settings screen](#settings-screen); the others only through the API.
 
 ### Fixed limits for formulas and sheet tabs
 
@@ -106,7 +108,8 @@ could not be read: this workspace allows smaller reads than the grid asked for. 
 
 ```json
 {"max_tabs": 20, "window_max_rows": 500, "copy_max_cells": 100000, "max_cells": 200000,
- "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000}
+ "max_calc_columns": 50, "max_sheet_rows": 100000, "paste_from_data": "allow", "viz_max_rows": 10000,
+ "export_max_rows": 1000000, "import_max_mb": 100}
 ```
 
 ### Change the limits
@@ -123,6 +126,49 @@ curl -X PUT "$BASE/api/v1/ws/sales/sheets/settings" \
 One unknown key or out-of-range value refuses the whole request with `400`, and the error's `details.field` names the
 key, for example *copy_max_cells must be between 1 and 1000000 (got 0)* or *paste_from_data must be one of allow, block*. A change is written to the audit log as
 `sheet.settings_update` with the limits before and after; a request that changes nothing writes no event.
+
+## Settings screen {#settings-screen}
+
+Workspace admins with the `sheet:manage` permission can set the import, export and schedule limits on a screen: go to
+**Manage → Workspace settings → Egret Sheets**. The entry shows only while the Egret Sheets module is on for the workspace.
+A person without `sheet:manage` who opens the page sees *Only a workspace admin can change the Egret Sheets settings.*
+and nothing else.
+
+![Workspace settings → Egret Sheets with the three limits and the list of schedules](/img/platform/sheets/sheets-admin-settings-light.png)
+
+### Import, export and schedules
+
+Change the values and press **Save limits**. The button stays off, with the reason beside it, while nothing has changed
+or a value is not valid.
+
+| Field | What it does | Allowed values |
+|---|---|---|
+| **Largest import (MB)** | The biggest `.xlsx`, `.csv` or `.tsv` file a person may upload to a workbook. A larger file is refused before it is read | Whole numbers from 1 to 100. Can only be lowered from the default of 100 |
+| **Most rows in one export** | An export stops at this many rows and says it was cut. Row filters and masks still apply to every row written | Whole numbers from 1 to 1,000,000. Can only be lowered from the default of 1,000,000 |
+| **Refresh schedules** | **Allowed** lets owners schedule a workbook refresh. **Blocked** refuses new schedules; existing ones keep running | **Allowed** (default) or **Blocked** |
+
+A value with a decimal point, a minus sign or a number outside the range shows *Enter a whole number from … to …* under the
+field and cannot be saved. Owners can still pause or delete their own schedules while schedules are blocked.
+
+:::note
+Saving the three fields needs the server side that ships with the Egret Sheets 4 release. They ship together with it.
+:::
+
+### Schedules
+
+The **Schedules** list shows every workbook in the workspace that has a refresh schedule: the workbook, its owner, the
+schedule and its time zone, the next run and the result of the last run.
+
+- Press **Pause** on a row to stop that schedule. The row then shows **Paused**. Admins can only pause: the schedule keeps
+  its settings, and the owner turns it on again from the workbook's refresh settings.
+- With no schedules the list says *No schedules yet*.
+- A person who may open the page but cannot read the list (the server answers `403`) sees *Only a workspace admin can see
+  the schedules.* in place of the list. The limits above still work.
+
+:::warning Schedules need the workflow worker and scheduler
+With the Helm chart both are off by default: a schedule can be saved and shows a next run, but it never runs. Set
+`workflow.workerEnabled: true` and `workflow.schedulerEnabled: true`. The demo stack already has both on.
+:::
 
 ## Audit events
 

@@ -17,7 +17,8 @@ sheet's values and needs no engine.
 ## Insert a chart
 
 Choose **Insert → Chart** in the menu bar, or press **Insert chart** on the toolbar. The chart tab opens with its editor in
-the [side panel](./index.md#side-panel); close it with **×** to see the chart at full width, and reopen it with
+the [side panel](./index.md#side-panel); close it with **×** to see the chart at full width. To reopen it, press
+**Edit** in the row above the chart (shown only if you can change the workbook), double-click that row, or choose
 **View → Pivot or chart editor**. Where the chart reads from depends on where you are:
 
 | You are on | The chart reads |
@@ -27,6 +28,8 @@ the [side panel](./index.md#side-panel); close it with **×** to see the chart a
 | A sheet tab with cells selected | The selected range (**Chart (range)**). With no selection the item is greyed out |
 
 The **Source** picker at the top of the editor can switch between a data tab, a pivot and a range afterwards.
+
+![Chart 1 with the editor closed: the bar chart fills the tab, with Save to dashboard and Edit in the row above it](/img/platform/sheets/sheets-chart-result-header-light.png)
 
 ## Chart types
 

@@ -274,6 +274,7 @@ không thêm được ô mới vượt mức.
 
 ## Đọc thêm {#further-reading}
 
+- [Import và export](explore/sheets/import-export.md)
 - [Công thức và cột tính toán](explore/sheets/formulas.md)
 - [Danh sách hàm](explore/sheets/functions.md)
 - [Cài đặt và giới hạn](explore/sheets/settings.md)
