@@ -77,6 +77,11 @@ theo kiểu file trình duyệt báo. File lớn hơn `import_max_mb` của work
 the limit is … MB.* Sau đó Egret đọc nội dung file đã tải lên để biết định dạng: file `.xls`, `.xlsb` hoặc `.ods` đổi
 tên, và file Excel có mật khẩu, nhận cùng câu *Save the file as .xlsx or .csv and try again.*
 
+Câu này cũng hiện với file Excel bị hỏng hoặc có cấu trúc bất thường: một phần bên trong bị lặp hoặc bị mã hoá, file có
+hơn 10.000 phần, không chỉ ra workbook nào hoặc chỉ ra nhiều hơn một, hoặc có phần quá lớn sau khi giải nén (hơn 128 MB
+chữ dùng chung hoặc 16 MB style). Hãy thử mở file bằng Excel, LibreOffice hoặc Google Sheets, lưu một bản mới
+rồi import bản đó.
+
 File thả vào lúc không import được (bạn chỉ xem được workbook, hoặc đang có hộp thoại import mở) bị bỏ qua; trình duyệt
 không mở file đó. Nếu workbook đã có số tab tối đa, file không được tải lên và Egret hiện cùng lý do với mục **Import
 file…** đang tắt (*This workbook already has the most tabs allowed (…).*).

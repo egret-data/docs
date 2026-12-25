@@ -326,6 +326,9 @@ elsewhere. Your edit is kept as an unsaved copy.* Press **Reload** to load their
 as **Unsaved copy**, with **Preview unsaved copy** and **Restore unsaved copy**. The unsaved copy lives in your browser
 tab only; it is gone when you leave the page.
 
+If a save lands while a sheet tab is being read, Egret reads it again on its own. When that keeps happening, the tab says
+*The workbook changed while it was being read, so this part could not be shown.* Press **Try again**.
+
 ![The title bar after a conflict: This workbook changed elsewhere. Your edit is kept as an unsaved copy., with Reload](/img/platform/sheets/sheets-conflict-light.png)
 
 ![The Version history panel with three versions; the current one cannot be restored](/img/platform/sheets/sheets-history-light.png)

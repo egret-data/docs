@@ -79,6 +79,11 @@ too, with *This file is … MB; the limit is … MB.* Egret then reads the uploa
 saved as `.xls`, `.xlsb` or `.ods` under another name, and password-protected Excel files, get the same *Save the file
 as .xlsx or .csv and try again.*
 
+The same message appears for an Excel file that is damaged or built in an unusual way: a part inside it is listed twice
+or is encrypted, it has more than 10,000 parts, it names no workbook or more than one, or one part is far too large once
+unpacked (over 128 MB of shared text or 16 MB of styles). Try opening the file in Excel, LibreOffice or Google Sheets,
+saving a new copy and importing that.
+
 A file dropped where it cannot be imported (you can only view the workbook, or an import dialog is already open) is
 ignored; the browser does not open it. When the workbook already has the most tabs allowed, the file is not uploaded
 and Egret shows the same reason as the greyed-out **Import file…** item (*This workbook already has the most tabs
