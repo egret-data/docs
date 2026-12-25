@@ -126,7 +126,7 @@ The **Format** menu in the menu bar acts on the selection. Its items are grouped
 
 | Submenu or item | What it holds |
 |---|---|
-| **Number ▸** | **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**; **Decrease decimal places** and **Increase decimal places** (one fewer or one more on the current format, from `#,##0` when there is none); **Custom format…** for any Excel format code up to 255 characters. **Automatic** removes the format; **Plain text** shows the input as typed |
+| **Number ▸** | **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**; **Decrease decimal places** and **Increase decimal places** (one fewer or one more on the current format, from `#,##0` when there is none); **Custom format…** for an Excel format code of up to 100 characters. **Automatic** removes the format; **Plain text** shows the input as typed |
 | **Text ▸** | **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Strikethrough**; **Font ▸** (Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman, Verdana); **Font size ▸** (6 to 36 pt; 10 pt by default) |
 | **Alignment ▸** | **Align left**, **Align center**, **Align right**; **Vertical align ▸** (**Top**, **Middle**, **Bottom**); **Wrapping ▸** (**Overflow**, the default, runs long text into empty cells on the right; **Wrap** breaks it into lines inside the cell; **Clip** cuts it at the cell edge) |
 | **Merge cells ▸** | **Merge all**, **Merge horizontally**, **Merge vertically**, **Unmerge** (see [Merge cells](#merge-cells)) |

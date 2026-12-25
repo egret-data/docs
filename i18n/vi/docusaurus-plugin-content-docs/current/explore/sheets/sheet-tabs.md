@@ -120,7 +120,7 @@ Menu **Format** trên thanh menu tác động lên vùng chọn. Các mục đư
 
 | Menu con hoặc mục | Gồm |
 |---|---|
-| **Number ▸** | **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**; **Decrease decimal places** và **Increase decimal places** (bớt hoặc thêm một chữ số thập phân trên định dạng hiện tại, bắt đầu từ `#,##0` nếu chưa có); **Custom format…** để nhập mã định dạng Excel bất kỳ, tối đa 255 ký tự. **Automatic** bỏ định dạng; **Plain text** hiện nội dung đúng như đã gõ |
+| **Number ▸** | **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**; **Decrease decimal places** và **Increase decimal places** (bớt hoặc thêm một chữ số thập phân trên định dạng hiện tại, bắt đầu từ `#,##0` nếu chưa có); **Custom format…** để nhập mã định dạng Excel, tối đa 100 ký tự. **Automatic** bỏ định dạng; **Plain text** hiện nội dung đúng như đã gõ |
 | **Text ▸** | **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Strikethrough**; **Font ▸** (Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman, Verdana); **Font size ▸** (6 đến 36 pt; mặc định 10 pt) |
 | **Alignment ▸** | **Align left**, **Align center**, **Align right**; **Vertical align ▸** (**Top**, **Middle**, **Bottom**); **Wrapping ▸** (**Overflow**, mặc định, cho chữ dài tràn sang các ô trống bên phải; **Wrap** xuống dòng trong ô; **Clip** cắt chữ ở mép ô) |
 | **Merge cells ▸** | **Merge all**, **Merge horizontally**, **Merge vertically**, **Unmerge** (xem [Gộp ô](#merge-cells)) |
