@@ -34,6 +34,9 @@ Egret declines to calculate rather than show a wrong value:
   the cell shows `#VALUE!` with a sentence that says what to change. For example `MINA` and `MAXA` take ranges such
   as `A1:A5` but not a single cell such as `A1`; `NPV` takes numbers, cells and ranges; `ROWS`, `COLUMNS` and
   `XLOOKUP` need a range rather than a typed value or array.
+- **Inverse gamma and chi-squared with a huge shape show `#NUM!`.** `GAMMA.INV` and `GAMMAINV` with an alpha above
+  100,000,000, and `CHISQ.INV`, `CHISQ.INV.RT` and `CHIINV` with more than 200,000,000 degrees of freedom, show
+  `#NUM!` where Excel gives a number. `CHISQ.INV(0, df)` and `CHISQ.INV.RT(1, df)` still give 0.
 - **Very large or open-ended ranges are refused.** A formula that covers more than 4,194,304 cells, or a range built
   by another formula, shows `#VALUE!` with a sentence. A calculation that would take too long shows `#NUM!` with a
   sentence.
