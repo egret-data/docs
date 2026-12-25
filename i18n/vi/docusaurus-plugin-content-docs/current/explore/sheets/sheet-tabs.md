@@ -107,7 +107,7 @@ Khi gõ công thức, phím mũi tên trỏ vào ô; F2 chuyển giữa trỏ ô
 | Ctrl+B, Ctrl+I, Ctrl+U | Đậm, nghiêng, gạch chân (bật hoặc tắt theo ô đang chọn) | |
 | Ctrl+\ | Xoá định dạng (Clear formatting) | |
 
-Trên macOS dùng ⌘ thay cho Ctrl. Định dạng số là mã định dạng Excel, và chữ hiển thị được định dạng trên server, nên ô hiện
+Trên macOS dùng ⌘ thay cho Ctrl, và ⌃⇧1 tới ⌃⇧6 cho định dạng số (xem [Phím tắt](#keyboard-shortcuts)). Định dạng số là mã định dạng Excel, và chữ hiển thị được định dạng trên server, nên ô hiện
 đúng như Excel hiện với cùng mã.
 
 ### Menu Format {#the-format-menu}
@@ -121,7 +121,7 @@ Menu **Format** trên thanh menu tác động lên vùng chọn. Các mục đư
 | Menu con hoặc mục | Gồm |
 |---|---|
 | **Number ▸** | **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**; **Decrease decimal places** và **Increase decimal places** (bớt hoặc thêm một chữ số thập phân trên định dạng hiện tại, bắt đầu từ `#,##0` nếu chưa có); **Custom format…** để nhập mã định dạng Excel, tối đa 100 ký tự. **Automatic** bỏ định dạng; **Plain text** hiện nội dung đúng như đã gõ |
-| **Text ▸** | **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Strikethrough**; **Font ▸** (Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman, Verdana); **Font size ▸** (6 đến 36 pt; mặc định 10 pt) |
+| **Text ▸** | **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Strikethrough**; **Font ▸** (Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman, Verdana); **Font size ▸** (6 đến 36 pt; mặc định 10 pt; ô trên thanh công cụ nhận tới 72) |
 | **Alignment ▸** | **Align left**, **Align center**, **Align right**; **Vertical align ▸** (**Top**, **Middle**, **Bottom**); **Wrapping ▸** (**Overflow**, mặc định, cho chữ dài tràn sang các ô trống bên phải; **Wrap** xuống dòng trong ô; **Clip** cắt chữ ở mép ô) |
 | **Merge cells ▸** | **Merge all**, **Merge horizontally**, **Merge vertically**, **Unmerge** (xem [Gộp ô](#merge-cells)) |
 | **Borders ▸** | Các kiểu viền có sẵn (xem [Viền](#borders)) |
@@ -134,18 +134,36 @@ lên để xem lý do. **Edit → Delete values** (hoặc phím Delete) xoá n�
 
 ### Thanh công cụ {#the-toolbar}
 
-Thanh công cụ phía trên lưới có các mục hay dùng nhất, theo nhóm: **Undo**, **Redo** và **Paint format**; **Format as
-currency**, **Format as percent**, số chữ số thập phân và **More number formats**; hai nút thả xuống **Font** và **Font
-size**; **Bold**, **Italic**, **Underline**, **Strikethrough**, **Text colour** và **Fill colour**; các nút thả xuống
-**Align**, **Vertical align** và **Wrap**; nút thả xuống **Merge** và **Borders**; sau đó là các nút chèn và dữ liệu. Một
-nút ở trạng thái nhấn khi ô đang chọn có định dạng đó, và nút thả xuống đánh dấu lựa chọn của ô đang chọn.
+Thanh công cụ phía trên lưới có các mục hay dùng nhất, từ trái sang phải: **Undo**, **Redo** và **Paint format**; **Zoom**;
+**Format as currency**, **Format as percent**, **Decrease decimal places**, **Increase decimal places** và **123** (*More
+number formats*); ô **Font** và ô **Font size**; **Bold**, **Italic**, **Underline**, **Strikethrough** và **Text colour**;
+**Fill colour**, **Borders** và **Merge**; **Align**, **Vertical align** và **Wrap**; **Insert chart** và **Insert pivot
+table**; và **Refresh**. Một nút ở trạng thái nhấn khi ô đang chọn có định dạng đó, và nút thả xuống đánh dấu lựa chọn của ô
+đang chọn.
 
-Thanh công cụ là một điểm dừng Tab: Tab đi vào thanh rồi sang lưới, còn ← / → di chuyển giữa các nút.
+![Toàn bộ thanh công cụ trên màn hình rộng, dưới thanh menu: undo, redo và paint format, zoom ở 100%, các định dạng số, ô Font hiện Default, ô Font size hiện 10 giữa − và +, các nút chữ, màu nền, viền, gộp ô và căn lề, rồi các nút chèn và refresh](/img/platform/sheets/sheets-toolbar-light.png)
 
-Trên màn hình hẹp hơn 768 px, thanh công cụ giữ một hàng duy nhất và cuộn ngang (vuốt, hoặc dùng ← / →); trên màn hình rộng
-hơn, thanh xuống hàng thứ hai khi không đủ chỗ.
+Thanh công cụ luôn nằm trên một hàng. Phần không đủ chỗ được đưa vào **…** (*More*) ở đầu bên phải, nên trên điện thoại hầu
+hết các nút nằm ở đó:
 
-![Workbook trên màn hình điện thoại rộng 390 px: thanh công cụ là một hàng đã cuộn tới cuối, hiện Text colour, Fill colour, các nút căn lề, Merge, Borders và các nút chèn, phía trên sheet Budget](/img/platform/sheets/sheets-format-toolbar-390.png)
+![Workbook trên màn hình điện thoại rộng 390 px khi mở More: một bảng dưới thanh công cụ có các định dạng số, ô Font và Font size, các nút chữ, màu, viền, gộp ô và căn lề, phía trên sheet Budget](/img/platform/sheets/sheets-format-toolbar-390.png)
+
+Thanh công cụ là một điểm dừng Tab: Tab đi vào thanh rồi sang lưới, ← / → di chuyển giữa các nút, còn Esc quay về lưới.
+
+### Font và cỡ chữ {#font-and-font-size}
+
+- **Font** hiện font của ô đang chọn, mỗi tên được vẽ bằng chính kiểu chữ đó. **Default** là font của chính Egret, Inter.
+  Font này đi kèm Egret nên không ai phải cài gì. Các font còn lại được dùng khi máy của người xem có chúng.
+- **Font size** nhận số nguyên từ **6 đến 72**. Gõ số rồi nhấn Enter, chọn trong danh sách, hoặc nhấn **−** và **+** để đổi
+  từng đơn vị. Esc, hoặc rời ô mà không nhấn Enter, giữ cỡ cũ.
+
+### Zoom {#zoom}
+
+**Zoom** trên thanh công cụ (hoặc **View → Zoom**) hiện lưới ở 50%, 75%, 90%, 100%, 125%, 150% hoặc 200%. Zoom dùng được trên
+data tab và sheet tab, kể cả với người chỉ được đọc workbook. Mức zoom là của riêng bạn: nó được giữ trong trình duyệt này, cho
+mọi workbook, và không bao giờ lưu vào workbook, nên người khác không thấy thay đổi.
+
+![Menu Zoom mở trên thanh công cụ với 150% được đánh dấu, phía trên sheet Budget được vẽ lớn gấp rưỡi](/img/platform/sheets/sheets-zoom-light.png)
 
 ### Màu {#colours}
 
@@ -156,7 +174,7 @@ dụng cho vùng chọn.
 Muốn dùng màu khác, gõ mã dạng `#rrggbb` (ví dụ `#1e3a8a`) vào ô dưới bảng màu rồi nhấn **Apply**; **Apply** bị mờ cho tới
 khi mã hợp lệ. **Reset** bỏ màu: chữ trở về màu chữ của giao diện, còn nền về không màu.
 
-![Bảng màu Fill colour mở từ thanh công cụ trên vùng chọn B3:D6: lưới màu 10 x 6, ô nhập #rrggbb với Apply, và Reset](/img/platform/sheets/sheets-format-colour-light.png)
+![Bảng màu Fill colour mở từ thanh công cụ trên vùng chọn F3:F6: lưới màu 10 x 6, ô nhập #rrggbb với Apply, và Reset](/img/platform/sheets/sheets-format-colour-light.png)
 
 Ô có màu nền nhưng không có màu chữ riêng sẽ dùng màu chữ của giao diện, nên ở giao diện tối chữ của nó sáng màu. Hãy đặt
 thêm màu chữ nếu muốn ô có nền đọc như nhau ở cả hai giao diện.
@@ -191,7 +209,7 @@ chọn một ô, còn **Unmerge** bị mờ với *The selection holds no merged
 Menu vẽ đường mảnh màu đen. Popover **Borders** trên thanh công cụ còn có danh sách **Border style** (thin, medium, thick,
 dashed, dotted, double) và bảng màu **Border colour**: chọn chúng trước, rồi nhấn một kiểu viền.
 
-![Popover Borders mở từ thanh công cụ trên B3:D6: mười kiểu viền trong hai cột, danh sách Border style đang là thin, và bảng màu Border colour với ô nhập #rrggbb](/img/platform/sheets/sheets-format-borders-light.png)
+![Popover Borders mở từ thanh công cụ trên F3:F6: mười kiểu viền trong hai cột, danh sách Border style đang là thin, và bảng màu Border colour với ô nhập #rrggbb](/img/platform/sheets/sheets-format-borders-light.png)
 
 ### Paint format {#paint-format}
 
@@ -219,8 +237,8 @@ Nhấp chuột phải vào tiêu đề cột, số dòng hoặc một ô (hoặc
 | **Freeze up to column C** / **row 5** | Giữ các cột tới C, hoặc các dòng tới 5, luôn trong tầm nhìn |
 | **Unfreeze all** | Hiện khi đang cố định dòng hoặc cột |
 
-Mặc định cột rộng **120 px** và dòng cao **21 px**. Kéo mép tiêu đề cột để đổi độ rộng (24 tới 2.000 px), hoặc nhấp đúp để
-vừa nội dung.
+Mặc định cột rộng **120 px** và dòng cao **21 px**. Kéo mép tiêu đề cột để đổi độ rộng (50 tới 500 px, ở mọi mức zoom), hoặc
+nhấp đúp vào mép để cột vừa với nội dung.
 
 Chèn hoặc xoá dòng, cột sẽ viết lại công thức trên **mọi** sheet tab của workbook, không chỉ tab bạn vừa đổi. Một vùng mất
 một phần dòng hoặc cột thì co lại; tham chiếu mà mọi ô của nó bị xoá, hoặc bị đẩy quá dòng 100.000 hay cột ZZ, thành
@@ -311,30 +329,70 @@ Thông báo của server, cho client API, là *This workbook can hold 200,000 fi
 
 ## Phím tắt {#keyboard-shortcuts}
 
-| Phím | Tác dụng |
-|---|---|
-| Gõ phím | Thay nội dung ô đang chọn |
-| F2, Enter, nhấp đúp | Sửa ô đang chọn |
-| Enter / Shift+Enter, Tab / Shift+Tab | Giữ nội dung và di chuyển xuống / lên, phải / trái |
-| Esc | Huỷ sửa; bỏ viền copy |
-| Delete | Xoá nội dung |
-| Ctrl+Enter | Đưa nội dung vào mọi ô đang chọn |
-| Alt+Enter (khi đang sửa) | Xuống dòng trong ô |
-| F4 (trong công thức) | Xoay vòng `$` trong tham chiếu |
-| Ctrl+Shift+1 … 6 | Định dạng số, giờ, ngày, tiền tệ, phần trăm, khoa học |
-| Ctrl+B / I / U | Đậm / nghiêng / gạch chân |
-| Ctrl+\ | Xoá định dạng |
-| Ctrl+C / X / V | Copy / cắt / dán |
-| Ctrl+Shift+V | Chỉ dán giá trị |
-| Ctrl+D / Ctrl+R | Điền xuống / sang phải |
-| Ctrl+Z, Ctrl+Y hoặc Ctrl+Shift+Z | Hoàn tác, làm lại |
-| Ctrl+PgDn / Ctrl+PgUp, Alt+↓ / Alt+↑ | Tab kế tiếp / trước đó, từ lưới hoặc từ thanh tab |
-| ← / →, Home / End (trên tab) | Tới tab trước hoặc sau, hoặc tab đầu hoặc cuối |
-| F2 hoặc nhấp đúp (trên tab) | Đổi tên tab |
+**Help → Keyboard shortcuts** hiện các phím tắt của đúng hệ điều hành bạn đang dùng, ngay trong workbook.
 
-Trên macOS dùng ⌘ thay cho Ctrl. Các phím chuyển tab hoạt động từ lưới (data tab hoặc sheet tab) và từ thanh tab, và lưới
-của tab mới nhận focus; khi bạn đang sửa ô hoặc công thức, các phím này thuộc về trình soạn. Một số trình duyệt, trong đó có
-Chrome, giữ Ctrl+PgDn / Ctrl+PgUp cho tab của chính trình duyệt; khi đó dùng Alt+↓ / Alt+↑.
+### Sửa ô {#keys-edit}
+
+| Windows và Linux | macOS | Tác dụng |
+|---|---|---|
+| Gõ phím | Gõ phím | Thay nội dung ô đang chọn |
+| F2 hoặc Enter | F2 hoặc Enter | Sửa ô đang chọn (hoặc nhấp đúp) |
+| Enter / Shift+Enter, Tab / Shift+Tab | Enter / ⇧Enter, Tab / ⇧Tab | Giữ nội dung và di chuyển xuống / lên, phải / trái |
+| Esc | Esc | Huỷ sửa; bỏ viền copy |
+| Delete | Delete | Xoá giá trị; giữ định dạng |
+| Ctrl+Enter | ⌘Enter | Đưa nội dung vào mọi ô đang chọn (khi đang sửa) |
+| Alt+Enter | ⌥Enter | Xuống dòng trong ô (khi đang sửa) |
+| F4 | F4 | Xoay vòng `$` trong tham chiếu (trong công thức) |
+| Ctrl+Z | ⌘Z | Hoàn tác |
+| Ctrl+Y hoặc Ctrl+Shift+Z | ⇧⌘Z | Làm lại |
+| Ctrl+C / Ctrl+X / Ctrl+V | ⌘C / ⌘X / ⌘V | Copy / cắt / dán |
+| Ctrl+Shift+V | ⇧⌘V | Chỉ dán giá trị |
+| Ctrl+D / Ctrl+R | ⌘D / ⌘R | Fill xuống / sang phải |
+
+### Định dạng {#keys-format}
+
+| Windows và Linux | macOS | Tác dụng |
+|---|---|---|
+| Ctrl+B / Ctrl+I / Ctrl+U | ⌘B / ⌘I / ⌘U | Đậm / nghiêng / gạch chân |
+| Ctrl+Shift+1 | ⌃⇧1 | Định dạng số |
+| Ctrl+Shift+2 | ⌃⇧2 | Định dạng giờ |
+| Ctrl+Shift+3 | ⌃⇧3 | Định dạng ngày |
+| Ctrl+Shift+4 | ⌃⇧4 | Định dạng tiền tệ |
+| Ctrl+Shift+5 | ⌃⇧5 | Định dạng phần trăm |
+| Ctrl+Shift+6 | ⌃⇧6 | Định dạng khoa học |
+| Ctrl+\ | ⌘\ | Xoá định dạng |
+
+Trên macOS, định dạng số dùng ⌃ (Control), vì ⇧⌘3, ⇧⌘4 và ⇧⌘5 là phím chụp màn hình.
+
+### Di chuyển {#keys-move}
+
+| Windows và Linux | macOS | Tác dụng |
+|---|---|---|
+| Ctrl+↑ / Ctrl+↓ / Ctrl+← / Ctrl+→ | ⌘↑ / ⌘↓ / ⌘← / ⌘→ | Tới mép dữ liệu theo hướng đó; thêm Shift để mở rộng vùng chọn tới đó |
+| Alt+↓ hoặc Ctrl+Shift+PgDn | ⌥↓ hoặc ⌃⇧PgDn | Tab kế tiếp, từ lưới hoặc từ dải tab |
+| Alt+↑ hoặc Ctrl+Shift+PgUp | ⌥↑ hoặc ⌃⇧PgUp | Tab trước đó |
+| ← / →, Home / End | ← / →, Home / End | Trên tab: tab trước hoặc sau, tab đầu hoặc cuối |
+| F2 | F2 | Trên tab: đổi tên (hoặc nhấp đúp) |
+| F6 / Shift+F6 | F6 / ⇧F6 | Phần kế tiếp / trước đó của màn hình: thanh menu, thanh công cụ, name box, lưới, side panel, dải tab. Khi đang sửa ô hoặc công thức, phím này không làm gì, nên không mất chữ |
+
+Các phím chuyển tab hoạt động từ lưới (data tab hoặc sheet tab) và từ dải tab, và lưới của tab mới nhận focus. Ctrl+PgDn và
+Ctrl+PgUp không kèm Shift vẫn thuộc về trình duyệt, để chuyển tab của chính nó.
+
+### Menu {#keys-menus}
+
+| Windows và Linux | macOS | Tác dụng |
+|---|---|---|
+| Alt+Shift+F | ⌃⌥F | Mở menu **File** |
+| Alt+Shift+E | ⌃⌥E | Mở menu **Edit** |
+| Alt+Shift+V | ⌃⌥V | Mở menu **View** |
+| Alt+Shift+I | ⌃⌥I | Mở menu **Insert** |
+| Alt+Shift+O | ⌃⌥O | Mở menu **Format** |
+| Alt+Shift+D | ⌃⌥D | Mở menu **Data** |
+| Alt+Shift+H | ⌃⌥H | Mở menu **Help** |
+| Shift+F10 hoặc phím Menu | ⇧F10 | Mở menu dòng và cột của ô đang chọn |
+| Ctrl+/ | ⌘/ | Mở **Keyboard shortcuts**, danh sách này ngay trong workbook |
+
+Khi một hộp thoại, menu hoặc bảng màu đang mở, phím tắt không tác động tới các ô phía sau.
 
 ## Giới hạn {#limits}
 

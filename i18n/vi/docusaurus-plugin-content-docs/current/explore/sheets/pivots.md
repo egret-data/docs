@@ -47,7 +47,7 @@ fields…** lọc danh sách. Cột bị ẩn ở data tab vẫn có trong danh 
 Kéo field từ danh sách vào vùng, kéo chip để đổi thứ tự (thứ tự là thứ tự lồng nhau), nhấn **×** trên chip để bỏ. Một field
 nằm ở Rows hoặc Columns, không cả hai.
 
-![Một field đang được kéo vào vùng Values](/img/platform/sheets/sheets-s3-pivot-drag-light.png)
+![Một field đang được kéo vào vùng Values, vùng này được làm nổi](/img/platform/sheets/sheets-s3-pivot-drag-light.png)
 
 **Bàn phím.** Mỗi field có menu **⋯** với **Add to Rows**, **Add to Columns**, **Add to Values** và **Add to Filters**. Trên
 chip, Delete bỏ nó khỏi vùng. Không việc nào bắt buộc dùng chuột.
@@ -97,7 +97,7 @@ bao giờ làm đổi pivot dùng chung.
 Nhấn **Totals** phía trên bảng để chọn **Show row totals** và **Show column totals**, và với từ hai field Rows trở lên, một
 công tắc **Subtotals for** cho mỗi field Rows trừ field cuối. Một nhóm thu gọn bằng **–** cạnh tiêu đề, mở lại bằng **+**.
 
-![Popover Totals với các công tắc tổng dòng, tổng cột và tổng phụ](/img/platform/sheets/sheets-s3-pivot-totals-light.png)
+![Popover Totals với các công tắc Show row totals, Show column totals và Condense duplicate totals](/img/platform/sheets/sheets-s3-pivot-totals-light.png)
 
 Tổng do database tính (`GROUPING SETS`), không phải cộng những gì đang hiện trên màn hình, nên chính xác, kể cả khi giá trị
 là số thập phân.

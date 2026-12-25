@@ -94,7 +94,7 @@ workbook already has the most tabs allowed.
 
 ### The preview
 
-![The import preview for Customers.xlsx: Worksheet, Date order, Decimal separator, First row is column names; a type select per column with 1 cell does not fit under First order and Cells that do not fit import as text under Credit limit; 1,284 rows · 7,704 filled cells; the tab name Customers; Cancel and Import](/img/platform/sheets/sheets-import-preview-light.png)
+![The import preview for Customers.xlsx: Worksheet, Date order, Decimal separator, First row is column names; a type select per column, with 1 cell does not fit under First order and that cell in red; 1,284 rows · 7,704 filled cells; the tab name Customers; Cancel and Import](/img/platform/sheets/sheets-import-preview-light.png)
 
 | Control | What it does |
 |---|---|
