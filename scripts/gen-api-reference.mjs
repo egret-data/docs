@@ -52,9 +52,12 @@ const publicPaths = new Set([
 // point at a Rust path, not a URL. MDX reads them as a link with an invalid port
 // and the build fails, so keep the link text and drop the target.
 const rustLink = /\[([^\]]+)\]\(((?:[A-Za-z_]\w*)(?:::\w+)+)\)/g;
+// References to internal design documents, e.g. " (S5 spec §9.3)" or a leading "S5 §5: ": readers cannot open them.
+const specRef = /\s*\((?:S\d+ )?spec §[^)]*\)|\bS\d+(?: §[\d.]+)?: /g;
 const esc = (s) =>
   String(s ?? '')
     .replace(rustLink, '$1')
+    .replace(specRef, '')
     .replace(/\r?\n+/g, ' ')
     .replace(/\|/g, '\\|')
     .replace(/</g, '&lt;')

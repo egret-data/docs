@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Permissions
 
-Egret authorizes actions with a catalog of named permissions. This page lists all 100 of them, grouped by area, with what each
+Egret authorizes actions with a catalog of named permissions. This page lists all 101 of them, grouped by area, with what each
 allows and which built-in roles hold it on a fresh install. The catalog is defined in code (`crates/egret-core/src/rbac.rs`)
 and every role's permission rows must name a key from it. The same list appears in the app under **Control Plane →
 Permissions**, with the number of roles each is granted to.
@@ -228,6 +228,7 @@ The last column is what a fresh install grants; your roles may differ.
 | `sheet:write` | workspace | Create, edit and duplicate sheets | `ws_admin`, `ws_editor` |
 | `sheet:manage` | workspace | Manage sheet shares | `ws_admin` |
 | `sheet:export` | workspace | Export sheet data | `ws_admin`, `ws_editor` |
+| `sheet:comment` | workspace | Comment on sheets | `ws_admin`, `ws_editor`, `ws_viewer` |
 
 ### dbt Studio
 
@@ -296,6 +297,10 @@ The last column is what a fresh install grants; your roles may differ.
   it and delete it for good; anyone else needs `sheet:manage`. `sheet:export`, together with read access to a workbook,
   lets you download its tabs or a selection as CSV or Excel; without it the server answers `403 export_forbidden`.
   Importing a file needs `sheet:write`. See [Import and export](explore/sheets/import-export.md).
+- `sheet:comment` lets you write comments in workbooks you can already read. It never gives read access by itself. Whoever
+  can edit a workbook can comment in it without this permission. The upgrade adds it to the three built-in workspace roles;
+  **custom roles do not get it**, so add it to those that should comment. Comments are available through the
+  [API](explore/sheets/collaboration-api.md) only for now.
 - Egret Sheets pins a table to its current Iceberg snapshot by reading the table's `$history` metadata table **as the
   engine's service account** (the delegator), under the managed policy `egret-delegator-history-snapshot`, so a viewer
   needs no grant on `$history`. Only when that read fails does Sheets read `$history` as the viewer, and when the viewer

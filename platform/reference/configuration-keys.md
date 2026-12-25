@@ -402,6 +402,7 @@ Server-wide settings of [Egret Sheets](explore/sheets/index.md). The per-workspa
 |---|---|---|---|
 | `model_cache_mb` | `EGRET_SHEETS__MODEL_CACHE_MB` | `512` | Memory cap, in MB, of the per-viewer cache of sheet-tab calculation models. 16 to 65,536; a value outside that range stops the server at startup. |
 | `viz_cache_mb` | `EGRET_SHEETS__VIZ_CACHE_MB` | `64` | Memory cap, in MB, of the per-viewer cache of pivot and chart results. 1 to 16,384. |
+| `max_streams` | `EGRET_SHEETS__MAX_STREAMS` | `1000` | Live workbook streams ([Editing and comments API](explore/sheets/collaboration-api.md#live-stream)) one API server process serves at once. 0 to 20,000; `0` turns the streams off and clients poll. A value outside that range stops the server at startup. |
 
 ## Variables outside the configuration file
 

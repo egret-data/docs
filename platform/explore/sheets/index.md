@@ -427,6 +427,7 @@ Sharing gives access to the **workbook**, never to the data behind it. Each view
 | `sheet:write` | Create, edit and duplicate workbooks; trash, restore and delete the ones you own | `ws_editor`, `ws_admin` |
 | `sheet:manage` | Share workbooks; see trashed workbooks in the Trash; trash, restore and delete workbooks you do not own. Checked per workbook: a folder or workbook grant covers only those | `ws_admin` |
 | `sheet:export` | With read access to a workbook, download its tabs or a selection as CSV or Excel (see [Import and export](./import-export.md)). Without it the export items are hidden and the server answers `403 export_forbidden` | `ws_editor`, `ws_admin` |
+| `sheet:comment` | With read access to a workbook, write comments in it through the [API](./collaboration-api.md). The workbook screen has no comments yet. Custom roles do not get it on upgrade | `ws_viewer`, `ws_editor`, `ws_admin` |
 | `query:run` | Needed in addition to `sheet:write` to add a **SQL** tab (create, save) and, with `sheet:read`, to open one | `ws_editor`, `ws_admin` |
 
 A **SQL** tab runs arbitrary SQL, so creating a workbook with one, saving a document that adds one, and opening one need
@@ -530,5 +531,6 @@ These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on m
 - [Sheet tabs](./sheet-tabs.md)
 - [Import and export](./import-export.md)
 - [Settings and limits](./settings.md)
+- [Editing and comments API](./collaboration-api.md)
 - [Egret Sheets API](../../reference/rest-api/sheets.md)
 - [Permissions](../../reference/permissions.md)

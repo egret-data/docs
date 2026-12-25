@@ -96,6 +96,9 @@ workspace one; see [Configuration keys](../../reference/configuration-keys.md#sh
 
 `EGRET_SHEETS__VIZ_CACHE_MB` (`[sheets] viz_cache_mb`) caps the result cache of pivots and charts: 64 MB by default, 1 to 16,384.
 
+`EGRET_SHEETS__MAX_STREAMS` (`[sheets] max_streams`) caps the [live workbook streams](./collaboration-api.md#live-stream) one
+API server process serves at once: 1,000 by default, 0 to 20,000. `0` turns them off.
+
 A lower `window_max_rows` lowers the load one scroll puts on the engine at the price of more requests. The grid reads it
 when a tab loads its first rows. If you lower it while people have a workbook open, their grid gets one `400` on its next
 large request, re-reads the limit and retries with smaller windows. Only when that fails too does the screen say *The rows
@@ -183,7 +186,11 @@ None of them carries cell values or the document:
 | `sheet.update` for cell edits on a sheet tab | `tab`, `ops` (the number of changes in the request) and `cells_touched` |
 | `sheet.paste` | `tab` (where the values went), `from_data_tab` and `cells` (how many) |
 
- Share changes are recorded by the shared object-grant audit with the kind `sheet`.
+The [editing and comments API](./collaboration-api.md) also writes `sheet.edit_start`, `sheet.edit_take_over`, `sheet.comment_create`, `sheet.comment_update`, `sheet.comment_delete`,
+`sheet.comment_resolve` and `sheet.comment_reopen`. They carry
+ids and counts, never the text of a comment, a cell address or a mentioned person.
+
+Share changes are recorded by the shared object-grant audit with the kind `sheet`.
 
 ## Further reading
 

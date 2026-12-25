@@ -94,6 +94,9 @@ Sheet tab giữ một mô hình tính toán cho mỗi người xem trong bộ nh
 model_cache_mb`) giới hạn bộ nhớ đệm đó cho toàn server: mặc định 512 MB, từ 16 tới 65.536. `EGRET_SHEETS__VIZ_CACHE_MB` (`[sheets] viz_cache_mb`) giới hạn cache kết quả pivot và chart (theo từng người xem, 60 giây, không chia sẻ giữa người với người): mặc định 64 MB, từ 1 tới 16.384. Đây là cài đặt triển khai, không
 phải cài đặt workspace; xem [Configuration keys](reference/configuration-keys.md#sheets).
 
+`EGRET_SHEETS__MAX_STREAMS` (`[sheets] max_streams`) giới hạn số [stream trực tiếp của workbook](explore/sheets/collaboration-api.md#live-stream)
+mà một tiến trình API server phục vụ cùng lúc: mặc định 1.000, từ 0 tới 20.000. `0` là tắt stream.
+
 `window_max_rows` thấp hơn giảm tải mỗi lần cuộn lên engine, đổi lại là nhiều request hơn. Lưới đọc nó khi tab tải những dòng
 đầu tiên. Nếu bạn hạ giá trị trong lúc người khác đang mở workbook, lưới của họ nhận một `400` ở request lớn kế tiếp, đọc
 lại giới hạn và thử lại với window nhỏ hơn. Chỉ khi cách đó cũng lỗi thì màn hình mới báo *The rows could not be read: this
@@ -178,7 +181,11 @@ kiện nào mang giá trị ô hay tài liệu:
 | `sheet.update` khi sửa ô trên sheet tab | `tab`, `ops` (số thay đổi trong request) và `cells_touched` |
 | `sheet.paste` | `tab` (nơi nhận giá trị), `from_data_tab` và `cells` (số ô) |
 
- Thay đổi share được ghi bởi audit chung của object grant với kind `sheet`.
+[API chỉnh sửa và comment](explore/sheets/collaboration-api.md) còn ghi `sheet.edit_start`, `sheet.edit_take_over`, `sheet.comment_create`, `sheet.comment_update`, `sheet.comment_delete`,
+`sheet.comment_resolve` và `sheet.comment_reopen`. Các sự kiện
+này mang id và số đếm, không bao giờ có nội dung comment, địa chỉ ô hay người được nhắc tới.
+
+Thay đổi share được ghi bởi audit chung của object grant với kind `sheet`.
 
 ## Đọc thêm
 
