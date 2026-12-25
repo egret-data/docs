@@ -259,6 +259,9 @@ data tab the viewer may read, not the rows the tab's filters show. The answer is
 viewer's open workbook. When the workbook opens, each data tab is pinned to its current snapshot where it can be, so
 every data-tab formula in that session reads the same data until **Refresh**.
 
+In a workbook with a [refresh point](./index.md#refresh-point), the formula reads the data of that point, the same data
+the data tab shows. If the engine no longer keeps that data, the data tab and the formula both read the latest data.
+
 **Calculated columns** of a data tab can be read too, for example `SUM(Orders[Net])`. Two kinds cannot, and behave as an
 unknown column: a calculated column that itself reads another data tab, and one whose formula has an error.
 

@@ -252,6 +252,9 @@ hai người mở cùng workbook có thể thấy tổng khác nhau ở cùng m�
 của người xem. Khi mở workbook, mỗi data tab được ghim vào snapshot hiện tại nếu có thể, nên mọi công thức đọc data tab trong
 phiên đó đọc cùng dữ liệu cho tới khi **Refresh**.
 
+Trong workbook có [điểm refresh](explore/sheets/index.md#refresh-point), công thức đọc dữ liệu của điểm đó, đúng dữ liệu mà
+data tab đang hiện. Nếu engine không còn giữ dữ liệu đó, cả data tab lẫn công thức đều đọc dữ liệu mới nhất.
+
 **Cột tính toán** của data tab cũng đọc được, ví dụ `SUM(Orders[Net])`. Có hai loại không đọc được, và được xử lý như cột
 không tồn tại: cột tính toán tự đọc một data tab khác, và cột có công thức bị lỗi.
 
