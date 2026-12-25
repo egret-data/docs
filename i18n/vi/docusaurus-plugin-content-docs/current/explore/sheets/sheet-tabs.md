@@ -203,7 +203,8 @@ dashed, dotted, double) và bảng màu **Border colour**: chọn chúng trướ
 
 Một lần bấm áp dụng định dạng một lần. Bấm đúp nút để giữ nó bật, sơn được nhiều chỗ; bấm lại hoặc nhấn Esc để dừng.
 
-<!-- TODO(G7a-BE): fonts, colours, borders and merges are sent to the server as cell ops; check that they persist and export once the backend lands. -->
+Font, màu, viền và ô gộp được lưu cùng workbook. File CSV hoặc Excel xuất ra chỉ có giá trị của các ô, không có các định
+dạng này; xem [Nhập và xuất](./import-export.md).
 
 ## Dòng và cột {#rows-and-columns}
 

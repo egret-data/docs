@@ -213,7 +213,8 @@ dashed, dotted, double) and a **Border colour** palette: choose them first, then
 A click applies the formats once. Double-click the button to keep it on, so you can paint several places; press it again
 or Esc to stop.
 
-<!-- TODO(G7a-BE): fonts, colours, borders and merges are sent to the server as cell ops; check that they persist and export once the backend lands. -->
+Fonts, colours, borders and merged cells are saved with the workbook. An exported CSV or Excel file carries the values of
+the cells, not this formatting; see [Import and export](./import-export.md).
 
 ## Rows and columns
 
