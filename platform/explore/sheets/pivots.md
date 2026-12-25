@@ -146,7 +146,8 @@ fields, never the values.
   deleted. Delete this pivot or pick another source.* The same message shows in the side panel, where the editor would be.
 - No access to the source: the usual *You do not have access to …* panel with a link to [Access requests](../../workspace-settings/access-requests.md).
 - Four pivots or charts can run at once per person; a fifth waits with *Too many pivots are calculating at once. Try again in a
-  moment.*
+  moment.* Sheet chart cards on dashboards use at most three of the four: further cards wait for their turn, so one place
+  stays free for the pivot or chart you are editing.
 
 ## Data freshness and Reload
 

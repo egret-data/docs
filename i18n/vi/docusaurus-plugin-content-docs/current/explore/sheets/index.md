@@ -317,6 +317,9 @@ Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu ngư�
 version của họ. Chỉnh sửa của bạn nằm trong **Version history** dưới tên **Unsaved copy**, với **Preview unsaved copy** và
 **Restore unsaved copy**. Bản unsaved copy chỉ nằm trong tab trình duyệt của bạn; rời trang là mất.
 
+Nếu có người lưu đúng lúc một sheet tab đang được đọc, Egret tự đọc lại. Khi việc đó lặp lại nhiều lần, tab báo *The
+workbook changed while it was being read, so this part could not be shown.* Nhấn **Try again**.
+
 ![Thanh tiêu đề sau xung đột: This workbook changed elsewhere. Your edit is kept as an unsaved copy., với Reload](/img/platform/sheets/sheets-conflict-light.png)
 
 ![Bảng Version history với ba version; version hiện tại không khôi phục được](/img/platform/sheets/sheets-history-light.png)

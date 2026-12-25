@@ -132,7 +132,8 @@ Drill cần `sheet:write` vì nó thêm một tab. Nó được ghi vào audit l
   deleted. Delete this pivot or pick another source.* Câu này cũng hiện trong side panel, chỗ trình soạn lẽ ra nằm.
 - Không có quyền với nguồn: panel quen thuộc *You do not have access to …* với liên kết tới [Access requests](workspace-settings/access-requests.md).
 - Mỗi người chạy được cùng lúc bốn pivot hoặc chart; cái thứ năm chờ với *Too many pivots are calculating at once. Try again
-  in a moment.*
+  in a moment.* Thẻ chart của Sheets trên dashboard dùng nhiều nhất ba trong bốn chỗ: các thẻ còn lại đợi tới lượt, nên
+  luôn còn một chỗ cho pivot hoặc chart bạn đang sửa.
 
 > **Chờ lưu.** Pivot hoặc chart chạy trên workbook đã lưu. Khi tab của nó chưa nằm trong workbook đã lưu (autosave
 > chậm hoặc lỗi), khung hiện *Waiting for the workbook to save…* thay vì để trống.
