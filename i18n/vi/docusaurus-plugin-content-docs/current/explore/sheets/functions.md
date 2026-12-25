@@ -31,8 +31,8 @@ một giá trị sai:
   thành `0`, và `1E20` thành `100000000000000000000`. Sheet tab dùng 15 chữ số như trên.
 - **Một số cách truyền đối số bị từ chối.** Khi một hàm được hỗ trợ được gọi theo cách Egret chưa khớp được Excel, ô
   hiện `#VALUE!` kèm một câu nói cần đổi gì. Ví dụ `MINA` và `MAXA` nhận vùng như `A1:A5` nhưng không nhận một ô
-  đơn như `A1`; `NPV` nhận số, ô và vùng; `ROWS`, `COLUMNS` và `XLOOKUP` cần một vùng thay vì giá trị hoặc mảng gõ
-  trực tiếp.
+  đơn như `A1`; `NPV` nhận số, ô và vùng; `ROWS` và `COLUMNS` cần một vùng thay vì giá trị gõ trực tiếp; `XLOOKUP`
+  cần một vùng thay vì giá trị hoặc mảng gõ trực tiếp.
 - **Hàm nghịch đảo gamma và chi bình phương với tham số hình dạng rất lớn hiện `#NUM!`.** `GAMMA.INV` và `GAMMAINV`
   với alpha trên 100.000.000, và `CHISQ.INV`, `CHISQ.INV.RT`, `CHIINV` với hơn 200.000.000 bậc tự do, hiện `#NUM!`
   trong khi Excel cho một số. `CHISQ.INV(0, df)` và `CHISQ.INV.RT(1, df)` vẫn cho 0.
