@@ -157,6 +157,11 @@ tới và kết quả lần chạy gần nhất.
 - Người mở được trang nhưng không đọc được danh sách (server trả `403`) thấy *Only a workspace admin can see the
   schedules.* thay cho danh sách. Các giới hạn phía trên vẫn dùng được.
 
+:::warning Lịch cần workflow worker và scheduler
+Với Helm chart, cả hai mặc định tắt: lịch vẫn lưu được và vẫn hiện lần chạy tới, nhưng không bao giờ chạy. Đặt
+`workflow.workerEnabled: true` và `workflow.schedulerEnabled: true`. Bản demo đã bật sẵn cả hai.
+:::
+
 ## Sự kiện audit {#audit-events}
 
 Egret Sheets ghi các sự kiện sau vào [audit log](control-plane/audit-log.md), mỗi sự kiện kèm id và version của

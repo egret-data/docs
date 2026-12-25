@@ -162,6 +162,11 @@ schedule and its time zone, the next run and the result of the last run.
 - A person who may open the page but cannot read the list (the server answers `403`) sees *Only a workspace admin can see
   the schedules.* in place of the list. The limits above still work.
 
+:::warning Schedules need the workflow worker and scheduler
+With the Helm chart both are off by default: a schedule can be saved and shows a next run, but it never runs. Set
+`workflow.workerEnabled: true` and `workflow.schedulerEnabled: true`. The demo stack already has both on.
+:::
+
 ## Audit events
 
 Egret Sheets writes these events to the [audit log](../../control-plane/audit-log.md), each with the workbook id and
