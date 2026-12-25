@@ -11,7 +11,7 @@ Khác với data tab, sheet tab do bạn sửa. Egret lưu **những gì bạn g
 thước dòng, cột. Egret không bao giờ lưu **kết quả** của công thức: kết quả được tính trên server cho từng người mở
 workbook, nên một công thức trên data tab cho mỗi người xem tổng trên các dòng của chính họ.
 
-![Sheet tab Plan cạnh data tab Orders trên thanh tab, name box hiện A1 và menu Format của thanh menu đang mở: các định dạng số, số chữ số thập phân, Custom format…, Bold, Italic, Underline, căn lề và Clear formatting](/img/platform/sheets/sheets-sheet-tab-light.png)
+![Sheet tab Budget đã định dạng: tiêu đề gộp qua A1:E1 chữ đậm màu trắng trên nền xanh đậm, hàng tiêu đề nền xám với đường kẻ dày bên dưới, viền mảnh quanh bảng, cột Owner gộp từng hai hàng trên nền vàng, một số màu đỏ, cột Note có chữ xuống dòng và một mục bị gạch ngang, và hàng tổng chữ đậm trên nền xanh lá dưới đường kẻ đôi](/img/platform/sheets/sheets-format-sheet-light.png)
 
 ## Thêm tab {#add-a-tab}
 
@@ -105,25 +105,106 @@ Khi gõ công thức, phím mũi tên trỏ vào ô; F2 chuyển giữa trỏ ô
 | Ctrl+Shift+5 | Phần trăm | `0%` |
 | Ctrl+Shift+6 | Khoa học | `0.00E+00` |
 | Ctrl+B, Ctrl+I, Ctrl+U | Đậm, nghiêng, gạch chân (bật hoặc tắt theo ô đang chọn) | |
+| Ctrl+\ | Xoá định dạng (Clear formatting) | |
 
 Trên macOS dùng ⌘ thay cho Ctrl. Định dạng số là mã định dạng Excel, và chữ hiển thị được định dạng trên server, nên ô hiện
 đúng như Excel hiện với cùng mã.
 
-Menu **Format** trên thanh menu làm điều tương tự cho vùng chọn, và nhiều hơn. Thanh công cụ có nút cho các mục hay dùng
-nhất (**Format as currency**, **Format as percent**, số chữ số thập phân, **Bold**, **Italic**, **Underline**), cùng hai nút
-thả xuống **More number formats** và **Align** cho phần còn lại:
+### Menu Format {#the-format-menu}
 
-| Mục | Tác dụng |
+Menu **Format** trên thanh menu tác động lên vùng chọn. Các mục được gom vào các menu con:
+
+![Menu Format mở trên ô tiêu đề đã gộp A1 của sheet tab Budget, menu con Merge cells hiện Merge all, Merge horizontally và Merge vertically bị mờ kèm lý do Select two or more cells to merge, còn Unmerge dùng được](/img/platform/sheets/sheets-format-menu-light.png)
+
+![Cùng menu Format và menu con Merge cells ở giao diện tối](/img/platform/sheets/sheets-format-menu-dark.png)
+
+| Menu con hoặc mục | Gồm |
 |---|---|
-| **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific** | Đặt định dạng số. **Automatic** bỏ định dạng; **Plain text** hiện nội dung đúng như đã gõ |
-| **Decrease decimal places**, **Increase decimal places** | Bớt hoặc thêm một chữ số thập phân trên định dạng hiện tại (bắt đầu từ `#,##0` nếu chưa có) |
-| **Custom format…** | Mở **Custom number format** để nhập mã định dạng Excel bất kỳ, tối đa 255 ký tự (*A format code can have at most 255 characters.*); **Apply** áp dụng |
-| **Bold**, **Italic**, **Underline** | Bật hoặc tắt từng kiểu |
-| **Align left**, **Align center**, **Align right** | Căn chữ trong ô |
-| **Clear formatting** | Bỏ mọi định dạng của vùng chọn, giữ nội dung |
+| **Number ▸** | **Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**; **Decrease decimal places** và **Increase decimal places** (bớt hoặc thêm một chữ số thập phân trên định dạng hiện tại, bắt đầu từ `#,##0` nếu chưa có); **Custom format…** để nhập mã định dạng Excel, tối đa 100 ký tự. **Automatic** bỏ định dạng; **Plain text** hiện nội dung đúng như đã gõ |
+| **Text ▸** | **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Strikethrough**; **Font ▸** (Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman, Verdana); **Font size ▸** (6 đến 36 pt; mặc định 10 pt) |
+| **Alignment ▸** | **Align left**, **Align center**, **Align right**; **Vertical align ▸** (**Top**, **Middle**, **Bottom**); **Wrapping ▸** (**Overflow**, mặc định, cho chữ dài tràn sang các ô trống bên phải; **Wrap** xuống dòng trong ô; **Clip** cắt chữ ở mép ô) |
+| **Merge cells ▸** | **Merge all**, **Merge horizontally**, **Merge vertically**, **Unmerge** (xem [Gộp ô](#merge-cells)) |
+| **Borders ▸** | Các kiểu viền có sẵn (xem [Viền](#borders)) |
+| **Text colour ▸**, **Fill colour ▸** | Bảng màu (xem [Màu](#colours)) |
+| **Paint format** | Chép định dạng của vùng chọn sang các ô bạn chọn tiếp theo |
+| **Clear formatting** (Ctrl+\\) | Bỏ mọi định dạng của vùng chọn (định dạng số, font, màu, căn lề, viền), giữ nội dung |
 
-**Edit → Delete values** (hoặc phím Delete) xoá nội dung và giữ định dạng. Các mục **Format** bị mờ trên các tab khác và
-khi bạn chỉ được đọc workbook; rê chuột lên để xem lý do.
+Các mục bị mờ khi bạn chỉ được đọc workbook, và trên các tab khác (*Select a cell on a sheet tab to format it*); rê chuột
+lên để xem lý do. **Edit → Delete values** (hoặc phím Delete) xoá nội dung và giữ định dạng.
+
+### Thanh công cụ {#the-toolbar}
+
+Thanh công cụ phía trên lưới có các mục hay dùng nhất, theo nhóm: **Undo**, **Redo** và **Paint format**; **Format as
+currency**, **Format as percent**, số chữ số thập phân và **More number formats**; hai nút thả xuống **Font** và **Font
+size**; **Bold**, **Italic**, **Underline**, **Strikethrough**, **Text colour** và **Fill colour**; các nút thả xuống
+**Align**, **Vertical align** và **Wrap**; nút thả xuống **Merge** và **Borders**; sau đó là các nút chèn và dữ liệu. Một
+nút ở trạng thái nhấn khi ô đang chọn có định dạng đó, và nút thả xuống đánh dấu lựa chọn của ô đang chọn.
+
+Thanh công cụ là một điểm dừng Tab: Tab đi vào thanh rồi sang lưới, còn ← / → di chuyển giữa các nút.
+
+Trên màn hình hẹp hơn 768 px, thanh công cụ giữ một hàng duy nhất và cuộn ngang (vuốt, hoặc dùng ← / →); trên màn hình rộng
+hơn, thanh xuống hàng thứ hai khi không đủ chỗ.
+
+![Workbook trên màn hình điện thoại rộng 390 px: thanh công cụ là một hàng đã cuộn tới cuối, hiện Text colour, Fill colour, các nút căn lề, Merge, Borders và các nút chèn, phía trên sheet Budget](/img/platform/sheets/sheets-format-toolbar-390.png)
+
+### Màu {#colours}
+
+**Text colour** và **Fill colour** (trên thanh công cụ hoặc menu **Format**) mở cùng một bảng màu: mười cột màu trong sáu
+hàng, từ đen và các sắc xám tới các màu rực và đậm hơn. Bấm một màu, hoặc di chuyển bằng phím mũi tên rồi nhấn Enter, để áp
+dụng cho vùng chọn.
+
+Muốn dùng màu khác, gõ mã dạng `#rrggbb` (ví dụ `#1e3a8a`) vào ô dưới bảng màu rồi nhấn **Apply**; **Apply** bị mờ cho tới
+khi mã hợp lệ. **Reset** bỏ màu: chữ trở về màu chữ của giao diện, còn nền về không màu.
+
+![Bảng màu Fill colour mở từ thanh công cụ trên vùng chọn B3:D6: lưới màu 10 x 6, ô nhập #rrggbb với Apply, và Reset](/img/platform/sheets/sheets-format-colour-light.png)
+
+Ô có màu nền nhưng không có màu chữ riêng sẽ dùng màu chữ của giao diện, nên ở giao diện tối chữ của nó sáng màu. Hãy đặt
+thêm màu chữ nếu muốn ô có nền đọc như nhau ở cả hai giao diện.
+
+### Gộp ô {#merge-cells}
+
+Chọn từ hai ô trở lên, rồi chọn một mục trong **Format → Merge cells** hoặc nút thả xuống **Merge** trên thanh công cụ:
+
+| Mục | Kết quả |
+|---|---|
+| **Merge all** | Cả vùng chọn thành một ô |
+| **Merge horizontally** | Mỗi hàng của vùng chọn thành một ô |
+| **Merge vertically** | Mỗi cột của vùng chọn thành một ô |
+| **Unmerge** | Tách mọi vùng đã gộp mà vùng chọn chạm tới về lại các ô đơn |
+
+Vùng gộp giữ **giá trị và định dạng của ô trên cùng bên trái** (của cả vùng chọn, của mỗi hàng hoặc của mỗi cột). Khi một
+ô khác trong vùng có giá trị, Egret hỏi trước: *Merge cells?* — *Merging keeps only the upper-left value.* **OK** gộp và
+bỏ các giá trị đó; **Cancel** giữ nguyên các ô. Undo lấy lại các giá trị. Vùng chọn lớn hơn 50.000 ô luôn được hỏi.
+
+![Hộp thoại Merge cells? trên vùng chọn B3:C4 đang chứa bốn số: Merging keeps only the upper-left value, với Cancel và OK](/img/platform/sheets/sheets-format-merge-confirm-light.png)
+
+Vùng gộp hiển thị và được chọn như một ô: bấm vào bất kỳ phần nào cũng chọn cả vùng, name box hiện địa chỉ ô trên cùng bên
+trái, và phím mũi tên bước qua cả vùng trong một lần. Các mục gộp bị mờ với *Select two or more cells to merge* khi chỉ
+chọn một ô, còn **Unmerge** bị mờ với *The selection holds no merged cells*.
+
+### Viền {#borders}
+
+**Format → Borders** và nút **Borders** trên thanh công cụ có cùng các kiểu viền: **All borders**, **Outer borders**,
+**Inner borders**, **Horizontal borders**, **Vertical borders**, **Top border**, **Bottom border**, **Left border**,
+**Right border** và **Clear borders**.
+
+Menu vẽ đường mảnh màu đen. Popover **Borders** trên thanh công cụ còn có danh sách **Border style** (thin, medium, thick,
+dashed, dotted, double) và bảng màu **Border colour**: chọn chúng trước, rồi nhấn một kiểu viền.
+
+![Popover Borders mở từ thanh công cụ trên B3:D6: mười kiểu viền trong hai cột, danh sách Border style đang là thin, và bảng màu Border colour với ô nhập #rrggbb](/img/platform/sheets/sheets-format-borders-light.png)
+
+### Paint format {#paint-format}
+
+**Paint format** (nút con lăn sơn, hoặc **Format → Paint format**) chép định dạng từ chỗ này sang chỗ khác:
+
+1. Chọn các ô có định dạng bạn muốn.
+2. Nhấn **Paint format**. Nút giữ trạng thái nhấn.
+3. Chọn các ô cần định dạng. Chúng nhận định dạng (định dạng số, font, màu, căn lề và viền); nội dung không đổi.
+
+Một lần bấm áp dụng định dạng một lần. Bấm đúp nút để giữ nó bật, sơn được nhiều chỗ; bấm lại hoặc nhấn Esc để dừng.
+
+Font, màu, viền và ô gộp được lưu cùng workbook. File CSV hoặc Excel xuất ra chỉ có giá trị của các ô, không có các định
+dạng này; xem [Nhập và xuất](./import-export.md).
 
 ## Dòng và cột {#rows-and-columns}
 
@@ -242,6 +323,7 @@ Thông báo của server, cho client API, là *This workbook can hold 200,000 fi
 | F4 (trong công thức) | Xoay vòng `$` trong tham chiếu |
 | Ctrl+Shift+1 … 6 | Định dạng số, giờ, ngày, tiền tệ, phần trăm, khoa học |
 | Ctrl+B / I / U | Đậm / nghiêng / gạch chân |
+| Ctrl+\ | Xoá định dạng |
 | Ctrl+C / X / V | Copy / cắt / dán |
 | Ctrl+Shift+V | Chỉ dán giá trị |
 | Ctrl+D / Ctrl+R | Điền xuống / sang phải |

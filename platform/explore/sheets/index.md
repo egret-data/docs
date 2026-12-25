@@ -115,7 +115,7 @@ the screen: they are now in the **Edit**, **Data** and **File** menus.
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
-| **Format** | Number formats (**Number**, **Currency**, **Percent**, **Plain text**, **Automatic**, **Date**, **Time**, **Scientific**), **Decrease decimal places**, **Increase decimal places**, **Custom format…**, **Bold** (Ctrl+B), **Italic** (Ctrl+I), **Underline** (Ctrl+U), **Align left**, **Align center**, **Align right**, **Clear formatting** |
+| **Format** | **Number ▸**, **Text ▸** (bold, italic, underline, strikethrough, font, font size), **Alignment ▸** (horizontal, vertical, wrapping), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); see [Format cells](./sheet-tabs.md#format-cells) |
 | **Data** | **Refresh**, **Columns…** |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
 
