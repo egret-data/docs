@@ -191,7 +191,6 @@ export const shots = [
   {id: 'admin/gov-people-users', path: `${gov}/people`, settle: 2000},
   {id: 'admin/gov-people-groups', path: `${gov}/people?kind=group`, settle: 2000},
   {id: 'admin/gov-people-roles', path: `${gov}/people?kind=role`, settle: 2000},
-  {id: 'admin/gov-people-unmatched', path: `${gov}/people?kind=unmatched`, settle: 1500},
   // Platform admins only (platform #741). Not referenced by a page until captured.
   {id: 'admin/gov-people-reused', path: `${gov}/people?kind=reused`, settle: 2000},
   {id: 'admin/gov-person-overview', path: `${gov}/people`, settle: 2000, prepare: click('Member SSO')},
@@ -368,7 +367,6 @@ export const shots = [
     },
   },
   {id: 'admin/cp-role-detail', path: `${cp}/roles`, settle: 2000, prepare: seq(click('finance_reporter'))},
-  {id: 'admin/cp-permissions', path: `${cp}/permissions`, settle: 1500},
   {
     id: 'admin/cp-permissions-390',
     path: `${cp}/permissions`,
@@ -453,15 +451,6 @@ export const shots = [
   },
   {id: 'admin/cp-engine-monitor', path: `${cp}/engines`, settle: 4000, prepare: seq(engine(DOCS_ENGINE), tab('Monitor'))},
   {
-    id: 'admin/cp-engine-logs',
-    path: `${cp}/engines`,
-    settle: 2500,
-    prepare: async (page) => {
-      await engine(DOCS_ENGINE)(page);
-      await page.getByRole('button', {name: 'Logs'}).first().click();
-    },
-  },
-  {
     id: 'admin/cp-engine-delete',
     path: `${cp}/engines`,
     settle: 800,
@@ -503,12 +492,6 @@ export const shots = [
     },
   },
   {id: 'admin/cp-catalogs', path: `${cp}/catalogs`, settle: 1500},
-  {
-    id: 'admin/cp-catalogs-390',
-    path: `${cp}/catalogs`,
-    settle: 1500,
-    prepare: async (page) => page.setViewportSize({width: 390, height: 844}),
-  },
   {
     id: 'admin/cp-catalog-new',
     path: `${cp}/catalogs/new`,

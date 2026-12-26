@@ -1,9 +1,8 @@
 // Screenshots for the `ops` area: Get started (first-login tour, first-dashboard tutorial, the demo stack).
 // The tutorial objects (dataset "Order priority summary" with metric total_revenue, chart
 // "Revenue per order priority", dashboard "My first dashboard" with that chart and "Orders by priority")
-// are created by following the tutorial itself on the Docker demo stack (`just demo-up`); these shots
-// re-capture the screens. The report mail shot needs one report delivered to Mailpit first
-// (MAILPIT, default http://localhost:8025).
+// and the report mail in Mailpit (MAILPIT, default http://localhost:8025) are made by scripts/seed-get-started.mjs
+// on the Docker demo stack. The pages about the layout keep the whole window; the others are cropped to the page.
 const ws = '/explore/default';
 const MAILPIT = process.env.MAILPIT ?? 'http://localhost:8025';
 const lines = [
@@ -16,7 +15,14 @@ const lines = [
 ];
 
 // Monaco auto-indents after Enter, so each line is typed after clearing the indent it inserted.
+/** The workspace has two connections (dbt's own is the other), so the tutorial's one is picked first. */
+const pickConnection = async (page) => {
+  await page.getByRole('combobox').filter({hasText: /connection/i}).first().click();
+  await page.getByRole('option', {name: /trino-demo/}).filter({hasNotText: 'dbt'}).first().click();
+  await page.getByText('tpch', {exact: true}).first().waitFor({timeout: 30000});
+};
 const typeSql = async (page) => {
+  await pickConnection(page);
   await page.getByText('tpch', {exact: true}).first().waitFor({timeout: 60000});
   await page.locator('.monaco-editor').first().click();
   await page.keyboard.press('ControlOrMeta+A');
@@ -53,17 +59,89 @@ const openEcommerce = async (page, tab) => {
   await page.waitForLoadState('networkidle');
   await page.getByRole('tab', {name: tab}).first().click();
   // Taller than the usual 1440x900 so that three rows of charts show; the next shot starts at 900 again.
-  await page.setViewportSize({width: 1440, height: 1330});
+  await page.setViewportSize({width: 1440, height: 1500});
   await page.waitForTimeout(7000);
 };
 
-export const shots = [
+// ---------------------------------------------------------------- signed out
+const signedOut = async () => {}; // a `mock` that answers nothing: a fresh browser, no session
+const card = {pad: 40, crop: async (page) => {
+  const boxes = await page.locator('h1, h2, button, input').locator('visible=true').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, r: r.right, b: r.bottom}; }));
+  const x = Math.min(...boxes.map((b) => b.x)), y = Math.min(...boxes.map((b) => b.y));
+  return {x, y, width: Math.max(...boxes.map((b) => b.r)) - x, height: Math.max(...boxes.map((b) => b.b)) - y};
+}};
+const breakGlass = async (page) => {
+  await page.getByRole('button', {name: /break-glass/i}).click();
+  await page.getByPlaceholder('Email').waitFor();
+};
+
+// ---------------------------------------------------------------- the first dbt run (deploy/demo/seed-dbt.sh)
+const PIPELINES = '/pipelines/default';
+const jaffle = async (page, tab) => {
+  await page.goto(`${new URL(page.url()).origin}/explore/default/dbt`);
+  await page.getByRole('link', {name: 'jaffle-shop', exact: true}).click();
+  if (tab) await page.getByRole('tab', {name: tab}).click();
+  await page.waitForLoadState('networkidle');
+};
+const studio = async (page) => {
+  await jaffle(page);
+  await page.getByRole('link', {name: /Open Studio/}).click();
+  // A session that failed on an earlier start stays on the page until it is retried.
+  const retry = page.getByRole('button', {name: 'Try again'});
+  await page.getByText('Session ready').or(retry).first().waitFor({timeout: 60000});
+  if (await retry.isVisible()) await retry.click();
+  await page.getByText('Session ready').waitFor({timeout: 60000});
+  await page.waitForTimeout(1500);
+};
+const dbtRun = [
+  {id: 'first-dbt-run-home', path: `${PIPELINES}/home`, crop: 'page', viewport: {width: 1280, height: 800}, settle: 2000},
   {
-    id: 'ops/get-started/explorer-home',
-    path: `${ws}/sql-lab`,
+    id: 'first-dbt-run-studio', path: PIPELINES, crop: 'page',
     prepare: async (page) => {
-      await page.getByText('tpch', {exact: true}).first().waitFor({timeout: 60000});
+      await studio(page);
+      await page.getByText('marts', {exact: true}).first().click();
+      await page.getByText('customers.sql').first().click();
+      await page.locator('.monaco-editor .view-line').first().waitFor();
     },
+    settle: 2500,
+  },
+  {
+    id: 'first-dbt-run-build', path: PIPELINES, crop: 'main', viewport: {width: 1440, height: 1000},
+    prepare: async (page) => {
+      await studio(page);
+      await page.getByPlaceholder(/dbt build/).fill('dbt build');
+      await page.getByRole('button', {name: 'Run', exact: true}).click();
+      await page.getByText(/3 ok|5 ok|0 error/).first().waitFor({timeout: 120000});
+    },
+    settle: 2000,
+  },
+  {id: 'first-dbt-run-jobs', path: PIPELINES, prepare: (page) => jaffle(page, 'Jobs'), settle: 1200},
+  {id: 'first-dbt-run-runs', path: `${PIPELINES}/runs`, settle: 2000},
+].map((s) => ({...s, id: `ops/get-started/${s.id}`}));
+
+const list = [
+  {id: 'ops/get-started/sign-in', path: '/login', mock: signedOut, ...card},
+  {id: 'ops/get-started/sign-in-break-glass', path: '/login', mock: signedOut, ...card, prepare: breakGlass},
+  {
+    id: 'ops/get-started/quick-start-sign-in', path: '/login', mock: signedOut, ...card,
+    prepare: async (page) => {
+      await breakGlass(page);
+      await page.getByPlaceholder('Email').fill('admin@egret.local');
+      await page.getByPlaceholder('Password').fill('Admin12345!');
+    },
+  },
+  {
+    id: 'ops/get-started/sso-keycloak', path: '/login', mock: signedOut, crop: 'page', viewport: {width: 1000, height: 640},
+    prepare: async (page) => {
+      await page.getByRole('button', {name: /sign in with sso/i}).click();
+      await page.waitForSelector('#username', {timeout: 30000});
+    },
+  },
+  ...dbtRun,
+  {
+    id: 'ops/get-started/explorer-home', crop: 'page',
+    path: `${ws}/sql-lab`,
+    prepare: pickConnection,
     settle: 1000,
   },
   {
@@ -75,7 +153,6 @@ export const shots = [
       await page.waitForTimeout(3000);
     },
     settle: 1500,
-    clip: {x: 0, y: 0, width: 1440, height: 620},
   },
   {
     id: 'ops/get-started/add-connection',
@@ -95,12 +172,12 @@ export const shots = [
     settle: 1000,
   },
   {
-    id: 'ops/get-started/top-bar-768',
+    id: 'ops/get-started/top-bar-768', crop: 'page',
     path: `${ws}/sql-lab`,
     settle: 1000,
-    prepare: async (page) => page.setViewportSize({width: 768, height: 1024}),
+    viewport: {width: 768, height: 640}, prepare: pickConnection,
   },
-  {id: 'ops/get-started/sql-lab-run', path: `${ws}/sql-lab`, prepare: runSql, settle: 800},
+  {id: 'ops/get-started/sql-lab-run', crop: 'page', path: `${ws}/sql-lab`, prepare: runSql, settle: 800},
   {
     id: 'ops/get-started/save-as-dataset',
     path: `${ws}/sql-lab`,
@@ -158,15 +235,6 @@ export const shots = [
     path: `${ws}/dashboards`,
     prepare: async (page) => openDashboard(page, 'My first dashboard'),
     settle: 2500,
-    clip: {x: 0, y: 0, width: 1440, height: 600},
-  },
-  // The seeded content of the Docker demo stack.
-  {
-    id: 'ops/get-started/demo-sales-overview',
-    path: `${ws}/dashboards`,
-    prepare: async (page) => openDashboard(page, 'Sales overview'),
-    settle: 3000,
-    clip: {x: 0, y: 0, width: 1440, height: 620},
   },
   // The fuller dashboard of the Docker demo stack (scripts/seed_ecommerce_clone.py in the platform repo).
   {
@@ -183,14 +251,16 @@ export const shots = [
   },
   // Mailpit (outside Egret): the inbox with a report mail opened.
   {
-    id: 'ops/get-started/demo-mailpit',
+    id: 'ops/get-started/demo-mailpit', crop: 'page',
     path: `${ws}/dashboards`,
     prepare: async (page) => {
       await page.goto(MAILPIT, {waitUntil: 'networkidle'});
-      await page.getByText('start: My first dashboard report').first().click();
+      await page.getByText('My first dashboard report').first().click();
       await page.waitForLoadState('networkidle');
       await page.waitForTimeout(1500);
     },
     settle: 1000,
   },
 ];
+
+export const shots = list.map((s) => ({crop: 'content', ...s}));

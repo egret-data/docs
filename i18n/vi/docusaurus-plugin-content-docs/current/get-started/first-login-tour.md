@@ -69,6 +69,7 @@ Sau khi đăng nhập bạn vào ngay **SQL Lab** của workspace mặc định.
 |---|---|
 | Bộ chọn workspace (trên cùng bên trái) | Chuyển giữa các workspace bạn thuộc về. Dưới 640 px, nó thành một biểu tượng có tooltip và tên truy cập chứa tên workspace hiện tại. |
 | **Explorer** | Công việc hằng ngày trong workspace hiện tại. |
+| **Pipelines** | Mọi thứ về dbt: dự án, thay đổi, triển khai, lượt chạy và tình trạng. Xem [Pipelines app](explore/dbt-studio/pipelines-app.md). |
 | **Governance** | Chính sách truy cập dữ liệu và phân loại. |
 | **Control Plane** | Quản trị nền tảng. Hiển thị khi có quyền nền tảng. |
 | Nút chuyển theme | Chủ đề sáng và tối. |
@@ -80,14 +81,13 @@ Sau khi đăng nhập bạn vào ngay **SQL Lab** của workspace mặc định.
 
 | Phần | Trang |
 |---|---|
-| **Explore** | [SQL Lab](explore/sql-lab/index.md), [Datasets](explore/datasets-and-metrics/index.md), [Charts](explore/charts/index.md), [Dashboards](explore/dashboards/index.md), [Apps](explore/apps/index.md), [Alerts & Reports](explore/alerts-and-reports/index.md) |
+| **Explore** | [SQL Lab](explore/sql-lab/index.md), [Datasets](explore/datasets-and-metrics/index.md), [Charts](explore/charts/index.md), [Dashboards](explore/dashboards/index.md), [Sheets](explore/sheets/index.md), [Apps](explore/apps/index.md), [Alerts & Reports](explore/alerts-and-reports/index.md) |
 | **Data API** | [Endpoints](data-api/endpoints/index.md), [Clients](data-api/clients.md), [Activity](data-api/activity.md) |
-| **Workflows** | [Flows](workflows/flows/index.md), [Executions](workflows/executions/index.md), [Namespaces](workflows/namespaces/index.md), [Triggers](workflows/triggers/index.md) |
 | **Manage** | [Workspace settings](workspace-settings/general.md) |
 
 Dùng <kbd>⌘</kbd>+<kbd>K</kbd> cho command palette, và **Collapse** ở cuối để thu gọn sidebar.
 
-Sidebar chỉ liệt kê những gì bạn có thể mở. Module bị tắt cho workspace sẽ bị bỏ qua, và cả các mục **Data API** và **Workflows** mà bạn không có quyền trong workspace này (`data_api_endpoint:read` cho Endpoints và Activity, `service_account:read` cho Clients, `workflow:read` cho các trang Workflows).
+Sidebar chỉ liệt kê những gì bạn có thể mở. Module bị tắt cho workspace sẽ bị bỏ qua, và cả các mục **Data API** mà bạn không có quyền trong workspace này (`data_api_endpoint:read` cho Endpoints và Activity, `service_account:read` cho Clients).
 
 ### Trang bạn không thể mở
 

@@ -3,7 +3,7 @@
 // Logs in ONCE (the login endpoint is rate limited to 5 attempts / 5 min) and reuses the session.
 // Output: OUT (default static/img/platform/)<id>.png at twice the CSS size, cropped (scripts/crop.mjs) to what the shot is about.
 // Only ever point this at a seeded demo instance. WORKERS=<n> takes the shots in n browser contexts at once.
-// A shot may set: viewport, crop, pad, maxHeight (see crop.mjs), theme ('dark') and as ('viewer': the session in STATE_VIEWER).
+// A shot may set: viewport, crop, pad, maxHeight (see crop.mjs), theme ('dark') and as ('viewer': the session in STATE_VIEWER; any other name works the same way).
 // A shot with `mock(page)` answers the API itself (see dbt-mock.mjs) and needs no login; when only such shots are asked for, no backend is needed.
 // Afterwards run scripts/shrink-png.py on the new files.
 import {chromium} from 'playwright';
@@ -68,7 +68,7 @@ async function take(s) {
     return s.capture({browser, base: BASE, session, file});
   }
   // A context per shot: browser preferences (open tabs, filters, theme) never leak into the next one.
-  const ctx = await context({storageState: s.mock ? undefined : s.as === 'viewer' ? process.env.STATE_VIEWER : session, acceptDownloads: true, ...(s.viewport ? {viewport: s.viewport} : {})});
+  const ctx = await context({storageState: s.mock ? undefined : s.as ? process.env[`STATE_${s.as.toUpperCase()}`] : session, acceptDownloads: true, ...(s.viewport ? {viewport: s.viewport} : {})});
   try {
     if (s.theme) await ctx.addInitScript((t) => localStorage.setItem('egret-theme', t), s.theme);
     const page = await ctx.newPage();

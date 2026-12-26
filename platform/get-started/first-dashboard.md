@@ -21,7 +21,7 @@ skip this step if your workspace already lists a connection under **Manage → W
 
 1. Go to **Manage → Workspace settings → Connections**.
 
-   ![Workspace settings with Connections selected: one connection trino-demo, Engine trino, Host and Port trino-demo:8080, Status Healthy, Secret Not set, the OK and Test actions and the Add connection button](/img/platform/ops/get-started/engines-page.png)
+   ![Workspace settings with Connections selected: the read-only dbt-demo-trino provisioned by egret, and under Your connections trino-demo, Engine trino, Host and Port trino-demo:8080, Status Healthy, Secret Not set, the OK, Test, Edit and Delete actions and the Add connection button](/img/platform/ops/get-started/engines-page.png)
 
 2. Press **Add connection**.
 3. Fill in **Name** (for example `analytics-trino`), **Engine** (**Trino** or **StarRocks**), **Host** and **Port**. For Trino

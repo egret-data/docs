@@ -30,19 +30,12 @@ const reportsTab = async (page) => {
   await page.waitForTimeout(1200);
 };
 
-export const shots = [
+/** Opens a select of the settings table and leaves its list open. */
+const openSelect = (label) => async (page) => page.getByRole('combobox', {name: label}).click();
+
+const list = [
   {id: 'alerts/alerts-list', path: `${ws}/alerts`, prepare: tall(900), settle: 2000},
   {id: 'alerts/reports-list', path: `${ws}/alerts`, prepare: async (page) => { await vp(page); await reportsTab(page); }, settle: 1500},
-  {
-    id: 'alerts/editor-general',
-    path: `${ws}/alerts/new`,
-    prepare: async (page) => {
-      await vp(page, 1000);
-      await page.getByLabel('Name', {exact: true}).fill('Open orders above 1 000');
-      await page.getByLabel('Description').fill('Tell the ops channel when the open backlog grows');
-    },
-    settle: 1500,
-  },
   {
     id: 'alerts/editor-condition',
     path: `${ws}/alerts/new?section=what`,
@@ -56,7 +49,6 @@ export const shots = [
     settle: 1500,
   },
   {id: 'alerts/editor-schedule', path: `${ws}/alerts/new?section=schedule`, prepare: tall(1100), settle: 1500},
-  {id: 'alerts/editor-notification', path: `${ws}/alerts/new?section=notification`, prepare: tall(1300), settle: 1500},
   {id: 'alerts/editor-dataapi', path: `${ws}/alerts/new?type=dataapi_alert&section=what`, prepare: tall(1000), settle: 2000},
   {
     id: 'alerts/editor-report',
@@ -75,17 +67,6 @@ export const shots = [
     prepare: async (page) => {
       await vp(page);
       await page.getByRole('button', {name: `Run log for ${RUN_LOG_ALERT}`}).click();
-      await page.waitForTimeout(1500);
-    },
-    settle: 500,
-  },
-  {
-    id: 'alerts/run-log-report-error',
-    path: `${ws}/alerts`,
-    prepare: async (page) => {
-      await vp(page);
-      await reportsTab(page);
-      await page.getByRole('button', {name: 'Run log for Sales performance weekly digest'}).click();
       await page.waitForTimeout(1500);
     },
     settle: 500,
@@ -117,6 +98,19 @@ export const shots = [
     },
     settle: 800,
   },
+  {
+    id: 'alerts/editor-report-format',
+    path: `${ws}/alerts/new?type=report&section=what`,
+    prepare: async (page) => {
+      await vp(page);
+      await page.locator('main').getByRole('combobox').nth(1).click();
+      await page.getByRole('option', {name: 'Executive summary', exact: true}).click();
+      await openSelect(/Format/i)(page);
+    },
+    settle: 600,
+  },
+  // A workspace viewer (STATE_VIEWER) opens an alert: everything is there, nothing can be changed.
+  {id: 'alerts/alert-readonly-1440', as: 'viewer', path: `${ws}/alerts`, prepare: openItem('Pending orders above 100', 1100), settle: 1500},
   {id: 'alerts/detail', path: `${ws}/alerts`, prepare: openItem('Pending orders above 100'), settle: 1500},
   {
     id: 'alerts/editor-attachment',
@@ -128,6 +122,25 @@ export const shots = [
     },
     settle: 800,
   },
+  // The dbt alert, found by the search box; the dialog that creates one is in dbt-studio-develop.mjs.
+  {
+    id: 'alerts/dbt-alert-list-light',
+    path: `${ws}/alerts`,
+    prepare: async (page) => {
+      await page.getByPlaceholder(/Search alerts/).fill('build time');
+      await page.getByText('Orders: build time above normal').waitFor();
+    },
+    settle: 600,
+  },
+  {
+    id: 'alerts/dbt-alert-editor-light',
+    path: `${ws}/alerts`,
+    prepare: async (page) => {
+      await openItem('Orders: build time above normal', 1000)(page);
+      await page.getByRole('tab', {name: 'Condition'}).click();
+    },
+    settle: 1200,
+  },
   // ---- what arrives: the demo stack's Mailpit inbox ----
   // Clipped to the message pane: the inbox column lists every mail on the shared demo stack.
   {id: 'alerts/mail-alert', path: `${ws}/alerts`, prepare: mail('Pending orders above 100', 1250), clip: {x: 360, y: 60, width: 1080, height: 1190}, settle: 800},
@@ -135,3 +148,6 @@ export const shots = [
   {id: 'alerts/mail-report-pdf', path: `${ws}/alerts`, prepare: mail('Leadership pack'), clip: {x: 360, y: 60, width: 1080, height: 730}, settle: 800},
   {id: 'alerts/mail-report-text', path: `${ws}/alerts`, prepare: mail('Revenue by status (text)'), clip: {x: 360, y: 60, width: 1080, height: 560}, settle: 800},
 ];
+
+// Each image is cropped to the page's own content: the header, the sidebar and the empty space are left out.
+export const shots = list.map((s) => ({crop: 'content', ...s}));

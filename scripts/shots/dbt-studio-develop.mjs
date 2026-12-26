@@ -311,6 +311,7 @@ const appShots = [
     await d.getByLabel('Pipeline', {exact: true}).fill('daily_sales');
     await d.getByLabel('Send to').fill('data-team@example.com');
   }), {...OBS, settle: 1000}),
+  {...shot('', node(ORDERS, 'overview'), observed((s) => { s.permissions.push('alert:manage'); }), steps(button(/Alert me about/), async (page) => page.getByRole('dialog').getByLabel('Send to').fill('data-team@example.com')), {...OBS, settle: 1000}), id: 'alerts/dbt-alert-dialog'},
   shot('environments-soon-badge-light', ENVS, releases(active, [...APP, 'dbt:environment:manage']), async (page) => page.getByText('analytics.marts').locator('visible=true').first().waitFor(), {height: 760, crop: 'page'}),
   ...both('pipelines-menu', 'health', app, seen('fresh-source.shop.raw.orders'), menu),
   shot('pipelines-header-switcher', `/explore/${WS}`, app, async (page) => page.getByRole('link', {name: 'Pipelines'}).first().waitFor(), {...OBS, pad: 0, ...around('header')}),

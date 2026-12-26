@@ -41,10 +41,6 @@ const list = [
     },
   },
   {
-    id: 'dashboards/tab-orders', path: `${ws}/dashboards`,
-    prepare: async (page) => { await open(SP)(page); await page.getByRole('tab', {name: 'Orders'}).click(); await settle(page, 2500); },
-  },
-  {
     id: 'dashboards/edit-mode', path: `${ws}/dashboards`, prepare: edit(SP), settle: 1500,
   },
   {
@@ -54,14 +50,6 @@ const list = [
   {
     id: 'dashboards/edit-add-sections', path: `${ws}/dashboards`,
     prepare: edit(SP, async (page) => { await page.getByRole('button', {name: 'add section'}).click(); await settle(page); }),
-  },
-  {
-    id: 'dashboards/edit-add-text-menu', path: `${ws}/dashboards`,
-    prepare: edit(SP, async (page) => { await page.getByRole('button', {name: 'add text or heading'}).click(); await settle(page); }),
-  },
-  {
-    id: 'dashboards/edit-more-menu', path: `${ws}/dashboards`,
-    prepare: edit(SP, async (page) => { await page.getByRole('button', {name: 'dashboard actions'}).click(); await settle(page); }),
   },
   {
     id: 'dashboards/edit-card-settings', path: `${ws}/dashboards`,
@@ -164,10 +152,6 @@ const list = [
     },
   },
   {
-    id: 'dashboards/view-more-menu', path: `${ws}/dashboards`,
-    prepare: async (page) => { await open(SP)(page); await page.getByRole('button', {name: 'dashboard actions'}).click(); await settle(page); },
-  },
-  {
     id: 'dashboards/card-export', path: `${ws}/dashboards`,
     prepare: async (page) => {
       await open(SP)(page);
@@ -188,7 +172,6 @@ const list = [
     id: 'dashboards/fullscreen', path: `${ws}/dashboards`, crop: 'page', viewport: {width: 1240, height: 780},
     prepare: async (page) => { await open('Order operations')(page); await page.getByRole('button', {name: 'fullscreen'}).click(); await settle(page, 5000); },
   },
-  {id: 'dashboards/inline-filter', path: `${ws}/dashboards`, prepare: open('Order operations'), settle: 5000},
   // The whole main area, so the empty margins of the fixed canvas show.
   {id: 'dashboards/fixed-width', path: `${ws}/dashboards`, crop: 'main', viewport: {width: 1480, height: 760}, prepare: open('Executive summary'), settle: 1500},
   // ---- list page ----
@@ -213,15 +196,6 @@ const list = [
     },
   },
   {
-    id: 'dashboards/drill-records', path: `${ws}/dashboards`,
-    prepare: async (page) => {
-      await open(SP)(page);
-      await page.getByTestId('dashcard-body').nth(4).click(await ringPoint(page));
-      await page.getByText('See these records').click();
-      await settle(page, 4000);
-    },
-  },
-  {
     id: 'dashboards/bulk-select', path: `${ws}/dashboards`, viewport: LIST,
     prepare: async (page) => {
       await page.getByRole('button', {name: 'Bulk select'}).click();
@@ -232,10 +206,6 @@ const list = [
 
   // ---- more edit-mode states ----
   {
-    id: 'dashboards/edit-empty', path: `${ws}/dashboards`,
-    prepare: edit('Regional review (draft)'),
-  },
-  {
     id: 'dashboards/edit-viz-panel', path: `${ws}/dashboards`,
     prepare: edit(SP, async (page) => {
       await page.getByTestId('dashcard-body').nth(3).hover();
@@ -244,13 +214,6 @@ const list = [
       // The forced click scrolls the edit banner out of view; bring it back.
       await page.evaluate(() => document.querySelectorAll('*').forEach((el) => { if (el.scrollTop > 0) el.scrollTop = 0; }));
       await settle(page, 500);
-    }),
-  },
-  {
-    id: 'dashboards/edit-link-settings', path: `${ws}/dashboards`,
-    prepare: edit('Executive summary', async (page) => {
-      await page.getByTestId('dashcard-body').nth(4).click();
-      await settle(page, 1000);
     }),
   },
   {
