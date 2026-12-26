@@ -241,6 +241,23 @@ for (const t of wantTags) {
   }
 }
 
+// ---- Service accounts. No credential is created here: the credentials shot answers that call itself with made-up values.
+const wantAccounts = [
+  {scope: 'platform', name: 'ci-pipeline', description: 'CI/CD pipeline runner'},
+  {scope: 'workspace', workspace_id: wsId('finance-analytics'), name: 'nightly-export', description: 'Reads the sales marts for the nightly export'},
+  {scope: 'workspace', workspace_id: wsId('docs-sandbox'), name: 'partner-dashboard', description: 'Serves the partner dashboard'},
+];
+const accounts = await list('/api/control-plane/service-accounts');
+for (const w of wantAccounts) {
+  if (accounts.find((x) => x.name === w.name)) continue;
+  const made = must(await a.post('/api/control-plane/service-accounts', w), `service account ${w.name}`);
+  if (w.name === 'ci-pipeline') {
+    must(await a.post(`/api/control-plane/service-accounts/${made.user_id}/groups`, {group_id: gid('data-stewards')}), 'ci-pipeline in data-stewards');
+    must(await a.post(`/api/control-plane/service-accounts/${made.user_id}/roles`, {role_id: roleId('security_auditor'), scope_type: 'platform'}), 'ci-pipeline role');
+  }
+  console.log('service account', w.name);
+}
+
 // ---- Access requests: filed by the requesters themselves (local users sign in once through the API)
 const requestAs = async (email, ws, role, reason) => {
   const pending = must(await a.get(`/api/ws/${ws}/access-requests`), 'requests');

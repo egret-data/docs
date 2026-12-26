@@ -51,7 +51,69 @@ const attachConfidential = async (page) => {
 // The provisioned engine the cp-engine-* and gov-engine-* shots open (DOCS_ENGINE overrides it for a pass that adds its own).
 const DOCS_ENGINE = process.env.DOCS_ENGINE ?? 'docs-trino';
 
+// A service account's credentials: the page's own calls are answered here with values that never existed, so no shot
+// can hold a usable client ID or secret (the server is not asked to create one).
+const FAKE_CLIENT_ID = 'egret_0123456789abcdef';
+const FAKE_SECRET = 'example-secret-not-real';
+const madeUpCredential = async (page) => {
+  let created = null;
+  await page.route(/\/service-accounts\/[^/]+\/credentials$/, async (route) => {
+    if (route.request().method() === 'POST') {
+      created = {
+        id: '00000000-0000-4000-8000-000000000001', service_account_id: route.request().url().split('/').at(-2), audience: 'catalog', name: 'ci-pipeline catalog credential',
+        client_id: FAKE_CLIENT_ID, status: 'active', created_at: new Date().toISOString(), last_used_at: null, expires_at: null, catalog: route.request().postDataJSON().catalog,
+      };
+      return route.fulfill({status: 201, json: {...created, client_secret: FAKE_SECRET}});
+    }
+    return route.fulfill({json: created ? [created] : []});
+  });
+  await page.route(/\/warehouses\/[^/]+\/catalog-roles$|\/warehouses\/[^/]+\/roles$/, (route) =>
+    route.fulfill({json: [{id: '00000000-0000-4000-8000-000000000002', name: 'lake_reader', consumerType: 'external', grants: []}]}));
+};
+const pick = async (page, scope, label, option) => {
+  await scope.getByRole('combobox', {name: label, exact: true}).click();
+  await page.getByRole('option', {name: option, exact: true}).click();
+};
+const SA = `${gov}/service-accounts`;
+
 export const shots = [
+  // ---- Service accounts
+  {id: 'admin/service-accounts-list', path: SA, settle: 1500, crop: 'content'},
+  {
+    id: 'admin/service-account-create',
+    path: SA,
+    settle: 600,
+    crop: 'content',
+    prepare: async (page) => {
+      await page.getByRole('button', {name: 'Create service account'}).click();
+      const d = page.getByRole('dialog');
+      await d.getByLabel('Name').fill('ci-pipeline');
+      await d.getByLabel(/Description/).fill('CI/CD pipeline runner');
+    },
+  },
+  {id: 'admin/service-account-membership', path: SA, settle: 1500, crop: 'content', prepare: seq(click('ci-pipeline'), tab('Membership'))},
+  {
+    id: 'admin/service-account-credentials',
+    path: SA,
+    settle: 800,
+    crop: 'main',
+    maxHeight: 660,
+    prepare: async (page) => {
+      await madeUpCredential(page);
+      await click('ci-pipeline')(page);
+      await tab('Credentials')(page);
+      await page.getByRole('button', {name: 'Create credential'}).click();
+      const d = page.getByRole('dialog');
+      await pick(page, d, 'Warehouse', 'demo-warehouse');
+      await pick(page, d, 'Consumer type', 'External');
+      await pick(page, d, 'Catalog role', 'lake_reader');
+      await d.getByRole('button', {name: 'Create credential'}).click();
+      await page.getByLabel('Client secret').waitFor();
+      if ((await page.getByLabel('Client ID').inputValue()) !== FAKE_CLIENT_ID || (await page.getByLabel('Client secret').inputValue()) !== FAKE_SECRET) throw new Error('the dialog shows a real credential');
+      await page.evaluate(() => { document.activeElement?.blur(); getSelection()?.removeAllRanges(); });
+    },
+  },
+
   // ---- Governance
   {id: 'admin/gov-overview', path: gov, settle: 2500},
   {id: 'admin/gov-data-schema', path: `${gov}/data/demo_warehouse/analytics`, settle: 2500},
