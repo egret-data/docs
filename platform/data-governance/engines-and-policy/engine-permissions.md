@@ -4,11 +4,11 @@ sidebar_position: 1
 
 # Engine permissions
 
-An **engine permission** gives someone a capability on the engine itself, as opposed to access to data. Examples are impersonating another user, setting a session property, or calling a procedure. You grant them on the **Engine permissions** tab of an engine's page. Egret compiles each one into the engine's policy profile.
+An **engine permission** gives someone a capability on the engine itself, as opposed to access to data. Examples are impersonating another user, setting a session property, or calling a procedure. You grant them on the **Engine permissions** tab of an engine's page. Egret compiles each one into the engine's enforcement point.
 
 ![The Grant engine permission dialog for a catalog session property](/img/platform/admin/gov-engine-grant-dialog.png)
 
-The tab needs **policy:read**; granting, editing and deleting need **policy:update**. An engine that downloads no profile cannot receive grants: *This engine downloads no policy profile, so nothing can be granted on it. Bind a profile in Control plane.*
+The tab needs **policy:read**; granting, editing and deleting need **policy:update**. An engine that downloads no enforcement point cannot receive grants: *This engine downloads no enforcement point, so nothing can be granted on it. Bind an enforcement point in Control plane.*
 
 ## The capabilities you can grant
 
@@ -43,7 +43,7 @@ The engine applies the permission at its next plugin download.
 
 ## Managed by egret
 
-Below **Granted**, **Managed by egret** lists policies egret seeds itself on the profile, so you can see why a user already has a capability:
+Below **Granted**, **Managed by egret** lists policies egret seeds itself on the enforcement point, so you can see why a user already has a capability:
 
 | Seeded policy | Meaning |
 |---|---|
@@ -52,7 +52,7 @@ Below **Granted**, **Managed by egret** lists policies egret seeds itself on the
 | **Platform admins: all access** | Active platform admins have all access. Egret rewrites these `egret-admin` policies whenever someone becomes or stops being an active platform admin, including when an admin is disabled. |
 | **Group admin: all access (seeded defaults)** | The default policy set that gives the group `admin` all access. |
 
-On the provisioned engine `docs-trino` the section held 13 **Platform admins: all access** policies (the user `admin`, every resource kind) and 3 **Every user's baseline** policies. An external engine's profile shows *egret seeds no engine policy on this profile.*
+On the provisioned engine `docs-trino` the section held 13 **Platform admins: all access** policies (the user `admin`, every resource kind) and 3 **Every user's baseline** policies. An external engine's enforcement point shows *egret seeds no engine policy on this enforcement point.*
 
 ## Not grantable here
 

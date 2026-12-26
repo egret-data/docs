@@ -31,8 +31,8 @@ The checks the server runs are:
 |---|---|
 | Unresolved principal references | A grant or rule exemption names a user, group or role egret does not know, so it cannot match anyone (see [Unmatched names](./people-and-groups/index.md)). |
 | Engine usernames reused after a delete | A grant, rule, engine permission or policy names a username that was written for someone other than the person who holds it now, or an `egret-admin` policy still names someone who is no longer an active platform admin. **Critical** when a finding is definite, otherwise **Warning**. Platform admins only; **Open** goes to [Reused names](./people-and-groups/index.md#reused-names). |
-| Plugin silent, behind or quiet | An engine's Ranger plugin has not downloaded the policy profile, downloaded an older version of it, or has been quiet for longer than expected. |
-| Profile compile failed | The last compile of a policy profile failed. Engines keep the previous compile. When the refusal names rules, for example the two rules of a new tie, the sentence ends *The refusal names rules A and B.* and each rule is listed among the examples with a link to its page. |
+| Plugin silent, behind or quiet | An engine's Ranger plugin has not downloaded the enforcement point, downloaded an older version of it, or has been quiet for longer than expected. |
+| Enforcement point compile failed | The last compile of an enforcement point failed. Engines keep the previous compile. When the refusal names rules, for example the two rules of a new tie, the sentence ends *The refusal names rules A and B.* and each rule is listed among the examples with a link to its page. |
 | Engine failed | A provisioned engine reports a failed status. |
 | Rule overlaps | Two mask or row-filter rules decide the same column or table with the same priority (see [Policies and overlaps](./engines-and-policy/policies-and-overlaps.md)). |
 | View lineage failed | The view lineage that drives view exposure could not be read. |
@@ -68,7 +68,7 @@ The four classification checks compare the classifications on tables and columns
 
 The last one is the swap pattern: `t` renamed to `t_old`, then `t_new` renamed to `t`. The classifications followed the table to `t_old`. Attach them to the new `t` if it needs them. See [Renames and drops](./classifications/tagging.md#renames-and-drops).
 
-The five permission checks do the same for grants, rules, hand-written policies and catalog grants. Their **Open** link goes to the Data page, or to **Control plane → Catalogs** for the two catalog-grant checks; each example links to the grant, the rule, the profile of a hand-written policy, the catalog, or the renamed table's Data page. They read:
+The five permission checks do the same for grants, rules, hand-written policies and catalog grants. Their **Open** link goes to the Data page, or to **Control plane → Catalogs** for the two catalog-grant checks; each example links to the grant, the rule, the enforcement point of a hand-written policy, the catalog, or the renamed table's Data page. They read:
 
 | Check | Sentence | Example |
 |---|---|---|
@@ -100,12 +100,12 @@ A rename also records what it did to grants, rules and hand-written policies (se
 | `perm_grant:copy` | *Catalog client engine-docs-trino copied deny grant (read) from sales.orders to sales.orders_v2; the original stays on sales.orders (table renamed)* | The copy |
 | `perm_rule:copy` | *Catalog client engine-docs-trino copied mask rule pii-email from sales.orders.email to sales.orders_v2.email as pii-email (sales.orders_v2); the original stays on sales.orders.email (table renamed)* | The copy |
 | `perm_grant:left` | *Catalog client engine-docs-trino renamed sales.tmp_a to sales.a; allow grant on sales.tmp_\* no longer covers it* | The grant |
-| `ranger_policy:left` | *Catalog client engine-docs-trino renamed sales.orders to sales.orders_v2; hand-written policy lake-trino/orders-read still names sales.orders* | The profile |
+| `ranger_policy:left` | *Catalog client engine-docs-trino renamed sales.orders to sales.orders_v2; hand-written policy lake-trino/orders-read still names sales.orders* | The enforcement point |
 | `perm_grant:delete` after a recursive drop | *Catalog client engine-docs-trino deleted a grant: allow read on demo_warehouse.sales.orders to user reader-u (namespace dropped)* | Nothing: the link column reads *(deleted)* |
 
 A reader who also holds **catalog_registry:read** sees catalog grants that renames and recursive drops changed, as *Catalog client engine-docs-trino moved catalog grant read of role analysts from sales.orders to sales.orders_v2 (table renamed)* (with *, merged with the same grant there* when the role already held it on the new name) and *… removed catalog grant read of role analysts on sales.orders (namespace dropped)*. These are `catalog_grant:move` and `catalog_grant:delete`, and link to the catalog in **Control plane → Catalogs**. Adding or deleting a catalog grant by hand is not recorded here.
 
-A change to a profile's tag service (see [Tag service](./engines-and-policy/policy-editor.md#tag-service)) reads *Administrator set the tag service of profile lake-trino to lake-trino_tag*, *… changed the tag service of profile lake-trino from lake-trino_tag to shared_tag* or *… removed the tag service lake-trino_tag of profile lake-trino*. This is the audit action `profile:tag_service`, and it links to the profile.
+A change to an enforcement point's tag service (see [Tag service](./engines-and-policy/policy-editor.md#tag-service)) reads *Administrator set the tag service of profile lake-trino to lake-trino_tag*, *… changed the tag service of profile lake-trino from lake-trino_tag to shared_tag* or *… removed the tag service lake-trino_tag of profile lake-trino*. This is the audit action `profile:tag_service`, and it links to the enforcement point.
 
 A reader who also holds **user:read** sees user deletes too, as *Administrator deleted user alice* (the username, or the email when the user had none), with no link. Without **user:read** these rows are left out, because they carry the deleted person's email.
 
@@ -126,7 +126,7 @@ The sidebar has one group, **Governance**, with six items. Each item shows only 
 | **People & groups** | See what reaches each person, group or role. See [People & groups](./people-and-groups/index.md). | `policy:read` |
 | **Classifications** | Define tags and clearances. See [Classifications](./classifications/index.md). | `tag:read` |
 | **Data Lineage** | Follow what reads an object and what it reads, across views. See [Lineage](./lineage.md). | `policy:read` or `tag:read` |
-| **Engine & policy** | Bind policy profiles to engines and manage engine permissions. See [Engines and policy](./engines-and-policy/index.md). | `policy:read` |
+| **Engine & policy** | Bind enforcement points to engines and manage engine permissions. See [Engines and policy](./engines-and-policy/index.md). | `policy:read` |
 
 If you are new to the area, read [How permissions work](./concepts.md) first.
 

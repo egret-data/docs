@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Provision an engine
 
-**Add engine** starts a Trino or StarRocks cluster, attaches registry catalogs to it and configures it in one step. Egret then monitors its status, binds a policy profile and the Ranger plugin automatically, and can restart, reconfigure or delete it.
+**Add engine** starts a Trino or StarRocks cluster, attaches registry catalogs to it and configures it in one step. Egret then monitors its status, binds an enforcement point and the Ranger plugin automatically, and can restart, reconfigure or delete it.
 
 ![The New engine form: engine type, name, two catalogs with demo_warehouse primary, and the Worker section with Replicas set to 0](/img/platform/admin/cp-engine-new.png)
 
@@ -20,9 +20,9 @@ You need **engine:create** and **engine:provision**. Without **engine:create** (
 4. Under **Configuration**, adjust what you need. Leave a field blank to use the default.
 5. Press **Create engine**.
 
-For a StarRocks engine the form has a **Policy profile** select (since platform #847; fixes KI-336). It lists the StarRocks profiles that no engine uses yet. Its default, **Create a profile named after the engine**, makes a new StarRocks profile with the engine's name when Ranger is on; with Ranger off nothing is bound. Without a profile, egret's grants, masks and row filters do not reach the engine, and with Ranger on the engine shows **Not governed**. If a profile with the engine's name already exists and is of another type, or another engine uses it, the create is refused (409).
+For a StarRocks engine the form has an **Enforcement point** select (since platform #847; fixes KI-336). It lists the StarRocks enforcement points that no engine uses yet. Its default, **Create an enforcement point named after the engine**, makes a new StarRocks enforcement point with the engine's name when Ranger is on; with Ranger off nothing is bound. Without an enforcement point, egret's grants, masks and row filters do not reach the engine, and with Ranger on the engine shows **Not governed**. If an enforcement point with the engine's name already exists and is of another type, or another engine uses it, the create is refused (409).
 
-![The Add engine form for StarRocks with the Policy profile select open](/img/platform/admin/cp-engine-create-starrocks-profile.png)
+![The Add engine form for StarRocks with the Enforcement point select open](/img/platform/admin/cp-engine-create-starrocks-profile.png)
 
 The engine page opens with the status **Provisioning**. It turns **Running** when the coordinator answers. Measured on the demo stack: 72 seconds for the first engine on a Docker host that already had the image, and 38 seconds for a restart.
 
@@ -83,7 +83,7 @@ The delegation modes:
 | **Auto — JWT, else impersonate (recommended)** | The default. Egret uses a per-user JWT when the coordinator can verify it, and otherwise falls back to impersonation. |
 | **JWT (per-user)** | Each query carries the caller's own short-lived JWT. No shared credential. OIDC users only. |
 | **Impersonate (service user)** | Egret connects as a trusted service account and runs the query as the caller. Works for any signed-in user. |
-| **None (open engine)** | Every query runs with the connection's own credential. On an engine bound to a policy profile every query currently fails with *Principal … cannot become user …* (KI-333). |
+| **None (open engine)** | Every query runs with the connection's own credential. On an engine bound to an enforcement point every query currently fails with *Principal … cannot become user …* (KI-333). |
 
 On the demo stack the default mode ran queries as the signed-in person in both cases: an SSO user (`member-sso`) and the local `admin@egret.local` account. `SELECT current_user` returned `member-sso` for the SSO user, and the grants, masks and row filters written in Governance applied to each of them (see [Masks and row filters](../../data-governance/data/masks-and-filters.md)).
 
@@ -99,7 +99,7 @@ kubectl delete pvc fe-meta-<name>-fe-0 -n egret-engines
 
 ## What happens next
 
-1. Egret starts the cluster, creates a **policy profile** with the engine's name (for example `docs-trino`, with the tag service `docs-trino_tag`) and binds it.
+1. Egret starts the cluster, creates an **enforcement point** with the engine's name (for example `docs-trino`, with the tag service `docs-trino_tag`) and binds it.
 2. The attached catalogs are applied to the engine (state **Applied** on the **Catalogs** tab). For an egret warehouse, egret creates a Catalog Client for the engine under the warehouse's `engine` role, which holds `catalog · manage`, so the engine reads and writes every table.
 3. Assign the engine to a workspace on its **Workspaces** tab. It then appears in the workspace's SQL Lab as a connection with the engine's name, and in **Workspace settings → Connections** under **Provisioned by egret**.
 4. The Governance area lists the engine under **Engine & policy**, and grants on its catalogs reach it.

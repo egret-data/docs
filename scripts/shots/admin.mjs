@@ -51,18 +51,79 @@ const attachConfidential = async (page) => {
 // The provisioned engine the cp-engine-* and gov-engine-* shots open (DOCS_ENGINE overrides it for a pass that adds its own).
 const DOCS_ENGINE = process.env.DOCS_ENGINE ?? 'docs-trino';
 
-export const shots = [
+// A service account's credentials: the page's own calls are answered here with values that never existed, so no shot
+// can hold a usable client ID or secret (the server is not asked to create one).
+const FAKE_CLIENT_ID = 'egret_0123456789abcdef';
+const FAKE_SECRET = 'example-secret-not-real';
+const madeUpCredential = async (page) => {
+  let created = null;
+  await page.route(/\/service-accounts\/[^/]+\/credentials$/, async (route) => {
+    if (route.request().method() === 'POST') {
+      created = {
+        id: '00000000-0000-4000-8000-000000000001', service_account_id: route.request().url().split('/').at(-2), audience: 'catalog', name: 'ci-pipeline catalog credential',
+        client_id: FAKE_CLIENT_ID, status: 'active', created_at: new Date().toISOString(), last_used_at: null, expires_at: null, catalog: route.request().postDataJSON().catalog,
+      };
+      return route.fulfill({status: 201, json: {...created, client_secret: FAKE_SECRET}});
+    }
+    return route.fulfill({json: created ? [created] : []});
+  });
+  await page.route(/\/warehouses\/[^/]+\/catalog-roles$|\/warehouses\/[^/]+\/roles$/, (route) =>
+    route.fulfill({json: [{id: '00000000-0000-4000-8000-000000000002', name: 'lake_reader', consumerType: 'external', grants: []}]}));
+};
+const pick = async (page, scope, label, option) => {
+  await scope.getByRole('combobox', {name: label, exact: true}).click();
+  await page.getByRole('option', {name: option, exact: true}).click();
+};
+const SA = `${gov}/service-accounts`;
+
+const entries = [
+  // ---- Service accounts
+  {id: 'admin/service-accounts-list', path: SA, settle: 1500},
+  {
+    id: 'admin/service-account-create',
+    path: SA,
+    settle: 600,
+    prepare: async (page) => {
+      await page.getByRole('button', {name: 'Create service account'}).click();
+      const d = page.getByRole('dialog');
+      await d.getByLabel('Name').fill('ci-pipeline');
+      await d.getByLabel(/Description/).fill('CI/CD pipeline runner');
+    },
+  },
+  {id: 'admin/service-account-membership', path: SA, settle: 1500, prepare: seq(click('ci-pipeline'), tab('Membership'))},
+  {
+    id: 'admin/service-account-credentials',
+    path: SA,
+    settle: 800,
+    crop: 'main',
+    maxHeight: 660,
+    prepare: async (page) => {
+      await madeUpCredential(page);
+      await click('ci-pipeline')(page);
+      await tab('Credentials')(page);
+      await page.getByRole('button', {name: 'Create credential'}).click();
+      const d = page.getByRole('dialog');
+      await pick(page, d, 'Warehouse', 'demo-warehouse');
+      await pick(page, d, 'Consumer type', 'External');
+      await pick(page, d, 'Catalog role', 'lake_reader');
+      await d.getByRole('button', {name: 'Create credential'}).click();
+      await page.getByLabel('Client secret').waitFor();
+      if ((await page.getByLabel('Client ID').inputValue()) !== FAKE_CLIENT_ID || (await page.getByLabel('Client secret').inputValue()) !== FAKE_SECRET) throw new Error('the dialog shows a real credential');
+      await page.evaluate(() => { document.activeElement?.blur(); getSelection()?.removeAllRanges(); });
+    },
+  },
+
   // ---- Governance
   {id: 'admin/gov-overview', path: gov, settle: 2500},
   {id: 'admin/gov-data-schema', path: `${gov}/data/demo_warehouse/analytics`, settle: 2500},
   {id: 'admin/gov-table-overview', path: T, settle: 2500},
   {id: 'admin/gov-table-permissions', path: `${T}?tab=permissions`, settle: 2500},
-  {id: 'admin/gov-table-masks', path: `${T}?tab=masks`, settle: 2500},
+  {id: 'admin/gov-table-masks', viewport: {width: 1440, height: 1300}, path: `${T}?tab=masks`, settle: 2500},
   {id: 'admin/gov-table-lineage', path: `${gov}/data/demo_warehouse/analytics/sessions?tab=lineage`, settle: 2500},
   {id: 'admin/gov-table-details', path: `${T}?tab=details`, settle: 2000},
-  {id: 'admin/gov-column-panel', path: `${T}?column=user_id`, settle: 2500},
+  {id: 'admin/gov-column-panel', maxHeight: 700, path: `${T}?column=user_id`, settle: 2500},
   {
-    id: 'admin/gov-grant-dialog',
+    id: 'admin/gov-grant-dialog', viewport: {width: 1440, height: 1300},
     path: T,
     settle: 800,
     prepare: async (page) => {
@@ -81,7 +142,7 @@ export const shots = [
     },
   },
   {
-    id: 'admin/gov-rule-dialog',
+    id: 'admin/gov-rule-dialog', viewport: {width: 1440, height: 1300},
     path: `${T}?tab=masks`,
     settle: 800,
     prepare: async (page) => {
@@ -95,7 +156,7 @@ export const shots = [
       await d.getByPlaceholder('e.g. ssn').fill('session_id');
       await d.getByRole('button', {name: 'Preview', exact: true}).click();
       await page.waitForTimeout(3000);
-      await d.getByText(/Would recompile/).first().scrollIntoViewIfNeeded();
+      await d.getByText('New rule', {exact: true}).scrollIntoViewIfNeeded();
     },
   },
   {
@@ -163,7 +224,7 @@ export const shots = [
   },
   // Kind hint (platform #818): Filter rows by a classification. Cropped to the dialog's top.
   {
-    id: 'admin/gov-rule-kind-hint',
+    id: 'admin/gov-rule-kind-hint', viewport: {width: 1440, height: 1300},
     path: `${T}?tab=masks`,
     settle: 800,
     prepare: async (page) => {
@@ -177,13 +238,13 @@ export const shots = [
   // Attach notices (platform #818, #820). Each attaches Confidential (clearance data_steward) on a warehouse that the
   // StarRocks profile starrocks-prod serves (external engine docs-starrocks); remove the classification to re-capture.
   {
-    id: 'admin/gov-attach-notice-table',
+    id: 'admin/gov-attach-notice-table', viewport: {width: 1440, height: 800}, crop: 'main',
     path: `${gov}/data/demo_warehouse/analytics/sessions_archive`,
     settle: 800,
     prepare: async (page) => attachConfidential(page),
   },
   {
-    id: 'admin/gov-attach-notice-view',
+    id: 'admin/gov-attach-notice-view', viewport: {width: 1440, height: 800}, crop: 'main',
     path: `${gov}/data/demo_warehouse/analytics/revenue_by_country`,
     settle: 800,
     prepare: async (page) => attachConfidential(page),
@@ -194,14 +255,14 @@ export const shots = [
   // Platform admins only (platform #741). Not referenced by a page until captured.
   {id: 'admin/gov-people-reused', path: `${gov}/people?kind=reused`, settle: 2000},
   {id: 'admin/gov-person-overview', path: `${gov}/people`, settle: 2000, prepare: click('Member SSO')},
-  {id: 'admin/gov-person-permissions', path: `${gov}/people`, settle: 2000, prepare: seq(click('Member SSO'), tab('Permissions'))},
+  {id: 'admin/gov-person-permissions', viewport: {width: 1440, height: 1300}, path: `${gov}/people`, settle: 2000, prepare: seq(click('Member SSO'), tab('Permissions'))},
   {id: 'admin/gov-person-clearances', path: `${gov}/people`, settle: 2000, prepare: seq(click('Farid Haddad'), tab('Clearances'))},
   {
     id: 'admin/gov-person-check',
     path: `${gov}/people`,
     settle: 1000,
     prepare: async (page) => {
-      await click('Member SSO')(page);
+      await click('Hiro Tanaka')(page);
       await tab('Check access')(page);
       const main = page.locator('main');
       await main.getByRole('combobox').filter({hasText: /Select a catalog/}).click();
@@ -210,7 +271,7 @@ export const shots = [
       await main.getByRole('textbox').nth(1).fill('customers');
       await main.getByRole('button', {name: 'Explain'}).click();
       await page.waitForTimeout(4000);
-      await main.getByText('No policy matched').first().scrollIntoViewIfNeeded();
+      await main.getByText(/is refused/).first().scrollIntoViewIfNeeded();
     },
   },
   {id: 'admin/gov-engines-index', path: `${gov}/engines`, settle: 2500},
@@ -228,11 +289,11 @@ export const shots = [
       await page.waitForTimeout(800);
     },
   },
-  {id: 'admin/gov-engine-policies', path: `${gov}/engines`, settle: 2000, prepare: seq(click(DOCS_ENGINE), tab('Policies'))},
+  {id: 'admin/gov-engine-policies', viewport: {width: 1680, height: 900}, path: `${gov}/engines`, settle: 2000, prepare: seq(click(DOCS_ENGINE), tab('Policies'))},
   {id: 'admin/gov-engine-plugin', path: `${gov}/engines`, settle: 2000, prepare: seq(click(DOCS_ENGINE), tab('Plugin'))},
   {id: 'admin/gov-engine-advanced', path: `${gov}/engines`, settle: 2000, prepare: seq(click(DOCS_ENGINE), tab('Advanced'))},
   {
-    id: 'admin/gov-engine-migrate',
+    id: 'admin/gov-engine-migrate', viewport: {width: 1440, height: 1100},
     path: `${gov}/engines`,
     settle: 1000,
     prepare: async (page) => {
@@ -249,7 +310,7 @@ export const shots = [
     path: `${gov}/engines`,
     settle: 800,
     prepare: async (page) => {
-      await page.getByRole('button', {name: 'New profile'}).click();
+      await page.getByRole('button', {name: 'New enforcement point'}).click();
       await page.getByRole('dialog').getByLabel('Name').fill('lake-trino');
     },
   },
@@ -273,7 +334,7 @@ export const shots = [
     },
   },
   {
-    id: 'admin/gov-policy-editor-permissions',
+    id: 'admin/gov-policy-editor-permissions', viewport: {width: 1680, height: 900},
     path: `${gov}/engines`,
     settle: 2000,
     prepare: async (page) => {
@@ -281,6 +342,7 @@ export const shots = [
       await tab('Advanced')(page);
       await click('legacy: analysts read finance_pg')(page);
       await page.getByRole('button', {name: /^Permissions/}).click();
+      await page.getByText('select', {exact: true}).first().scrollIntoViewIfNeeded(); // the row is wider than its card
     },
   },
   {id: 'admin/gov-classifications', path: `${gov}/classifications`, settle: 2000},
@@ -311,7 +373,7 @@ export const shots = [
     prepare: seq(click('Personal data (PII)'), tab('Manual policies')),
   },
   {
-    id: 'admin/gov-add-tag',
+    id: 'admin/gov-add-tag', crop: ['[role="dialog"]:has(h2:text-is("Add classification"))', '[role="listbox"]'], pad: 24,
     path: `${T}?column=started_at`,
     settle: 800,
     prepare: async (page) => {
@@ -337,7 +399,7 @@ export const shots = [
   {id: 'admin/cp-workspace-resources', path: `${cp}/workspaces`, settle: 1500, prepare: seq(click('Docs sandbox'), tab('Resources'))},
   {id: 'admin/cp-workspace-features', path: `${cp}/workspaces`, settle: 1500, prepare: seq(click('Docs sandbox'), tab('Features'))},
   {id: 'admin/cp-workspace-requests', path: `${cp}/workspaces`, settle: 1500, prepare: seq(click('Finance analytics'), tab('Access requests'))},
-  {id: 'admin/cp-users', path: `${cp}/users`, settle: 1500},
+  {id: 'admin/cp-users', viewport: {width: 1440, height: 1000}, path: `${cp}/users`, settle: 1500},
   {id: 'admin/cp-user-detail', path: `${cp}/users`, settle: 2000, prepare: seq(click('Farid Haddad'))},
   // The delete dialog with the retired username and Disable instead (platform #741); opening it deletes nothing.
   // Not referenced by a page until captured.
@@ -351,7 +413,7 @@ export const shots = [
     },
   },
   {id: 'admin/cp-groups', path: `${cp}/groups`, settle: 1500},
-  {id: 'admin/cp-group-detail', path: `${cp}/groups`, settle: 2000, prepare: seq(click('finance-analysts'))},
+  {id: 'admin/cp-group-detail', viewport: {width: 1440, height: 1300}, path: `${cp}/groups`, settle: 2000, prepare: seq(click('finance-analysts'))},
   {id: 'admin/cp-roles', path: `${cp}/roles`, settle: 1500},
   {
     id: 'admin/cp-role-new',
@@ -406,31 +468,31 @@ export const shots = [
     },
   },
   {
-    id: 'admin/cp-users-bulk',
+    id: 'admin/cp-users-bulk', viewport: {width: 1440, height: 1000},
     path: `${cp}/users`,
     settle: 800,
     prepare: async (page) => {
       await page.getByRole('button', {name: 'Bulk select'}).click();
-      await page.getByRole('checkbox').nth(2).check();
       await page.getByRole('checkbox').nth(3).check();
+      await page.getByRole('checkbox').nth(4).check();
     },
   },
   {id: 'admin/cp-engines', path: `${cp}/engines`, settle: 2000},
-  {id: 'admin/cp-engine-register', path: `${cp}/engines/register`, settle: 1500},
+  {id: 'admin/cp-engine-register', viewport: {width: 1440, height: 1300}, path: `${cp}/engines/register`, settle: 1500},
   {
-    id: 'admin/cp-engine-new',
+    id: 'admin/cp-engine-new', viewport: {width: 1440, height: 1300},
     path: `${cp}/engines/new`,
     settle: 1000,
     prepare: async (page) => {
       await page.locator('#ec-name').fill('analytics');
       await page.getByRole('radio', {name: 'Make demo_warehouse primary'}).click();
-      await page.getByRole('checkbox').nth(1).check();
+      await page.getByRole('checkbox', {name: /tpch_bench/}).check();
       await page.getByRole('button', {name: 'Worker', exact: true}).click();
       await page.locator('#ced-worker-replicas').fill('0');
     },
   },
   {
-    id: 'admin/cp-engine-security',
+    id: 'admin/cp-engine-security', viewport: {width: 1440, height: 1560}, crop: ['main :text-is("Configuration")', 'main button:text-is("Create engine")'],
     path: `${cp}/engines/new`,
     settle: 1000,
     prepare: async (page) => {
@@ -461,14 +523,14 @@ export const shots = [
     },
   },
   {id: 'admin/cp-engine-ext-overview', path: `${cp}/engines`, settle: 2000, prepare: engine('trino-demo-ext')},
-  {id: 'admin/cp-engine-plugin', path: `${cp}/engines`, settle: 2000, prepare: seq(engine('trino-demo-ext'), tab('Plugin config'))},
+  {id: 'admin/cp-engine-plugin', viewport: {width: 1440, height: 1560}, path: `${cp}/engines`, settle: 2000, prepare: seq(engine('trino-demo-ext'), tab('Plugin config'))},
   {id: 'admin/cp-engine-ext-settings', path: `${cp}/engines`, settle: 2000, prepare: seq(engine('trino-demo-ext'), tab('Settings'))},
   // StarRocks metadata-table warning (platform #822), on the external StarRocks engine docs-starrocks bound to
   // starrocks-prod. The Register shot picks a StarRocks profile that no engine is bound to (docs-sr-spare).
   {id: 'admin/gov-engine-starrocks-warning', path: `${gov}/engines`, settle: 2000, prepare: click('docs-starrocks')},
   {id: 'admin/cp-engine-ext-sr-overview', path: `${cp}/engines`, settle: 2000, prepare: seq(tab('StarRocks'), engine('docs-starrocks'))},
   {
-    id: 'admin/cp-engine-ext-sr-settings',
+    id: 'admin/cp-engine-ext-sr-settings', viewport: {width: 1440, height: 1300},
     path: `${cp}/engines`,
     settle: 1500,
     prepare: async (page) => {
@@ -479,7 +541,7 @@ export const shots = [
     },
   },
   {
-    id: 'admin/cp-register-sr-warning',
+    id: 'admin/cp-register-sr-warning', viewport: {width: 1440, height: 1300}, maxHeight: 990,
     path: `${cp}/engines/register`,
     settle: 1000,
     prepare: async (page) => {
@@ -493,7 +555,7 @@ export const shots = [
   },
   {id: 'admin/cp-catalogs', path: `${cp}/catalogs`, settle: 1500},
   {
-    id: 'admin/cp-catalog-new',
+    id: 'admin/cp-catalog-new', viewport: {width: 1440, height: 1300},
     path: `${cp}/catalogs/new`,
     settle: 800,
     prepare: async (page) => {
@@ -507,7 +569,7 @@ export const shots = [
   {id: 'admin/cp-catalog-workspaces', path: `${cp}/catalogs`, settle: 1500, prepare: seq(link('demo_warehouse'), tab('Workspaces'))},
   {id: 'admin/cp-catalog-roles', path: `${cp}/catalogs`, settle: 1500, prepare: seq(link('demo_warehouse'), tab('Roles & grants'))},
   {id: 'admin/cp-catalog-browse', path: `${cp}/catalogs`, settle: 2000, prepare: seq(link('demo_warehouse'), tab('Browse'), click('analytics'), click('sessions'))},
-  {id: 'admin/cp-catalog-connect', path: `${cp}/catalogs`, settle: 1500, prepare: seq(link('demo_warehouse'), tab('Connect'))},
+  {id: 'admin/cp-catalog-connect', viewport: {width: 1440, height: 1300}, path: `${cp}/catalogs`, settle: 1500, prepare: seq(link('demo_warehouse'), tab('Connect'))},
   {id: 'admin/cp-catalog-settings', path: `${cp}/catalogs`, settle: 1500, prepare: seq(link('demo_warehouse'), tab('Settings'))},
   {id: 'admin/cp-storage', path: `${cp}/storage`, settle: 1500},
   {
@@ -520,7 +582,7 @@ export const shots = [
   },
   {id: 'admin/cp-storage-detail', path: `${cp}/storage`, settle: 1500, prepare: click('demo-rustfs')},
   {id: 'admin/cp-storage-browse', path: `${cp}/storage`, settle: 2500, prepare: seq(click('demo-rustfs'), tab('Browse'))},
-  {id: 'admin/cp-secrets', path: `${cp}/secrets`, settle: 1500},
+  {id: 'admin/cp-secrets', viewport: {width: 1440, height: 1300}, path: `${cp}/secrets`, settle: 1500},
   {
     id: 'admin/cp-secrets-390',
     path: `${cp}/secrets`,
@@ -548,6 +610,7 @@ export const shots = [
     prepare: async (page) => {
       await click('marketing-api-token')(page);
       await page.getByRole('button', {name: 'Rotate value'}).click();
+      await page.getByRole('dialog').getByRole('textbox').first().fill('token');
     },
   },
   {id: 'admin/cp-audit-log', path: `${cp}/audit-log`, settle: 2000},
@@ -588,7 +651,7 @@ export const shots = [
   },
   {id: 'admin/ws-roles', path: '/explore/docs-sandbox/settings/roles', settle: 1500},
   {
-    id: 'admin/ws-roles-expanded',
+    id: 'admin/ws-roles-expanded', viewport: {width: 1440, height: 1300},
     path: '/explore/docs-sandbox/settings/roles',
     settle: 1000,
     prepare: seq(click('finance_reporter')),
@@ -604,7 +667,7 @@ export const shots = [
   },
   {id: 'admin/ws-members-finance', path: '/explore/finance-analytics/settings/members', settle: 1500},
   {id: 'admin/ws-shares', path: '/explore/docs-sandbox/settings/shares', settle: 1500},
-  {id: 'admin/ws-notifications', path: '/explore/docs-sandbox/settings/notifications', settle: 1500},
+  {id: 'admin/ws-notifications', viewport: {width: 1440, height: 1300}, path: '/explore/docs-sandbox/settings/notifications', settle: 1500},
   {id: 'admin/ws-engines', path: '/explore/docs-sandbox/settings/engines', settle: 1500},
   {
     id: 'admin/ws-add-connection',
@@ -615,3 +678,6 @@ export const shots = [
     },
   },
 ];
+
+// Cropped to the page's content (or the open dialog) unless an entry says otherwise.
+export const shots = entries.map((s) => ({crop: 'content', ...s}));

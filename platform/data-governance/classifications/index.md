@@ -75,12 +75,12 @@ To fix a row, attach the tag to the new name and remove it from the old one. The
 
 ### Manual policies
 
-The **Manual policies** tab lists the hand-written tag policies, written on a profile's **Advanced** tab (see [Hand-written policies](../engines-and-policy/policy-editor.md)), that the engines apply to this classification's name. It needs **policy:read**; without it the tab says *Manual tag policies are read with the policy:read permission, which this account does not have.* It opens with *Manual tag policies, written in an engine profile's own editor, that the engines apply to this classification's name. A listed policy names the classification; it may still be disabled or outranked on the engine.*
+The **Manual policies** tab lists the hand-written tag policies, written on an enforcement point's **Advanced** tab (see [Hand-written policies](../engines-and-policy/policy-editor.md)), that the engines apply to this classification's name. It needs **policy:read**; without it the tab says *Manual tag policies are read with the policy:read permission, which this account does not have.* It opens with *Manual tag policies, written in an engine enforcement point's own editor, that the engines apply to this classification's name. A listed policy names the classification; it may still be disabled or outranked on the engine.*
 
 | Column | What it shows |
 |---|---|
-| **Policy** | The policy name (a link to the policy editor), its type and profile, and its tag resource, for example `tag=p*x`. A note under it says why it is listed (see below). |
-| **Engines** | The engines that download the profile, or *No engine downloads profile …*. |
+| **Policy** | The policy name (a link to the policy editor), its type and enforcement point, and its tag resource, for example `tag=p*x`. A note under it says why it is listed (see below). |
+| **Engines** | The engines that download the enforcement point, or *No engine downloads enforcement point …*. |
 | **Items** | Who each item allows, denies or masks, and how. |
 | **State** | **Enabled** or **Disabled**, *Denies every access its items do not allow (deny all else).* when set, and any part of the policy egret does not evaluate. |
 
@@ -94,7 +94,7 @@ A row is a match on the tag name, not a decision. A policy is listed in three wa
 
 ![The Manual policies tab of Personal data (PII): the hand-written tag policy mask-P-x, tag value P*x, carries Wider than its pattern; deny-pii names the classification literally](/img/platform/admin/gov-tag-manual-policies.png)
 
-When nothing is listed the tab says *No manual tag policy names this classification.*, or *No readable manual tag policy names this classification.* when some policies could not be read (they are listed under the table). With no tag service on any profile it says *No engine profile has a tag service, so no engine downloads tag policies.*
+When nothing is listed the tab says *No manual tag policy names this classification.*, or *No readable manual tag policy names this classification.* when some policies could not be read (they are listed under the table). With no tag service on any enforcement point it says *No engine enforcement point has a tag service, so no engine downloads tag policies.*
 
 #### How the engines pick tag policies
 

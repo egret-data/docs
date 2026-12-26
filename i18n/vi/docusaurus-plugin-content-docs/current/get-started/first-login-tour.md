@@ -99,7 +99,7 @@ Khi bạn theo một liên kết tới trang không có quyền truy cập, tran
 
 Dưới 1024 px rộng, sidebar luôn là thanh biểu tượng 64 px, và **Collapse** bị ẩn vì không có gì để thu gọn. Bảng rộng hơn trang cuộn ngang bên trong hộp riêng của nó, với bóng mờ ở mép bị cắt; bản thân trang không cuộn ngang, và hành động của mỗi dòng trong danh sách vẫn ghim ở mép phải. Các hàng tab trang xuống dòng thứ hai, và dải mục Workspace settings xuống dòng nhiều nhất cần thiết.
 
-![Workspace settings ở 390 px: dải mục xuống dòng hai hàng thay vì bị cắt](/img/platform/admin/ws-settings-strip-390.png)
+![Workspace settings ở 390 px: dải mục xuống thêm hàng thay vì bị cắt](/img/platform/admin/ws-settings-strip-390.png)
 
 :::tip Đăng ký database ở đâu?
 Trong **Manage → Workspace settings → Connections**, không phải trong Explore. Xem [Connections](workspace-settings/databases.md), hoặc làm theo bước đầu tiên của [Your first dashboard](get-started/first-dashboard.md).

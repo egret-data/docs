@@ -111,7 +111,7 @@ When you follow a link to a page you have no access to, the page reads *403 — 
 
 Below 1024 px wide the sidebar is always the 64 px icon rail, and **Collapse** is hidden because there is nothing to toggle. A table wider than the page scrolls sideways inside its own box, with a shade on the edge that is cut off; the page itself does not scroll sideways, and a list's row actions stay pinned to its right edge. Rows of page tabs wrap onto a second line, and the Workspace settings section strip wraps onto as many rows as it needs.
 
-![Workspace settings at 390 px: the section strip wraps onto two rows instead of clipping](/img/platform/admin/ws-settings-strip-390.png)
+![Workspace settings at 390 px: the section strip wraps onto more rows instead of clipping](/img/platform/admin/ws-settings-strip-390.png)
 
 :::tip Where do I register a database?
 Under **Manage → Workspace settings → Connections**, not under Explore. See [Connections](../workspace-settings/databases), or

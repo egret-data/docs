@@ -6,7 +6,7 @@ sidebar_position: 5
 
 The **Access Explorer** answers "what can this person reach?" and "who can reach this object?" with full provenance: for every line it says whether the access is direct, comes through a group, or comes through workspace membership. Use it before you grant access, and when someone reports they can see (or cannot see) something.
 
-![The Access Explorer for alice.nguyen@egret.local: workspaces and shared objects, each with how the access arises](/img/platform/admin/cp-explorer-user.png)
+![The Access Explorer for alice.nguyen@egret.local: workspaces, each with how the access arises](/img/platform/admin/cp-explorer-user.png)
 
 You need **role:read** to open the page. Two tabs switch the direction.
 

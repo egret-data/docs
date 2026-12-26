@@ -50,7 +50,7 @@ The model has three kinds of statement:
 - A **rule** masks a column or filters rows, selected by a tag or by a path, with optional exemptions. See [Masks and row filters](./data/masks-and-filters.md).
 - A **clearance** on a classification tag says only principals holding a required role or group can open objects carrying the tag. See [Clearance](./classifications/clearance.md).
 
-Engines download a **policy profile**, a named bundle of policies. Each engine is bound to one profile. When you save a grant or rule, egret works out which profiles it touches and recompiles them in one transaction. Every dialog has a **Preview** that shows what would be recompiled before you save.
+Engines download an **enforcement point**, a named bundle of policies. Each engine is bound to one enforcement point. When you save a grant or rule, egret works out which enforcement points it touches and recompiles them in one transaction. Every dialog has a **Preview** that shows what would be recompiled before you save.
 
 ### Where each statement comes from
 

@@ -28,6 +28,7 @@ const people = [
   ['farid.haddad@egret.local', 'Farid Haddad'],
   ['grace.lee@egret.local', 'Grace Lee'],
   ['hiro.tanaka@egret.local', 'Hiro Tanaka'],
+  ['olivia.brown@egret.local', 'Olivia Brown'], // a viewer of Default and nothing else
 ];
 let users = await list('/api/control-plane/users');
 for (const [email, name] of people) {
@@ -108,6 +109,7 @@ const wsId = (slug) => wss.find((w) => w.slug === slug)?.id;
 
 // ---- Workspace members
 const members = {
+  default: [['user', 'olivia.brown@egret.local', 'ws_viewer']],
   'docs-sandbox': [
     ['group', 'data-team', 'ws_editor'],
     ['user', 'member-sso@egret.local', 'ws_viewer'],
@@ -239,6 +241,23 @@ for (const t of wantTags) {
     if (r.status >= 300) console.log(`  tag ${t.key}: ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`);
     else console.log('tag', t.key);
   }
+}
+
+// ---- Service accounts. No credential is created here: the credentials shot answers that call itself with made-up values.
+const wantAccounts = [
+  {scope: 'platform', name: 'ci-pipeline', description: 'CI/CD pipeline runner'},
+  {scope: 'workspace', workspace_id: wsId('finance-analytics'), name: 'nightly-export', description: 'Reads the sales marts for the nightly export'},
+  {scope: 'workspace', workspace_id: wsId('docs-sandbox'), name: 'partner-dashboard', description: 'Serves the partner dashboard'},
+];
+const accounts = await list('/api/control-plane/service-accounts');
+for (const w of wantAccounts) {
+  if (accounts.find((x) => x.name === w.name)) continue;
+  const made = must(await a.post('/api/control-plane/service-accounts', w), `service account ${w.name}`);
+  if (w.name === 'ci-pipeline') {
+    must(await a.post(`/api/control-plane/service-accounts/${made.user_id}/groups`, {group_id: gid('data-stewards')}), 'ci-pipeline in data-stewards');
+    must(await a.post(`/api/control-plane/service-accounts/${made.user_id}/roles`, {role_id: roleId('security_auditor'), scope_type: 'platform'}), 'ci-pipeline role');
+  }
+  console.log('service account', w.name);
 }
 
 // ---- Access requests: filed by the requesters themselves (local users sign in once through the API)

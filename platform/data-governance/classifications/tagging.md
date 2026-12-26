@@ -60,10 +60,10 @@ The rule shows under **By tag** on every tagged table, for example *Hash persona
 On the demo stack the rule *Hash personal data* (Hash, exempt group `data-stewards`) made `member-sso` read `user_id` as a 64-character hash such as `B25935C0F9C4BB9A…`. It took effect after the next plugin download, within a minute of saving.
 
 :::warning
-A tag rule is catalog-unscoped: it recompiles every Trino and StarRocks profile an engine uses. A compile failure on any profile fails the save and rolls the rule back. The preview names the profiles first.
+A tag rule is catalog-unscoped: it recompiles every Trino and StarRocks enforcement point an engine uses. A compile failure on any enforcement point fails the save and rolls the rule back. The preview names the enforcement points first.
 :::
 
-Engines match a rule by its tag's **name**, so a rule written on another tag with the same name also applies. A Trino profile must have a tag service for tag policies to compile; egret refuses to bind a profile without one to an engine.
+Engines match a rule by its tag's **name**, so a rule written on another tag with the same name also applies. A Trino enforcement point must have a tag service for tag policies to compile; egret refuses to bind an enforcement point without one to an engine.
 
 ### Tag rules and explain
 
@@ -79,7 +79,7 @@ When you rename a classified table, for example `ALTER TABLE sales.orders RENAME
 
 egret holds the rename before the catalog commits it:
 
-1. It copies the classifications to the new name, while the old name keeps them, and recompiles the Trino and StarRocks profiles of the catalog.
+1. It copies the classifications to the new name, while the old name keeps them, and recompiles the Trino and StarRocks enforcement points of the catalog.
 2. It waits until every Trino plugin bound to the catalog serves the new tag version and every StarRocks plugin the new policy version.
 3. It lets the catalog rename the table.
 4. It removes the classifications from the old name, recompiles, and records the move in **Recent changes** on the [Governance overview](../overview.md#recent-changes).

@@ -14,7 +14,7 @@ The header shows the engine name, its namespace (`egret-engines`), the image, th
 
 The write controls follow the permission their route checks. **Restart** and a pod's **Exec** need `engine:provision`; **Save changes**, **Rotate secrets** and adding or removing configuration entries need `engine:update`; **Delete engine** needs `engine:delete`. Without `engine:update` the Settings tab is read-only and says so, with no **Save changes** and no **Rotate secrets**; without `engine:provision` **Restart** and **Exec** are not shown; without `engine:delete` the **More engine actions** menu is not shown. A principal holding only `engine:read` therefore sees no write control.
 
-A provisioned StarRocks engine that a policy profile names shows, above the tabs, the warning that unless the engine runs `egret-starrocks-fe` `4.1.7-egret.4` or later its StarRocks lets users past the profile: official images serve the Iceberg metadata tables without asking Ranger and apply no mask or row filter to prepared statements, and official and earlier patched images apply none through the HTTP SQL API or Arrow Flight SQL, let anyone read object storage through `FILES()` and let a masked or filtered user store a table's rows in the clear in a materialized view, and images before `4.1.7-egret.4` show a filtered user the statistics of hidden rows through `EXPLAIN COSTS` and let anyone reach object storage with the cluster's own identity through `BROKER LOAD`, `EXPORT` and `SELECT INTO OUTFILE` without keys (since platform #822, widened in #826, #827 and #832; see [External engine](#overview-1), KI-340, KI-345 to KI-348, KI-350, KI-351). It is not shown while the profile list loads, or to a viewer who cannot read it. It is not shown for a provisioned engine on Egret's patched image `ghcr.io/egret-data/egret-starrocks-fe` `4.1.7-egret.4` or later (the default for new engines since platform #832), which fixes all of them; it is shown for an engine still on `4.1.7-egret.1` or `4.1.7-egret.3`; an external engine always shows it, because Egret does not know its image.
+A provisioned StarRocks engine that an enforcement point names shows, above the tabs, the warning that unless the engine runs `egret-starrocks-fe` `4.1.7-egret.4` or later its StarRocks lets users past the enforcement point: official images serve the Iceberg metadata tables without asking Ranger and apply no mask or row filter to prepared statements, and official and earlier patched images apply none through the HTTP SQL API or Arrow Flight SQL, let anyone read object storage through `FILES()` and let a masked or filtered user store a table's rows in the clear in a materialized view, and images before `4.1.7-egret.4` show a filtered user the statistics of hidden rows through `EXPLAIN COSTS` and let anyone reach object storage with the cluster's own identity through `BROKER LOAD`, `EXPORT` and `SELECT INTO OUTFILE` without keys (since platform #822, widened in #826, #827 and #832; see [External engine](#overview-1), KI-340, KI-345 to KI-348, KI-350, KI-351). It is not shown while the enforcement point list loads, or to a viewer who cannot read it. It is not shown for a provisioned engine on Egret's patched image `ghcr.io/egret-data/egret-starrocks-fe` `4.1.7-egret.4` or later (the default for new engines since platform #832), which fixes all of them; it is shown for an engine still on `4.1.7-egret.1` or `4.1.7-egret.3`; an external engine always shows it, because Egret does not know its image.
 
 ### Security warnings on a StarRocks engine
 
@@ -22,11 +22,11 @@ Two warnings can appear above the tabs of a StarRocks engine (since platform #84
 
 #### Not governed
 
-With Ranger on, a StarRocks engine that is bound to no policy profile shows:
+With Ranger on, a StarRocks engine that is bound to no enforcement point shows:
 
-*Not governed: this engine is bound to no policy profile, so egret's grants, masks and row filters do not reach it. Bind it to a StarRocks profile in its settings.*
+*Not governed: this engine is bound to no enforcement point, so egret's grants, masks and row filters do not reach it. Bind it to a StarRocks enforcement point in its settings.*
 
-The engine list shows the same engine with a **Not governed** badge. To fix it, bind a StarRocks profile in the engine's settings (`authzServiceId` on `PUT /api/control-plane/engines/{id}`). With Ranger off no engine is governed, so the warning is not shown. Add engine now offers a profile for StarRocks (see [Provision an engine](./provision.md#create-an-engine)), so a new engine is bound from the start.
+The engine list shows the same engine with a **Not governed** badge. To fix it, bind a StarRocks enforcement point in the engine's settings (`authzServiceId` on `PUT /api/control-plane/engines/{id}`). With Ranger off no engine is governed, so the warning is not shown. Add engine now offers an enforcement point for StarRocks (see [Provision an engine](./provision.md#create-an-engine)), so a new engine is bound from the start.
 
 #### Security upgrade needed
 
@@ -36,7 +36,7 @@ A provisioned StarRocks engine that lacks egret's security fixes shows the warni
 
 | Reason | API value | What it means |
 |---|---|---|
-| Image | `unpatchedImage` | The FE image is not `egret-starrocks-fe` `4.1.7-egret.4` or later (or a mirror of one). StarRocks then lets users past the engine's profile: Iceberg metadata tables, prepared statements, the HTTP SQL API, `FILES()` and more (KI-340, KI-345). |
+| Image | `unpatchedImage` | The FE image is not `egret-starrocks-fe` `4.1.7-egret.4` or later (or a mirror of one). StarRocks then lets users past the engine's enforcement point: Iceberg metadata tables, prepared statements, the HTTP SQL API, `FILES()` and more (KI-340, KI-345). |
 | Root password | `noRootPassword` | The FE `root` account has no password: anyone who reaches port 9030 can log in as `root`. Engines created before the root-password change have none. |
 | Not applied | `notApplied` | The last security upgrade stored its changes but did not finish applying them, for example because the apply failed. |
 
@@ -89,7 +89,7 @@ The engine then appears in that workspace's SQL Lab as a connection named after 
 
 ### Settings
 
-![The Settings tab with the configuration sections; Server, Coordinator, Worker and Security & Exposure carry values](/img/platform/admin/cp-engine-settings.png)
+![The Settings tab with the configuration sections; Worker and Security & Exposure carry values](/img/platform/admin/cp-engine-settings.png)
 
 *Cluster-wide, coordinator, and worker Trino config plus security and exposure. Saving re-provisions the engine.* (on the Docker provisioner: *Saving recreates the engine's containers.*) The sections are the ones of the create form (see [Provision an engine](./provision.md#the-configuration-sections-trino)). Below 1024 px the section nav stacks above the form, so the Image and other settings rows keep their full width at 768 px.
 
@@ -205,7 +205,7 @@ A Trino engine that has run before and now has no pod or container at all, for e
 - *Saved queries that use it lose their connection.*
 - *Data API endpoints (including trashed ones), alerts and datasets that use it block the delete — you will be shown where they are.*
 
-Type the engine name and press **Delete**. You return to the Engines list. The dialog says *This destroys the engine's Kubernetes cluster. It cannot be undone.*, or on the Docker provisioner *This removes the engine's containers. It cannot be undone.* (measured: 7 seconds). The engine's policy profile is kept and appears under **Profiles without an engine** in Governance.
+Type the engine name and press **Delete**. You return to the Engines list. The dialog says *This destroys the engine's Kubernetes cluster. It cannot be undone.*, or on the Docker provisioner *This removes the engine's containers. It cannot be undone.* (measured: 7 seconds). The engine's enforcement point is kept and appears under **Enforcement points without an engine** in Governance.
 
 :::warning Deleting a StarRocks engine destroys its front-end metadata
 The delete removes the engine's initpwd Job pods and the front end's metadata volumes (`fe-meta-<name>-fe-0` and any further ordinals) along with the cluster. That metadata holds the StarRocks users, catalogs, grants, the root password and the query log, and it cannot be recovered. Table data stays in object storage under the engine's storage path. Creating an engine of the same name afterwards starts with a fresh front end.
@@ -237,53 +237,53 @@ The header shows the engine name, its type, an **External** badge and **Open in 
 | **Type** | Trino or StarRocks. |
 | **Address** | `host:port`, for example `trino-demo:8080`. |
 | **Ranger plugin version** | The version you declared. |
-| **Policy profile** | The bound profile, or *None bound. Bind one on the Settings tab.* |
+| **Enforcement point** | The bound enforcement point, or *None bound. Bind one on the Settings tab.* |
 
-For a StarRocks engine with a bound profile the tab also shows a warning (since platform #822; widened in platform #826, #827 and #832): official StarRocks images serve the metadata tables of Iceberg tables (`$files`, `$partitions`, `$snapshots` and the others) without asking Ranger, so anyone who can log in to the engine can read row counts, partition values, data file paths and each column's lowest and highest values for every table of an attached Iceberg catalog, whatever the profile's grants, masks, row filters and classifications say, and apply no mask or row filter to prepared statements such as Data API endpoints with parameters; official images and Egret's earlier patched images also apply none through the HTTP SQL API or Arrow Flight SQL, let anyone read object storage through `FILES()` and let a masked or filtered user store a table's rows in the clear in a materialized view; images before `4.1.7-egret.4` also show a filtered user the statistics of hidden rows through `EXPLAIN COSTS` and let anyone reach object storage with the cluster's own identity through loads, exports and `SELECT INTO OUTFILE` without keys (KI-340, KI-345 to KI-348, KI-350, KI-351). Egret's patched image `ghcr.io/egret-data/egret-starrocks-fe` `4.1.7-egret.4` or later fixes all of them; run the engine on it. Give StarRocks logins only to people who may see these values, and serve masked or filtered data through Trino. A Trino engine shows no such warning.
+For a StarRocks engine with a bound enforcement point the tab also shows a warning (since platform #822; widened in platform #826, #827 and #832): official StarRocks images serve the metadata tables of Iceberg tables (`$files`, `$partitions`, `$snapshots` and the others) without asking Ranger, so anyone who can log in to the engine can read row counts, partition values, data file paths and each column's lowest and highest values for every table of an attached Iceberg catalog, whatever the enforcement point's grants, masks, row filters and classifications say, and apply no mask or row filter to prepared statements such as Data API endpoints with parameters; official images and Egret's earlier patched images also apply none through the HTTP SQL API or Arrow Flight SQL, let anyone read object storage through `FILES()` and let a masked or filtered user store a table's rows in the clear in a materialized view; images before `4.1.7-egret.4` also show a filtered user the statistics of hidden rows through `EXPLAIN COSTS` and let anyone reach object storage with the cluster's own identity through loads, exports and `SELECT INTO OUTFILE` without keys (KI-340, KI-345 to KI-348, KI-350, KI-351). Egret's patched image `ghcr.io/egret-data/egret-starrocks-fe` `4.1.7-egret.4` or later fixes all of them; run the engine on it. Give StarRocks logins only to people who may see these values, and serve masked or filtered data through Trino. A Trino engine shows no such warning.
 
 ![The Overview tab of the external StarRocks engine docs-starrocks with the StarRocks security warning](/img/platform/admin/cp-engine-ext-sr-overview.png)
 
 ### Catalogs
 
-*These catalogs are declared as served by this engine, so grants on them reach its policy profile. egret does not create these catalogs on your engine — create them there with the same names.*
+*These catalogs are declared as served by this engine, so grants on them reach its enforcement point. egret does not create these catalogs on your engine — create them there with the same names.*
 
 1. Under **Catalog to declare**, choose a catalog (*Choose a catalog*).
 2. Press **Declare attached**. A toast says *Declared attached.*
 
-The table lists each catalog with **Kind**, **Status** (*declared*) and a **Detach** action. Detaching asks *Detach «\<catalog\>» from «\<engine\>»?*: egret stops treating the engine as serving the catalog and recompiles the bound profile. Nothing changes on your cluster, and the catalog itself is kept.
+The table lists each catalog with **Kind**, **Status** (*declared*) and a **Detach** action. Detaching asks *Detach «\<catalog\>» from «\<engine\>»?*: egret stops treating the engine as serving the catalog and recompiles the bound enforcement point. Nothing changes on your cluster, and the catalog itself is kept.
 
-Declaring a catalog is what makes governance work: grants on a catalog reach only the profiles of engines that serve it. The Data page then shows the engine in the object header.
+Declaring a catalog is what makes governance work: grants on a catalog reach only the enforcement points of engines that serve it. The Data page then shows the engine in the object header.
 
 ### Plugin config
 
 ![The Plugin config tab: service name, download URL, warnings and the two configuration files](/img/platform/admin/cp-engine-plugin.png)
 
-The installation files and warnings for the Ranger plugin: **Ranger service name**, **Policy download URL**, **Authentication**, **Declared plugin version**, *You must supply*, *What egret assumes* and the files `access-control.properties` and `ranger-trino-security.xml` with **Copy** and **Download**. With no profile bound it says *No policy profile is bound to this engine yet. The plugin configuration names the profile's Ranger service, so bind a profile first.* with **Open Settings**, which switches to the **Settings** tab. Reading the policy profiles needs `policy:read`; without it the tab shows the standard **403** panel naming the permission and offers no Retry. Other errors show the server's message. See [Ranger plugin](../../data-governance/engines-and-policy/ranger-plugin.md).
+The installation files and warnings for the Ranger plugin: **Ranger service name**, **Policy download URL**, **Authentication**, **Declared plugin version**, *You must supply*, *What egret assumes* and the files `access-control.properties` and `ranger-trino-security.xml` with **Copy** and **Download**. With no enforcement point bound it says *No enforcement point is bound to this engine yet. The plugin configuration names the enforcement point's Ranger service, so bind an enforcement point first.* with **Open Settings**, which switches to the **Settings** tab. Reading the enforcement points needs `policy:read`; without it the tab shows the standard **403** panel naming the permission and offers no Retry. Other errors show the server's message. See [Ranger plugin](../../data-governance/engines-and-policy/ranger-plugin.md).
 
 ### Settings
 
-![The Settings tab of the external engine: address, Ranger plugin version and policy profile](/img/platform/admin/cp-engine-ext-settings.png)
+![The Settings tab of the external engine: address, Ranger plugin version and enforcement point](/img/platform/admin/cp-engine-ext-settings.png)
 
 | Field | Meaning |
 |---|---|
 | **Host** | A host name or IP address: no scheme, port or path. |
 | **Port** | The engine's port. |
 | **Plugin version** | The Ranger plugin version (**2.5.0**, **2.8.0** or **Other…**). |
-| **Policy profile** | The profile the engine downloads, or **No profile**. Profiles bound elsewhere are marked, for example *docs-trino — bound to docs-trino*, and a Trino profile with no tag service is listed disabled, with *— no tag service: give it one on its Advanced tab*. |
+| **Enforcement point** | The enforcement point the engine downloads, or **No enforcement point**. Enforcement points bound elsewhere are marked, for example *docs-trino — bound to docs-trino*, and a Trino enforcement point with no tag service is listed disabled, with *— no tag service: give it one on its Advanced tab*. |
 
-For a StarRocks engine, the same warning appears under **Policy profile** as soon as a profile is picked, before you save.
+For a StarRocks engine, the same warning appears under **Enforcement point** as soon as an enforcement point is picked, before you save.
 
-![The Settings tab of docs-starrocks with the profile starrocks-prod picked and the StarRocks security warning under it](/img/platform/admin/cp-engine-ext-sr-settings.png)
+![The Settings tab of docs-starrocks with the enforcement point starrocks-prod picked and the StarRocks security warning under it](/img/platform/admin/cp-engine-ext-sr-settings.png)
 
-Changing or removing the profile recompiles both the old and the new profile. If that would leave two mask or row-filter rules deciding one column differently, egret refuses and changes nothing. **Save changes** applies; before any edit the form says *Nothing has changed yet.*
+Changing or removing the enforcement point recompiles both the old and the new enforcement point. If that would leave two mask or row-filter rules deciding one column differently, egret refuses and changes nothing. **Save changes** applies; before any edit the form says *Nothing has changed yet.*
 
-A Trino profile without a tag service cannot be chosen; through the API the bind is refused with *policy profile … has no usable tag service … so every tag-based column mask and row filter would silently compile to nothing; give the profile a tag service, or bind one created by engine provisioning.* Give the profile a tag service on its **Advanced** tab first (see [Hand-written policies](../../data-governance/engines-and-policy/policy-editor.md#tag-service)). While the engine downloads the profile, its tag service cannot be changed: unbind, change it, and bind again.
+A Trino enforcement point without a tag service cannot be chosen; through the API the bind is refused with *policy profile … has no usable tag service … so every tag-based column mask and row filter would silently compile to nothing; give the enforcement point a tag service, or bind one created by engine provisioning.* Give the enforcement point a tag service on its **Advanced** tab first (see [Hand-written policies](../../data-governance/engines-and-policy/policy-editor.md#tag-service)). While the engine downloads the enforcement point, its tag service cannot be changed: unbind, change it, and bind again.
 
 ### Remove the record
 
 **More engine actions → Delete engine** opens *Delete «\<engine\>»?*, which says *egret removes its record; your cluster is not touched.* and lists what happens:
 
-- The bound policy profile is unbound, not deleted.
+- The bound enforcement point is unbound, not deleted.
 - Declared catalog attachments are removed; the catalogs themselves are kept.
 - The Ranger plugin you installed keeps running until you remove it from your engine.
 

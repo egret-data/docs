@@ -31,7 +31,7 @@ A catalog goes through three steps, each on the catalog's page:
 2. **Attach** it to an engine (**Engines** tab). The engine can now query it. On a provisioned Trino engine this restarts the coordinator; on an external engine it only *declares* that the engine serves the catalog.
 3. **Assign** it to workspaces (**Workspaces** tab) so those workspaces see it in their engine view.
 
-The Governance area uses step 2: grants and rules on a catalog reach only the policy profiles of engines that serve it.
+The Governance area uses step 2: grants and rules on a catalog reach only the enforcement points of engines that serve it.
 
 ## Delete a catalog
 

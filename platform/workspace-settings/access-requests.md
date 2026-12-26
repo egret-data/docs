@@ -21,7 +21,7 @@ A signed-in user who is not a member of a workspace asks from the workspace swit
 5. Write a **Reason** (up to 1000 characters; the dialog caps input at 1000 characters and shows a live counter, and a longer one is refused with *reason is longer than 1000 characters*, HTTP 422, code `reason_too_long`).
 6. Press **Submit request**. A toast says *Access request sent*.
 
-![The Request access dialog as member-sso, with her approved request under Your requests](/img/platform/admin/ws-request-dialog.png)
+![The Request access dialog as member-sso, with the approved request under Your requests](/img/platform/admin/ws-request-dialog.png)
 
 The dialog says *Ask a workspace admin to add you. They'll review and approve or deny the request.* **Your requests** below lists each request with a badge: **Pending**, **Approved**, **Denied** or **Cancelled**. A pending one has **Cancel**. Asking twice, or while a member, shows *You already requested or are a member.*
 
@@ -46,7 +46,7 @@ Press **Deny**. The dialog **Deny request** says *\<email\> will not be added to
 
 ## Example
 
-On the demo stack, member-sso belongs to *Docs sandbox* only. She opens **Request access…**, picks *Finance analytics* with the reason *I need to build dashboards on the orders dataset for the sales review.* The workspace admin opens **Access requests**, presses **Approve**, keeps `ws_viewer`, sets **Access expires** to 31 March 2027 and confirms. *member-sso@egret.local* now appears on Members of Finance analytics with `ws_viewer`, and her **Your requests** list shows **Approved**. On her People page in Governance the membership shows the expiry date.
+On the demo stack, member-sso does not belong to *Finance analytics*. They open **Request access…**, pick *Finance analytics* with the reason *I need to build dashboards on the orders dataset for the sales review.* The workspace admin opens **Access requests**, presses **Approve**, keeps `ws_viewer`, sets **Access expires** to 31 March 2027 and confirms. *member-sso@egret.local* now appears on Members of Finance analytics with `ws_viewer`, and their **Your requests** list shows **Approved**. On their People page in Governance the membership shows the expiry date.
 
 ![The Members page of Finance analytics after the approval: member-sso is a ws_viewer, added by the admin](/img/platform/admin/ws-members-finance.png)
 
