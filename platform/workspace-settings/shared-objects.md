@@ -40,7 +40,7 @@ A person who has only a share on a chart or a dashboard (and no access to its da
 
 ## Share an object
 
-Sharing is done on the object, not on this page: open the object's **Share** control (for a dataset, chart, dashboard, folder, saved query, data app, workflow or alert), choose a user or group, a role, and optionally an expiry. The share then appears here. Sharing a workflow or an alert grants that one object to the recipient even if they have no workspace-wide workflow or alert permission; a shared `dataapi_alert` still requires the recipient to be able to read its Data API endpoint.
+Sharing is done on the object, not on this page: open the object's **Share** control (for a dataset, chart, dashboard, folder, saved query, data app, Egret Sheets workbook, workflow or alert), choose a user or group, a role, and optionally an expiry. The share then appears here. Sharing a workflow or an alert grants that one object to the recipient even if they have no workspace-wide workflow or alert permission; a shared `dataapi_alert` still requires the recipient to be able to read its Data API endpoint.
 
 You can also create a share through the API, which is how the demo's example was made:
 

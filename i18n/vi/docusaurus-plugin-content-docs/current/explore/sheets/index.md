@@ -460,11 +460,35 @@ và thử lại, nên thường bạn không nhận ra; client API phải mở l
 
 ## Chia sẻ và quyền theo dòng
 
-Màn hình workbook chưa có nút **Share** trong bản này ([KI-462](known-issues.md#egret-sheets)). Chia sẻ workbook qua API
-cấp quyền đối tượng, `PUT /api/ws/{workspace}/objects/sheet/{id}/grants` (xem [Sharing API](reference/rest-api/shares.md));
-cấp quyền cần `sheet:manage`. Sau khi được chia sẻ, workbook hiện trong
-[Shared objects](workspace-settings/shared-objects.md), nơi có thể đổi các share của nó như mọi đối tượng khác. Chia sẻ cấp
-quyền vào **workbook**, không bao giờ vào dữ liệu phía sau. Mỗi người xem đọc dưới danh tính của chính họ:
+### Chia sẻ workbook {#share-a-workbook}
+
+1. Mở workbook và bấm **Share** ở góc trên bên phải.
+2. Chọn **User** hoặc **Group**, nhập email hoặc tên nhóm, rồi chọn role.
+3. Nếu cần, đặt ngày ở **Access expires**. Để trống thì không hết hạn.
+4. Bấm **Add**. Thông báo *Access granted* hiện ra, và người hoặc nhóm đó xuất hiện trong danh sách.
+
+![Hộp thoại Share của workbook Revenue: hàng để thêm người dùng hoặc nhóm, và danh sách có finance-analysts là Viewer, carla@example.com là Editor](/img/platform/sheets/sheets-share-dialog-light.png)
+
+| Role | Tác dụng trên workbook này |
+|---|---|
+| **Viewer** | Mở và đọc |
+| **Editor** | Thêm quyền sửa. Editor không chia sẻ được workbook: việc đó cần `sheet:manage` |
+| **Blocked (No access)** | Không truy cập được, kể cả khi role trong workspace hoặc một share khác cho phép |
+
+**People & groups with access** liệt kê các share của riêng workbook; nút thùng rác trên mỗi hàng gỡ share đó. Để hạ role
+hoặc đổi ngày hết hạn của ai đó, hãy gỡ share của họ rồi thêm lại. Nếu workbook nằm trong thư mục, **Inherited from folder**
+liệt kê các share của thư mục; không đổi được chúng ở đây.
+
+Nút **Share** chỉ hiện với người có `sheet:manage` trong workspace (mặc định là quản trị workspace). Là người tạo workbook
+thì chưa đủ. Tên được gợi ý khi bạn gõ nếu bạn còn có quyền nền tảng `policy:read`; nếu không, hãy nhập đầy đủ email hoặc
+tên nhóm.
+
+Mọi share cũng hiện trong [Shared objects](workspace-settings/shared-objects.md). Để chia sẻ bằng script, dùng
+`PUT /api/ws/{workspace}/objects/sheet/{id}/grants` (xem [Sharing API](reference/rest-api/shares.md)).
+
+### Mỗi người thấy dữ liệu của riêng mình {#each-person-sees-their-own-data}
+
+Chia sẻ cấp quyền vào **workbook**, không bao giờ vào dữ liệu phía sau. Mỗi người xem đọc dưới danh tính của chính họ:
 
 - Hai người có row filter khác nhau cùng mở một workbook thì mỗi người chỉ thấy dòng của mình, và số dòng cũng như phần tóm
   tắt khác nhau tương ứng.
@@ -543,7 +567,7 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** (Ctrl+/, �
   không được lưu: sau khi khởi động lại, hoặc trên một replica API khác, lần đọc sâu đầu tiên của một view dựng lại nó.
   (Thiết kế dự định dùng một bảng Postgres; bản này giữ trong bộ nhớ, tối đa 256 view mỗi tiến trình;
   [KI-470](known-issues.md#egret-sheets).)
-- Giao diện chưa có nút **Share** và saved query chưa có **Open in Sheets**; xem
+- Giao diện chưa có **Open in Sheets** trên saved query; xem
   [Known issues](known-issues.md#egret-sheets).
 - Sau khi đổi row filter hoặc mask, việc sắp xếp có thể mất tới **5 phút** mới dùng policy mới khi phân định thứ tự giữa
   các giá trị bằng nhau (Egret cache các cột khoá dùng để sắp xếp).
