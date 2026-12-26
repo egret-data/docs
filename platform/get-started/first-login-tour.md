@@ -81,6 +81,7 @@ After signing in you land in **SQL Lab** of your default workspace.
 |---|---|
 | Workspace picker (top left) | Switches between the workspaces you belong to. Below 640 px it becomes an icon whose tooltip and accessible name carry the current workspace's name. |
 | **Explorer** | Everyday work inside the current workspace. |
+| **Pipelines** | Everything dbt: projects, changes, deployments, runs and health. See [Pipelines app](../explore/dbt-studio/pipelines-app). |
 | **Governance** | Data access policy and classification. |
 | **Control Plane** | Platform administration. Visible with platform permissions. |
 | Theme toggle | Light and dark theme. |
@@ -92,14 +93,13 @@ After signing in you land in **SQL Lab** of your default workspace.
 
 | Section | Pages |
 |---|---|
-| **Explore** | [SQL Lab](../explore/sql-lab), [Datasets](../explore/datasets-and-metrics), [Charts](../explore/charts), [Dashboards](../explore/dashboards), [Apps](../explore/apps), [Alerts & Reports](../explore/alerts-and-reports) |
+| **Explore** | [SQL Lab](../explore/sql-lab), [Datasets](../explore/datasets-and-metrics), [Charts](../explore/charts), [Dashboards](../explore/dashboards), [Sheets](../explore/sheets), [Apps](../explore/apps), [Alerts & Reports](../explore/alerts-and-reports) |
 | **Data API** | [Endpoints](../data-api/endpoints), [Clients](../data-api/clients), [Activity](../data-api/activity) |
-| **Workflows** | [Flows](../workflows/flows), [Executions](../workflows/executions), [Namespaces](../workflows/namespaces), [Triggers](../workflows/triggers) |
 | **Manage** | [Workspace settings](../workspace-settings/general) |
 
 Use <kbd>⌘</kbd>+<kbd>K</kbd> for the command palette, and **Collapse** at the bottom to shrink the sidebar.
 
-The sidebar lists only what you can open. A module that is switched off for the workspace is left out, and so are the **Data API** and **Workflows** items whose permission you do not hold in this workspace (`data_api_endpoint:read` for Endpoints and Activity, `service_account:read` for Clients, `workflow:read` for the Workflows pages).
+The sidebar lists only what you can open. A module that is switched off for the workspace is left out, and so are the **Data API** items whose permission you do not hold in this workspace (`data_api_endpoint:read` for Endpoints and Activity, `service_account:read` for Clients).
 
 ### A page you cannot open
 
