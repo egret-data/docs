@@ -22,11 +22,11 @@ The sidebar has three groups under **Home**:
 
 | Group | Items |
 |---|---|
-| **Build** | [**Designs**](./designs) (disabled, marked *Soon*, until the server offers designs), **Develop**, **Changes**, **Deploy** |
+| **Build** | [**Designs**](./designs) (disabled and marked *Soon* when the server does not offer designs or you do not hold `dbt:design:read`), **Develop**, **Changes**, **Deploy** |
 | **Operate** | **Pipelines**, **Runs**, **Health**, **Assets & catalog** |
 | **Setup** | **Connections**, **Settings** |
 
-Each group folds. **Connections** appears only for members who hold `dataset:read` or `query:run` in the workspace (any one is enough); for everyone else the item is left out of the menu, and opening its address shows a Forbidden page. The screenshot of the Connections page was taken as a member with narrow rights, so its menu shows fewer items. **Changes** shows the number of open requests. In dark mode the menu is the same.
+Each group folds. **Connections** appears only for members who hold `dataset:read` or `query:run` in the workspace (any one is enough); for everyone else the item is left out of the menu, and opening its address shows a Forbidden page. **Changes** shows the number of open requests. In dark mode the menu is the same.
 
 ![The same page in dark mode](/img/platform/dbt-studio/pipelines-menu-dark.png)
 
@@ -34,7 +34,7 @@ Concurrency pools stay under **Explore → Workspace settings → Pipelines** fo
 
 ## Home and the flow
 
-**Home** shows the flow once, as a row of steps above your work: **Design** (not available yet), **Develop**, **Changes**, **Deploy**, **Operate**. Each step is a link to its page. A step you do not have the permission for is shown as plain text, not a link.
+**Home** shows the flow once, as a row of steps above your work: **Design**, **Develop**, **Changes**, **Deploy**, **Operate**. Each step is a link to its page. A step you do not have the permission for is shown as plain text, not a link.
 
 ![Pipelines Home with the flow row above My work](/img/platform/dbt-studio/pipelines-home-stepper.png)
 
