@@ -52,7 +52,7 @@ const list = [
   },
   {id: 'apps/row-menu', path: `${ws}/apps`, prepare: rowActions('Revenue explorer'), settle: 600},
   {
-    id: 'apps/editor',
+    id: 'apps/editor', crop: 'main',
     path: `${ws}/apps`,
     prepare: async (page) => {
       await page.setViewportSize({width: 1440, height: 1100});
@@ -70,7 +70,18 @@ const list = [
     settle: 1000,
   },
   {
-    id: 'apps/viewer',
+    id: 'apps/editor-header-768',
+    path: `${ws}/apps`,
+    crop: 'page',
+    prepare: async (page) => {
+      await page.setViewportSize({width: 768, height: 560});
+      await openEditor(page, 'Revenue explorer');
+      await page.waitForTimeout(3000);
+    },
+    settle: 1000,
+  },
+  {
+    id: 'apps/viewer', crop: 'main',
     path: `${ws}/apps`,
     prepare: async (page) => {
       await openViewer(page, 'Revenue explorer', '1-URGENT');
@@ -79,7 +90,7 @@ const list = [
     settle: 1000,
   },
   {
-    id: 'apps/viewer-trends',
+    id: 'apps/viewer-trends', crop: 'main',
     path: `${ws}/apps`,
     prepare: async (page) => {
       await openViewer(page, 'Order trends', 'Most orders in one month');
@@ -132,6 +143,7 @@ const list = [
 // screenshots.mjs reuses one page, so a viewport set by one shot would leak into the next: each shot starts at
 // 1440x900 unless its own prepare changes it.
 export const shots = list.map((s) => ({
+  crop: 'content',
   ...s,
   prepare: async (page) => {
     await page.setViewportSize({width: 1440, height: 900});
