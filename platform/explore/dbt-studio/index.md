@@ -219,19 +219,19 @@ Keep `ca-new.key` out of git and out of shared drives; delete it once it is in t
 ## Create a project
 
 1. Open **dbt** in the sidebar and press **+ Project**. You need `dbt:manage`.
-2. Fill in the name, **Repository URL**, **Default branch**, optional **Subdirectory** (the dbt project root inside the repo), the **Engine**, the **Development catalog** and the **dbt version**. The **Engine** picker offers **Trino** and **StarRocks** connections; connections of any other engine are left out with the note "Only Trino and StarRocks connections can be bound to a dbt project." A Trino connection must be Ranger-managed; a StarRocks connection binds with any profile and shows the Studio-session and safe-publish limits on the form (see [StarRocks as the dbt engine](./dbt-studio/starrocks-engine)).
+2. Fill in the name, **Repository URL**, **Default branch**, optional **Subdirectory** (the dbt project root inside the repo), the **Engine**, the **Development catalog** and the **dbt version**. The **Engine** picker offers **Trino** and **StarRocks** connections; connections of any other engine are left out with the note "Only Trino and StarRocks connections can be bound to a dbt project." A Trino connection must be Ranger-managed; a StarRocks connection binds with any profile, and its Studio-session and safe-publish limits show on the form once the project is created (see [StarRocks as the dbt engine](./dbt-studio/starrocks-engine)).
    - **dbt version** defaults to `1.10`. `1.11` and `1.12` are accepted only when the operator configured their image (`dbt.pod.image_1_11`, `dbt.pod.image_1_12`); the value is not trimmed, so `" 1.10"` and other spellings are refused. A stored version whose image is later removed is refused when you start a session, with `409 dbt_version_unavailable` naming the version and the config key.
    - A session always uses the project's dbt version. Job runs use the environment's dbt version (falling back to the project's when it is empty). See [Environments and jobs](./environments-and-jobs.md#environments).
 3. Optionally choose a **Git secret**.
-4. Press **Test connection**. It does a dry-run clone with the credential and checks the engine; the result lists the engine's capabilities (`Studio sessions`, `Write-audit-publish`, `Data diff`, `Preview`).
-5. Save the project. A refusal from the server is shown inline in the form: `400 engine_database_id: dbt supports Trino and StarRocks, not <kind>` for another engine, the `422 personal_schema_unsupported` sentence for a Trino connection without a Ranger profile, and the `422 wap_unsupported_engine` sentence when the engine changes on a project with safe publish on.
+4. Press **Create project**. A refusal from the server is shown inline in the form: `400 engine_database_id: dbt supports Trino and StarRocks, not <kind>` for another engine, the `422 personal_schema_unsupported` sentence for a Trino connection without a Ranger profile, and the `422 wap_unsupported_engine` sentence when the engine changes on a project with safe publish on.
+5. Open **Settings** of the new project and press **Test connection**. It does a dry-run clone with the credential and checks the engine; the result lists the engine's capabilities (`Studio sessions`, `Write-audit-publish`, `Data diff`, `Preview`). The button is not on the form of a project that does not exist yet.
 
-Until the form is complete, **Create** stays off and the text beside it says what is missing ("Fill in: Name, Repository URL…").
+Until the form is complete, **Create project** stays off and the text beside it says what is missing ("Fill in: Name, Repository URL…").
 
-![New dbt project form with the Test connection result](/img/platform/dbt-studio/project-form.png)
+![The settings form of a dbt project with the Test connection result](/img/platform/dbt-studio/project-form.png)
 
-![New dbt project form with a StarRocks connection selected, light](/img/platform/dbt-studio/starrocks-project-form-light.png)
-![New dbt project form with a StarRocks connection selected, dark](/img/platform/dbt-studio/starrocks-project-form-dark.png)
+![The settings form of a StarRocks project, with what the engine cannot do, light](/img/platform/dbt-studio/starrocks-project-form-light.png)
+![The settings form of a StarRocks project, with what the engine cannot do, dark](/img/platform/dbt-studio/starrocks-project-form-dark.png)
 
 ### Engine and adapter capabilities in the API
 
@@ -340,7 +340,7 @@ A project can have **deployment environments** and **jobs** that run its dbt com
 - Deleting an environment that still has jobs is refused with `409 environment_has_jobs`.
 - Every create, change and delete is written to the audit log.
 
-![The Environments tab; the sidebar shows Sources and Destinations with a Soon badge](/img/platform/dbt-studio/environments-soon-badge-light.png)
+![The Environments tab in the Pipelines app, with the sidebar](/img/platform/dbt-studio/environments-soon-badge-light.png)
 
 ### Runs
 
@@ -734,7 +734,6 @@ Egret skips the file and writes a warning to the session log (the run itself sti
 - A command longer than `dbt.engine_token_ttl_s` (at most 4 hours) is stopped.
 - A deferral state is the `manifest.json` of the newest successful run of a production environment. Manifests above 11 MiB cannot be staged into a session.
 - `subprocess` is for development; use `kubernetes` in production.
-- **Sources** and **Destinations** in the sidebar are not available yet: they carry a **Soon** badge and a tooltip.
 - When the server cannot be reached (offline, proxy), lists say "Could not reach the server. Check your connection and try again." The projects list and Health add a **Retry** button.
 - A model run for which the adapter does not know the row count shows **—**, not `-1`.
 

@@ -58,3 +58,28 @@ export const mergeGate = (o) => (path, method, url, s) => {
   const m = method === 'GET' && /\/change-requests\/(\d+)\/gate$/.exec(path);
   return m ? {status: 200, body: gateOf(s, Number(m[1]), o)} : undefined;
 };
+
+/** The deploy gate of an environment's release as the server words it (crates/egret-dbt/src/deploy_gate.rs), everything met. */
+export const deployGate = ({env = 'prod', approvals = 1} = {}) => (path, method, url) => {
+  const m = method === 'GET' && /\/releases\/([^/]+)\/deploy-gate$/.exec(path);
+  if (!m) return undefined;
+  const from = url.searchParams.get('backfill_from'), to = url.searchParams.get('backfill_to');
+  const days = from && to ? (Date.parse(to) - Date.parse(from)) / 864e5 + 1 : 0;
+  const skipped = {status: 'skipped'};
+  return {status: 200, body: {
+    release_id: m[1], environment_id: url.searchParams.get('environment') ?? 'env1', kind: 'promote', evaluated_at: '2026-12-10T10:00:00Z', can_deploy: true, next_step: null,
+    requirements: [
+      met('env_access', 'Deploy access', `You may deploy to ${env}.`),
+      met('not_already_deployed', 'Not already running', 'The environment does not run this release yet.'),
+      met('no_deploy_in_progress', 'No deployment in progress', 'Nothing else is deploying here.'),
+      met('freeze_window', 'Freeze window', 'Not in a freeze window.'),
+      met('approvals', 'Approvals', `Does not block the request; the deployment then waits for ${approvals} approval(s).`, skipped),
+      days > 1
+        ? met('backfill_approval', 'Backfill approval', `A backfill over ${days} partitions in production needs an approval; the deployment will wait for one.`)
+        : met('backfill_approval', 'Backfill approval', 'Not a backfill over many partitions in production.', skipped),
+      met('approver_not_requester', 'Someone else approves', 'No deployment waits for an approval.', skipped),
+      met('release_from_gated_merge', 'Release from a gated merge', 'The release was built from a merge that passed the gate.'),
+    ],
+    viewer: {can_request: true, why_not: null},
+  }};
+};

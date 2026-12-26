@@ -4,12 +4,12 @@ import {PROJECT, WS} from '../dbt-mock.mjs';
 import {mergeGate} from '../dbt-gate.mjs';
 import {DEPLOY, ENVS, OBS, POLICY, RUN, WIDTH, around, both, click, deploy, observed, prod, release, runs, seen, shot, steps, testid} from './dbt-studio.mjs';
 
-/** Answers that take the place of the fixture's, each a (path, method, url, server) => reply or nothing. */
-const get = (end, body) => (path, method, url, s) => (method === 'GET' && path.endsWith(end) ? {status: 200, body: typeof body === 'function' ? body(s) : body} : undefined);
-const text = (t) => async (page) => page.getByText(t).first().waitFor();
-const button = (name) => async (page) => page.getByRole('button', {name}).first().click();
+/** Answers that take the place of the fixture's, tried in order. */
+export const first = (...fns) => (...a) => { for (const f of fns) { const r = f(...a); if (r) return r; } return undefined; };
+export const text = (t) => async (page) => page.getByText(t).first().waitFor();
+export const button = (name) => async (page) => page.getByRole('button', {name}).first().click();
 /** `crop` for the part of a page between the top of one element and the bottom of another, as wide as the page's content. */
-const slice = (from, to) => ({pad: 0, crop: async (page) => {
+export const slice = (from, to) => ({pad: 0, crop: async (page) => {
   const m = await page.locator('main').boundingBox(), a = await from(page).boundingBox(), b = await to(page).boundingBox();
   const right = Math.min(m.x + m.width - 16, Math.max(a.x + a.width, b.x + b.width) + 16), x = Math.max(m.x + 8, Math.min(a.x, b.x) - 16);
   return {x, y: a.y - 16, width: right - x, height: b.y + b.height - a.y + 32};
@@ -161,8 +161,9 @@ const BOB = {id: 'u-bob', display_name: 'Bob Stone'}, ALICE = {id: 'u1', display
 const APPROVAL = {...POLICY, required_approvals: 1};
 const hist = (id, env, from, to, status, by, at, o) => ({id, environment_id: env, release_id: to, from_release_id: from, kind: 'promote', status, note: null, required_approvals: env === 'env1' ? 1 : 0, requested_by: by, updated_at: at, ...o});
 const pending = {id: 'dep9', environment_id: 'env1', release_id: 'rel3', from_release_id: 'rel2', kind: 'promote', status: 'pending_approval', note: 'Adds orders mart', required_approvals: 1, requested_by: BOB, updated_at: '2026-12-10T09:48:00Z', timeline: {requested_at: '2026-12-10T09:48:00Z', requested_by: BOB.id, approvals: []}};
-const active = {...pending, status: 'active', updated_at: '2026-12-10T09:56:00Z', timeline: {requested_at: '2026-12-10T09:48:00Z', requested_by: BOB.id, approvals: [{user: ALICE.id, display_name: ALICE.display_name, decision: 'approve', at: '2026-12-10T09:55:00Z'}], started_at: '2026-12-10T09:55:10Z', finished_at: '2026-12-10T09:56:00Z'}};
-const releases = (dep, permissions = [...DEPLOY, 'dbt:release:create']) => (f) => {
+export const active = {...pending, status: 'active', updated_at: '2026-12-10T09:56:00Z', timeline: {requested_at: '2026-12-10T09:48:00Z', requested_by: BOB.id, approvals: [{user: ALICE.id, display_name: ALICE.display_name, decision: 'approve', at: '2026-12-10T09:55:00Z'}], started_at: '2026-12-10T09:55:10Z', finished_at: '2026-12-10T09:56:00Z'}};
+/** Three environments and three releases. `dep` is the newest deployment to prod, waiting or active; without one prod still runs r2. */
+export const releases = (dep, permissions = [...DEPLOY, 'dbt:release:create']) => (f) => {
   const s = new f.FakeDbtServer({permissions});
   const now = dep === active ? 'rel3' : 'rel2';
   s.environments.push(
@@ -177,16 +178,16 @@ const releases = (dep, permissions = [...DEPLOY, 'dbt:release:create']) => (f) =
     release(1, {source: 'manual', created_by: ALICE.id}),
   );
   s.deployments.push(
-    dep,
+    ...(dep ? [dep] : []),
     hist('dep8', 'env-stg', 'rel2', 'rel3', 'active', null, '2026-12-10T08:24:00Z'),
     hist('dep7', 'env-dev', 'rel2', 'rel3', 'active', null, '2026-12-10T08:21:00Z'),
     hist('dep6', 'env1', 'rel1', 'rel2', dep === active ? 'superseded' : 'active', ALICE, '2026-12-08T10:15:00Z'),
     hist('dep5', 'env1', 'rel1', 'rel2', 'rejected', BOB, '2026-12-08T09:30:00Z'),
   );
-  s.inbox.push({kind: 'deployment_approval', title: 'Deploy r3 to prod', status: 'pending_approval', waiting_on: '0/1 approvals', updated_at: pending.updated_at, href: `/pipelines/${WS}/deploy/${PROJECT}/deployments/dep9`});
+  if (dep === pending) s.inbox.push({kind: 'deployment_approval', title: 'Deploy r3 to prod', status: 'pending_approval', waiting_on: '0/1 approvals', updated_at: pending.updated_at, href: `/pipelines/${WS}/deploy/${PROJECT}/deployments/dep9`});
   return s;
 };
-const dialog = async (page) => page.getByRole('dialog').waitFor();
+export const dialog = async (page) => page.getByRole('dialog').waitFor();
 const HOME = ['dbt:read', 'dbt:design:read', 'dbt:cr:read', 'dbt:release:read', 'dbt:deploy'];
 const releasesPage = [
   ...both('create-release', 'deploy', releases(active), steps(button('Create release'), dialog)),
