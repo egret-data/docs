@@ -116,7 +116,7 @@ the screen: they are now in the **Edit**, **Data** and **File** menus.
 | **View** | **Gridlines**, **Zoom ▸** (see [Zoom](./sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (bold, italic, underline, strikethrough, font, font size), **Alignment ▸** (horizontal, vertical, wrapping), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); see [Format cells](./sheet-tabs.md#format-cells) |
-| **Data** | **Refresh**, **Columns…** |
+| **Data** | **Refresh**, **Refresh settings…** (see [Refresh point](#refresh-point)), **Columns…** |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
 
 An item that cannot run is greyed out, and hovering it says why: for example *Select a cell on a sheet tab to format it*
@@ -380,9 +380,42 @@ re-pins the tab; the screen does not call it in this release ([KI-461](../../kno
 ### Refresh point
 
 By default a workbook reads the latest data each time a tab opens (refresh mode `on_open`). In the modes `manual` and
-`scheduled` it has a **refresh point** instead: one snapshot per table, shared by everyone who opens the workbook. The
-mode and the schedule are set through the API only (`GET` and `PUT /api/v1/ws/{ws}/sheets/{id}/refresh`), and
-`POST …/refresh/run` moves the point to the current data. The screen has no setting for them in this release.
+`scheduled` it has a **refresh point** instead: one snapshot per table, shared by everyone who opens the workbook.
+
+To choose the mode:
+
+1. Open **Data → Refresh settings…**.
+2. Pick when the data tabs get new data:
+
+   | Option | Mode in the API | What it does |
+   |---|---|---|
+   | **Every time a tab opens** (default) | `on_open` | Each tab reads the latest data when it opens. There is no refresh point |
+   | **Manually** | `manual` | Everyone sees the data of the refresh point until an editor presses **Refresh now** |
+   | **On a schedule** | `scheduled` | The point moves at the times you set, reading as the workbook's owner. **Refresh now** works too |
+
+3. For **On a schedule**, set **Repeat** (**Hourly**, **Daily** or **Weekly**), the **Day**, **Hour** and **Minute** it
+   needs, and the **Time zone**. Turn **Run this schedule** off to pause it and keep its times.
+4. Press **Save**. **Manually** and **On a schedule** take the first refresh point at once. Tabs that are already open
+   follow the new setting the next time they open.
+
+![The Refresh settings dialog with On a schedule selected, a daily schedule at 08:00 Asia/Bangkok, the times of the data, the next run and the last run, and the buttons Refresh now, Close and Save](/img/platform/sheets/sheets-refresh-settings-light.png)
+
+**Refresh now** is in the dialog once **Manually** or **On a schedule** is saved. It moves the point to the current data
+for everyone, then opens the data tab on screen again (or the data tab that the pivot or chart on screen reads). Other tabs
+show the new data when you next open them; so do the formulas of an open sheet tab. If one data tab cannot be read, the run
+fails, the point stays where it was, and the dialog names the tab and the reason. While another refresh of the workbook is
+running, it says *A refresh is already running.*
+
+Who can do what:
+
+- Changing the mode and **Refresh now** need edit access to the workbook. Viewers can open the dialog, but it is read-only.
+- Only the workbook's owner can set, change or remove a schedule. A workspace admin can
+  [pause a schedule or block new ones](./settings.md#schedules).
+- With the Helm chart, schedules need services that are off by default; see the warning under
+  [Schedules](./settings.md#schedules).
+
+The API has the same settings: `GET` and `PUT /api/v1/ws/{ws}/sheets/{id}/refresh`, and `POST …/refresh/run` for
+**Refresh now**.
 
 With a refresh point:
 
@@ -506,9 +539,8 @@ These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on m
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger
   save is refused with `413`, shown as *This workbook is too large to save…*; see
   [Autosave and versions](#autosave-and-versions)).
-- **Data → Refresh** only opens the tab again; the screen has no refresh schedule or refresh setting yet (the API has
-  both, see [Refresh point](#refresh-point)). The API also has `POST …/tabs/{tab}/refresh`
-  ([KI-461](../../known-issues.md#egret-sheets)).
+- **Data → Refresh** opens the current data tab again; nothing on the screen opens every tab again at once, and the screen
+  does not call `POST …/tabs/{tab}/refresh` ([KI-461](../../known-issues.md#egret-sheets)).
 - The position index (the boundary index behind deep scrolling, sorting and **Go to row**) is held in the memory of the
   API server process. It is not saved: after a restart, or on another API replica, the first deep read of a view builds
   it again. (The design called for a Postgres table; this release keeps it in memory, at most 256 views per process;

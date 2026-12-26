@@ -115,7 +115,7 @@ nay nằm trong menu **Edit**, **Data** và **File**.
 | **View** | **Gridlines**, **Zoom ▸** (xem [Zoom](explore/sheets/sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (đậm, nghiêng, gạch chân, gạch ngang, font, cỡ chữ), **Alignment ▸** (căn ngang, căn dọc, xuống dòng), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); xem [Định dạng ô](./sheet-tabs.md#format-cells) |
-| **Data** | **Refresh**, **Columns…** |
+| **Data** | **Refresh**, **Refresh settings…** (xem [Điểm refresh](#refresh-point)), **Columns…** |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
 
 Mục nào không chạy được thì bị mờ, rê chuột lên sẽ thấy lý do: ví dụ *Select a cell on a sheet tab to format it* cho các
@@ -383,9 +383,42 @@ hình chưa gọi endpoint này trong bản này ([KI-461](known-issues.md#egret
 ### Điểm refresh {#refresh-point}
 
 Mặc định, workbook đọc dữ liệu mới nhất mỗi lần mở tab (chế độ refresh `on_open`). Ở chế độ `manual` và `scheduled`,
-workbook có một **điểm refresh**: mỗi bảng một snapshot, dùng chung cho mọi người mở workbook. Chế độ và lịch chỉ đặt được
-qua API (`GET` và `PUT /api/v1/ws/{ws}/sheets/{id}/refresh`), còn `POST …/refresh/run` chuyển điểm tới dữ liệu hiện tại.
-Màn hình chưa có cài đặt cho phần này trong bản này.
+workbook có một **điểm refresh**: mỗi bảng một snapshot, dùng chung cho mọi người mở workbook.
+
+Để chọn chế độ:
+
+1. Mở **Data → Refresh settings…**.
+2. Chọn lúc các data tab lấy dữ liệu mới:
+
+   | Lựa chọn | Chế độ trong API | Tác dụng |
+   |---|---|---|
+   | **Every time a tab opens** (mặc định) | `on_open` | Mỗi tab đọc dữ liệu mới nhất khi mở. Không có điểm refresh |
+   | **Manually** | `manual` | Mọi người thấy dữ liệu của điểm refresh cho tới khi một người sửa được workbook bấm **Refresh now** |
+   | **On a schedule** | `scheduled` | Điểm refresh dời theo giờ bạn đặt, đọc dưới danh tính owner của workbook. Vẫn dùng được **Refresh now** |
+
+3. Với **On a schedule**, đặt **Repeat** (**Hourly**, **Daily** hoặc **Weekly**), **Day**, **Hour**, **Minute** tương ứng và
+   **Time zone**. Tắt **Run this schedule** để tạm dừng mà vẫn giữ giờ đã đặt.
+4. Bấm **Save**. **Manually** và **On a schedule** lấy điểm refresh đầu tiên ngay lúc đó. Tab đang mở theo cài đặt mới ở lần
+   mở sau.
+
+![Hộp thoại Refresh settings đang chọn On a schedule, lịch hằng ngày lúc 08:00 Asia/Bangkok, thời điểm của dữ liệu, lần chạy tới, lần chạy gần nhất và các nút Refresh now, Close, Save](/img/platform/sheets/sheets-refresh-settings-light.png)
+
+Nút **Refresh now** có trong hộp thoại khi đã lưu **Manually** hoặc **On a schedule**. Nó dời điểm refresh tới dữ liệu hiện
+tại cho mọi người, rồi mở lại data tab đang xem (hoặc data tab mà pivot hay chart đang xem đọc). Các tab khác hiện dữ liệu
+mới khi bạn mở chúng lần sau; công thức của sheet tab đang mở cũng vậy. Nếu có một data tab không đọc được, lần chạy thất
+bại, điểm refresh giữ nguyên, và hộp thoại nêu tên tab cùng lý do. Khi một lần refresh khác của workbook đang chạy, hộp thoại
+báo *A refresh is already running.*
+
+Ai làm được gì:
+
+- Đổi chế độ và **Refresh now** cần quyền sửa workbook. Người chỉ xem vẫn mở được hộp thoại, nhưng chỉ để đọc.
+- Chỉ owner của workbook được đặt, đổi hoặc bỏ lịch. Admin workspace có thể
+  [tạm dừng một lịch hoặc chặn lịch mới](explore/sheets/settings.md#schedules).
+- Với Helm chart, lịch cần các dịch vụ mặc định đang tắt; xem cảnh báo ở mục
+  [Schedules](explore/sheets/settings.md#schedules).
+
+API có cùng các cài đặt này: `GET` và `PUT /api/v1/ws/{ws}/sheets/{id}/refresh`, và `POST …/refresh/run` cho
+**Refresh now**.
 
 Khi có điểm refresh:
 
@@ -504,9 +537,8 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** (Ctrl+/, �
 - Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị
   từ chối với `413`, hiện là *This workbook is too large to save…*; xem
   [Tự động lưu và phiên bản](#tự-động-lưu-và-phiên-bản)).
-- **Data → Refresh** chỉ mở lại tab; màn hình chưa có lịch hay cài đặt refresh (API có cả hai, xem
-  [Điểm refresh](#refresh-point)). API cũng có `POST …/tabs/{tab}/refresh`
-  ([KI-461](known-issues.md#egret-sheets)).
+- **Data → Refresh** mở lại data tab hiện tại; màn hình chưa có cách mở lại mọi tab cùng lúc và chưa gọi
+  `POST …/tabs/{tab}/refresh` ([KI-461](known-issues.md#egret-sheets)).
 - Chỉ mục vị trí (chỉ mục biên dùng cho cuộn sâu, sắp xếp và **Go to row**) nằm trong bộ nhớ của tiến trình API server. Nó
   không được lưu: sau khi khởi động lại, hoặc trên một replica API khác, lần đọc sâu đầu tiên của một view dựng lại nó.
   (Thiết kế dự định dùng một bảng Postgres; bản này giữ trong bộ nhớ, tối đa 256 view mỗi tiến trình;
