@@ -50,7 +50,7 @@ The icon buttons at the top right of the list, from left to right:
 
 Below the toolbar:
 
-- **Search name, schema, table…** matches the name, description, catalog, schema, table or database name. At narrow widths it takes its own full line and the pickers wrap below.
+- **Search datasets…** matches the name, description, catalog, schema, table or database name. At narrow widths it takes its own full line and the pickers wrap below.
 - **Type** limits the list to *Physical* or *Virtual*; **Connection** to one connection.
 - A counter shows how many datasets match, for example *12 datasets*, and how many folders exist (*2 folders*).
 
@@ -70,7 +70,7 @@ Click a dataset's name to open it. The page has a header and four tabs.
 
 ![A dataset page with its Columns tab](/img/platform/sql-datasets/ds-columns.png)
 
-- The **header** shows the name, the kind, a **Certified** badge when it applies, the description, counters (*10 columns*, *5 metrics*, or *1 column*, *1 metric* in the singular, *updated a minute ago*) and the source: the SQL for a virtual dataset, or `catalog.schema.table` for a physical one. On the right, the buttons are **Create chart**, **Certification** (only for people who may certify), **Edit**, **Refresh columns** and **Delete**. At narrow widths the header stacks, keeping the title visible and the actions on a row below it; the edit and create buttons are withheld from a read-only reader ([Permissions](./permissions.md#what-the-interface-shows)).
+- The **header** shows the name, the kind, a **Certified** badge when it applies, the description, counters (*10 columns*, *5 metrics*, or *1 column*, *1 metric* in the singular, *updated a minute ago*) and the source: the SQL for a virtual dataset, or `catalog.schema.table` for a physical one. On the right, the buttons are **Create chart**, [**Open in Sheets**](explore/sheets/index.md#open-in-sheets) (when the workspace has Sheets), **Certification** (only for people who may certify), **Edit**, **Refresh columns** and **Delete**. At narrow widths the header stacks, keeping the title visible and the actions on a row below it; the edit and create buttons are withheld from a read-only reader ([Permissions](./permissions.md#what-the-interface-shows)).
 - **Columns (n)**: every column and its settings. See [Columns](./columns.md).
 - **Metrics (n)**: the dataset's aggregations. See [Metrics](./metrics.md).
 - **Usage**: the charts built on this dataset, and **Preview**: the first 100 rows. See [Usage and preview](./usage-and-preview.md).

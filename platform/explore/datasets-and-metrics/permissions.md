@@ -77,7 +77,7 @@ See [Connections](../../workspace-settings/databases) and [Data Governance](../.
 The interface withholds the controls the caller cannot use, reading the workspace permissions from `/me/workspaces`:
 
 - The **Datasets list** hides **Create**, **New folder** and **Bulk select** from a reader, and the row menu keeps **Open** only. Folders are not dragged or renamed.
-- On a **dataset page**, **Edit**, **Refresh columns**, **Delete** and **+ Calculated column** / **+ Metric** are withheld, the column and metric edit controls are disabled, and the page says *Read-only — you need the dataset:manage permission*. **Create chart** is shown only with `chart:manage`, and the certification button and **Certified** switches only for people who may certify.
+- On a **dataset page**, **Edit**, **Refresh columns**, **Delete** and **+ Calculated column** / **+ Metric** are withheld, the column and metric edit controls are disabled, and the page says *Read-only — you need the dataset:manage permission*. **Create chart** is shown only with `chart:manage`, and the certification button and the **Certify** buttons of the metrics only for people who may certify.
 
 ![The dataset page read-only for a Viewer, with the read-only notice and no edit controls](/img/platform/sql-datasets/ds-readonly-viewer.png)
 

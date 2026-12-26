@@ -12,7 +12,7 @@ Certification is a trust mark. A steward who has checked a dataset (or one of it
 
 Certification is a **platform** permission, `dataset:certify`, not a workspace one. It is held by platform administrators and by the platform role `data_steward`. Having `dataset:manage` in the workspace, which lets someone edit a dataset, does not let them certify it. This is deliberate: if everyone who can edit a dataset could also mark it trusted, the mark would only say that its author liked it.
 
-People who cannot certify still **see** the badges. They do not see the certification button on the dataset page and the **Certified** switch on the Metrics tab shows **—** instead of a switch.
+People who cannot certify still **see** the badges. They do not see the certification button on the dataset page and the **Certified** column on the Metrics tab shows **—** instead of a button.
 
 ## Certify a dataset
 
@@ -35,9 +35,10 @@ The certifier is taken from your **session**: your email address. Nothing in the
 A metric carries its own mark, because a metric is the thing a chart shows.
 
 1. Open the dataset's **Metrics** tab.
-2. Use the switch in the **Certified** column of the metric. It saves at once.
+2. In the metric's **Certified** column press **Certify**. For a metric that is already certified the button is called **Certification**.
+3. Leave **Certified** on, optionally type **Details**, and press **Save**. A toast says *Metric certified*.
 
-The metric then shows a check icon before its name, and hovering over it shows who certified it and any details. The details field has no input on the Metrics tab; a metric keeps the details it already has (none for a new certification).
+The metric then shows a check icon before its name, with the details under it; hovering over the icon shows who certified it. To withdraw the certification, open the same dialog, turn **Certified** off and press **Save**.
 
 ## What certification does and does not do
 
@@ -60,7 +61,7 @@ Certify the dataset first, then each metric you vouch for. A dataset can be cert
 
 ## Using the REST API
 
-The two endpoints below are what the dialog and the switch call. Both need a signed-in session with the `dataset:certify` permission and the CSRF header; see the [REST API reference](../../reference/rest-api).
+The two endpoints below are what the two dialogs call. Both need a signed-in session with the `dataset:certify` permission and the CSRF header; see the [REST API reference](../../reference/rest-api).
 
 ```bash
 # Certify a dataset

@@ -6,7 +6,7 @@ sidebar_position: 5
 
 When you open a dashboard that has filters, you see them as chips above the cards. This page explains how to set them, how changes reach the cards, and how to share a dashboard with the filters already set. To add filters to a dashboard, see [Dashboard filters](./filters).
 
-![The Status filter open with the value P ticked; the cards below show only status P](/img/platform/dashboards/filter-status.png)
+![The Status filter open with the values O and P ticked; the cards below show only those two statuses](/img/platform/dashboards/filter-status.png)
 
 ## Set a filter
 

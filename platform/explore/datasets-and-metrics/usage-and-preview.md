@@ -6,14 +6,14 @@ sidebar_position: 6
 
 The last two tabs of a dataset answer two practical questions: *who depends on this dataset?* (**Usage**) and *what does the data look like, with my settings applied?* (**Preview**).
 
-![The Usage tab of the orders dataset listing its charts and dashboards, light theme](/img/platform/sql-datasets/ds-usage-light.png)
-![The Usage tab of the orders dataset listing its charts and dashboards, dark theme](/img/platform/sql-datasets/ds-usage-dark.png)
+![The Usage tab of the Sales by country dataset listing its charts and dashboards, light theme](/img/platform/sql-datasets/ds-usage-light.png)
+![The Usage tab of the Sales by country dataset listing its charts and dashboards, dark theme](/img/platform/sql-datasets/ds-usage-dark.png)
 
 ## Usage
 
 Open the **Usage** tab to see where the dataset is used. It has two sections:
 
-- **Charts** lists every live chart built on the dataset. The line counts them, for example *3 charts built on this dataset* for the `orders` dataset in the screenshots above, and each row shows a chart's name with the icon of its chart type, and an open icon. Click a row to open the chart in the chart editor.
+- **Charts** lists every live chart built on the dataset. The line counts them, for example *5 charts built on this dataset* for the **Sales by country** dataset in the screenshots above, and each row shows a chart's name with the icon of its chart type, and an open icon. Click a row to open the chart in the chart editor.
 - **Dashboards** lists every live dashboard that shows at least one of those charts. A dashboard appears once even when it holds several charts of the dataset; click a row to open the dashboard.
 
 Charts and dashboards in the Trash are not listed here; the delete dialog lists the charts too, because a delete takes them with it.
