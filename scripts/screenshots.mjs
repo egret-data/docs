@@ -4,6 +4,7 @@
 // Output: OUT (default static/img/platform/)<id>.png at twice the CSS size, cropped (scripts/crop.mjs) to what the shot is about.
 // Only ever point this at a seeded demo instance. WORKERS=<n> takes the shots in n browser contexts at once.
 // A shot may set: viewport, crop, pad, maxHeight (see crop.mjs), theme ('dark') and as ('viewer': the session in STATE_VIEWER).
+// A shot with `mock(page)` answers the API itself (see dbt-mock.mjs) and needs no login; when only such shots are asked for, no backend is needed.
 // Afterwards run scripts/shrink-png.py on the new files.
 import {chromium} from 'playwright';
 import {existsSync, mkdirSync} from 'node:fs';
@@ -45,7 +46,7 @@ if (wanted('login')) {
 }
 
 let session = STATE && existsSync(STATE) ? STATE : undefined;
-if (!session) {
+if (!session && shots.some((s) => wanted(s.id) && !s.mock)) {
   const ctx = await context();
   const page = await ctx.newPage();
   await page.goto(`${BASE}/login`, {waitUntil: 'networkidle'});
@@ -59,11 +60,12 @@ if (!session) {
 
 async function take(s) {
   // A context per shot: browser preferences (open tabs, filters, theme) never leak into the next one.
-  const ctx = await context({storageState: s.as === 'viewer' ? process.env.STATE_VIEWER : session, acceptDownloads: true, ...(s.viewport ? {viewport: s.viewport} : {})});
+  const ctx = await context({storageState: s.mock ? undefined : s.as === 'viewer' ? process.env.STATE_VIEWER : session, acceptDownloads: true, ...(s.viewport ? {viewport: s.viewport} : {})});
   try {
     if (s.theme) await ctx.addInitScript((t) => localStorage.setItem('egret-theme', t), s.theme);
     const page = await ctx.newPage();
     page.setDefaultTimeout(15000);
+    if (s.mock) await s.mock(page);
     await page.goto(`${BASE}${s.path}`, {waitUntil: 'networkidle'});
     const path = `${OUT}${s.id}.png`;
     mkdirSync(dirname(path), {recursive: true}); // ids may contain a sub-folder, e.g. 'charts/bar-data'
