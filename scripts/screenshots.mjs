@@ -25,7 +25,8 @@ const only = new Set(process.argv.slice(2));
 
 mkdirSync(OUT, {recursive: true});
 // CHROMIUM: another browser binary, when the version Playwright pins is not installed.
-const browser = await chromium.launch({executablePath: process.env.CHROMIUM});
+// A sandboxed frame in a process of its own ignores deviceScaleFactor and lays out at half its width.
+const browser = await chromium.launch({executablePath: process.env.CHROMIUM, args: ['--disable-features=IsolateSandboxedIframes']});
 // STATE: optional path to a Playwright storage-state file. When it exists the saved session is reused
 // (no login at all); when it does not, we log in once and write it. This keeps repeated runs under
 // the login rate limit.
