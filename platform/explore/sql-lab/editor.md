@@ -36,6 +36,7 @@ From left to right:
 | Status badge | *Running…*, *Done in 397 ms · 3 rows* (*1 row* for one row) or *Failed in 125 ms*. The time is measured in your browser from submit to the end of the run. This is the only place the run status is shown; the Results panel does not repeat it. |
 | **Save** | Opens **Save query** (see [Saved queries](./history-saved-snippets#saved-queries)). |
 | **Save as dataset** | Opens **Save as dataset** (see [Save a query as a dataset](./save-as-dataset)). |
+| **Open in Sheets** | After a successful run, starts a workbook from the query (see [Open in Sheets](explore/sheets/index.md#open-in-sheets)). Shown when the workspace has Sheets. |
 | **⌘K** | Opens the [command palette](#the-command-palette). |
 | **…** (More actions) | **Explain query**, **Download CSV** (after a successful run), **Hide explorer** / **Show explorer**, **Command palette…**, **Keyboard shortcuts**. |
 

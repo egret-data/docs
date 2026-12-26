@@ -17,7 +17,7 @@ Open a dataset and choose the **Metrics (n)** tab. The first line shows how many
 | **Metric** | The metric's name in bold, with a small check icon when it is certified, and a tag with the type of the result (*numeric*, *string*, *temporal*). |
 | **Expression** | The SQL aggregation, in monospaced type. Hover over the **?** next to the header for a reminder. |
 | **Format** | A picker, the same one as on the [Columns](./columns#format) tab. A change saves as soon as you close the picker. |
-| **Certified** | A switch for people who may certify; everyone else sees **—**. See [Certification](./certification). |
+| **Certified** | A **Certify** button (**Certification** once certified) for people who may certify; everyone else sees **—**. See [Certification](./certification). |
 | **Display name** | The friendly label, or **—**. |
 | **Edit**, **Delete** | Row actions. |
 
