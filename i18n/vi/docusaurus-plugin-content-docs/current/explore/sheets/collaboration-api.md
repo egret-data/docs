@@ -135,12 +135,12 @@ tác giả, tên workbook và một liên kết, không bao giờ có nội dung
 
 ## Đối tượng trên sheet {#sheet-objects}
 
-Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô. Chúng chỉ có qua API, và chỉ trên
-server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
+Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô. Chúng chỉ được thêm qua API, và chỉ
+trên server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
 
 :::warning Không bật trên server đang có người dùng qua trình duyệt
-Màn hình workbook của bản này không hiện đối tượng. Với `doc_schema` là `2`, workbook được nâng cấp khi đọc hoặc lưu: các data
-tab, pivot tab và chart tab trở thành đối tượng trên sheet tab.
+Màn hình workbook của bản này hiện bảng kết nối chiếm một phần sheet. Nó không hiện pivot, chart hay bảng phủ kín sheet. Với `doc_schema` là `2`, workbook được nâng cấp khi đọc hoặc lưu: các data
+tab, pivot tab và chart tab trở thành đối tượng trên sheet tab, và data tab trở thành bảng phủ kín sheet.
 :::
 
 | `doc_schema` | Điều xảy ra |
@@ -156,6 +156,25 @@ trả `409 object_overlap`, và `details.reason` cho biết vướng gì. Mọi 
 
 Bảng đọc nguồn dưới danh tính người gọi, với bộ lọc dòng và mask của họ. Thêm một nguồn bạn không được đọc nhận
 `403 source_forbidden`, và không có gì được lưu.
+
+### Bảng kết nối trên màn hình {#tables-on-the-screen}
+
+Bảng nằm trên các ô, bắt đầu từ ô neo. Dòng đầu ghi tên bảng, nguồn và số dòng; sau đó là tên cột, rồi đến dữ liệu.
+
+![Sheet có bảng Orders từ ô A3: dòng ghi tên, nguồn và 48,210 rows, tên cột và tám dòng dữ liệu, bên cạnh là ghi chú tự nhập](/img/platform/sheets/sheets-table-on-sheet-light.png)
+
+- **Cuộn:** lăn chuột trên bảng thì cuộn các dòng của bảng. Ở dòng đầu hoặc dòng cuối thì cuộn sheet. Dữ liệu được đọc khi bạn cuộn
+  tới.
+- **Chọn:** bấm vào bảng để chọn. Các ô của bảng chỉ đọc: Delete, gõ chữ và dán không có tác dụng ở đó. **Ctrl+Z** và **Ctrl+Y**
+  hoàn tác và làm lại thay đổi của workbook.
+- **Định dạng:** khi một bảng đang được chọn, các lệnh định dạng và clipboard trên thanh công cụ và menu bị tắt và cho biết bảng đang
+  được chọn. Bấm vào một ô, hoặc nhập địa chỉ ô vào ô tên, để dùng chúng cho các ô.
+- **Quyền:** bạn thấy các dòng và cột đã mask theo quyền của mình. Nếu bạn không được đọc nguồn, bảng nói rõ và nêu tên nguồn, kèm
+  liên kết **Access requests**; phần còn lại của sheet vẫn dùng được.
+
+:::note
+Bảng bắt đầu trong các cột đóng băng và kéo dài ra ngoài sẽ không còn thẳng hàng với chữ cái cột sau khi bạn cuộn ngang sheet.
+:::
 
 ## Đọc thêm
 

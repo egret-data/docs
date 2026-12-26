@@ -134,12 +134,13 @@ link, never the text of the comment or a cell address.
 
 ## Objects on a sheet {#sheet-objects}
 
-A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell. They exist in the API only, and only on
-a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
+A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell. They are added through the API only, and
+only on a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
 
 :::warning Do not switch a server that people use in the browser
-The workbook screen of this release does not show objects. With `doc_schema` `2` a workbook is upgraded when it is read or
-saved: its data, pivot and chart tabs become objects on sheet tabs.
+The workbook screen of this release shows a connected table that takes part of a sheet. It does not show pivots, charts or a
+table that fills its sheet. With `doc_schema` `2` a workbook is upgraded when it is read or
+saved: its data, pivot and chart tabs become objects on sheet tabs, and a data tab becomes a table that fills its sheet.
 :::
 
 | `doc_schema` | What happens |
@@ -155,6 +156,27 @@ pivot: the answer is `409 object_overlap`, and `details.reason` says what is in 
 
 A table reads its source as the person who asks, with their row filters and masks. Adding a source you may not read answers
 `403 source_forbidden`, and nothing is saved.
+
+### Connected tables on the screen {#tables-on-the-screen}
+
+A table lies over the cells from its anchor. Its first line shows its name, its source and how many rows there are; the column
+names follow, then the rows.
+
+![A sheet with the Orders table from cell A3: a line with its name, source and 48,210 rows, the column names and eight rows, and typed notes beside it](/img/platform/sheets/sheets-table-on-sheet-light.png)
+
+- **Scroll:** the wheel over the table scrolls its rows. At the first or last row it scrolls the sheet. Rows are read as you reach
+  them.
+- **Select:** press the table to select it. Its cells are read-only: Delete, typing and paste do nothing there. **Ctrl+Z** and
+  **Ctrl+Y** undo and redo changes of the workbook.
+- **Format:** while a table is selected, the format and clipboard actions of the toolbar and the menus are off and say that the
+  table is selected. Press a cell, or enter its address in the name box, to use them on cells.
+- **Access:** you see the rows and masked columns you may read. If you may not read the source, the table says so and names it,
+  with a link to **Access requests**; the rest of the sheet still works.
+
+:::note
+A table that begins in frozen columns and reaches past them no longer lines up with the column letters after you scroll the
+sheet sideways.
+:::
 
 ## Further reading
 
