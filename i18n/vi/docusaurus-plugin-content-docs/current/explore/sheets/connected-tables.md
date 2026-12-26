@@ -9,8 +9,8 @@ một khung trên sheet: bạn ghi chú và viết công thức ngay cạnh nó,
 
 :::info Cần `doc_schema` là 2
 Mọi thứ trên trang này, trừ chỗ ghi khác, cần server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`; mặc định
-là `1`. Ở bản này, bảng và pivot chỉ được đặt lên sheet qua [API](explore/sheets/collaboration-api.md#sheet-objects): chưa có menu
-nào thêm chúng. Hãy đọc [`2` thay đổi những gì](explore/sheets/collaboration-api.md#sheet-objects) trước khi bật.
+là `1`. Hãy đọc [`2` thay đổi những gì](explore/sheets/objects.md#turn-on) trước khi bật. Để đặt bảng lên sheet, sắp xếp, lọc hoặc đổi
+cài đặt của bảng, xem [Đối tượng trên sheet](explore/sheets/objects.md). Pivot chỉ được đặt qua [API](explore/sheets/collaboration-api.md#sheet-objects).
 [Comment trên dòng](explore/sheets/working-together.md#row-comments) dùng được cả với `1`, trên data tab.
 :::
 
@@ -133,7 +133,7 @@ Trình sửa pivot chưa mở được cho pivot trên sheet. Cách tính kết 
 
 ## Những gì bản này chưa hiện {#not-shown}
 
-Chart trên sheet và bảng phủ kín sheet vẫn được giữ trong workbook nhưng chưa được vẽ.
+Chart trên sheet vẫn được giữ trong workbook nhưng chưa được vẽ.
 
 ## Đọc thêm {#further-reading}
 

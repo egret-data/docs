@@ -1,0 +1,116 @@
+---
+sidebar_position: 4.2
+---
+
+# Đối tượng trên sheet
+
+**Bảng kết nối** nằm trên một sheet, giữa các ô của bạn, và hiện các dòng trực tiếp của một nguồn: một bảng trong catalog, một
+dataset, một saved query hoặc một câu lệnh SQL. Dùng nó khi bạn muốn đặt tiêu đề, ghi chú và công thức quanh dữ liệu, hoặc đặt
+nhiều bảng trên một sheet. Các dòng luôn chỉ đọc, và mỗi người mở workbook thấy chúng theo row filter và mask của chính họ.
+
+![Một sheet có tiêu đề Orders to check và một ghi chú ở dòng 1 và 2, bảng kết nối Orders bắt đầu từ A4: dòng đầu có bộ lọc Status is O, nguồn và 7,333 rows, rồi tới các cột Order, Status, Total xếp từ cao xuống thấp, Date và Priority](/img/platform/sheets/sheets-object-table-light.png)
+
+:::note Quản trị viên phải bật tính năng này
+Bảng trên sheet cần workbook ở định dạng 2: cấu hình server
+[`doc_schema`](reference/configuration-keys.md#sheets) (`EGRET_SHEETS__DOC_SCHEMA=2`). Mặc định là `1`; khi đó menu **Insert** có
+**Data table…**, dùng để thêm một data tab. Đọc [những gì thay đổi](#turn-on) trước khi bật.
+:::
+
+## Chèn bảng kết nối {#insert}
+
+Bạn cần một workbook bạn sửa được và quyền đọc nguồn. Nguồn SQL cần thêm `query:run`.
+
+1. Chọn ô sẽ là góc trên bên trái của bảng.
+2. Vào **Insert → Connected table…**.
+3. Chọn nguồn như trong [Tạo workbook](explore/sheets/index.md#tạo-workbook). Sửa **Table name** nếu muốn.
+4. Nhấn **Insert**.
+
+![Hộp thoại Insert a connected table với loại nguồn Table, database Warehouse, tpch, tiny, orders và tên bảng orders](/img/platform/sheets/sheets-object-insert-light.png)
+
+Bảng bắt đầu với 15 dòng và mỗi cột của nguồn chiếm một cột của sheet, tối đa 500. Dòng đầu là tên bảng, bộ lọc, nguồn và số dòng;
+dòng thứ hai là tiêu đề cột. Cuộn bên trong bảng để tới các dòng khác. **Undo** gỡ bảng ra.
+
+Tên bảng theo [quy tắc tên tab](explore/sheets/sheet-tabs.md) và không trùng với tab hay bảng khác trong workbook. Công
+thức dùng tên này: `=SUM(Orders[Total])`.
+
+### Khi không đặt được bảng ở đó
+
+Hộp thoại vẫn mở với những gì bạn đã điền và cho biết lý do. Không có gì được thêm.
+
+![Cùng hộp thoại đó cho bảng customer tại A10, với thông báo That would overlap the table "Orders" (A4:E15). Move the table or pick another place.](/img/platform/sheets/sheets-object-insert-refused-light.png)
+
+| Thông báo | Cần làm gì |
+|---|---|
+| *That would overlap the table “…”* | Đóng hộp thoại, chọn một ô trống rồi chèn lại. Ô có dữ liệu và ô đã gộp cũng gây vướng |
+| *You do not have access to …* | Mở **Access requests** để xin quyền với nguồn |
+| *You need permission to run queries to add a SQL table.* | Nhờ quản trị workspace cấp `query:run`, hoặc dùng dataset hay saved query |
+| *… is editing this workbook.* | Đợi, hoặc xin quyền sửa. Xem [Làm việc cùng nhau](explore/sheets/working-together.md) |
+| *The workbook was changed elsewhere, …* | Bản mới nhất đã được tải. Xem lại sheet rồi nhấn **Insert** lần nữa |
+| *The connection was lost before the server answered. …* | Nhấn **Insert** lần nữa. Bảng chỉ được thêm một lần |
+
+## Sắp xếp và lọc {#sort-and-filter}
+
+Nhấp chuột phải vào tiêu đề cột, hoặc nhấn mũi tên trên đó, để mở menu của cột. Bằng bàn phím, nhấn Shift+F10 trên một ô của cột;
+nếu bạn có quyền comment, phím này mở menu của dòng, và mục **Column …** trong đó dẫn tới menu của cột.
+
+![Menu của cột Total trong bảng Orders: Sort A tới Z, Sort Z tới A, Filter, Hide column, Freeze up to this column, Rename và Format](/img/platform/sheets/sheets-object-column-menu-light.png)
+
+| Mục | Tác dụng |
+|---|---|
+| **Sort A → Z**, **Sort Z → A**, **Clear sort** | Sắp xếp mọi dòng của nguồn theo cột này. Mỗi bảng có một cột sắp xếp |
+| **Filter…** | Giữ lại các dòng khớp. Mỗi cột một bộ lọc; bộ lọc mới thay bộ lọc cũ |
+| **Hide column** | Bỏ cột khỏi bảng |
+| **Freeze up to this column** | Giữ các cột tới cột này luôn hiện khi bạn cuộn ngang trong bảng |
+| **Rename…** | Đổi tiêu đề cột, không đổi nguồn |
+| **Format** | Định dạng số hoặc ngày của cột |
+
+Mỗi bộ lọc là một thẻ nhỏ cạnh tên bảng. Nhấn **×** trên thẻ để bỏ bộ lọc. Khi không đủ chỗ, nút **+2** liệt kê tất cả.
+
+Mỗi thay đổi là một bước undo và áp dụng cho mọi người mở workbook. Nó chỉ tác động tới bảng này, kể cả khi hai bảng đọc cùng một
+nguồn. Sau khi sắp xếp hoặc lọc, bảng quay về dòng đầu tiên.
+
+Nếu kiểu dữ liệu của cột không có thứ tự, lần sắp xếp được huỷ, menu cho biết lý do, và **Sort** bị tắt với cột đó.
+
+## Cho một bảng phủ cả sheet {#fill}
+
+Một bảng có thể chiếm cả sheet và hoạt động như một [data tab](explore/sheets/index.md): lưới đầy màn hình, thanh trạng thái, bảng
+**Columns…** và cột tính toán.
+
+1. Mở menu ở cuối dòng tên bảng, hoặc nhấp chuột phải vào dòng đó.
+2. Chọn **Fill the sheet**.
+
+![Menu của bảng Orders với Extract to cells, Explode table, Move or resize và Fill the sheet](/img/platform/sheets/sheets-object-actions-light.png)
+
+Sheet không được chứa gì khác. Nếu có, thông báo phía trên lưới cho biết vướng gì.
+
+Để quay lại, chọn **Data → Show as a table in the sheet**. Bảng trở về chỗ cũ với số dòng như trước.
+
+![Bảng Orders phủ cả sheet, menu Data đang mở: Refresh, Refresh settings, Columns, Show as a table in the sheet, và các mục đang tắt](/img/platform/sheets/sheets-object-filled-light.png)
+
+Trên sheet đã bị phủ kín, menu **Insert** có **Connected table on a new sheet…**, vì không còn ô trống.
+
+## Điều gì thay đổi khi bật định dạng 2 {#turn-on}
+
+- Workbook được nâng cấp ở lần đọc hoặc lưu tiếp theo. Mỗi data tab, pivot tab và chart tab trở thành một sheet chứa đối tượng đó.
+  Data tab trở thành sheet bị một bảng phủ kín và hoạt động như trước.
+- **New data tab…** thêm một sheet như vậy. Undo cần hai bước: bảng, rồi tới sheet.
+- Xoá một data tab cũng xoá các pivot và chart đọc nó, như trước. Sheet chứa chúng vẫn còn, nhưng trống.
+- Thay đổi trên bảng không lưu được sẽ bị huỷ kèm thông báo. Data tab ở định dạng 1 giữ lại thay đổi chưa lưu và tự thử lại.
+- Quay về `1` không hoàn tác việc nâng cấp.
+
+:::warning Pivot và chart chưa sẵn sàng ở định dạng 2
+Trong bản này bạn không thêm được pivot hay chart vào workbook ở định dạng 2, và các chart đã có không hiện ra. Đừng bật ở nơi mọi
+người đang dùng chúng.
+:::
+
+## Giới hạn và vấn đề đã biết
+
+- Một bảng hiện tối đa 500 dòng và 500 cột cùng lúc; cuộn bên trong bảng để xem phần còn lại.
+- Bảng rộng hơn màn hình có nút menu nằm ngoài mép phải. Hãy nhấp chuột phải vào dòng tên bảng.
+- Trên màn hình cỡ điện thoại, dòng tên bảng không có menu.
+
+## Đọc thêm
+
+- [Sheet tab](explore/sheets/sheet-tabs.md)
+- [Công thức và cột tính toán](explore/sheets/formulas.md)
+- [API: đối tượng trên sheet](explore/sheets/collaboration-api.md#sheet-objects)

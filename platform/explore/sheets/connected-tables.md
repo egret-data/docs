@@ -9,9 +9,9 @@ source in a window on the sheet: put your notes and formulas next to it, move it
 
 :::info Needs `doc_schema` 2
 Everything on this page, except where it says otherwise, needs a server with
-[`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`; the default is `1`. In this release tables and pivots are
-put on a sheet through the [API](./collaboration-api.md#sheet-objects) only: no menu adds one yet. Read
-[what `2` changes](./collaboration-api.md#sheet-objects) before you turn it on.
+[`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`; the default is `1`. Read
+[what `2` changes](./objects.md#turn-on) before you turn it on. To put a table on a sheet, sort it, filter it or change its settings, see
+[Objects on a sheet](./objects.md). A pivot is put there through the [API](./collaboration-api.md#sheet-objects) only.
 [Comments on rows](./working-together.md#row-comments) work with `1` as well, on data tabs.
 :::
 
@@ -135,10 +135,11 @@ The pivot editor does not open for a pivot on a sheet yet. How results are calcu
 
 ## What this release does not show {#not-shown}
 
-A chart on a sheet and a table that fills its sheet are kept in the workbook but are not drawn.
+A chart on a sheet is kept in the workbook but is not drawn.
 
 ## Further reading
 
+- [Objects on a sheet](./objects.md)
 - [Sheet tabs](./sheet-tabs.md)
 - [Comments on rows of a table](./working-together.md#row-comments)
 - [Objects on a sheet, for API clients](./collaboration-api.md#sheet-objects)

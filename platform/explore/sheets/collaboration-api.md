@@ -192,13 +192,13 @@ link, never the text of the comment or a cell address.
 
 ## Objects on a sheet {#sheet-objects}
 
-A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell. They are added through the API only, and
-only on a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
+A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell, on
+a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
 
-:::warning Do not switch a server that people use in the browser
-The workbook screen of this release shows [connected tables and pivots](./connected-tables.md) on a sheet. It does not show charts
-or a table that fills its sheet. With `doc_schema` `2` a workbook is upgraded when it is read or
-saved: its data, pivot and chart tabs become objects on sheet tabs, and a data tab becomes a table that fills its sheet.
+:::warning Pivots and charts are not ready in the browser
+The workbook screen inserts, sorts and filters connected tables ([Objects on a sheet](./objects.md)), but cannot add pivots or charts
+in this format and does not show charts. With `doc_schema` `2` a workbook is upgraded when it is read or saved: its data, pivot and
+chart tabs become objects on sheet tabs.
 :::
 
 | `doc_schema` | What happens |

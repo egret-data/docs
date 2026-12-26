@@ -13,6 +13,8 @@ each person who opens the workbook, so a formula over a data tab shows each view
 
 ![The sheet tab Budget with formatting: a title merged across A1:E1 in white bold text on a dark blue fill, a grey header row with a thick line under it, thin borders round the table, the Owner column merged two rows at a time on a yellow fill, a red number, a Note column with wrapped text and one struck-through entry, and a bold total row on a green fill under a double line](/img/platform/sheets/sheets-format-sheet-light.png)
 
+To put live rows from a source on the sheet itself, see [Objects on a sheet](./objects.md).
+
 ## Add a tab
 
 You need a workbook you can change.
