@@ -297,6 +297,73 @@ dashboard hiện cùng câu đó.
 | Số dòng kết quả mỗi lần chạy | [`viz_max_rows`](explore/sheets/settings.md#limits), tối đa 10.000; kết quả lớn hơn không được hiện |
 | Số nhóm thu gọn mỗi pivot | 1.000 |
 
+## Copy bảng thành ô {#extract}
+
+**Extract** ghi các dòng của một bảng kết nối thành ô, **update** chạy lại lần đó, và **explode** thay bảng bằng các dòng của nó.
+Chúng chỉ có qua API.
+
+:::warning Ai mở workbook cũng thấy giá trị đã copy
+Các dòng được đọc dưới danh tính của bạn, với bộ lọc dòng của bạn. Khi đã thành ô, người khác thấy chúng mà không qua bộ lọc của
+họ. Cột bị mask với bạn không bao giờ được copy.
+:::
+
+Bạn cần quyền ghi workbook, `sheet:export`, và quyền đọc bảng. Cài đặt [`paste_from_data`](explore/sheets/settings.md) của
+workspace phải là `allow`. Bảng phải thuộc một kết nối Trino.
+
+1. Mở bảng: `POST /{id}/tabs/{object}/open`. Giữ lại `session`.
+2. Gọi `POST /{id}/tabs/{tab}/extract/preview` với bảng (`object`), session của bảng (`source_session`), `mode`, ô đầu tiên
+   (`at`), `header` và `extract_id` (null, trừ khi update). Câu trả lời có kích thước, vùng đích `range`, thứ đang vướng
+   (`blocked_by`) và một `review`.
+3. Gửi op `extract`, `extract_update` hoặc `explode` tới `POST /{id}/tabs/{tab}/cells`, một mình trong request, kèm `review` đó.
+   Đưa mọi id trong `masked` vào `skip_columns`. Đưa từng id trong `unknown`, là các cột Egret không biết có mask hay không, vào
+   `skip_columns` hoặc `accept_unknown`.
+
+Nếu điều bạn đã xem thay đổi trong lúc đó, ví dụ mask, bộ lọc hay số dòng, câu trả lời là `409 extract_review_changed` và không có
+gì được ghi.
+
+### Khối có liên kết
+
+Đặt `link` là `true` trong `extract` để có thể update khối đó về sau. `extracts` của tab liệt kê các khối có liên kết, không kèm tên
+cột. Khối di chuyển theo dòng và cột được chèn hoặc xoá, và mất liên kết khi cả khối bị xoá nội dung. `extract_unlink` bỏ liên kết
+và giữ lại các ô.
+
+Update thay cả khối, kể cả những gì người khác đã gõ vào. Mỗi cột giữ nguyên chỗ: cột nay bị mask với bạn, hoặc bảng không còn, để
+trống (`blank` trong preview), nên công thức bên cạnh khối không bao giờ đọc nhầm cột khác. Cột mới của bảng không được thêm vào.
+
+Để hoàn tác, gửi nguyên `inverse` của câu trả lời. Nó không hỏi lại nguồn. Op `extract_relink` trong đó đặt lại liên kết. Chỉ bạn
+dùng được, trên cùng sheet. Nó không làm gì khi bảng không còn hoặc ai đó đã sửa các ô, và không cho quyền nào trên bảng.
+
+### Giới hạn và câu trả lời
+
+| Giới hạn | Giá trị | Câu trả lời khi vượt |
+|---|---|---|
+| Số ô một lần extract, kể cả dòng tiêu đề | 100.000 | `413 extract_too_large` |
+| Lượng chữ một lần extract, tính theo JSON | 16 MB | `413 extract_too_large` |
+| Khối có liên kết trên một sheet | 50 | `400 invalid_op` |
+| Kích thước request thường | Khoảng 1 MB | Xem [Request lớn](#large-requests) |
+
+| Câu trả lời | Ý nghĩa |
+|---|---|
+| `403 extract_forbidden` | Bạn không có `sheet:export` |
+| `403 extract_blocked` | Workspace đặt `paste_from_data` là `block` |
+| `403 source_forbidden` | Bạn không được đọc bảng |
+| `409 extract_target_not_empty` | Có thứ đang vướng tại `details.range` |
+| `409 extract_source_gone` | Bảng được liên kết không còn trong workbook |
+
+### Request lớn {#large-requests}
+
+Hoàn tác một lần update phải gửi lại các giá trị cũ, nên request tới `/tabs/{tab}/cells` có thể tới 20 MB. Trên khoảng 1 MB, các quy
+tắc sau áp dụng:
+
+- Request phải có `Content-Length`; nếu không, câu trả lời là `413 payload_too_large`.
+- Quyền của bạn, edit lease và `If-Match` được kiểm tra trước khi đọc nội dung.
+- Mỗi người có một request lớn tại một thời điểm, và mỗi tiến trình API server xử lý hai. Quá mức đó, câu trả lời là
+  `429 too_many_large_edits`: thử lại sau giây lát.
+- Nội dung phải tới trong vòng 2 phút (`408 body_timeout`).
+
+Một ô được nhiều op trong một request ghi chỉ tính một lần vào mức 100.000 ô mỗi thay đổi, miễn là tất cả op cộng lại ghi không quá
+500.000 ô.
+
 ## Đọc thêm
 
 - [Egret Sheets API](reference/rest-api/sheets.md)

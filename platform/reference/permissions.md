@@ -296,6 +296,7 @@ The last column is what a fresh install grants; your roles may differ.
 - `sheet:manage` covers **sharing and the Trash** of workbooks: a workbook's owner can always move it to the Trash, restore
   it and delete it for good; anyone else needs `sheet:manage`. `sheet:export`, together with read access to a workbook,
   lets you download its tabs or a selection as CSV or Excel; without it the server answers `403 export_forbidden`.
+  With write access it also lets you [copy a table into cells](explore/sheets/collaboration-api.md#extract).
   Importing a file needs `sheet:write`. See [Import and export](explore/sheets/import-export.md).
 - `sheet:comment` lets you write comments in workbooks you can already read. It never gives read access by itself. Whoever
   can edit a workbook can comment in it without this permission. The upgrade adds it to the three built-in workspace roles;
