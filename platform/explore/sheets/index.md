@@ -322,7 +322,9 @@ than over it, so the grid stays in view while you browse. **×** (*Close panel*)
 label such as *Restored from v12*.
 **Preview** shows that version; **Restore** writes it back as a **new** version, so nothing is overwritten.
 
-Each save sends the workbook's `ETag` back as `If-Match`. If someone else saved the workbook since you opened it, the
+One person edits a workbook at a time; see [Work together in a workbook](./working-together.md).
+
+Each save sends the workbook's `ETag` back as `If-Match`. If someone else, such as an API client, saved the workbook since you opened it, the
 server answers `409` and the title says *This workbook changed
 elsewhere. Your edit is kept as an unsaved copy.* Press **Reload** to load their version. Your edit is listed in **Version history**
 as **Unsaved copy**, with **Preview unsaved copy** and **Restore unsaved copy**. The unsaved copy lives in your browser
@@ -442,7 +444,7 @@ Sharing gives access to the **workbook**, never to the data behind it. Each view
 | `sheet:write` | Create, edit and duplicate workbooks; trash, restore and delete the ones you own | `ws_editor`, `ws_admin` |
 | `sheet:manage` | Share workbooks; see trashed workbooks in the Trash; trash, restore and delete workbooks you do not own. Checked per workbook: a folder or workbook grant covers only those | `ws_admin` |
 | `sheet:export` | With read access to a workbook, download its tabs or a selection as CSV or Excel (see [Import and export](./import-export.md)). Without it the export items are hidden and the server answers `403 export_forbidden` | `ws_editor`, `ws_admin` |
-| `sheet:comment` | With read access to a workbook, write comments in it through the [API](./collaboration-api.md). The workbook screen has no comments yet. Custom roles do not get it on upgrade | `ws_viewer`, `ws_editor`, `ws_admin` |
+| `sheet:comment` | With read access to a workbook, write comments in it through the [API](./collaboration-api.md). On the workbook screen comments are [read only](./working-together.md#comments) in this release. Custom roles do not get it on upgrade | `ws_viewer`, `ws_editor`, `ws_admin` |
 | `query:run` | Needed in addition to `sheet:write` to add a **SQL** tab (create, save) and, with `sheet:read`, to open one | `ws_editor`, `ws_admin` |
 
 A **SQL** tab runs arbitrary SQL, so creating a workbook with one, saving a document that adds one, and opening one need

@@ -334,7 +334,7 @@ with it:
 | `503 sheet_eval_timeout` | Calculating took longer than **5 seconds**, or the server was too busy to start: it works out one change per workbook at a time, only a few workbooks at once, and each workspace gets at most half of those evaluation slots, so one busy workspace cannot hold up the others | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
 | `400 invalid_op` | One change in the batch cannot apply, for example a cell outside the sheet, a row past the workspace's `max_sheet_rows`, or a size over 2,000 px | *Change N could not be applied: …* |
 | `403 paste_blocked` | A paste from a data tab while the workspace blocks it | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
-| `409 version_conflict` | Someone else saved the workbook since you opened it | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* with **Reload**. After the reload, **Unsaved changes** lists what you typed, with **Copy** |
+| `409 version_conflict` | Someone else saved the workbook since you opened it | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* with **Reload**. After the reload, [Unsaved changes](./working-together.md#unsaved-changes) lists what you typed |
 | `410 session_expired` | The tab's session is over 8 hours old | *This sheet's session expired. Reload to keep working.* |
 
 The server's own messages, for API clients, are *This workbook can hold 200,000 filled cells; this change would make

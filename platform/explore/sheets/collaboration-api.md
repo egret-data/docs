@@ -6,9 +6,7 @@ sidebar_position: 10
 
 Scripts and API clients can reserve a workbook while they edit it, follow its changes live, and read and write comments.
 
-:::note API only
-The workbook screen does not use these endpoints yet. It saves as before, and shows no comments and no "who is editing".
-:::
+The workbook screen uses the same endpoints; [Work together in a workbook](./working-together.md) shows what people see there.
 
 All paths below start with `/api/v1/ws/{ws}/sheets`. Calls that change something need the `X-Egret-CSRF` header. Every field
 and status is in the [Egret Sheets API](../../reference/rest-api/sheets.md) reference.
@@ -35,8 +33,8 @@ committing an import. Comments, exports, refreshes and moving to the Trash do no
 | With a `lease_id` that is no longer valid | `409 edit_lost` |
 
 :::warning A lease also stops people in the browser
-While your client holds the lease, a person who edits the workbook on the screen gets *This workbook changed elsewhere. Your
-edit is kept as an unsaved copy.* Release the lease as soon as you finish.
+While your client holds the lease, people on the workbook screen see *(your name) is editing* and cannot save changes. Release
+the lease as soon as you finish.
 :::
 
 ### Getting control from someone else

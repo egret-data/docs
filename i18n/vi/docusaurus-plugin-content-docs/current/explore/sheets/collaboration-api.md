@@ -7,9 +7,8 @@ sidebar_position: 10
 Script và ứng dụng gọi API có thể giữ quyền sửa một workbook trong lúc làm việc, theo dõi thay đổi trực tiếp, đọc và viết
 comment.
 
-:::note Chỉ có trên API
-Màn hình workbook chưa dùng các endpoint này. Màn hình vẫn lưu như trước, chưa hiện comment và chưa hiện ai đang sửa.
-:::
+Màn hình workbook dùng chính các endpoint này; trang [Làm việc chung trong workbook](explore/sheets/working-together.md) cho biết
+người dùng thấy gì ở đó.
 
 Mọi đường dẫn bên dưới bắt đầu bằng `/api/v1/ws/{ws}/sheets`. Lời gọi làm thay đổi dữ liệu cần header `X-Egret-CSRF`. Toàn bộ
 trường và mã trả về nằm ở trang [Egret Sheets API](reference/rest-api/sheets.md).
@@ -36,8 +35,8 @@ lần import. Comment, export, refresh và chuyển vào thùng rác thì không
 | Kèm `lease_id` không còn hiệu lực | `409 edit_lost` |
 
 :::warning Lease chặn cả người đang dùng trình duyệt
-Trong lúc client của bạn giữ lease, người sửa workbook trên màn hình sẽ thấy *This workbook changed elsewhere. Your edit is kept
-as an unsaved copy.* Hãy trả lease ngay khi xong.
+Trong lúc client của bạn giữ lease, người mở workbook trên màn hình thấy *(tên bạn) is editing* và không lưu được thay đổi. Hãy trả
+lease ngay khi xong.
 :::
 
 ### Lấy quyền sửa từ người khác {#getting-control-from-someone-else}
