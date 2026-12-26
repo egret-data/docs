@@ -1225,6 +1225,7 @@ Only the job's creator sees it; anyone else gets 404, a workspace admin included
 | `file_name` | string | yes | Sanitised download name, e.g. `Sales - Orders.xlsx`. |
 | `bytes` | integer (int64), nullable | yes | File size once `done`; `null` before. |
 | `error` | ExportJobError | yes |  |
+| `warnings` | ExportWarning[] | no | What the file holds differently from the tab, once `done`; absent when nothing. |
 | `created_at` | string (date-time) | yes |  |
 | `expires_at` | string (date-time) | yes | When the file is deleted if never downloaded. |
 
@@ -1328,7 +1329,7 @@ Operation id: `upload_import`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Upload a file to import
 
-Needs write on the workbook and `sheet:write`. The file is recognised by its content, not its name. Values only: formulas arrive as their last values and text starting with `=` stays text. Nothing is added to the workbook until the commit.
+Needs write on the workbook and `sheet:write`. The file is recognised by its content, not its name. Formulas arrive as their last values and text starting with `=` stays text. An XLSX file keeps its formats unless the commit says otherwise; `warnings` names what does not come across. Nothing is added to the workbook until the commit.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1359,7 +1360,8 @@ Needs write on the workbook and `sheet:write`. The file is recognised by its con
 | `rows` | Cell[][] | yes | The first rows as cells. |
 | `total_rows` | integer (int64) | yes |  |
 | `cells` | integer (int64) | yes |  |
-| `warnings` | ImportWarning[] | yes |  |
+| `formats` | ImportFormats | no |  |
+| `warnings` | ImportWarning[] | yes | Notices of an import that keeps the formats. |
 | `expires_at` | string (date-time) | yes | When the upload is deleted if not committed. |
 
 | Status | Meaning |
@@ -1371,6 +1373,7 @@ Needs write on the workbook and `sheet:write`. The file is recognised by its con
 | 404 | No such workbook |
 | 413 | `import_too_large`: the file is over the workspace's `import_max_mb` |
 | 415 | `import_format`: not an XLSX, CSV or TSV file |
+| 429 | `too_many_imports`: you or others are importing other files; try again after `Retry-After` seconds |
 | 500 | Internal error |
 | 503 | `sheets_not_enabled`; `import_timeout`: reading the file took more than 120 seconds; `import_unavailable`: imports are not set up on this server |
 
@@ -1409,7 +1412,8 @@ Re-reads the upload with another worksheet, encoding or delimiter. Only the uplo
 | `rows` | Cell[][] | yes | The first rows as cells. |
 | `total_rows` | integer (int64) | yes |  |
 | `cells` | integer (int64) | yes |  |
-| `warnings` | ImportWarning[] | yes |  |
+| `formats` | ImportFormats | no |  |
+| `warnings` | ImportWarning[] | yes | Notices of an import that keeps the formats. |
 | `expires_at` | string (date-time) | yes | When the upload is deleted if not committed. |
 
 | Status | Meaning |
@@ -1419,6 +1423,7 @@ Re-reads the upload with another worksheet, encoding or delimiter. Only the uplo
 | 401 | Not authenticated |
 | 404 | No such upload for you |
 | 410 | `import_expired`: this upload has expired |
+| 429 | `too_many_imports`: you or others are importing other files; try again after `Retry-After` seconds |
 | 500 | Internal error |
 | 503 | `sheets_not_enabled`; `import_timeout`: reading the file took more than 120 seconds; `import_unavailable`: imports are not set up on this server |
 
@@ -1470,6 +1475,7 @@ Converts the upload with the confirmed column types and returns the new sheet ta
 | `date_order` | ImportDateOrder | yes |  |
 | `decimal_sep` | ImportDecimalSep | yes |  |
 | `tab_name` | string | yes |  |
+| `keep_formats` | boolean | no | XLSX: keep number formats, fonts, colours, borders, alignment, merged cells, column widths, row heights and frozen panes. `false`: values only. Ignored for CSV/TSV. |
 
 **Response 200 (application/json)**: `ImportResult`
 
@@ -1490,6 +1496,7 @@ Converts the upload with the confirmed column types and returns the new sheet ta
 | 404 | No such upload for you |
 | 409 | refused early, nothing stored: `edit_locked`: someone else is editing this workbook (`details.state`); `edit_lost`: this tab no longer holds the lease (`details.state`) |
 | 410 | `import_expired`: this upload has expired |
+| 429 | `too_many_imports`: you or others are importing other files; try again after `Retry-After` seconds |
 | 500 | Internal error |
 | 503 | `sheets_not_enabled`; `import_timeout`: reading the file took more than 120 seconds; `import_unavailable`: imports are not set up on this server |
 
@@ -1924,7 +1931,7 @@ Operation id: `start_export`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Export a tab as CSV or XLSX
 
-Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. Pivot and chart tabs export their flat result and offer no `selection`.
+Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells and sizes, and every cell stays at its own address, in a selection too; a CSV holds values only. Pivot and chart tabs export their flat result and offer no `selection`.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1953,6 +1960,7 @@ Starts a job that writes the tab as the caller sees it (filters, sort, visible c
 | `file_name` | string | yes | Sanitised download name, e.g. `Sales - Orders.xlsx`. |
 | `bytes` | integer (int64), nullable | yes | File size once `done`; `null` before. |
 | `error` | ExportJobError | yes |  |
+| `warnings` | ExportWarning[] | no | What the file holds differently from the tab, once `done`; absent when nothing. |
 | `created_at` | string (date-time) | yes |  |
 | `expires_at` | string (date-time) | yes | When the file is deleted if never downloaded. |
 

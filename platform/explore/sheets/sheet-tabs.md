@@ -233,8 +233,8 @@ dashed, dotted, double) and a **Border colour** palette: choose them first, then
 A click applies the formats once. Double-click the button to keep it on, so you can paint several places; press it again
 or Esc to stop.
 
-Fonts, colours, borders and merged cells are saved with the workbook. An exported CSV or Excel file carries the values of
-the cells, not this formatting; see [Import and export](./import-export.md).
+Fonts, colours, borders and merged cells are saved with the workbook. An exported Excel file keeps them, and so does an
+imported one; a CSV file carries only the values. See [Import and export](./import-export.md#formats-in-an-excel-file).
 
 ## Rows and columns
 
