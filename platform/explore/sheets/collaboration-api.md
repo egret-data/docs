@@ -273,12 +273,22 @@ that reads one of its cells shows `#N/A`, `IFERROR` and `COUNT` included, and so
 | Type, paste, fill, move or merge into it; insert or delete lines through it | `409 object_overlap` |
 | Move cells out of it, or fill from it | `409 object_overlap` |
 | Clear over it | Clears typed cells only |
-| Copy from it | Pastes values, not formats. It counts as a data paste: `paste_from_data` applies and `sheet.paste` is audited |
+| Copy from it | Pastes values, not formats, from where the pivot stands when the copy runs. It counts as a data paste: `paste_from_data` applies and `sheet.paste` is audited. So does copying a formula that reads the pivot with `mode: values` |
 | Insert lines above or to the left | The pivot moves, and formulas follow |
+| Move or delete a pivot that is `blocked` | Its `inverse` carries `blocked: true`: undo puts the pivot back without room, as it was |
 | `pivot_toggle` | Opens or closes a group. The workbook stores a code for the group, not its label |
 
 The size that counts is your own. If somebody types where your larger pivot would be, their cell stays and your pivot shows as
 blocked.
+
+**Group labels.** `pivot_toggle` stores codes only. Labels written into `pivot.collapsedRows` through the API, as a pivot tab
+does, are stored as they are, and everyone who can open the workbook can read them. The next `pivot_toggle` turns the ones you
+see in your own result into codes and drops the rest. Codes change with the source and the row fields, so groups open again when
+you change those.
+
+**Charts over a pivot.** A chart whose range holds a pivot without a result answers `409 pivot_unavailable`, or
+`403 source_forbidden` when you may not read the pivot's source. The message gives the pivot's own reason, and
+`details.pivot` its `id`, `state` and `code`. A dashboard tile shows the same sentence.
 
 `styles` on the pivot sets the look and number format of a part: `header`, `row_labels`, `values` (all, or one value field),
 `subtotal` and `grand_total`. It stays when the pivot grows or shrinks. Totals use the number format of their value field unless

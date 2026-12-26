@@ -2265,8 +2265,9 @@ Runs the tab's saved `viz`, or `draft` (an unsaved edit, validated the same way)
 | 200 | Result rows; warnings `too_many_rows`, `calc_errors`, `masked` |
 | 400 | `viz_field_missing` (with `fields`), `viz_aggregate_not_allowed`, `viz_source_missing`, `unsupported_engine` (not a Trino connection), `invalid_session` or `invalid_input` |
 | 401 | Not authenticated |
-| 403 | No read access to the workbook or its source (`source_forbidden`), or the session belongs to another user (`session_forbidden`) |
+| 403 | No read access to the workbook or its source, or to the source of a pivot in a chart's range (`source_forbidden`), or the session belongs to another user (`session_forbidden`) |
 | 404 | No such workbook or tab |
+| 409 | The range of a chart holds a pivot that is pending, blocked, failed or without a result (`pivot_unavailable`); the message is the pivot's own, `details.pivot` its `id`, `state` and `code` |
 | 410 | The session expired (`session_expired`); open the tab again |
 | 422 | The engine refused the run for a resource limit: memory, CPU, scanned bytes or time (`viz_too_heavy`); remove a count distinct or add a filter |
 | 429 | Too many pivots are calculating at once for this viewer (`too_many_runs`) |

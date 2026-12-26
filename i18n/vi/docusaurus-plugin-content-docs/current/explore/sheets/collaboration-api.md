@@ -268,12 +268,21 @@ giây.
 | Gõ, dán, điền, chuyển hoặc gộp ô vào pivot; chèn hoặc xóa dòng, cột cắt qua pivot | `409 object_overlap` |
 | Chuyển ô ra khỏi pivot, hoặc điền từ ô của pivot | `409 object_overlap` |
 | Xóa nội dung đè lên pivot | Chỉ xóa các ô đã gõ |
-| Sao chép từ pivot | Dán giá trị, không dán định dạng. Được tính là dán dữ liệu: `paste_from_data` áp dụng và `sheet.paste` được ghi audit |
+| Sao chép từ pivot | Dán giá trị, không dán định dạng, đọc từ chỗ pivot đang đứng khi thao tác sao chép chạy. Được tính là dán dữ liệu: `paste_from_data` áp dụng và `sheet.paste` được ghi audit. Sao chép một công thức đọc pivot với `mode: values` cũng vậy |
 | Chèn dòng phía trên hoặc cột bên trái | Pivot dời đi, công thức theo cùng |
+| Dời hoặc xóa pivot đang `blocked` | `inverse` có `blocked: true`: hoàn tác đặt pivot về chỗ cũ dù không đủ chỗ, như trước đó |
 | `pivot_toggle` | Mở hoặc thu gọn một nhóm. Workbook lưu mã của nhóm, không lưu nhãn |
 
 Kích thước được xét là của chính bạn. Nếu ai đó gõ vào chỗ pivot lớn hơn của bạn cần, ô của họ được giữ và pivot của bạn hiện là bị
 chặn.
+
+**Nhãn của nhóm.** `pivot_toggle` chỉ lưu mã. Nhãn được ghi vào `pivot.collapsedRows` qua API, như pivot tab đang làm, thì được lưu
+nguyên văn, và mọi người mở được workbook đều đọc được. Lần `pivot_toggle` kế tiếp đổi những nhãn bạn thấy trong kết quả của
+mình thành mã và bỏ các nhãn còn lại. Mã thay đổi theo nguồn và trường dòng, nên các nhóm mở lại khi bạn đổi chúng.
+
+**Chart trên pivot.** Chart có vùng chứa một pivot chưa có kết quả trả về `409 pivot_unavailable`, hoặc `403 source_forbidden`
+khi bạn không được đọc nguồn của pivot. Thông báo nêu lý do của chính pivot, và `details.pivot` có `id`, `state` và `code`. Ô trên
+dashboard hiện cùng câu đó.
 
 `styles` của pivot đặt kiểu và định dạng số cho từng phần: `header`, `row_labels`, `values` (tất cả, hoặc một trường giá trị),
 `subtotal` và `grand_total`. Kiểu được giữ khi pivot lớn lên hay nhỏ đi. Dòng tổng dùng định dạng số của trường giá trị, trừ khi có
