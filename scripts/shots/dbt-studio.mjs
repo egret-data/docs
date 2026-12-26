@@ -3,13 +3,15 @@
 // serve it, and run
 //   PLATFORM=<platform>/frontend BASE=http://localhost:<port> WORKERS=4 node scripts/screenshots.mjs dbt-studio/<id> …
 // A shot names its server state (`seed`), its page and what to do there (`act`).
+// The other dbt pages are in dbt-studio-delivery.mjs (runs, environments, releases, change requests) and
+// dbt-studio-develop.mjs (Studio, project form, designs, Pipelines app); they use the helpers exported here.
 import {PROJECT, WS, fixtures, serve} from '../dbt-mock.mjs';
 
-const dbt = (path) => `/explore/${WS}/dbt/${path}`;
-const WIDTH = {normal: 1280, wide: 1580, narrow: 768};
-const PAGE = {height: 1400}; // tall enough for a whole run page
+export const dbt = (path) => `/explore/${WS}/dbt/${path}`;
+export const WIDTH = {normal: 1280, wide: 1580, narrow: 768};
+export const PAGE = {height: 1400}; // tall enough for a whole run page
 
-const shot = (id, path, seed, act, {width = WIDTH.normal, height = 1000, serve: opts, ...rest} = {}) => ({
+export const shot = (id, path, seed, act, {width = WIDTH.normal, height = 1000, serve: opts, ...rest} = {}) => ({
   id: `dbt-studio/${id}`,
   path: path.startsWith('/') ? path : dbt(path),
   viewport: {width, height},
@@ -20,27 +22,27 @@ const shot = (id, path, seed, act, {width = WIDTH.normal, height = 1000, serve: 
   ...rest,
 });
 /** `<id>-light` and `<id>-dark` of the same state. */
-const both = (id, ...a) => {
+export const both = (id, ...a) => {
   const o = a[3] ?? {};
   return ['light', 'dark'].map((theme) => shot(`${id}-${theme}`, a[0], a[1], a[2], {...o, theme}));
 };
-const testid = (page, id) => page.getByTestId(id);
-const seen = (id) => (page) => testid(page, id).first().waitFor();
-const steps = (...fns) => async (page) => { for (const f of fns) await f(page); };
-const click = (id) => (page) => testid(page, id).first().click();
+export const testid = (page, id) => page.getByTestId(id);
+export const seen = (id) => (page) => testid(page, id).first().waitFor();
+export const steps = (...fns) => async (page) => { for (const f of fns) await f(page); };
+export const click = (id) => (page) => testid(page, id).first().click();
 /** A region of the page around the first match of each selector. */
-const around = (...crop) => ({crop});
+export const around = (...crop) => ({crop});
 
 // ---------------------------------------------------------------- server states
-const RUN = ['dbt:read', 'dbt:run:read', 'pipeline:manage', 'dbt:job:run', 'pipeline:backfill', 'dbt:cr:read', 'dbt:develop'];
-const runs = (permissions, tweak) => (f) => {
+export const RUN = ['dbt:read', 'dbt:run:read', 'pipeline:manage', 'dbt:job:run', 'pipeline:backfill', 'dbt:cr:read', 'dbt:develop'];
+export const runs = (permissions, tweak) => (f) => {
   const s = new f.FakeDbtServer({permissions});
   s.wsRuns.seed();
   s.seedPipelineRuns();
   tweak?.(s, f);
   return s;
 };
-const DEPLOYER = [...RUN, 'dbt:deploy'];
+const DEPLOYER = [...RUN, 'dbt:deploy', 'dbt:design:read'];
 const waiting = (own) => runs(DEPLOYER, (s) => s.backfills.seedAwaitingApproval(own));
 const running = runs(DEPLOYER, (s) => s.backfills.seedRunningBackfill());
 
@@ -250,16 +252,16 @@ const assets = (f) => {
   return s;
 };
 const members = {extra: (path) => path === `/api/ws/${WS}/members` && {status: 200, body: [{principal_type: 'user', principal_id: 'u-publisher', role: 'ws_editor', principal_name: 'publisher@example.com', granted_by_name: null, added_at: '2026-12-01T00:00:00Z', is_platform_admin: false}]}};
-const POLICY = {mode: 'manual', source_env: null, required_approvals: 0, allow_self_approval: false, wait_minutes: 0, freeze_windows: []};
-const prod = (over) => ({
+export const POLICY = {mode: 'manual', source_env: null, required_approvals: 0, allow_self_approval: false, wait_minutes: 0, freeze_windows: []};
+export const prod = (over) => ({
   id: 'env1', project_id: PROJECT, name: 'prod', kind: 'deployment', deployment_type: 'production', git_ref: null, target_catalog: 'analytics', target_schema: 'marts', dbt_version: '1.9.4',
   env_vars: {}, run_as: {principal: 'svc_dbt_shop'}, job_count: 0, state: null, release_id: 'rel1', promotion_policy: POLICY, ...over,
 });
-const release = (n, over) => ({
+export const release = (n, over) => ({
   id: `rel${n}`, number: n, label: `r${n}`, sha: ['', '4be19c07', '9f3c2a1d'][n].repeat(5), created_at: `2026-12-0${3 + 2 * n}T08:00:00Z`, created_by: null, dbt_version: '1.9.4', change_requests: [], running_in: [], source: 'ci', ...over,
 });
-const DEPLOY = ['dbt:read', 'dbt:manage', 'dbt:develop', 'dbt:environment:read', 'dbt:release:read', 'dbt:job:read', 'dbt:run:read', 'dbt:deploy', 'dbt:policy:manage', 'dbt:cr:read', 'dbt:cr:create', 'dbt:ci:run', 'dbt:ci:preview'];
-const deploy = ({env, deployment, permissions = DEPLOY} = {}) => (f) => {
+export const DEPLOY = ['dbt:read', 'dbt:manage', 'dbt:develop', 'dbt:environment:read', 'dbt:release:read', 'dbt:job:read', 'dbt:run:read', 'dbt:deploy', 'dbt:policy:manage', 'dbt:cr:read', 'dbt:cr:create', 'dbt:ci:run', 'dbt:ci:preview'];
+export const deploy = ({env, deployment, permissions = DEPLOY} = {}) => (f) => {
   const s = new f.FakeDbtServer({permissions});
   s.seedChangeRequests();
   s.environments.push(prod(env));
@@ -276,7 +278,7 @@ const pipelineSetup = [
 ];
 
 // ---------------------------------------------------------------- safe publish
-const ENVS = `${PROJECT}?tab=environments`;
+export const ENVS = `${PROJECT}?tab=environments`;
 const three = (id, ...a) => [...both(id, ...a), shot(`${id}-narrow`, a[0], a[1], a[2], {...a[3], width: WIDTH.narrow})];
 const timeline = (o) => ({requested_at: '2026-12-10T09:40:00Z', approvals: [], ...o});
 const PASSED = {status: 'active', phase: 'gc', timeline: timeline({phases: [{kind: 'audit_passed', at: '2026-12-10T09:41:00Z'}, {kind: 'gc_done', at: '2026-12-10T09:42:00Z'}]})};
@@ -323,20 +325,20 @@ const safePublish = [
 ];
 
 // ---------------------------------------------------------------- catalog and health
-const observed = (tweak) => (f) => {
-  const s = new f.FakeDbtServer({permissions: ['dbt:read', 'dbt:run:read', 'dbt:environment:read', 'dbt:cr:read', 'dbt:job:run', 'dbt:develop']});
+export const observed = (tweak) => (f) => {
+  const s = new f.FakeDbtServer({permissions: ['dbt:read', 'dbt:run:read', 'dbt:environment:read', 'dbt:cr:read', 'dbt:job:run', 'dbt:develop', 'dbt:design:read']});
   s.seedObservability();
   tweak?.(s);
   return s;
 };
 // These fixtures are dated two hours earlier. Their environment has another id than the pipelines', so Home asks for those with the right one.
-const OBS = {serve: {now: '2026-12-10T08:00:00Z', extra: (path, method, url, s) => {
+export const OBS = {serve: {now: '2026-12-10T08:00:00Z', extra: (path, method, url, s) => {
   if (method !== 'GET' || !path.endsWith('/pipelines') || !url.searchParams.has('env')) return undefined;
   url.searchParams.set('env', '2b6f0c1e-7d3a-4c58-9a41-5e0d8f7a1b01');
   return s.handle(method, path + url.search);
 }}};
-const node = (id, tab) => `catalog/${PROJECT}/${encodeURIComponent(id)}?tab=${tab}`;
-const ORDERS = 'model.shop.marts.orders_enriched';
+export const node = (id, tab) => `catalog/${PROJECT}/${encodeURIComponent(id)}?tab=${tab}`;
+export const ORDERS = 'model.shop.marts.orders_enriched';
 const DARK768 = {...OBS, theme: 'dark', width: WIDTH.narrow};
 const catalog = [
   shot('catalog-list-light', 'catalog', observed(), seen(`node-${ORDERS}`), OBS),

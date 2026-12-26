@@ -39,10 +39,9 @@ export async function fixtures() {
   return loaded;
 }
 
-// The fixtures name one real first name; screenshots show made-up people only.
 // The help under a SQL step's statement is older in the fixtures than on the server (crates/egret-dbt/src/pipeline_spec.rs).
 const SQL_HELP = 'One statement. A template such as `{{ params.x }}` or `{{ ds }}` stands where one value goes (not in a string, a quoted name, a comment or a table/column name) and is sent as a prepared-statement parameter, never pasted into the text; `secret()` and unknown names such as `{{ vars.x }}` are refused. It should be idempotent: a retry runs it again. Cancelling the run does not stop the statement on the engine. No rows are kept.';
-const REPLACE = [['"Viet"', '"Alice"'], ['One statement, written as it runs: `{{ }}` is refused, nothing is substituted into it. It should be idempotent: a retry runs it again. Cancelling the run does not stop the statement on the engine. No rows are kept.', SQL_HELP]];
+const REPLACE = [['One statement, written as it runs: `{{ }}` is refused, nothing is substituted into it. It should be idempotent: a retry runs it again. Cancelling the run does not stop the statement on the engine. No rows are kept.', SQL_HELP]];
 const clean = (text) => REPLACE.reduce((t, [from, to]) => t.replaceAll(from, to), text);
 
 /**
@@ -61,6 +60,8 @@ export async function serve(page, server, {now = NOW, platform = [], features = 
     if (path === '/api/auth/me') return json({user_id: 'u1', email: 'alice@example.com', platform_roles: [], permissions: platform});
     if (path === '/api/auth/config') return json({local_login: true, oidc: false});
     if (path === '/api/me/workspaces') return json([{id: 'w1', slug: WS, name: 'Acme', status: 'active', created_at: '2026-01-01T00:00:00Z', features, permissions: server.permissions}]);
+    // The server has the Designs API and the fixtures do not: without an answer the app shows Designs as "Soon".
+    if (req.method() === 'GET' && path.endsWith('/dbt/designs')) return json({items: [], next_cursor: null, counts: {draft: 0, in_review: 0, approved: 0, rejected: 0, needs_my_decision: 0}});
     if (path === `/api/ws/${WS}/databases`) return json(server.connections);
     if (path.startsWith(`/api/ws/${WS}/dbt/`) || path === `/api/ws/${WS}/alerts` || path === '/api/control-plane/secrets' || path === '/api/control-plane/storage') {
       const raw = req.postData();

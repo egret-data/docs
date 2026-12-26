@@ -7,7 +7,7 @@ sidebar_position: 15
 The merge gate is the list of conditions a [change request](./change-requests) must meet before Egret merges it on the Git host. It is evaluated by the server from stored facts (the request, its [reviews](./reviews), the [CI checks](./ci-checks) of the head commit, the policy), so the page, the API and the merge itself all give the same answer.
 
 :::note
-What is not verified against a real Git host is listed under **Not verified yet** at the end. The screenshots were taken from the UI running on the real backend with a local stand-in for the Git host.
+What is not verified against a real Git host is listed under **Not verified yet** at the end. The screenshots come from the UI on a mock of the API whose gate uses the titles and sentences of the server.
 :::
 
 ## Requirements
@@ -34,7 +34,7 @@ The **Merge gate** bar sits on the Overview tab of the change request. Unmet req
 
 When one or more checks have not run on the head commit, or ran on an older one, the bar has a single **Re-run checks** button next to **Merge**, the same action as on the Checks tab, however many rules it would fix. It needs `dbt:ci:run` and is not shown without it. On a project without a CI environment the click shows an explanation with a button to the CI settings (see [CI checks](./ci-checks#ci-settings)).
 
-![The merge gate with one Re-run checks button for two unmet checks](/img/platform/dbt-studio/merge-gate-rerun.png)
+![The merge gate with one Re-run checks button for four unmet checks](/img/platform/dbt-studio/merge-gate-rerun.png)
 
 ## Classification
 

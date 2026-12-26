@@ -6,6 +6,7 @@
 //   'page'              – the whole viewport
 //   [selector, …]       – the union of the first visible match of each Playwright selector
 //   (page) => box       – anything else
+// `within: 'main'` keeps the last two kinds inside the main area (no sidebar edge, no footer).
 // `pad` is the margin around the region in CSS pixels (`padTop` for the top edge alone), `maxHeight` cuts a long list. A region narrower than a docs page
 // (784 px) is widened to it, so a small dialog is not blown up on the page.
 const PAGE = 784;
@@ -56,10 +57,11 @@ const contentBox = (page) => page.evaluate(() => {
   return {dialog: false, main: box(m), pops, boxes: [...(boxes.length ? boxes : [box(m)]), ...pops]};
 });
 
-export async function cropBox(page, {crop = 'content', pad, padTop, maxHeight} = {}) {
+export async function cropBox(page, {crop = 'content', within, pad, padTop, maxHeight} = {}) {
   const vp = page.viewportSize();
   if (crop === 'page') return undefined;
   let b, p = pad ?? 16, limit = {x: 0, y: 0, width: vp.width, height: vp.height};
+  if (within) limit = clip(await page.locator(within).boundingBox(), limit);
   if (typeof crop === 'function') b = await crop(page);
   else if (Array.isArray(crop)) {
     const boxes = [];
