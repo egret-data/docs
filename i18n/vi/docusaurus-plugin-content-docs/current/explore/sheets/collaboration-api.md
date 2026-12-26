@@ -1,0 +1,141 @@
+---
+sidebar_position: 10
+---
+
+# API chỉnh sửa và comment {#editing-and-comments-api}
+
+Script và ứng dụng gọi API có thể giữ quyền sửa một workbook trong lúc làm việc, theo dõi thay đổi trực tiếp, đọc và viết
+comment.
+
+:::note Chỉ có trên API
+Màn hình workbook chưa dùng các endpoint này. Màn hình vẫn lưu như trước, chưa hiện comment và chưa hiện ai đang sửa.
+:::
+
+Mọi đường dẫn bên dưới bắt đầu bằng `/api/v1/ws/{ws}/sheets`. Lời gọi làm thay đổi dữ liệu cần header `X-Egret-CSRF`. Toàn bộ
+trường và mã trả về nằm ở trang [Egret Sheets API](reference/rest-api/sheets.md).
+
+## Mỗi lúc một người sửa {#edit-lease}
+
+**Edit lease** giữ quyền sửa workbook cho một client. Lease không bắt buộc: khi không ai giữ lease, việc ghi vẫn như trước, chỉ
+cần `If-Match` và không thêm header nào.
+
+1. Tự tạo một UUID cho client của bạn và dùng nó trong suốt lúc làm việc.
+2. Gọi `POST /{id}/edit/start` với `{"client": "<uuid>"}`. Kết quả có `lease_id` của bạn. Hãy giữ kín: không ai khác thấy giá trị này.
+3. Gửi `X-Egret-Sheet-Lease: <lease_id>` trong mọi lần ghi.
+4. Gọi `POST /{id}/edit/renew` với `client` và `lease_id` mỗi 15 giây. Lease hết hạn sau 60 giây kể từ lần gia hạn hoặc lần
+   ghi được chấp nhận gần nhất.
+5. Gọi `POST /{id}/edit/release` khi làm xong.
+
+Các lần ghi sau có kiểm tra lease: lưu workbook (`PUT /{id}`), sửa ô (`/tabs/{tab}/cells`), khôi phục một version và commit một
+lần import. Comment, export, refresh và chuyển vào thùng rác thì không.
+
+| Lần ghi của bạn | Kết quả khi có người giữ lease |
+|---|---|
+| Kèm đúng `lease_id` | Được chấp nhận và lease được gia hạn |
+| Không kèm header | `409 edit_locked`; `details.state` cho biết ai đang sửa |
+| Kèm `lease_id` không còn hiệu lực | `409 edit_lost` |
+
+:::warning Lease chặn cả người đang dùng trình duyệt
+Trong lúc client của bạn giữ lease, người sửa workbook trên màn hình sẽ thấy *This workbook changed elsewhere. Your edit is kept
+as an unsaved copy.* Hãy trả lease ngay khi xong.
+:::
+
+### Lấy quyền sửa từ người khác {#getting-control-from-someone-else}
+
+Mỗi lời gọi dưới đây bắt đầu một lần **chuyển quyền**: người đang giữ có 10 giây để làm nốt. Hãy gọi `start` khi họ trả lease
+hoặc khi hết 10 giây (`handover.ready` là `true`). Sau đó lease được để dành cho bạn trong 30 giây.
+
+| Lời gọi | Ai được dùng | Điều xảy ra |
+|---|---|---|
+| `POST /{id}/edit/take-over` | Người tạo workbook, hoặc người có `sheet:manage`; cả hai đều cần quyền sửa | Việc chuyển quyền bắt đầu ngay |
+| `POST /{id}/edit/requests` | Ai sửa được workbook | Việc chuyển quyền bắt đầu khi người đang giữ đồng ý (`/edit/requests/{request}/answer`). Nếu sau 60 giây họ chưa trả lời và đã 5 phút không thay đổi gì, lần gọi `start` tiếp theo của bạn sẽ bắt đầu việc đó; lần gọi này vẫn trả `409 edit_locked` |
+| `POST /{id}/edit/move-here` | Chính người đang giữ, từ một client khác | Việc chuyển lease của chính bạn bắt đầu ngay |
+
+`GET /{id}/edit?client=<uuid>` cho biết ai đang sửa và bạn được làm gì. Trong bản này `can.comment` luôn là `false`; trường đó
+không phản ánh quyền trên các endpoint comment.
+
+### Gửi lại một lần ghi an toàn {#retrying-a-write-safely}
+
+Gửi một UUID mới trong `X-Egret-Sheet-Write` cho mỗi lần ghi. Nếu mất kết quả trả về, hãy gọi lại với đúng UUID đó.
+`409 version_conflict` kèm `details.applied: true` nghĩa là lần ghi đã được lưu: hãy đọc lại workbook và đừng ghi lại.
+
+## Stream trực tiếp {#live-stream}
+
+`GET /{id}/stream?client=<uuid>` là một luồng server-sent events. Nó chỉ báo **có** thay đổi, không bao giờ kèm giá trị: hãy đọc
+thay đổi qua các endpoint thường dùng, nơi row filter và mask của chính bạn được áp dụng.
+
+| Sự kiện | Ý nghĩa |
+|---|---|
+| `hello` | Sự kiện đầu tiên: ai đang sửa và revision hiện tại |
+| `state` | Lease thay đổi |
+| `rev` | Workbook vừa được lưu. Chờ ít nhất `refresh_min_ms` giữa hai lần đọc |
+| `refresh` | Data tab vừa được làm mới cho mọi người |
+| `comments` | Có comment thay đổi |
+| `trashed`, `revoked` | Workbook đã vào thùng rác hoặc bị xoá, hoặc bạn mất quyền đọc. Stream kết thúc |
+| `bye` | Stream kết thúc. Kết nối lại sau `retry_ms` |
+
+Hãy bỏ qua sự kiện bạn không biết. Một stream kéo dài tối đa 30 phút, và quyền của bạn được kiểm tra lại mỗi 30 giây.
+
+Một tiến trình API server phục vụ tối đa `max_streams` stream ([Configuration keys](reference/configuration-keys.md#sheets)), 100
+stream mỗi workbook và 10 stream mỗi người trên một workbook. Vượt mức đó, server trả `429 too_many_streams`: hãy gọi
+`GET /{id}/edit` vài giây một lần để thay thế. Làm tương tự khi gặp `503 stream_not_ready`.
+
+## Comment {#comments}
+
+Một chuỗi comment nằm trên một ô hoặc một dòng của **sheet tab**.
+
+```bash
+curl -X POST "$BASE/api/v1/ws/sales/sheets/$ID/comments" \
+  -H 'Content-Type: application/json' -H "X-Egret-CSRF: $CSRF" -b cookies.txt \
+  -d '{"rev": 12, "anchor": {"kind": "cell", "tab": "t1", "r": 0, "c": 2}, "body": "Đây đã là số cuối chưa?", "mentions": []}'
+```
+
+`rev` là revision hiện tại của workbook (`ETag`). Dòng và cột đếm từ 0. Nếu dòng, cột hoặc tab đã thay đổi kể từ revision đó,
+server trả `409 place_moved`: hãy đọc lại workbook và chọn lại vị trí.
+
+:::warning Comment chưa đi theo ô
+Chuỗi comment giữ nguyên dòng và cột. Khi chèn, xoá hoặc di chuyển dòng hay cột, comment vẫn ở địa chỉ cũ.
+:::
+
+| Hành động | Ai được làm |
+|---|---|
+| Đọc | Ai đọc được workbook |
+| Viết, trả lời | Có `sheet:comment`, hoặc có quyền sửa workbook; vẫn cần quyền đọc |
+| Sửa | Tác giả, khi vẫn còn quyền comment |
+| Xoá | Tác giả, người tạo workbook, hoặc `sheet:manage` |
+| Đánh dấu đã xử lý, mở lại | Người mở chuỗi comment, ai sửa được workbook, hoặc người tạo workbook |
+
+| Giới hạn | Giá trị | Kết quả khi vượt |
+|---|---|---|
+| Số chuỗi comment mỗi workbook | 1.000 | `409 comment_limit` |
+| Số comment mỗi chuỗi | 100 | `409 comment_limit` |
+| Độ dài một comment | 4.000 ký tự | `400 invalid_input` |
+| Số người được nhắc trong một comment | 20 | `400 invalid_input` |
+| Số comment mới mỗi người trên một workbook | 30 mỗi phút, tính trên từng tiến trình API server | `429 comment_rate` |
+
+Chưa có comment trên dòng của bảng kết nối: `/comments/rows` và `/tables/{object}/row-key` trả `501`.
+
+### Nhắc tên {#mentions}
+
+Viết `@[<user id>]` trong nội dung và đưa đúng id đó vào `mentions`. `GET /{id}/mention-candidates?q=` giúp tìm người. Không thể
+nhắc tới người không mở được workbook (`400 mention_no_access`).
+
+`GET /mentions` liệt kê những lần bạn được nhắc tên và `POST /mentions/read` đánh dấu đã đọc. Một lần nhắc tên bị xoá 90 ngày sau
+khi được đọc, và muộn nhất là 180 ngày sau khi được viết.
+
+### Mail nhắc tên {#mention-mail}
+
+Egret gửi mail cho người được nhắc qua [cài đặt SMTP](workspace-settings/notifications.md#email-smtp) của workspace. Mail có tên
+tác giả, tên workbook và một liên kết, không bao giờ có nội dung comment hay địa chỉ ô.
+
+- Mail được gửi khoảng một tới hai phút sau khi comment được viết.
+- Không có mail khi comment đã bị xoá, lần nhắc đã được đọc, người đó không còn mở được workbook, hoặc workspace không có mail
+  server.
+- Mỗi người nhận tối đa một mail cho mỗi chuỗi comment trong 10 phút.
+- Mail gửi lỗi được thử 3 lần. Hiếm khi, ví dụ server khởi động lại đúng lúc đang gửi, một mail có thể tới hai lần.
+
+## Đọc thêm
+
+- [Egret Sheets API](reference/rest-api/sheets.md)
+- [Permissions](reference/permissions.md)
+- [Cài đặt và giới hạn](explore/sheets/settings.md)
