@@ -81,7 +81,7 @@ stream mỗi workbook và 10 stream mỗi người trên một workbook. Vượt
 
 ## Comment {#comments}
 
-Một chuỗi comment nằm trên một ô hoặc một dòng của **sheet tab**.
+Một chuỗi comment nằm trên một ô hoặc một dòng của **sheet tab**, hoặc trên một [dòng của bảng kết nối](#comments-on-table-rows).
 
 ```bash
 curl -X POST "$BASE/api/v1/ws/sales/sheets/$ID/comments" \
@@ -112,12 +112,56 @@ lần ghi tiếp theo. Nó kết thúc bằng op `comment_attach` khi có chuỗ
 | Số người được nhắc trong một comment | 20 | `400 invalid_input` |
 | Số comment mới mỗi người trên một workbook | 30 mỗi phút, tính trên từng tiến trình API server | `429 comment_rate` |
 
-Chưa có comment trên dòng của bảng kết nối: `/comments/rows` và `/tables/{object}/row-key` trả `501`.
+### Comment trên dòng của bảng kết nối {#comments-on-table-rows}
+
+Dòng của bảng kết nối không có số cố định: làm mới, sắp xếp hay lọc đều làm dòng đổi chỗ, và mỗi người thấy những dòng khác nhau.
+Vì vậy comment gắn với **khoá** của dòng: một hoặc vài cột có giá trị xác định đúng dòng đó.
+
+**Chọn khoá một lần cho mỗi bảng** bằng `PUT /{id}/tables/{object}/row-key` với `{"columns": ["order_id"]}`. `{object}` là key của
+data tab hoặc id của bảng trên sheet. Bạn cần quyền sửa workbook và quyền đọc bảng.
+
+- Khoá có 1 tới 4 cột kiểu số nguyên (`tinyint` tới `bigint`), `varchar`, `date` hoặc `uuid`.
+- Không chọn được cột mà bạn thấy bị mask (`400 invalid_input`).
+- Nếu hai dòng bạn thấy có cùng khoá, server trả `409 row_key_not_unique`. Bảng quá lớn, không kiểm tra xong trong 30 giây, được
+  chấp nhận mà không qua bước này.
+
+:::warning Khoá phải là duy nhất trên toàn bảng
+Egret chỉ kiểm tra khoá trên những dòng bạn thấy. Nếu row filter ẩn bớt dòng với bạn, hãy tự bảo đảm không có hai dòng nào của
+**toàn bảng** trùng khoá. Nếu trùng, người thấy một dòng khác có cùng khoá sẽ đọc được comment, và đọc ở sai dòng. Egret không
+phát hiện được trường hợp này.
+:::
+
+Đổi khoá chỉ ảnh hưởng comment mới. Comment cũ giữ nguyên cột và giá trị lúc được viết.
+
+**Viết comment** bằng `POST /{id}/comments` với anchor của dòng:
+
+```json
+{"rev": 12, "anchor": {"kind": "table_row", "object": "t1", "session": "<session>", "key": ["1042"], "column": null}, "body": "Đã hoàn tiền chưa?", "mentions": []}
+```
+
+`session` là giá trị nhận được khi mở bảng; nếu không có thì gửi chuỗi rỗng. `key` có một giá trị cho mỗi cột khoá, ở dạng chữ.
+Dòng có giá trị khoá trống, hoặc chữ dài quá 256 ký tự, không nhận comment. Khi chưa chọn khoá, server trả `409 row_key_missing`.
+
+**Đọc comment** bằng `GET /{id}/comments/rows?object=t1&session=<session>`. Danh sách chung `GET /{id}/comments` không có các
+comment này. `anchor.key` cho biết chuỗi comment thuộc dòng nào trong các dòng bạn đã tải.
+
+**Ai thấy comment.** Egret tìm dòng với tư cách chính người đang hỏi, theo row filter và mask của họ:
+
+- Người không thấy dòng thì không nhận được comment, và không được báo là có comment.
+- Khi dòng bị xoá hoặc bị ẩn, hoặc bảng không đọc được, comment của dòng biến mất. Dòng trở lại thì comment cũng trở lại.
+- Người thấy cột khoá bị mask không đọc và không viết được comment trên dòng của bảng đó.
+
+Còn hai điều có thể gợi ý rằng *có* comment nào đó, nhưng không bao giờ lộ nội dung, tác giả hay dòng: sự kiện `comments` của stream
+trực tiếp, và giới hạn 1.000 chuỗi mỗi workbook, vì giới hạn này tính cả những chuỗi bạn không thấy.
 
 ### Nhắc tên {#mentions}
 
 Viết `@[<user id>]` trong nội dung và đưa đúng id đó vào `mentions`. `GET /{id}/mention-candidates?q=` giúp tìm người. Không thể
 nhắc tới người không mở được workbook (`400 mention_no_access`).
+
+Với dòng của bảng kết nối, dùng `POST /{id}/mention-candidates` kèm `anchor` của comment mới hoặc `thread` bạn đang trả lời: kết quả
+chỉ gồm người thấy dòng đó. Nếu bạn nhắc người mở được workbook nhưng không thấy dòng, comment vẫn được lưu và không có lỗi, nhưng
+người đó không có mục nào trong danh sách nhắc tên và không nhận mail.
 
 `GET /mentions` liệt kê những lần bạn được nhắc tên và `POST /mentions/read` đánh dấu đã đọc. Một lần nhắc tên bị xoá 90 ngày sau
 khi được đọc, và muộn nhất là 180 ngày sau khi được viết.
@@ -130,6 +174,7 @@ tác giả, tên workbook và một liên kết, không bao giờ có nội dung
 - Mail được gửi khoảng một tới hai phút sau khi comment được viết.
 - Không có mail khi comment đã bị xoá, lần nhắc đã được đọc, người đó không còn mở được workbook, hoặc workspace không có mail
   server.
+- Với comment trên dòng của bảng kết nối, người đó phải thấy dòng vào lúc gửi mail. Nếu 3 lần đều không đọc được bảng, không có mail.
 - Mỗi người nhận tối đa một mail cho mỗi chuỗi comment trong 10 phút.
 - Mail gửi lỗi được thử 3 lần. Hiếm khi, ví dụ server khởi động lại đúng lúc đang gửi, một mail có thể tới hai lần.
 

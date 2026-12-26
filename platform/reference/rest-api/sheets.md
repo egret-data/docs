@@ -8,7 +8,7 @@ description: REST endpoints in the sheets group.
 
 Egret Sheets: workbooks, data and sheet tabs, formulas, windows, summaries and version history; pivot and chart tabs; refresh points and schedules, exports and imports; one editor at a time, live changes, comments and mentions.
 
-This page lists 62 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 63 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -51,6 +51,7 @@ This page lists 62 endpoints (OpenAPI tag `sheets`). It is generated from `opena
 | DELETE | `/api/v1/ws/{ws}/sheets/{id}/imports/{import}` | `delete_import` | Drop an upload |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/imports/{import}/commit` | `commit_import` | Turn an upload into a new sheet tab |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/mention-candidates` | `list_mention_candidates` | People who can be mentioned |
+| POST | `/api/v1/ws/{ws}/sheets/{id}/mention-candidates` | `list_row_mention_candidates` | People who can be mentioned on a row |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/refresh` | `get_refresh` | Get a workbook's refresh policy |
 | PUT | `/api/v1/ws/{ws}/sheets/{id}/refresh` | `put_refresh` | Change a workbook's refresh mode or schedule |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/refresh/run` | `run_refresh` | Update the workbook's data for everyone |
@@ -494,7 +495,7 @@ Threads on cells and rows of sheet tabs, newest activity first; `table_row` thre
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/comments`
 
-Operation id: `create_comment_thread`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): `comment_forbidden`: you cannot comment in this workbook.
+Operation id: `create_comment_thread`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): `comment_forbidden`: you cannot comment in this workbook; `source_forbidden`; `session_forbidden`.
 
 Start a comment thread
 
@@ -529,29 +530,31 @@ Needs `sheet:comment`. Mentioned people must be able to open the workbook.
 | Status | Meaning |
 |---|---|
 | 201 | The new thread |
-| 400 | `invalid_input`; `mention_no_access`: someone you mentioned cannot open this workbook |
+| 400 | `invalid_input`; `invalid_session`; `mention_no_access`: someone you mentioned cannot open this workbook |
 | 401 | Not authenticated |
-| 403 | `comment_forbidden`: you cannot comment in this workbook |
+| 403 | `comment_forbidden`: you cannot comment in this workbook; `source_forbidden`; `session_forbidden` |
 | 404 | `row_not_found`: this row was not found; no such workbook |
-| 409 | `place_moved` (`details.layout_rev`): the sheet changed while you were writing; `comment_limit` (`details.limit`); `row_key_missing`: choose the row key of this table first |
+| 409 | `place_moved` (`details.layout_rev`): the sheet changed while you were writing; `comment_limit` (`details.limit`); `row_key_missing`: choose the row key of this table first; `row_key_not_unique`: several rows have this key |
+| 410 | `session_expired`: open the table again |
 | 429 | `comment_rate`: too many comments in a short time |
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## GET `/api/v1/ws/{ws}/sheets/{id}/comments/rows`
 
-Operation id: `list_row_comments`. Auth: Session cookie.
+Operation id: `list_row_comments`. Auth: Session cookie. Forbidden (403): `source_forbidden`; `session_forbidden`.
 
 Comment threads on rows of a connected table
 
-Threads of one connected table, each with `row` in this session's window order if known. Rows the caller cannot see are left out. Needs read.
+Threads of one connected table, open and resolved, newest activity first. A thread on a row the caller cannot see is left out and never counted: not in `open_count`, not by `next`. `anchor.key` finds the row among loaded rows; `anchor.row` is its place in the session's window order, null for an unsorted and unfiltered table and when it is not known. Needs read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `ws` | path | string | yes | Workspace id or slug |
 | `id` | path | string (uuid) | yes | Workbook id |
-| `object` | query | string | yes | The connected table. |
-| `session` | query | string | yes | The open tab's session; rows come in its window order when known. |
+| `object` | query | string | yes | The connected table: its data tab key or object id. |
+| `session` | query | string | yes | The open table's session; empty for a table that opened without one. It gives `row`. |
+| `cursor` | query | string | no | `next` of the previous page. |
 
 **Response 200 (application/json)**: `CommentPage`
 
@@ -564,12 +567,13 @@ Threads of one connected table, each with `row` in this session's window order i
 | Status | Meaning |
 |---|---|
 | 200 | A page of `table_row` threads |
-| 400 | `invalid_input`; `invalid_session` |
+| 400 | `invalid_input`; `invalid_session`; `unsupported_engine` |
 | 401 | Not authenticated |
-| 404 | No such workbook, or you cannot read it |
+| 403 | `source_forbidden`; `session_forbidden` |
+| 404 | No such workbook or table, or you cannot read it |
 | 409 | `row_key_missing`: the table has no row key |
+| 410 | `session_expired`: open the table again |
 | 500 | Internal error |
-| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## GET `/api/v1/ws/{ws}/sheets/{id}/comments/{thread}`
@@ -1529,6 +1533,45 @@ People who can open this workbook, matching `q`. Needs `sheet:comment`.
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
+## POST `/api/v1/ws/{ws}/sheets/{id}/mention-candidates`
+
+Operation id: `list_row_mention_candidates`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): `comment_forbidden`; `source_forbidden`; `session_forbidden`.
+
+People who can be mentioned on a row
+
+As the GET, for a comment on a row of a connected table: only people who see that row. Give the `anchor` of a new comment or the `thread` of a reply; without either, or on a sheet tab, the answer is the GET's. At most 40 people are asked about per call, in name order. Reads only; a body, because key values must not be in a URL. Needs `sheet:comment`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+
+**Request body (application/json)**: `MentionCandidatesRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `q` | string, nullable | no | What the person typed after `@`. |
+| `anchor` | CommentAnchor | no |  |
+| `thread` | string (uuid), nullable | no |  |
+
+**Response 200 (application/json)**: `MentionCandidates`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `people` | MentionCandidate[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Matching people |
+| 400 | `invalid_input`; `invalid_session` |
+| 401 | Not authenticated |
+| 403 | `comment_forbidden`; `source_forbidden`; `session_forbidden` |
+| 404 | `row_not_found`; `comment_gone`; no such workbook |
+| 409 | `row_key_missing`; `row_key_not_unique` |
+| 410 | `session_expired` |
+| 500 | Internal error, or the table could not be read |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+
 ## GET `/api/v1/ws/{ws}/sheets/{id}/refresh`
 
 Operation id: `get_refresh`. Auth: Session cookie. Forbidden (403): No read access to the workbook.
@@ -1692,13 +1735,13 @@ Operation id: `get_row_key`. Auth: Session cookie.
 
 Row key of a connected table
 
-`columns` empty: not chosen. Needs read.
+The columns that name one row, for comments on rows. `columns` empty: not chosen. Needs read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `ws` | path | string | yes | Workspace id or slug |
 | `id` | path | string (uuid) | yes | Workbook id |
-| `object` | path | string | yes | The connected table (`catalog.schema.table`) |
+| `object` | path | string | yes | The connected table: its data tab key or object id |
 
 **Response 200 (application/json)**: `RowKey`
 
@@ -1710,24 +1753,23 @@ Row key of a connected table
 |---|---|
 | 200 | The row key |
 | 401 | Not authenticated |
-| 404 | No such workbook, or you cannot read it |
+| 404 | No such workbook or table, or you cannot read it |
 | 500 | Internal error |
-| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## PUT `/api/v1/ws/{ws}/sheets/{id}/tables/{object}/row-key`
 
-Operation id: `put_row_key`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to this workbook.
+Operation id: `put_row_key`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to this workbook; `source_forbidden`.
 
 Choose the row key of a connected table
 
-Needs write.
+1 to 4 integer, text, date or uuid columns that name one row of the whole table. Comments made before keep the key they were made with. Needs write.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `ws` | path | string | yes | Workspace id or slug |
 | `id` | path | string (uuid) | yes | Workbook id |
-| `object` | path | string | yes | The connected table (`catalog.schema.table`) |
+| `object` | path | string | yes | The connected table: its data tab key or object id |
 
 **Request body (application/json)**: `RowKey`
 
@@ -1744,13 +1786,12 @@ Needs write.
 | Status | Meaning |
 |---|---|
 | 200 | The row key |
-| 400 | `invalid_input`: unknown column |
+| 400 | `invalid_input`: 1 to 4 columns, unknown column, a type that cannot be a key, a column you see masked; `unsupported_engine` |
 | 401 | Not authenticated |
-| 403 | No write access to this workbook |
-| 404 | No such workbook, or you cannot read it |
+| 403 | No write access to this workbook; `source_forbidden` |
+| 404 | No such workbook or table, or you cannot read it |
 | 409 | `row_key_not_unique`: several rows have the same key |
 | 500 | Internal error |
-| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells`

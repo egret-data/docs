@@ -79,7 +79,7 @@ few seconds instead. Do the same on `503 stream_not_ready`.
 
 ## Comments {#comments}
 
-A comment thread sits on a cell or a row of a **sheet tab**.
+A comment thread sits on a cell or a row of a **sheet tab**, or on a [row of a connected table](#comments-on-table-rows).
 
 ```bash
 curl -X POST "$BASE/api/v1/ws/sales/sheets/$ID/comments" \
@@ -110,12 +110,57 @@ write, unchanged. It ends with a `comment_attach` op when threads moved.
 | People mentioned in a comment | 20 | `400 invalid_input` |
 | New comments per person and workbook | 30 per minute on each API server process | `429 comment_rate` |
 
-Comments on rows of a connected table are not available: `/comments/rows` and `/tables/{object}/row-key` answer `501`.
+### Comments on rows of a connected table {#comments-on-table-rows}
+
+A row of a connected table has no fixed number: a refresh, a sort or a filter moves it, and each person sees other rows. So a
+comment is tied to the row's **key**, one or more columns whose values name the row.
+
+**Choose the key once per table**, with `PUT /{id}/tables/{object}/row-key` and `{"columns": ["order_id"]}`. `{object}` is the
+data tab key or the id of the table object. You need write access to the workbook and access to the table.
+
+- A key has 1 to 4 columns of type integer (`tinyint` to `bigint`), `varchar`, `date` or `uuid`.
+- You cannot choose a column that you see masked (`400 invalid_input`).
+- If two rows you see have the same key, the answer is `409 row_key_not_unique`. A table too large to check in 30 seconds is
+  accepted without this check.
+
+:::warning The key must be unique in the whole table
+Egret checks the key only on the rows that you see. If a row filter hides rows from you, make sure yourself that no two rows of
+the **whole** table share a key. Otherwise a person who sees a different row with the same key can read the comment, on the wrong
+row. Egret cannot detect this.
+:::
+
+Changing the key affects new comments only. Older comments keep the columns and values they were written with.
+
+**Write a comment** with `POST /{id}/comments` and an anchor for the row:
+
+```json
+{"rev": 12, "anchor": {"kind": "table_row", "object": "t1", "session": "<session>", "key": ["1042"], "column": null}, "body": "Refunded?", "mentions": []}
+```
+
+`session` is the one you got when you opened the table; send an empty string if you got none. `key` has one value per key
+column, as text. A row with an empty key value, or a text longer than 256 characters, takes no comments. Before a key is chosen
+the answer is `409 row_key_missing`.
+
+**Read them** with `GET /{id}/comments/rows?object=t1&session=<session>`. The list of all comments, `GET /{id}/comments`, leaves
+them out. `anchor.key` tells which of your loaded rows a thread belongs to.
+
+**Who sees a comment.** Egret looks the row up as the person who asks, with their own row filters and masks:
+
+- A person who does not see the row does not get the comment, and is not told that there is one.
+- When a row is deleted or hidden, or the table cannot be read, its comments disappear. They come back when the row does.
+- A person who sees a key column masked cannot read or write row comments on that table.
+
+Two things can still hint that *some* comment exists, never its text, author or row: the `comments` event of the live stream, and
+the limit of 1,000 threads per workbook, which also counts threads you cannot see.
 
 ### Mentions {#mentions}
 
 Write `@[<user id>]` in the text and put the same id in `mentions`. `GET /{id}/mention-candidates?q=` finds people. A person
 who cannot open the workbook cannot be mentioned (`400 mention_no_access`).
+
+On a row of a connected table, use `POST /{id}/mention-candidates` with the `anchor` of the new comment, or the `thread` you
+reply to: it finds only people who see that row. If you mention someone who can open the workbook but does not see the row, the
+comment is saved and you get no error, but that person gets no entry in their mentions and no mail.
 
 `GET /mentions` lists your own mentions and `POST /mentions/read` marks them read. A mention is removed 90 days after it was
 read, and 180 days after it was written at the latest.
@@ -129,6 +174,8 @@ link, never the text of the comment or a cell address.
 - It leaves about a minute or two after the comment was written.
 - There is no mail when the comment was deleted, the mention was already read, the person can no longer open the workbook, or
   the workspace has no mail server.
+- For a comment on a row of a connected table, the person must see the row when the mail is sent. If the table cannot be read in 3
+  tries, no mail is sent.
 - One person gets at most one mail per thread in 10 minutes.
 - A mail that fails is tried 3 times. In rare cases, such as a server restart while sending, a mail can arrive twice.
 

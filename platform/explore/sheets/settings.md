@@ -188,7 +188,8 @@ None of them carries cell values or the document:
 
 The [editing and comments API](./collaboration-api.md) also writes `sheet.edit_start`, `sheet.edit_take_over`, `sheet.comment_create`, `sheet.comment_update`, `sheet.comment_delete`,
 `sheet.comment_resolve` and `sheet.comment_reopen`. They carry
-ids and counts, never the text of a comment, a cell address or a mentioned person.
+ids and counts, never the text of a comment, a cell address or a mentioned person. Choosing the row key of a connected table writes
+`sheet.row_key` with the table's id in the workbook and the number of columns, never their names.
 
 Share changes are recorded by the shared object-grant audit with the kind `sheet`.
 

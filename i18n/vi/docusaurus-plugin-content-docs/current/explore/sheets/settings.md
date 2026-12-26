@@ -183,7 +183,8 @@ kiện nào mang giá trị ô hay tài liệu:
 
 [API chỉnh sửa và comment](explore/sheets/collaboration-api.md) còn ghi `sheet.edit_start`, `sheet.edit_take_over`, `sheet.comment_create`, `sheet.comment_update`, `sheet.comment_delete`,
 `sheet.comment_resolve` và `sheet.comment_reopen`. Các sự kiện
-này mang id và số đếm, không bao giờ có nội dung comment, địa chỉ ô hay người được nhắc tới.
+này mang id và số đếm, không bao giờ có nội dung comment, địa chỉ ô hay người được nhắc tới. Khi chọn khoá dòng của bảng kết nối,
+Egret ghi `sheet.row_key` với id của bảng trong workbook và số cột, không bao giờ có tên cột.
 
 Thay đổi share được ghi bởi audit chung của object grant với kind `sheet`.
 
