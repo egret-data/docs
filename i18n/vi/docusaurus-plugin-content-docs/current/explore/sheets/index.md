@@ -471,12 +471,17 @@ và thử lại, nên thường bạn không nhận ra; client API phải mở l
 
 | Role | Tác dụng trên workbook này |
 |---|---|
-| **Viewer** | Mở và đọc |
-| **Editor** | Thêm quyền sửa. Editor không chia sẻ được workbook: việc đó cần `sheet:manage` |
+| **Viewer** | Đọc workbook. Thành viên đã có `sheet:read`, như ở mọi role mặc định, không được thêm gì |
+| **Editor** | Thêm quyền lưu thay đổi, nhưng chỉ qua API. Trên màn hình, thành viên không có `sheet:write` trong workspace (người xem của workspace) vẫn chỉ đọc được workbook ([KI-471](known-issues.md#egret-sheets)). Editor không chia sẻ được workbook: việc đó cần `sheet:manage` |
 | **Blocked (No access)** | Không truy cập được, kể cả khi role trong workspace hoặc một share khác cho phép |
 
+Hãy chia sẻ với thành viên của workspace. Share không cho người khác vào: người ngoài workspace mở workbook sẽ thấy
+*Forbidden*. Để một thành viên sửa được trên màn hình, hãy cấp cho họ role trong workspace có `sheet:write`, chẳng hạn
+`ws_editor`; role đó áp dụng cho mọi workbook họ mở được, không chỉ workbook này.
+
 **People & groups with access** liệt kê các share của riêng workbook; nút thùng rác trên mỗi hàng gỡ share đó. Để hạ role
-hoặc đổi ngày hết hạn của ai đó, hãy gỡ share của họ rồi thêm lại. Nếu workbook nằm trong thư mục, **Inherited from folder**
+hoặc đổi ngày hết hạn của ai đó, hãy gỡ share của họ rồi thêm lại: chọn **Viewer** cho một Editor thì share Editor vẫn còn
+hiệu lực ([KI-472](known-issues.md#egret-sheets)). Nếu workbook nằm trong thư mục, **Inherited from folder**
 liệt kê các share của thư mục; không đổi được chúng ở đây.
 
 Nút **Share** chỉ hiện với người có `sheet:manage` trong workspace (mặc định là quản trị workspace). Là người tạo workbook

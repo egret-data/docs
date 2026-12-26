@@ -468,12 +468,17 @@ again once on its own and retries, so you normally do not notice; an API client 
 
 | Role | Effect on this workbook |
 |---|---|
-| **Viewer** | Open and read it |
-| **Editor** | Also edit it. An Editor cannot share it: that needs `sheet:manage` |
+| **Viewer** | Read it. A member who already has `sheet:read`, as in every default role, gains nothing |
+| **Editor** | Also save changes to it, but only through the API. On screen, a member without `sheet:write` in the workspace (a workspace viewer) still gets the workbook read-only ([KI-471](../../known-issues.md#egret-sheets)). An Editor cannot share it: that needs `sheet:manage` |
 | **Blocked (No access)** | No access, even if a workspace role or another share would allow it |
 
+Share with members of the workspace. A share does not let anyone else in: a person outside the workspace who opens the
+workbook sees *Forbidden*. To let a member edit on screen, give them a workspace role with `sheet:write`, such as
+`ws_editor`; that role covers every workbook they can open, not just this one.
+
 **People & groups with access** lists the workbook's own shares; the bin on a row removes one. To give someone a lower
-role or another expiry, remove their share and add it again. If the workbook is in a folder, **Inherited from folder**
+role or another expiry, remove their share and add it again: picking **Viewer** for an Editor leaves the Editor share in
+force ([KI-472](../../known-issues.md#egret-sheets)). If the workbook is in a folder, **Inherited from folder**
 lists the folder's shares, which cannot be changed here.
 
 **Share** is shown only to people with `sheet:manage` in the workspace (workspace admins by default). Creating the
