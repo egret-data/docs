@@ -54,11 +54,20 @@ curl -X PUT "$BASE/api/ws/docs-sandbox/objects/dashboard/$ID/grants" \
 
 ## Change or remove a share
 
+A user or group has one role on an object. Sharing the object with them again, or picking another role in the dialog, **replaces** the role they had: a person changed from **Editor** to **Viewer** can no longer change the object. The rules are the same for every kind of object:
+
+- **Changing the role in the dialog keeps the expiry.**
+- **Adding someone who already has access** replaces both their role and their expiry with what you enter. A blank **Access expires** means no expiry.
+- **In the API**, a `PUT` without `expires_at` clears the expiry that was stored. Send the current `expires_at` to keep it.
+- **A block is separate.** Giving a blocked person a role does not lift the block, which wins until you remove it or it expires.
+
+In earlier releases a role change added the new role beside the old one, and the higher role stayed in force. A person whose share was changed then can still be listed twice on the object. To clean up, open the object's sharing dialog and remove the row they should not have.
+
 Open the **⋯** menu on a row (**Actions for \<object\>**):
 
 | Action | Does |
 |---|---|
-| **Manage sharing…** | Opens the object's own sharing dialog, where you can change roles, set expiry, block or remove principals. |
+| **Manage sharing…** | Opens the object's own sharing dialog, where you can change roles, block or remove principals, and add someone again to change their expiry. |
 | **Who can access?** | Opens the [Access Explorer](../control-plane/access-control/access-explorer.md) for this object, so you see everyone who can reach it and why. |
 
 ## Trashed objects

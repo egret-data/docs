@@ -37,11 +37,11 @@ The data of a card is requested through the dashboard, and that request is autho
 | **Editor** | The person or group can also change the dashboard, share it and delete it. |
 | **Blocked (No access)** | The person or group is denied access to this dashboard, even if their workspace role or a folder grant would allow it. A deny wins over any allow. |
 
-The list **People & groups with access** shows each grant with a **User** or **Group** badge. Use the role select on a row to change a Viewer into an Editor, or the trash button to remove the grant (toast "Access removed"). A blocked grant shows a red **No access** badge and has no role select; remove it to lift the block.
+The list **People & groups with access** shows each grant with a **User** or **Group** badge. Use the role select on a row to change a Viewer into an Editor or back; the new role replaces the old one and the expiry stays. Use the trash button to remove the grant (toast "Access removed"). A blocked grant shows a red **No access** badge and has no role select; remove it to lift the block.
 
 ### Expiry
 
-A grant with a date shows "expires *yyyy-mm-dd*" and stops working at the end of that day (in your local time zone). The date can be set only when you add the grant. To change it, remove the grant and add it again with the new date. Leave the field empty for no expiry.
+A grant with a date shows "expires *yyyy-mm-dd*" and stops working at the end of that day (in your local time zone). The date is set in the first row of the dialog. To change it, add the same person or group again with the same role and the new date: this replaces the grant they have. Leave the field empty for no expiry, which also removes a date set earlier.
 
 ### Access inherited from a folder
 
@@ -61,7 +61,7 @@ Sharing here is for people who sign in to Egret. The dashboard page offers no pu
 
 - Only the roles **Viewer** and **Editor** can be granted on an object; other workspace roles cannot.
 - The dialog is for people who can manage the dashboard. If the server refuses to list the grants, the dialog says "You don't have permission to manage sharing for this dashboard."
-- An expiry cannot be edited in place.
+- An expiry cannot be edited on its row; add the person or group again with the new date.
 - Giving someone **Viewer** on a dashboard does not give them the underlying charts or datasets.
 
 ## Further reading
