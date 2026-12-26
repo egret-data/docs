@@ -18,11 +18,22 @@ const edit = (name, then) => async (page) => {
 };
 const settle = (page, ms = 800) => page.waitForTimeout(ms);
 const SP = 'Sales performance';
+// The 2-HIGH slice of the Priority mix donut: the first slice, on the right of the ring.
+const ringPoint = async (page) => {
+  const b = await page.getByTestId('dashcard-body').nth(4).locator('[_echarts_instance_]').first().boundingBox();
+  const c = await page.getByTestId('dashcard-body').nth(4).boundingBox();
+  const r = Math.min(b.width, b.height) * 0.3;
+  return {position: {x: b.x - c.x + b.width / 2 + r * 0.8, y: b.y - c.y + b.height / 2 - r * 0.6}};
+};
+// Narrower than the app's usual window, so text stays readable at the width of a docs page.
+const VIEW = {width: 1400, height: 900};
+const LIST = {width: 1180, height: 1000};
+const base = {viewport: VIEW, crop: 'content'};
 
-export const shots = [
-  {id: 'dashboards/list', path: `${ws}/dashboards`, settle: 1500},
+const list = [
+  {id: 'dashboards/list', path: `${ws}/dashboards`, viewport: LIST, settle: 1500},
   {
-    id: 'dashboards/new-dialog', path: `${ws}/dashboards`,
+    id: 'dashboards/new-dialog', path: `${ws}/dashboards`, viewport: LIST,
     prepare: async (page) => {
       await page.getByRole('button', {name: '+ Dashboard'}).click();
       await page.getByPlaceholder('Name').fill('Weekly sales review');
@@ -75,6 +86,16 @@ export const shots = [
     prepare: edit(SP, async (page) => { await page.getByText('Priority', {exact: true}).first().click(); await settle(page, 1500); }),
   },
   {
+    // Every column of the dataset is offered to a single-number card (scripts/seed-docs-states.mjs).
+    id: 'dashboards/edit-filter-mapping-dataset-columns', path: `${ws}/dashboards`,
+    prepare: edit('Regional sales', async (page) => {
+      await page.getByText('Country', {exact: true}).first().click();
+      await settle(page, 1200);
+      await page.getByRole('combobox', {name: 'column to filter on'}).first().click();
+      await settle(page);
+    }),
+  },
+  {
     id: 'dashboards/edit-tab-menu', path: `${ws}/dashboards`,
     prepare: edit(SP, async (page) => { await page.getByRole('button', {name: 'tab menu Overview'}).click({force: true}); await settle(page); }),
   },
@@ -109,7 +130,13 @@ export const shots = [
     },
   },
   {
+    // The Apply bar floats over the bottom edge of the page.
     id: 'dashboards/filter-apply-bar', path: `${ws}/dashboards`,
+    crop: async (page) => {
+      const m = await page.locator('main').boundingBox(), b = await page.getByRole('button', {name: 'Apply', exact: true}).boundingBox();
+      return {x: m.x + 24, y: m.y + 24, width: m.width - 48, height: b.y + b.height + 14 - m.y - 24};
+    },
+    pad: 0,
     prepare: async (page) => {
       await open(SP)(page);
       await page.getByRole('switch', {name: 'auto-apply filters'}).click();
@@ -153,23 +180,24 @@ export const shots = [
     id: 'dashboards/drill-menu', path: `${ws}/dashboards`,
     prepare: async (page) => {
       await open(SP)(page);
-      await page.getByTestId('dashcard-body').nth(4).click({position: {x: 174, y: 95}});
+      await page.getByTestId('dashcard-body').nth(4).click(await ringPoint(page));
       await settle(page, 800);
     },
   },
   {
-    id: 'dashboards/fullscreen', path: `${ws}/dashboards`,
+    id: 'dashboards/fullscreen', path: `${ws}/dashboards`, crop: 'page', viewport: {width: 1240, height: 780},
     prepare: async (page) => { await open('Order operations')(page); await page.getByRole('button', {name: 'fullscreen'}).click(); await settle(page, 5000); },
   },
   {id: 'dashboards/inline-filter', path: `${ws}/dashboards`, prepare: open('Order operations'), settle: 5000},
-  {id: 'dashboards/fixed-width', path: `${ws}/dashboards`, prepare: open('Executive summary'), settle: 1500},
+  // The whole main area, so the empty margins of the fixed canvas show.
+  {id: 'dashboards/fixed-width', path: `${ws}/dashboards`, crop: 'main', viewport: {width: 1480, height: 760}, prepare: open('Executive summary'), settle: 1500},
   // ---- list page ----
   {
-    id: 'dashboards/row-menu', path: `${ws}/dashboards`,
+    id: 'dashboards/row-menu', path: `${ws}/dashboards`, viewport: LIST,
     prepare: async (page) => { await page.getByRole('row', {name: /Sales performance/}).getByRole('button').last().click(); await settle(page); },
   },
   {
-    id: 'dashboards/share-dialog', path: `${ws}/dashboards`,
+    id: 'dashboards/share-dialog', path: `${ws}/dashboards`, viewport: LIST,
     prepare: async (page) => {
       await page.getByRole('row', {name: /Sales performance/}).getByRole('button').last().click();
       await page.getByRole('menuitem', {name: /Share/}).click();
@@ -177,7 +205,7 @@ export const shots = [
     },
   },
   {
-    id: 'dashboards/share-inherited', path: `${ws}/dashboards`,
+    id: 'dashboards/share-inherited', path: `${ws}/dashboards`, viewport: LIST,
     prepare: async (page) => {
       await page.getByRole('row', {name: /Executive summary/}).getByRole('button').last().click();
       await page.getByRole('menuitem', {name: /Share/}).click();
@@ -188,13 +216,13 @@ export const shots = [
     id: 'dashboards/drill-records', path: `${ws}/dashboards`,
     prepare: async (page) => {
       await open(SP)(page);
-      await page.getByTestId('dashcard-body').nth(4).click({position: {x: 174, y: 95}});
+      await page.getByTestId('dashcard-body').nth(4).click(await ringPoint(page));
       await page.getByText('See these records').click();
       await settle(page, 4000);
     },
   },
   {
-    id: 'dashboards/bulk-select', path: `${ws}/dashboards`,
+    id: 'dashboards/bulk-select', path: `${ws}/dashboards`, viewport: LIST,
     prepare: async (page) => {
       await page.getByRole('button', {name: 'Bulk select'}).click();
       await page.getByLabel('Select Order operations').check();
@@ -231,7 +259,7 @@ export const shots = [
       await page.getByRole('button', {name: 'add a link or iframe'}).click();
       await page.getByRole('menuitem', {name: 'Iframe'}).click();
       await page.getByLabel('iframe url or embed code').fill('https://www.youtube.com/embed/dQw4w9WgXcQ');
-      await settle(page, 1200);
+      await settle(page, 5000);
     }),
   },
   {
@@ -244,13 +272,11 @@ export const shots = [
   },
   // ---- trash ----
   {
-    id: 'dashboards/trash', path: `${ws}/dashboards`,
+    id: 'dashboards/trash', path: `${ws}/dashboards`, viewport: LIST,
     prepare: async (page) => { await page.getByRole('button', {name: 'Trash'}).click(); await settle(page, 1200); },
-    // One trashed dashboard: crop the empty lower half.
-    clip: {x: 0, y: 0, width: 1440, height: 330},
   },
   {
-    id: 'dashboards/confirm-trash', path: `${ws}/dashboards`,
+    id: 'dashboards/confirm-trash', path: `${ws}/dashboards`, viewport: LIST,
     prepare: async (page) => {
       await page.getByRole('row', {name: /Sales performance/}).getByRole('button').last().click();
       await page.getByRole('menuitem', {name: 'Move to Trash'}).click();
@@ -259,17 +285,15 @@ export const shots = [
   },
   {
     id: 'dashboards/card-not-set-up', path: `${ws}/dashboards`,
-    // A copy of Executive summary with a bar chart saved without an X-axis (u5-bar-no-x), left by platform #739.
-    prepare: async (page) => {
-      // Taller, so the card below the line chart is whole.
-      await page.setViewportSize({width: 1440, height: 1100});
-      await open('u5-executive-summary')(page);
-    },
-    settle: 2500,
+    // "Revenue by region" is a bar chart saved without an X-axis (scripts/seed-docs-states.mjs).
+    prepare: open('Regional sales'), settle: 2500,
   },
   {
     id: 'dashboards/view', path: `${ws}/dashboards`,
-    prepare: async (page) => { await page.setViewportSize({width: 1440, height: 1000}); await open(SP)(page); },
+    viewport: {width: 1400, height: 1000}, prepare: open(SP),
     settle: 2500,
   },
 ];
+// The edit banner is drawn edge to edge: 8 px above its buttons is where it starts.
+const banner = (s) => (/\/edit-(?!discard)/.test(s.id) ? {padTop: 8} : {});
+export const shots = list.map((s) => ({...base, ...banner(s), ...s}));

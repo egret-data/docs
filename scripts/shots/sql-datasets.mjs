@@ -69,7 +69,7 @@ const sqlShot = (id, fn, extra = {}) => ({
 
 // ---------------------------------------------------------------- dataset helpers
 const openDs = (name, tab) => async (page) => {
-  await page.getByPlaceholder('Search name, schema, table…').fill(name);
+  await page.getByPlaceholder('Search datasets…').fill(name);
   await page.getByRole('link', {name, exact: true}).first().click();
   await page.waitForLoadState('networkidle');
   if (tab) await page.getByRole('tab', {name: new RegExp(`^${tab}`)}).click();
@@ -86,7 +86,17 @@ const dsShot = (id, name, tab, fn, extra = {}) => ({
   },
 });
 
-export const shots = [
+// Wide enough for every column of the Columns tab.
+const WIDE = {viewport: {width: 1460, height: 1000}};
+const PHONE = {viewport: {width: 390, height: 844}, crop: 'page'};
+// Opens the saved query "Monthly revenue" (scripts/seed-docs-states.mjs) in its own tab.
+const openSaved = async (page) => {
+  await page.getByRole('tab', {name: 'Saved'}).click();
+  await page.getByText('Monthly revenue', {exact: true}).first().click();
+  await page.getByRole('button', {name: 'Save as new'}).waitFor();
+  await page.waitForTimeout(600);
+};
+const list = [
   // ---- SQL Lab
   sqlShot('sqllab-empty', async () => {}, {settle: 1500}),
   sqlShot('sqllab-results', async (page) => {
@@ -95,9 +105,8 @@ export const shots = [
   }),
   sqlShot('sqllab-autocomplete', async (page) => {
     await expandOrders(page);
-    await typeSql(page, 'SELECT orders.');
-    await page.keyboard.press('Control+Space');
-    await page.waitForTimeout(1200);
+    await typeSql(page, 'SELECT orders.'); // the dot opens the list; Control+Space would add the details box
+    await page.waitForTimeout(2000);
   }),
   sqlShot('sqllab-run-selection', async (page) => {
     await typeSql(page, 'SELECT 1 AS first_query;\nSELECT count(*) AS orders FROM tpch.tiny.orders');
@@ -216,6 +225,15 @@ export const shots = [
     await page.getByLabel('Name').fill('Revenue by order status');
     await page.getByLabel('Description').fill('Total price and order count per order status.');
   }),
+  sqlShot('sqllab-save-and-save-as-new', openSaved, {maxHeight: 270}),
+  sqlShot('sqllab-overwrite-confirm', async (page) => {
+    await openSaved(page);
+    await page.locator('.monaco-editor:visible').first().click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.insertText('\nLIMIT 12');
+    await page.getByRole('button', {name: 'Save', exact: true}).click();
+    await page.waitForTimeout(500);
+  }),
   sqlShot('sqllab-save-dataset', async (page) => {
     await typeFormatted(page, REVENUE);
     await page.getByRole('button', {name: 'Save as dataset'}).click();
@@ -238,16 +256,16 @@ export const shots = [
     await page.getByRole('button', {name: 'Create dataset'}).click();
     await page.waitForURL(/\/datasets\/[0-9a-f-]{36}/, {timeout: 20000});
     await page.waitForTimeout(2500);
-  }),
+  }, WIDE),
   sqlShot('sqllab-error', async (page) => {
     await typeSql(page, 'SELECT orderstatus, count(*) FROM tpch.tiny.ordres GROUP BY 1');
     await run(page);
   }),
 
   // ---- Datasets & metrics
-  {id: 'sql-datasets/datasets-list', path: `${ws}/datasets`, settle: 1200},
+  {id: 'sql-datasets/datasets-list', viewport: {width: 1240, height: 1000}, path: `${ws}/datasets`, settle: 1200},
   {
-    id: 'sql-datasets/datasets-row-menu',
+    id: 'sql-datasets/datasets-row-menu', viewport: {width: 1240, height: 1000},
     path: `${ws}/datasets`,
     prepare: async (page) => {
       await page.locator('tr', {hasText: 'Orders with customers'}).getByTitle('Actions', {exact: true}).click();
@@ -270,19 +288,19 @@ export const shots = [
       await page.getByRole('option', {name: 'customer'}).click();
     },
   },
-  dsShot('ds-columns', 'Orders with customers'),
+  dsShot('ds-columns', 'Orders with customers', undefined, undefined, WIDE),
   dsShot('ds-format-number', 'Orders with customers', undefined, async (page) => {
     await page.getByRole('button', {name: 'Format'}).nth(4).click();
     await page.waitForTimeout(500);
-  }),
+  }, WIDE),
   dsShot('ds-format-text', 'Orders with customers', undefined, async (page) => {
     await page.getByRole('button', {name: 'Format'}).nth(2).click();
     await page.waitForTimeout(500);
-  }),
+  }, WIDE),
   dsShot('ds-format-date', 'Orders with customers', undefined, async (page) => {
     await page.getByRole('button', {name: 'Format'}).nth(1).click();
     await page.waitForTimeout(500);
-  }),
+  }, WIDE),
   dsShot('ds-calc-dialog', 'Line items', undefined, async (page) => {
     await page.getByRole('button', {name: '+ Calculated column'}).click();
     await page.getByLabel('Column name').fill('discount_amount');
@@ -298,7 +316,11 @@ export const shots = [
     await page.getByLabel(/Display name/).fill('Average discount');
     await page.getByLabel(/Description/).fill('Mean discount rate across lines.');
   }),
-  dsShot('ds-usage', 'orders', 'Usage'),
+  dsShot('ds-usage-light', 'Sales by country', 'Usage'),
+  dsShot('ds-usage-dark', 'Sales by country', 'Usage', undefined, {theme: 'dark'}),
+  dsShot('ds-readonly-viewer', 'Orders with customers', undefined, undefined, {as: 'viewer', ...WIDE}),
+  dsShot('ds-detail-390', 'Orders with customers', undefined, undefined, PHONE),
+  {id: 'sql-datasets/datasets-390', path: `${ws}/datasets`, settle: 1200, ...PHONE},
   dsShot('ds-preview', 'Orders with customers', 'Preview', undefined, {settle: 3000}),
   dsShot('ds-certify', 'Orders with customers', undefined, async (page) => {
     await page.getByRole('button', {name: 'Certification'}).click();
@@ -339,14 +361,15 @@ export const shots = [
     },
   },
   {
-    id: 'sql-datasets/datasets-trash',
+    id: 'sql-datasets/datasets-trash', viewport: {width: 1240, height: 1000},
     path: `${ws}/datasets`,
     prepare: async (page) => {
       await page.getByRole('button', {name: 'Trash'}).click();
       await page.waitForTimeout(800);
       await page.locator('tr', {hasText: 'Old order extract'}).getByTitle('Actions', {exact: true}).click();
     },
-    // The trash holds one dataset (scripts/seed-sql-charts-lists.mjs); crop to the list and its open menu.
-    clip: {x: 224, y: 56, width: 1216, height: 400},
   },
 ];
+// Narrower than the app's usual window, so text stays readable at the width of a docs page.
+const base = {viewport: {width: 1240, height: 860}, crop: 'content'};
+export const shots = list.map((s) => ({...base, ...s}));

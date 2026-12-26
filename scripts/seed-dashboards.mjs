@@ -161,6 +161,12 @@ if (!trashedList.some((x) => x.name === trashedName)) {
 console.log('trash done');
 
 // ---- object grants for the Sharing page ----
+// On the Docker demo stack these principals come from Keycloak; elsewhere create them (409: already there).
+const ensure = async (path, body) => { try { await api('POST', path, body); } catch (e) { if (!/ 409 /.test(e.message)) throw e; } };
+await ensure('/control-plane/groups', {name: 'data-team'});
+for (const [email, name] of [['member-sso@egret.local', 'Member SSO'], ['tester@egret.local', 'Test User']]) {
+  await ensure('/control-plane/users', {email, name, password: `Seed-${crypto.randomUUID()}`});
+}
 const grant = (kind, id, body) => api('PUT', `/ws/${WS}/objects/${kind}/${id}/grants`, body);
 const folderList = await api('GET', `/ws/${WS}/folders/dashboards`);
 const finance = folderList.find((f) => f.name === 'Finance');

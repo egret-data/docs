@@ -1,11 +1,15 @@
 // Re-runnable screenshot capture for the docs.
 // Usage: BASE=http://localhost:5180 node scripts/screenshots.mjs [shot-id ...]
 // Logs in ONCE (the login endpoint is rate limited to 5 attempts / 5 min) and reuses the session.
-// Output: static/img/platform/<id>.png at 1440x900. Only ever point this at a seeded demo instance.
+// Output: OUT (default static/img/platform/)<id>.png at twice the CSS size, cropped (scripts/crop.mjs) to what the shot is about.
+// Only ever point this at a seeded demo instance. WORKERS=<n> takes the shots in n browser contexts at once.
+// A shot may set: viewport, crop, pad, maxHeight (see crop.mjs), theme ('dark') and as ('viewer': the session in STATE_VIEWER).
+// Afterwards run scripts/shrink-png.py on the new files.
 import {chromium} from 'playwright';
 import {existsSync, mkdirSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {readdirSync} from 'node:fs';
+import {cropBox} from './crop.mjs';
 
 // Every file in scripts/shots/ exports `shots` (one array of shot definitions). Each docs area owns its own
 // file, so areas can be written in parallel without editing one shared registry.
@@ -15,28 +19,24 @@ const shots = (await Promise.all(shotFiles.map((f) => import(`./shots/${f}`)))).
 const BASE = process.env.BASE ?? 'http://localhost:5180';
 const EMAIL = process.env.EGRET_ADMIN_EMAIL ?? 'admin@egret.local';
 const PASSWORD = process.env.EGRET_ADMIN_PASSWORD ?? 'Admin12345!';
-const OUT = new URL('../static/img/platform/', import.meta.url).pathname;
+const OUT = process.env.OUT ?? new URL('../static/img/platform/', import.meta.url).pathname;
 const only = new Set(process.argv.slice(2));
 
 mkdirSync(OUT, {recursive: true});
-const browser = await chromium.launch();
+// CHROMIUM: another browser binary, when the version Playwright pins is not installed.
+const browser = await chromium.launch({executablePath: process.env.CHROMIUM});
 // STATE: optional path to a Playwright storage-state file. When it exists the saved session is reused
 // (no login at all); when it does not, we log in once and write it. This keeps repeated runs under
 // the login rate limit.
 const STATE = process.env.STATE;
-const reuse = STATE && existsSync(STATE);
-const ctx = await browser.newContext({
-  viewport: {width: 1440, height: 900},
-  deviceScaleFactor: 1,
-  ...(reuse ? {storageState: STATE} : {}),
-});
-const page = await ctx.newPage();
+const VIEWPORT = {width: 1440, height: 900};
+const context = (o = {}) => browser.newContext({viewport: VIEWPORT, deviceScaleFactor: 2, ...o});
 
 // The login page itself is a screenshot, taken in a clean (signed-out) context: with a reused session
 // /login would redirect straight into the app.
 const wanted = (id) => only.size === 0 || only.has(id);
 if (wanted('login')) {
-  const clean = await browser.newContext({viewport: {width: 1440, height: 900}});
+  const clean = await context();
   const loginPage = await clean.newPage();
   await loginPage.goto(`${BASE}/login`, {waitUntil: 'networkidle'});
   await loginPage.screenshot({path: `${OUT}login.png`});
@@ -44,26 +44,46 @@ if (wanted('login')) {
   console.log('login');
 }
 
-if (!reuse) {
-await page.goto(`${BASE}/login`, {waitUntil: 'networkidle'});
-await page.getByPlaceholder('Email').fill(EMAIL);
-await page.getByPlaceholder('Password').fill(PASSWORD);
-await page.getByRole('button', {name: /sign in|log in/i}).click();
-await page.waitForURL((u) => !u.pathname.startsWith('/login'), {timeout: 30000});
-if (STATE) await ctx.storageState({path: STATE});
+let session = STATE && existsSync(STATE) ? STATE : undefined;
+if (!session) {
+  const ctx = await context();
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/login`, {waitUntil: 'networkidle'});
+  await page.getByPlaceholder('Email').fill(EMAIL);
+  await page.getByPlaceholder('Password').fill(PASSWORD);
+  await page.getByRole('button', {name: /sign in|log in/i}).click();
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'), {timeout: 30000});
+  session = await ctx.storageState(STATE ? {path: STATE} : {});
+  await ctx.close();
 }
 
-for (const s of shots) {
-  if (s.id === 'login' || !wanted(s.id)) continue;
-  // A shot that sets a taller viewport in prepare() must not leak it into the next one.
-  await page.setViewportSize({width: 1440, height: 900});
-  await page.goto(`${BASE}${s.path}`, {waitUntil: 'networkidle'});
-  if (s.prepare) await s.prepare(page);
-  await page.waitForTimeout(s.settle ?? 800);
-  // ids may contain a sub-folder, e.g. 'charts/bar-data'
-  mkdirSync(dirname(`${OUT}${s.id}.png`), {recursive: true});
-  // `clip` ({x, y, width, height}) crops to a region when the rest of the page adds only empty space.
-  await page.screenshot({path: `${OUT}${s.id}.png`, fullPage: s.fullPage ?? false, ...(s.clip ? {clip: s.clip} : {})});
-  console.log(s.id);
+async function take(s) {
+  // A context per shot: browser preferences (open tabs, filters, theme) never leak into the next one.
+  const ctx = await context({storageState: s.as === 'viewer' ? process.env.STATE_VIEWER : session, acceptDownloads: true, ...(s.viewport ? {viewport: s.viewport} : {})});
+  try {
+    if (s.theme) await ctx.addInitScript((t) => localStorage.setItem('egret-theme', t), s.theme);
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    await page.goto(`${BASE}${s.path}`, {waitUntil: 'networkidle'});
+    const path = `${OUT}${s.id}.png`;
+    mkdirSync(dirname(path), {recursive: true}); // ids may contain a sub-folder, e.g. 'charts/bar-data'
+    if (s.prepare) await s.prepare(page, path);
+    if (s.saves) return; // prepare() wrote the file itself
+    await page.waitForTimeout(s.settle ?? 800);
+    // `clip` ({x, y, width, height}) is a fixed region; `crop` (see crop.mjs) follows the page. Shots of the other areas that set neither keep the whole page.
+    const clip = s.clip ?? (s.crop ? await cropBox(page, s) : undefined);
+    await page.screenshot({path, fullPage: s.fullPage ?? false, ...(clip ? {clip} : {})});
+  } finally {
+    await ctx.close();
+  }
 }
+
+const queue = shots.filter((s) => s.id !== 'login' && wanted(s.id));
+const failed = [];
+await Promise.all(Array.from({length: Number(process.env.WORKERS ?? 1)}, async () => {
+  for (let s = queue.shift(); s; s = queue.shift()) {
+    try { await take(s); console.log(s.id); } catch (e) { failed.push(s.id); console.log(`FAILED ${s.id}: ${String(e.message).split('\n').slice(0, 3).join(' | ')}`); }
+  }
+}));
 await browser.close();
+if (failed.length) { console.log(`${failed.length} failed: ${failed.join(' ')}`); process.exitCode = 1; }

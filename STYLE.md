@@ -72,7 +72,9 @@ Rules for the template:
 
 - Taken from the seeded demo instance only. **Never** capture real emails, tokens, or secrets. The demo accounts
   (`admin@egret.local`, `*-sso@egret.local`) are fine.
-- 1440×900 viewport, light theme. Crop to the relevant region (`clip`) when the full page adds noise.
+- `deviceScaleFactor` 2, light theme, cropped to what the text describes (`crop`, see `scripts/crop.mjs`). Pick a viewport narrow enough
+  that text stays readable at the 784 px of a docs page. Never upscale. Run `scripts/shrink-png.py` on new images; aim for under 300 KB.
+- Phone shots are 390 px wide and have `-390` in their name, so the page shows them at phone size.
 - File location: `static/img/platform/<area>/<id>.png`; reference as `/img/platform/<area>/<id>.png`.
 - Every screenshot is produced by an entry in `scripts/shots/<area>.mjs` so it can be re-captured. Do not hand-edit images.
 - Alt text describes what the image shows ("The bar chart editor with the Data tab open").
