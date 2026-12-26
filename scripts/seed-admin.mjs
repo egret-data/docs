@@ -28,6 +28,7 @@ const people = [
   ['farid.haddad@egret.local', 'Farid Haddad'],
   ['grace.lee@egret.local', 'Grace Lee'],
   ['hiro.tanaka@egret.local', 'Hiro Tanaka'],
+  ['olivia.brown@egret.local', 'Olivia Brown'], // a viewer of Default and nothing else
 ];
 let users = await list('/api/control-plane/users');
 for (const [email, name] of people) {
@@ -108,6 +109,7 @@ const wsId = (slug) => wss.find((w) => w.slug === slug)?.id;
 
 // ---- Workspace members
 const members = {
+  default: [['user', 'olivia.brown@egret.local', 'ws_viewer']],
   'docs-sandbox': [
     ['group', 'data-team', 'ws_editor'],
     ['user', 'member-sso@egret.local', 'ws_viewer'],

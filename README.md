@@ -41,7 +41,8 @@ with Playwright and the re-runnable script in this repository:
   and re-run the script. Do not hand-edit images. The seed scripts each area needs are in `scripts/`
   (`scripts/seed-*.mjs`, `seed-*.sh`), and `scripts/shots/admin-demo-data.md` lists the order and demo
   data for the admin shots.
-- Seed order on an empty demo stack: the stack's own `deploy/demo/seed.sh` and `seed-dbt.sh`, then `seed-admin.mjs`,
+- Seed order on an empty demo stack: the stack's own `deploy/demo/seed.sh` and `seed-dbt.sh`, then `seed-admin.mjs`
+  (and `seed-admin-engines.mjs` for the admin shots),
   `seed-charts-deep.mjs`, `seed-sql-datasets.mjs`, `seed-dashboards.mjs`, `seed-sql-charts-lists.mjs`, `seed-docs-states.mjs`,
   `TRAFFIC=1 seed-data-api.mjs`, `seed-alerts.mjs --run`, `seed-alert-history.sql`, `seed-apps.mjs` and `seed-get-started.mjs`.
   Some shots sign in as someone else: `STATE_VIEWER` (`viewer@egret.local`) and `STATE_READER` (`bao.tran@egret.local`).

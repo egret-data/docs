@@ -12,31 +12,23 @@ checks first.
    `Sales operations`, `Data science lab` and the archived `Legacy reporting`, members, the connection `trino-sandbox`
    (`trino-demo:8080`), dataset `orders`, two charts and the dashboard `Finance KPIs` with five shares, five secrets, the
    storage connection `sandbox-lake`, the TPC-H catalog `tpch_bench`, four classifications and five access requests.
-3. Through the UI (as documented on the pages):
-   - **Add engine** `docs-trino`: `demo_warehouse` primary, `tpch_bench` attached, worker replicas `0`; assign it to
-     `Docs sandbox`. Settings: `query.max-run-time` = `2h`.
-   - SQL on `docs-trino` in `Docs sandbox` (as admin): schemas `demo_warehouse.analytics` and `demo_warehouse.finance`,
-     tables `analytics.customers`, `analytics.sessions`, `analytics.orders`, `finance.invoices` (CTAS from
-     `tpch_bench.tiny`), view `analytics.revenue_by_country`.
-   - Governance: grant read on `analytics.sessions` to user `member-sso`; grants on `finance` (groups `finance-analysts`,
-     `data-team`), on the catalog (role `data_steward`, read and write), on `analytics.ord*` (groups `marketing`,
-     `data-team`), on `analytics.customers` (group `marketing`) and a deny on `analytics.customers.phone` (group
-     `marketing`); rules `EU sessions only` (row filter), `Hide revenue outside finance` (Nullify on `revenue`),
-     `Hash personal data` (Hash by tag `Personal data (PII)`); tags on `sessions.user_id`, `sessions.revenue`,
-     `customers.email/phone/name`, `orders.total_price` and the table `finance.invoices` (`Confidential`); clearance
-     role `data_steward` on `Confidential`; engine permission `query_max_run_time` for `member-sso`; role
-     `data_steward` given directly to Farid Haddad.
-   - **Register external engine** `trino-demo-ext` (`trino-demo:8080`, plugin 2.8.0) with `tpch_bench` and `finance_pg`
-     declared; profile pair `docs-legacy-tags` / `docs-legacy-trino` (API, `config.tagService`) bound to it, with the
-     hand-written policy `legacy: analysts read finance_pg` (migratable). Profiles `docs-external-policy` (Trino, seeded
-     defaults) and `docs-external-trino` unbound.
-   - JDBC catalog `finance_pg` (secret `finance-postgres`), SMTP and Slack settings of `Docs sandbox` (Mailpit), a local
-     platform admin `ops.admin@egret.local` used for impersonation.
-   - For the final DG-debt shots: the hand-written tag policies `mask-P-x` (tag value `P*x`) and `deny-pii` (tag value `Personal data (PII)`) in `docs-legacy-tags`, written
-     through `POST /api/control-plane/policies`), and an external StarRocks engine `docs-starrocks` bound to
-     `starrocks-prod` that declares `demo_warehouse` (the attach notices and the StarRocks warning shots need it), and an unbound StarRocks profile `docs-sr-spare` for the Register shot.
-4. Capture: `node scripts/screenshots.mjs admin/<id> …` with the admin `STATE`. `admin/gov-clearance-409` needs a staged
-   race and has its own script, `scripts/capture-clearance-409.mjs`.
+3. `node scripts/seed-admin-engines.mjs`: the provisioned engine `docs-trino` (`demo_warehouse` primary, `tpch_bench` attached, assigned to
+   `Docs sandbox`, one Trino container of 2 GB), the external engines `trino-demo-ext` and `docs-starrocks`, the JDBC catalog `finance_pg`,
+   the tables and the view of `demo_warehouse`, the enforcement points, grants, rules, classifications, the clearance, the hand-written
+   policies and the SMTP settings of `Docs sandbox`. The server needs `EGRET_GOVERNANCE__OPA__ENABLED=true` for the OPA shots.
+4. Sessions, one storage state each: `STATE` (admin), `STATE_MEMBER` and `MEMBER_STATE` (`member-sso`), `STATE_VIEWER`
+   (`olivia.brown@egret.local`) and `STATE_AUDITOR` (`farid.haddad@egret.local`). `PG_CONTAINER` names the stack's Postgres container.
+5. Capture with `node scripts/screenshots.mjs admin/<id> …`, in this order:
+   1. With `docs-starrocks` and the tag policies `mask-P-x` and `deny-pii` in place: `gov-tag-manual-policies`, `gov-attach-notice-*`,
+      `gov-engine-starrocks-warning`, `cp-engine-ext-sr-*`, then `gov-clearance-409`. Take `Confidential` off `sessions_archive` and
+      `revenue_by_country` afterwards.
+   2. Delete `docs-starrocks`, `docs-409-engine`, their enforcement points and the two tag policies (a tag pattern such as `P*x` makes a migration
+      preview undecidable), and approve the access request of `member-sso` in `Finance analytics`. Then take everything else.
+   3. `gov-migration-gate-complete`, then `gov-migration-gate-incomplete`: the first migrates the policy, the second undoes it.
+   4. `gov-opa-*` last, after switching `docs-trino` to OPA.
 
-The engines are removed at the end of a docs pass (**Delete engine**), so the engine shots can only be re-captured after
-repeating step 3.
+`admin-staged.mjs` holds the shots of a state the stack does not have: the StarRocks engines egret provisions on Kubernetes, the query log, a
+secret in use and an error panel are answered in the page with made-up data. No shot may show a usable secret: `service-account-credentials`
+answers its own create call with made-up values.
+
+Delete the engines at the end of a pass (**Delete engine**).
