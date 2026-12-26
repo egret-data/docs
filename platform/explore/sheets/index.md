@@ -391,12 +391,24 @@ With a refresh point:
 - Each viewer still reads as themselves: the point fixes which data is read, never who may read it.
 - A source that cannot be pinned is read live, and a table the point does not hold yet is read at its latest snapshot.
 
-Iceberg tables keep old snapshots for a limited time. When the engine no longer keeps the point's snapshot of a table, the
-data tab and everything that reads it use the **latest** data. The API says so with the warning `point_expired` in the
-answer that opens the data tab, or a sheet tab whose formulas read it. **No screen shows this notice yet**; on a data tab,
-**Data as of** then shows the time the tab was opened instead of the time of the point. A calculated column that looks up
-values in such a table reads the latest data of that table only. When the engine fails for another reason, the read is an
-error: it never shows other data in its place.
+Iceberg tables keep old snapshots for a limited time. When the engine no longer keeps the point's snapshot of a table,
+the data tab and everything that reads it use the **latest** data. A line above the grid says so when you open the data
+tab, or a sheet tab whose formulas read it: *Data from 08:15, 19 Dec is no longer kept. Showing the latest data.*
+(`point_expired` in the API). On a data tab, **Data as of** then shows the time the tab was opened instead of the time
+of the point. A calculated column that looks up values in such a table reads the latest data of that table only. When
+the engine fails for another reason, the read is an error: it never shows other data in its place.
+
+![A data tab with the line Data from 08:15, 19 Dec is no longer kept. Showing the latest data. and Dismiss above the grid, and Data as of 2026-12-24 02:10 UTC in the status bar](/img/platform/sheets/sheets-open-notice-light.png)
+
+The same place shows the other notes the server sends when a tab opens:
+
+| Notice | Code in the API | Meaning |
+|---|---|---|
+| *Part of this data is newer than the last refresh.* | `point_partial` | The refresh point does not hold this table yet, so its latest snapshot is read |
+| *Live data: this source cannot be held at a point in time.* | `live_source` | The source cannot be pinned, so it is read live |
+| *2 settings refer to columns that are no longer in sales.orders.* | `stale_refs` | A sort, filter or other setting names a column the source no longer has; it is skipped |
+
+**Dismiss** hides the notices until the tab is opened again.
 
 An API client that reads or exports a data tab without a `session` reads the refresh point too.
 

@@ -395,12 +395,24 @@ Khi có điểm refresh:
 - Mỗi người xem vẫn đọc dưới danh tính của mình: điểm refresh quyết định đọc dữ liệu nào, không quyết định ai được đọc.
 - Nguồn không ghim được thì đọc live; bảng chưa có trong điểm refresh thì đọc ở snapshot mới nhất.
 
-Bảng Iceberg chỉ giữ snapshot cũ trong một thời gian. Khi engine không còn giữ snapshot của điểm refresh cho một bảng, data
-tab và mọi thứ đọc nó dùng dữ liệu **mới nhất**. API báo việc này bằng cảnh báo `point_expired` trong câu trả lời khi mở data
-tab, hoặc khi mở sheet tab có công thức đọc nó. **Chưa màn hình nào hiện thông báo này**; trên data tab, **Data as of** khi
-đó hiện lúc tab được mở thay vì thời điểm của điểm refresh. Cột tính toán tra cứu giá trị
-trong một bảng như vậy chỉ đọc dữ liệu mới nhất của riêng bảng đó. Khi engine lỗi vì lý do khác, lần đọc báo lỗi chứ không
-hiện dữ liệu khác thay thế.
+Bảng Iceberg chỉ giữ snapshot cũ trong một thời gian. Khi engine không còn giữ snapshot của điểm refresh cho một bảng,
+data tab và mọi thứ đọc nó dùng dữ liệu **mới nhất**. Một dòng phía trên lưới báo việc này khi bạn mở data tab, hoặc mở
+sheet tab có công thức đọc nó: *Data from 08:15, 19 Dec is no longer kept. Showing the latest data.* (`point_expired`
+trong API). Trên data tab, **Data as of** khi đó hiện lúc tab được mở thay vì thời điểm của điểm refresh. Cột tính toán
+tra cứu giá trị trong một bảng như vậy chỉ đọc dữ liệu mới nhất của riêng bảng đó. Khi engine lỗi vì lý do khác, lần đọc
+báo lỗi chứ không hiện dữ liệu khác thay thế.
+
+![Một data tab với dòng Data from 08:15, 19 Dec is no longer kept. Showing the latest data. và Dismiss phía trên lưới, còn thanh trạng thái hiện Data as of 2026-12-24 02:10 UTC](/img/platform/sheets/sheets-open-notice-light.png)
+
+Cùng chỗ này hiện các ghi chú khác mà server gửi khi mở tab:
+
+| Thông báo | Mã trong API | Ý nghĩa |
+|---|---|---|
+| *Part of this data is newer than the last refresh.* | `point_partial` | Điểm refresh chưa có bảng này, nên bảng được đọc ở snapshot mới nhất |
+| *Live data: this source cannot be held at a point in time.* | `live_source` | Nguồn không ghim được, nên được đọc live |
+| *2 settings refer to columns that are no longer in sales.orders.* | `stale_refs` | Một sắp xếp, bộ lọc hoặc cài đặt khác nhắc tới cột mà nguồn không còn; cài đặt đó bị bỏ qua |
+
+**Dismiss** ẩn các thông báo cho tới khi tab được mở lại.
 
 API client đọc hoặc export data tab mà không gửi `session` cũng đọc điểm refresh.
 
