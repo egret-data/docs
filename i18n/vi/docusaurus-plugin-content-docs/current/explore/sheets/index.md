@@ -314,7 +314,9 @@ workbook giữ 200 version gần nhất.
 nên lưới vẫn hiện khi bạn xem lịch sử. **×** (*Close panel*) đóng panel. Mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*.
 **Preview** hiển thị version đó; **Restore** ghi nó lại thành một version **mới**, nên không có gì bị ghi đè.
 
-Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu người khác đã lưu workbook kể từ lúc bạn mở, server trả về
+Mỗi lúc một người sửa workbook; xem [Làm việc chung trong workbook](explore/sheets/working-together.md).
+
+Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu người khác, ví dụ một client gọi API, đã lưu workbook kể từ lúc bạn mở, server trả về
 `409` và tiêu đề báo *This workbook changed elsewhere. Your edit is kept as an unsaved copy.* Nhấn **Reload** để tải
 version của họ. Chỉnh sửa của bạn nằm trong **Version history** dưới tên **Unsaved copy**, với **Preview unsaved copy** và
 **Restore unsaved copy**. Bản unsaved copy chỉ nằm trong tab trình duyệt của bạn; rời trang là mất.
@@ -445,7 +447,7 @@ quyền vào **workbook**, không bao giờ vào dữ liệu phía sau. Mỗi ng
 | `sheet:write` | Tạo, sửa và duplicate workbook; chuyển vào thùng rác, khôi phục và xoá workbook bạn sở hữu | `ws_editor`, `ws_admin` |
 | `sheet:manage` | Chia sẻ workbook; xem workbook trong thùng rác; chuyển vào thùng rác, khôi phục và xoá workbook bạn không sở hữu. Kiểm tra theo từng workbook: quyền cấp trên folder hoặc workbook chỉ áp dụng cho những workbook đó | `ws_admin` |
 | `sheet:export` | Cùng quyền đọc workbook, cho phép tải tab hoặc vùng chọn về dạng CSV hoặc Excel (xem [Import và export](explore/sheets/import-export.md)). Không có quyền này thì các mục export bị ẩn và server trả `403 export_forbidden` | `ws_editor`, `ws_admin` |
-| `sheet:comment` | Cùng quyền đọc workbook, cho phép viết comment trong workbook đó qua [API](explore/sheets/collaboration-api.md). Màn hình workbook chưa có comment. Role tự tạo không được thêm quyền này khi nâng cấp | `ws_viewer`, `ws_editor`, `ws_admin` |
+| `sheet:comment` | Cùng quyền đọc workbook, cho phép viết [comment](explore/sheets/working-together.md#comments) trong workbook đó. Role tự tạo không được thêm quyền này khi nâng cấp | `ws_viewer`, `ws_editor`, `ws_admin` |
 | `query:run` | Cần thêm cùng `sheet:write` để thêm tab **SQL** (tạo, lưu) và, cùng `sheet:read`, để mở tab đó | `ws_editor`, `ws_admin` |
 
 Tab **SQL** chạy SQL tuỳ ý, nên tạo workbook có tab SQL, lưu tài liệu có thêm tab SQL và mở tab SQL đều cần `query:run` của

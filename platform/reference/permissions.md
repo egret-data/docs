@@ -299,8 +299,8 @@ The last column is what a fresh install grants; your roles may differ.
   Importing a file needs `sheet:write`. See [Import and export](explore/sheets/import-export.md).
 - `sheet:comment` lets you write comments in workbooks you can already read. It never gives read access by itself. Whoever
   can edit a workbook can comment in it without this permission. The upgrade adds it to the three built-in workspace roles;
-  **custom roles do not get it**, so add it to those that should comment. Comments are available through the
-  [API](explore/sheets/collaboration-api.md) only for now.
+  **custom roles do not get it**, so add it to those that should comment. See
+  [Comments](explore/sheets/working-together.md#comments).
 - Egret Sheets pins a table to its current Iceberg snapshot by reading the table's `$history` metadata table **as the
   engine's service account** (the delegator), under the managed policy `egret-delegator-history-snapshot`, so a viewer
   needs no grant on `$history`. Only when that read fails does Sheets read `$history` as the viewer, and when the viewer

@@ -74,7 +74,7 @@ tính toán chưa viết lại công thức (xem [Công thức và cột tính t
 |---|---|
 | Thay nội dung ô | Chọn ô và bắt đầu gõ |
 | Sửa nội dung ô | Nhấn F2 hoặc Enter, hoặc nhấp đúp |
-| Giữ nội dung và di chuyển | Enter / Shift+Enter (xuống / lên), Tab / Shift+Tab (phải / trái). Sau một chuỗi Tab, Enter quay về cột nơi chuỗi bắt đầu |
+| Giữ nội dung và di chuyển | Enter / Shift+Enter (xuống / lên), Tab / Shift+Tab (phải / trái). Sau một chuỗi Tab, Enter quay về cột nơi chuỗi bắt đầu. Nhấp vào ô khác cũng giữ nội dung |
 | Huỷ sửa | Esc |
 | Đưa cùng một nội dung vào mọi ô đang chọn | Gõ nội dung, rồi Ctrl+Enter. Tham chiếu dịch chuyển theo từng ô như khi fill |
 | Xuống dòng trong một ô | Alt+Enter khi đang sửa |
@@ -321,7 +321,7 @@ bạn xử lý:
 | `503 sheet_eval_timeout` | Tính toán mất hơn **5 giây**, hoặc server quá bận để bắt đầu: mỗi workbook chỉ tính một thay đổi mỗi lần, chỉ vài workbook cùng lúc, và mỗi workspace dùng tối đa một nửa số suất tính đó, nên một workspace bận không chặn các workspace khác | *The calculation took too long, so the change was not saved. Simplify the formulas, then try again.* |
 | `400 invalid_op` | Một thay đổi trong lô không áp dụng được, ví dụ ô nằm ngoài sheet, dòng vượt `max_sheet_rows` của workspace, hoặc kích thước quá 2.000 px | *Change N could not be applied: …* |
 | `403 paste_blocked` | Dán từ data tab khi workspace chặn | *Your admin has turned off pasting values from data tabs into sheet tabs. Use SUMIFS or XLOOKUP to show data-tab values instead.* |
-| `409 version_conflict` | Người khác đã lưu workbook từ khi bạn mở | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* kèm **Reload**. Sau khi tải lại, **Unsaved changes** liệt kê những gì bạn đã gõ, kèm **Copy** |
+| `409 version_conflict` | Người khác đã lưu workbook từ khi bạn mở | *This sheet was changed by someone else, so your last change was not saved. Reload to see the latest version.* kèm **Reload**. Sau khi tải lại, [Unsaved changes](explore/sheets/working-together.md#unsaved-changes) liệt kê những gì bạn đã gõ |
 | `410 session_expired` | Phiên của tab đã quá 8 giờ | *This sheet's session expired. Reload to keep working.* |
 
 Thông báo của server, cho client API, là *This workbook can hold 200,000 filled cells; this change would make 213,400*,
