@@ -50,8 +50,8 @@ the 10 seconds are over (`handover.ready` is `true`). The lease is then kept for
 | `POST /{id}/edit/requests` | Anyone who can edit the workbook | The hand-over starts when the holder agrees (`/edit/requests/{request}/answer`). If they have not answered for 60 seconds and changed nothing for 5 minutes, your next `start` begins it; that call still answers `409 edit_locked` |
 | `POST /{id}/edit/move-here` | The holder, from another client | The hand-over of your own lease starts at once |
 
-`GET /{id}/edit?client=<uuid>` tells who is editing and what you may do. Its `can.comment` is always `false` in this release;
-it does not describe what the comment endpoints allow.
+`GET /{id}/edit?client=<uuid>` tells who is editing and what you may do. Its `can.comment` is `true` when you
+may write comments in this workbook: you have `sheet:comment`, or you can edit the workbook.
 
 ### Retrying a write safely
 
@@ -92,9 +92,9 @@ curl -X POST "$BASE/api/v1/ws/sales/sheets/$ID/comments" \
 `rev` is the workbook's current revision (its `ETag`). Rows and columns count from 0. If rows, columns or tabs changed since
 that revision, the answer is `409 place_moved`: read the workbook again and pick the place again.
 
-:::warning Comments do not follow their cell yet
-A thread keeps its row and column. When rows or columns are inserted, deleted or moved, it stays at the old address.
-:::
+A thread follows its cell when rows or columns are inserted or deleted and when cells are moved. When its row, column or cell
+is deleted, the thread is kept and loses its place. The `inverse` of the edit puts it back: send it as the ops of the next
+write, unchanged. It ends with a `comment_attach` op when threads moved.
 
 | Action | Who |
 |---|---|
@@ -133,6 +133,30 @@ link, never the text of the comment or a cell address.
   the workspace has no mail server.
 - One person gets at most one mail per thread in 10 minutes.
 - A mail that fails is tried 3 times. In rare cases, such as a server restart while sending, a mail can arrive twice.
+
+## Objects on a sheet {#sheet-objects}
+
+A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell. They exist in the API only, and only on
+a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
+
+:::warning Do not switch a server that people use in the browser
+The workbook screen of this release does not show objects. With `doc_schema` `2` a workbook is upgraded when it is read or
+saved: its data, pivot and chart tabs become objects on sheet tabs.
+:::
+
+| `doc_schema` | What happens |
+|---|---|
+| `1` (default) | Workbooks stay as they are. An object op on them, or creating a workbook in the new format, answers `409 doc_schema` |
+| `2` | Workbooks are upgraded when they are read or saved |
+| Back from `2` to `1` | Upgraded workbooks stay upgraded and can still be edited. A save that would drop their objects answers `409 doc_schema` |
+
+`POST /{id}/tabs/{tab}/cells` takes the ops `object_insert`, `object_move`, `object_resize`, `object_update` and
+`object_delete`. Opening the tab returns the `objects` on it. An object may not cover filled cells, merged cells or another table or
+pivot: the answer is `409 object_overlap`, and `details.reason` says what is in the way. Every field is in the
+[Egret Sheets API](../../reference/rest-api/sheets.md) reference.
+
+A table reads its source as the person who asks, with their row filters and masks. Adding a source you may not read answers
+`403 source_forbidden`, and nothing is saved.
 
 ## Further reading
 

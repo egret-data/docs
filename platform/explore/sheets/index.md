@@ -394,8 +394,11 @@ With a refresh point:
 Iceberg tables keep old snapshots for a limited time. When the engine no longer keeps the point's snapshot of a table, the
 data tab and everything that reads it use the **latest** data. The API says so with the warning `point_expired` in the
 answer that opens the data tab, or a sheet tab whose formulas read it. **No screen shows this notice yet**; on a data tab,
-**Data as of** then shows the time the tab was opened instead of the time of the point. One exception: a calculated column
-that looks up values in a tab whose snapshot is gone shows `#REF!`.
+**Data as of** then shows the time the tab was opened instead of the time of the point. A calculated column that looks up
+values in such a table reads the latest data of that table only. When the engine fails for another reason, the read is an
+error: it never shows other data in its place.
+
+An API client that reads or exports a data tab without a `session` reads the refresh point too.
 
 Only a pinned tab gets a **session**: the open answers a signed `session` token (and `pinned: true`) that every read
 of the tab sends back. A live tab (a SQL source, a view, or a table that could not be pinned) gets `session: null` and

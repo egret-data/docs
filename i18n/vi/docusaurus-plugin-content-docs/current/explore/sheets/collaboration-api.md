@@ -51,8 +51,8 @@ hoặc khi hết 10 giây (`handover.ready` là `true`). Sau đó lease được
 | `POST /{id}/edit/requests` | Ai sửa được workbook | Việc chuyển quyền bắt đầu khi người đang giữ đồng ý (`/edit/requests/{request}/answer`). Nếu sau 60 giây họ chưa trả lời và đã 5 phút không thay đổi gì, lần gọi `start` tiếp theo của bạn sẽ bắt đầu việc đó; lần gọi này vẫn trả `409 edit_locked` |
 | `POST /{id}/edit/move-here` | Chính người đang giữ, từ một client khác | Việc chuyển lease của chính bạn bắt đầu ngay |
 
-`GET /{id}/edit?client=<uuid>` cho biết ai đang sửa và bạn được làm gì. Trong bản này `can.comment` luôn là `false`; trường đó
-không phản ánh quyền trên các endpoint comment.
+`GET /{id}/edit?client=<uuid>` cho biết ai đang sửa và bạn được làm gì. `can.comment` là `true` khi bạn
+được viết comment trong workbook này: bạn có `sheet:comment`, hoặc bạn sửa được workbook.
 
 ### Gửi lại một lần ghi an toàn {#retrying-a-write-safely}
 
@@ -93,9 +93,9 @@ curl -X POST "$BASE/api/v1/ws/sales/sheets/$ID/comments" \
 `rev` là revision hiện tại của workbook (`ETag`). Dòng và cột đếm từ 0. Nếu dòng, cột hoặc tab đã thay đổi kể từ revision đó,
 server trả `409 place_moved`: hãy đọc lại workbook và chọn lại vị trí.
 
-:::warning Comment chưa đi theo ô
-Chuỗi comment giữ nguyên dòng và cột. Khi chèn, xoá hoặc di chuyển dòng hay cột, comment vẫn ở địa chỉ cũ.
-:::
+Chuỗi comment đi theo ô của nó khi chèn hoặc xoá dòng hay cột và khi di chuyển ô. Khi dòng, cột hoặc ô đó bị xoá, chuỗi
+comment vẫn được giữ nhưng không còn vị trí. Phần `inverse` của lần sửa đưa nó về chỗ cũ: hãy gửi nguyên phần này làm ops của
+lần ghi tiếp theo. Nó kết thúc bằng op `comment_attach` khi có chuỗi comment bị dời.
 
 | Hành động | Ai được làm |
 |---|---|
@@ -133,6 +133,30 @@ tác giả, tên workbook và một liên kết, không bao giờ có nội dung
   server.
 - Mỗi người nhận tối đa một mail cho mỗi chuỗi comment trong 10 phút.
 - Mail gửi lỗi được thử 3 lần. Hiếm khi, ví dụ server khởi động lại đúng lúc đang gửi, một mail có thể tới hai lần.
+
+## Đối tượng trên sheet {#sheet-objects}
+
+Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô. Chúng chỉ có qua API, và chỉ trên
+server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
+
+:::warning Không bật trên server đang có người dùng qua trình duyệt
+Màn hình workbook của bản này không hiện đối tượng. Với `doc_schema` là `2`, workbook được nâng cấp khi đọc hoặc lưu: các data
+tab, pivot tab và chart tab trở thành đối tượng trên sheet tab.
+:::
+
+| `doc_schema` | Điều xảy ra |
+|---|---|
+| `1` (mặc định) | Workbook giữ nguyên. Op đối tượng trên workbook đó, hoặc tạo workbook theo định dạng mới, nhận `409 doc_schema` |
+| `2` | Workbook được nâng cấp khi đọc hoặc lưu |
+| Quay từ `2` về `1` | Workbook đã nâng cấp vẫn giữ định dạng mới và vẫn sửa được. Lần lưu làm mất đối tượng nhận `409 doc_schema` |
+
+`POST /{id}/tabs/{tab}/cells` nhận các op `object_insert`, `object_move`, `object_resize`, `object_update` và `object_delete`.
+Khi mở tab, câu trả lời có `objects` trên tab đó. Đối tượng không được đè lên ô có dữ liệu, ô đã gộp, bảng hay pivot khác: server
+trả `409 object_overlap`, và `details.reason` cho biết vướng gì. Mọi trường có trong
+[Egret Sheets API](reference/rest-api/sheets.md).
+
+Bảng đọc nguồn dưới danh tính người gọi, với bộ lọc dòng và mask của họ. Thêm một nguồn bạn không được đọc nhận
+`403 source_forbidden`, và không có gì được lưu.
 
 ## Đọc thêm
 

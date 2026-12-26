@@ -398,8 +398,11 @@ Khi có điểm refresh:
 Bảng Iceberg chỉ giữ snapshot cũ trong một thời gian. Khi engine không còn giữ snapshot của điểm refresh cho một bảng, data
 tab và mọi thứ đọc nó dùng dữ liệu **mới nhất**. API báo việc này bằng cảnh báo `point_expired` trong câu trả lời khi mở data
 tab, hoặc khi mở sheet tab có công thức đọc nó. **Chưa màn hình nào hiện thông báo này**; trên data tab, **Data as of** khi
-đó hiện lúc tab được mở thay vì thời điểm của điểm refresh. Một ngoại lệ: cột tính toán tra cứu giá trị trong một tab mà
-snapshot đã mất sẽ hiện `#REF!`.
+đó hiện lúc tab được mở thay vì thời điểm của điểm refresh. Cột tính toán tra cứu giá trị
+trong một bảng như vậy chỉ đọc dữ liệu mới nhất của riêng bảng đó. Khi engine lỗi vì lý do khác, lần đọc báo lỗi chứ không
+hiện dữ liệu khác thay thế.
+
+API client đọc hoặc export data tab mà không gửi `session` cũng đọc điểm refresh.
 
 Chỉ tab đã ghim mới có **session**: lệnh open trả về một token `session` có chữ ký (và `pinned: true`) mà mọi lần đọc của
 tab gửi lại. Tab live (nguồn SQL, view, hoặc bảng không ghim được) nhận `session: null` và `pinned: false`; nó không có gì
