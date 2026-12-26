@@ -401,10 +401,10 @@ To choose the mode:
 ![The Refresh settings dialog with On a schedule selected, a daily schedule at 08:00 Asia/Bangkok, the times of the data, the next run and the last run, and the buttons Refresh now, Close and Save](/img/platform/sheets/sheets-refresh-settings-light.png)
 
 **Refresh now** is in the dialog once **Manually** or **On a schedule** is saved. It moves the point to the current data
-for everyone, then opens the data tab on screen again (or the data tab that the pivot or chart on screen reads). Other tabs
-show the new data when you next open them; so do the formulas of an open sheet tab. If one data tab cannot be read, the run
-fails, the point stays where it was, and the dialog names the tab and the reason. While another refresh of the workbook is
-running, it says *A refresh is already running.*
+for everyone, then opens the data tab on screen again (or the tab that the pivot or chart on screen reads: a data tab,
+or the sheet tab behind a chart on a range). Other tabs show the new data when you next open them; so do the formulas of
+an open sheet tab. If one data tab cannot be read, the run fails, the point stays where it was, and the dialog names the
+tab and the reason. While another refresh of the workbook is running, it says *A refresh is already running.*
 
 Who can do what:
 

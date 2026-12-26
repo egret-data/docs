@@ -403,11 +403,11 @@ workbook có một **điểm refresh**: mỗi bảng một snapshot, dùng chung
 
 ![Hộp thoại Refresh settings đang chọn On a schedule, lịch hằng ngày lúc 08:00 Asia/Bangkok, thời điểm của dữ liệu, lần chạy tới, lần chạy gần nhất và các nút Refresh now, Close, Save](/img/platform/sheets/sheets-refresh-settings-light.png)
 
-Nút **Refresh now** có trong hộp thoại khi đã lưu **Manually** hoặc **On a schedule**. Nó dời điểm refresh tới dữ liệu hiện
-tại cho mọi người, rồi mở lại data tab đang xem (hoặc data tab mà pivot hay chart đang xem đọc). Các tab khác hiện dữ liệu
-mới khi bạn mở chúng lần sau; công thức của sheet tab đang mở cũng vậy. Nếu có một data tab không đọc được, lần chạy thất
-bại, điểm refresh giữ nguyên, và hộp thoại nêu tên tab cùng lý do. Khi một lần refresh khác của workbook đang chạy, hộp thoại
-báo *A refresh is already running.*
+Nút **Refresh now** có trong hộp thoại khi đã lưu **Manually** hoặc **On a schedule**. Nó dời điểm refresh tới dữ liệu
+hiện tại cho mọi người, rồi mở lại data tab đang xem (hoặc tab mà pivot hay chart đang xem đọc: một data tab, hoặc sheet
+tab chứa vùng ô của chart). Các tab khác hiện dữ liệu mới khi bạn mở chúng lần sau; công thức của sheet tab đang mở cũng
+vậy. Nếu có một data tab không đọc được, lần chạy thất bại, điểm refresh giữ nguyên, và hộp thoại nêu tên tab cùng lý
+do. Khi một lần refresh khác của workbook đang chạy, hộp thoại báo *A refresh is already running.*
 
 Ai làm được gì:
 
