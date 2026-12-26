@@ -15,7 +15,8 @@ import {cropBox} from './crop.mjs';
 // Every file in scripts/shots/ exports `shots` (one array of shot definitions). Each docs area owns its own
 // file, so areas can be written in parallel without editing one shared registry.
 const shotFiles = readdirSync(new URL('./shots/', import.meta.url)).filter((f) => f.endsWith('.mjs')).sort();
-const shots = (await Promise.all(shotFiles.map((f) => import(`./shots/${f}`)))).flatMap((m) => m.shots ?? []);
+const modules = await Promise.all(shotFiles.map((f) => import(`./shots/${f}`)));
+const shots = modules.flatMap((m) => m.shots ?? []);
 
 const BASE = process.env.BASE ?? 'http://localhost:5180';
 const EMAIL = process.env.EGRET_ADMIN_EMAIL ?? 'admin@egret.local';
@@ -60,6 +61,12 @@ if (!session && shots.some((s) => wanted(s.id) && !s.mock)) {
 }
 
 async function take(s) {
+  // A shot that needs people and data of its own takes the picture itself (shots/sheets-collab.mjs; run those with WORKERS=1).
+  if (s.capture) {
+    const file = `${OUT}${s.id}.png`;
+    mkdirSync(dirname(file), {recursive: true});
+    return s.capture({browser, base: BASE, session, file});
+  }
   // A context per shot: browser preferences (open tabs, filters, theme) never leak into the next one.
   const ctx = await context({storageState: s.mock ? undefined : s.as === 'viewer' ? process.env.STATE_VIEWER : session, acceptDownloads: true, ...(s.viewport ? {viewport: s.viewport} : {})});
   try {
@@ -88,5 +95,6 @@ await Promise.all(Array.from({length: Number(process.env.WORKERS ?? 1)}, async (
     try { await take(s); console.log(s.id); } catch (e) { failed.push(s.id); console.log(`FAILED ${s.id}: ${String(e.message).split('\n').slice(0, 3).join(' | ')}`); }
   }
 }));
+for (const m of modules) await m.cleanUp?.();
 await browser.close();
 if (failed.length) { console.log(`${failed.length} failed: ${failed.join(' ')}`); process.exitCode = 1; }

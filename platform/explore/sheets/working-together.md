@@ -98,19 +98,51 @@ not kept when it is over 1 MB.
 
 ## Comments {#comments}
 
-When a workbook has comments, a **Comments** button with the number of open threads appears next to its name. It opens the
-**Comments** panel. A small triangle in the corner of a cell or a row number marks where a comment sits.
+A comment sits on a cell or a row of a sheet tab. You can comment without having control, also while someone else is editing.
+You need `sheet:comment` or write access to the workbook.
 
-![The Comments panel beside the grid: an open thread on Budget!C5 with a comment that mentions Minh Pham and a reply; cell C5 has a triangle in its corner](/img/platform/sheets/sheets-comments-light.png)
+The **Comments** button at the end of the title row opens the panel and shows the number of open threads. A small triangle in
+the corner of a cell or a row number marks a comment.
 
-The panel sorts threads under **Open**, **Resolved** and **Detached** (a thread whose cell or tab no longer exists). Press the
-address above a thread to go to its cell.
+![The Comments panel beside the grid: the box for a new comment on Budget!C5, and an open thread where Linh Tran mentions Minh Pham and gets a reply; cell C5 has a triangle in its corner](/img/platform/sheets/sheets-comments-light.png)
 
-:::note Read only in this release
-On the workbook screen you can read comments but not write, answer or resolve them. They are written through the
-[comments API](./collaboration-api.md#comments). A comment does not follow its cell yet when rows or columns are inserted or
-deleted.
-:::
+### Write a comment {#write-a-comment}
+
+1. Select a cell and press Ctrl+Alt+M (⌘⌥M on a Mac), or right-click the cell or a row number and choose **Add comment**.
+2. Type the comment. The line **On** *address* says where it goes.
+3. To mention someone, type `@` and pick a name. The list holds only people who can open the workbook.
+4. Press **Comment** or Ctrl+Enter.
+
+Everyone who can open the workbook can read the comment.
+
+### Answer and finish a thread {#threads}
+
+| To | Do this | Who can |
+|---|---|---|
+| Answer | Type under the thread and press **Reply** | Anyone who can comment |
+| Finish a thread | Press **Resolve**. It moves to **Resolved** and its triangle goes; **Reopen** brings it back | The person who started it, anyone who can edit the workbook, and its creator |
+| Correct a comment | Press **Edit** under it | Its author |
+| Remove a comment | Press **Delete** under it and confirm | Its author, the workbook's creator, and anyone with `sheet:manage` |
+
+Press the address above a thread to go to its cell.
+
+### When the cell moves or goes {#comments-follow-cells}
+
+A comment follows its cell. When someone inserts, deletes or moves rows, columns or cells, the triangle and the address move too, for
+everyone.
+
+When the cell itself goes, the comment stays. It moves to **Detached**, without a triangle, and says what happened:
+
+| The thread says | What happened |
+|---|---|
+| **Cell deleted (was B4)**, **Row deleted (was row 4)** | The row or column was deleted |
+| **Cell overwritten (was B4)** | Other cells were moved onto it |
+| **Tab deleted (was B4)** | The sheet tab was deleted |
+| **Not in this version (was B4)** | An older version was restored that does not have the place |
+
+You can still answer and resolve a detached thread. Undoing the change to the rows, columns or cells puts the comment back on its cell.
+
+![The Detached list in the Comments panel: a thread headed Cell deleted (was C4), with the buttons Resolve, Edit, Delete and Reply](/img/platform/sheets/sheets-comment-detached-light.png)
 
 ## Mentions {#mentions}
 
@@ -128,6 +160,7 @@ A workbook you can read but not change says **View only**. You can:
 
 - see who is editing and follow their changes live;
 - read comments and open your mentions;
+- write comments and answer them, if you have `sheet:comment` (viewers have it by default);
 - select, copy, zoom and move between tabs.
 
 You do not see **Ask to edit** or **Take over**. To edit, ask the owner for write access; see

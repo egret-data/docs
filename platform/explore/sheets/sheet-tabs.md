@@ -79,7 +79,7 @@ Renaming a tab rewrites every formula on every sheet tab that refers to it, incl
 |---|---|
 | Replace a cell | Select it and start typing |
 | Edit a cell's content | Press F2 or Enter, or double-click it |
-| Keep the edit and move | Enter / Shift+Enter (down / up), Tab / Shift+Tab (right / left). After a run of Tab, Enter returns to the column where the run started |
+| Keep the edit and move | Enter / Shift+Enter (down / up), Tab / Shift+Tab (right / left). After a run of Tab, Enter returns to the column where the run started. Clicking another cell keeps the edit too |
 | Cancel the edit | Esc |
 | Put the same input in every selected cell | Type it, then Ctrl+Enter. References shift for each cell as in a fill |
 | Start a new line inside a cell | Alt+Enter while editing |

@@ -447,7 +447,7 @@ quyền vào **workbook**, không bao giờ vào dữ liệu phía sau. Mỗi ng
 | `sheet:write` | Tạo, sửa và duplicate workbook; chuyển vào thùng rác, khôi phục và xoá workbook bạn sở hữu | `ws_editor`, `ws_admin` |
 | `sheet:manage` | Chia sẻ workbook; xem workbook trong thùng rác; chuyển vào thùng rác, khôi phục và xoá workbook bạn không sở hữu. Kiểm tra theo từng workbook: quyền cấp trên folder hoặc workbook chỉ áp dụng cho những workbook đó | `ws_admin` |
 | `sheet:export` | Cùng quyền đọc workbook, cho phép tải tab hoặc vùng chọn về dạng CSV hoặc Excel (xem [Import và export](explore/sheets/import-export.md)). Không có quyền này thì các mục export bị ẩn và server trả `403 export_forbidden` | `ws_editor`, `ws_admin` |
-| `sheet:comment` | Cùng quyền đọc workbook, cho phép viết comment trong workbook đó qua [API](explore/sheets/collaboration-api.md). Trên màn hình workbook, comment [chỉ đọc](explore/sheets/working-together.md#comments) trong bản này. Role tự tạo không được thêm quyền này khi nâng cấp | `ws_viewer`, `ws_editor`, `ws_admin` |
+| `sheet:comment` | Cùng quyền đọc workbook, cho phép viết [comment](explore/sheets/working-together.md#comments) trong workbook đó. Role tự tạo không được thêm quyền này khi nâng cấp | `ws_viewer`, `ws_editor`, `ws_admin` |
 | `query:run` | Cần thêm cùng `sheet:write` để thêm tab **SQL** (tạo, lưu) và, cùng `sheet:read`, để mở tab đó | `ws_editor`, `ws_admin` |
 
 Tab **SQL** chạy SQL tuỳ ý, nên tạo workbook có tab SQL, lưu tài liệu có thêm tab SQL và mở tab SQL đều cần `query:run` của

@@ -74,7 +74,7 @@ tính toán chưa viết lại công thức (xem [Công thức và cột tính t
 |---|---|
 | Thay nội dung ô | Chọn ô và bắt đầu gõ |
 | Sửa nội dung ô | Nhấn F2 hoặc Enter, hoặc nhấp đúp |
-| Giữ nội dung và di chuyển | Enter / Shift+Enter (xuống / lên), Tab / Shift+Tab (phải / trái). Sau một chuỗi Tab, Enter quay về cột nơi chuỗi bắt đầu |
+| Giữ nội dung và di chuyển | Enter / Shift+Enter (xuống / lên), Tab / Shift+Tab (phải / trái). Sau một chuỗi Tab, Enter quay về cột nơi chuỗi bắt đầu. Nhấp vào ô khác cũng giữ nội dung |
 | Huỷ sửa | Esc |
 | Đưa cùng một nội dung vào mọi ô đang chọn | Gõ nội dung, rồi Ctrl+Enter. Tham chiếu dịch chuyển theo từng ô như khi fill |
 | Xuống dòng trong một ô | Alt+Enter khi đang sửa |

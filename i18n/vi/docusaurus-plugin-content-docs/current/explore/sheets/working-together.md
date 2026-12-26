@@ -99,18 +99,50 @@ khi lớn hơn 1 MB.
 
 ## Comment {#comments}
 
-Khi workbook có comment, nút **Comments** kèm số thread đang mở hiện ở hàng tên workbook. Nút này mở panel **Comments**. Một tam
-giác nhỏ ở góc ô hoặc góc số dòng đánh dấu chỗ có comment.
+Comment nằm trên một ô hoặc một dòng của sheet tab. Bạn comment được mà không cần quyền điều khiển, kể cả khi người khác đang sửa.
+Bạn cần `sheet:comment` hoặc quyền sửa workbook.
 
-![Panel Comments cạnh lưới: một thread đang mở ở Budget!C5 có comment nhắc Minh Pham và một câu trả lời; góc ô C5 có hình tam giác](/img/platform/sheets/sheets-comments-light.png)
+Nút **Comments** ở cuối hàng tên workbook mở panel và cho biết số thread đang mở. Một tam giác nhỏ ở góc ô hoặc góc số dòng đánh dấu
+chỗ có comment.
 
-Panel chia thread thành **Open**, **Resolved** và **Detached** (thread mà ô hoặc tab của nó không còn). Nhấn địa chỉ phía trên thread
-để tới ô đó.
+![Panel Comments cạnh lưới: ô nhập comment mới cho Budget!C5, và một thread đang mở trong đó Linh Tran nhắc Minh Pham và được trả lời; góc ô C5 có hình tam giác](/img/platform/sheets/sheets-comments-light.png)
 
-:::note Bản này chỉ đọc
-Trên màn hình workbook bạn đọc được comment nhưng chưa viết, trả lời hay resolve được. Comment được viết qua
-[API comment](explore/sheets/collaboration-api.md#comments). Comment chưa đi theo ô khi có dòng hoặc cột được chèn hay xoá.
-:::
+### Viết comment {#write-a-comment}
+
+1. Chọn một ô rồi nhấn Ctrl+Alt+M (⌘⌥M trên Mac), hoặc nhấp chuột phải vào ô hay số dòng và chọn **Add comment**.
+2. Gõ nội dung. Dòng **On** *địa chỉ* cho biết comment sẽ nằm ở đâu.
+3. Muốn nhắc ai, gõ `@` rồi chọn tên. Danh sách chỉ có những người mở được workbook.
+4. Nhấn **Comment** hoặc Ctrl+Enter.
+
+Ai mở được workbook cũng đọc được comment.
+
+### Trả lời và kết thúc thread {#threads}
+
+| Việc | Cách làm | Ai làm được |
+|---|---|---|
+| Trả lời | Gõ bên dưới thread rồi nhấn **Reply** | Ai được comment |
+| Kết thúc thread | Nhấn **Resolve**. Thread sang **Resolved** và tam giác mất đi; **Reopen** mở lại | Người mở thread, ai sửa được workbook, và người tạo workbook |
+| Sửa comment | Nhấn **Edit** bên dưới comment | Tác giả |
+| Xoá comment | Nhấn **Delete** bên dưới comment rồi xác nhận | Tác giả, người tạo workbook, và ai có `sheet:manage` |
+
+Nhấn địa chỉ phía trên thread để tới ô đó.
+
+### Khi ô di chuyển hoặc không còn {#comments-follow-cells}
+
+Comment đi theo ô của nó. Khi có người chèn, xoá hay di chuyển dòng, cột hoặc ô, tam giác và địa chỉ cũng chuyển theo, với mọi người.
+
+Khi chính ô đó không còn, comment vẫn được giữ. Thread sang **Detached**, không còn tam giác, và nói rõ chuyện gì đã xảy ra:
+
+| Thread ghi | Chuyện đã xảy ra |
+|---|---|
+| **Cell deleted (was B4)**, **Row deleted (was row 4)** | Dòng hoặc cột đã bị xoá |
+| **Cell overwritten (was B4)** | Ô khác đã được chuyển đè lên |
+| **Tab deleted (was B4)** | Sheet tab đã bị xoá |
+| **Not in this version (was B4)** | Một phiên bản cũ không có chỗ đó đã được khôi phục |
+
+Bạn vẫn trả lời và resolve được thread đã detached. Undo thay đổi về dòng, cột hoặc ô sẽ đưa comment về lại ô của nó.
+
+![Danh sách Detached trong panel Comments: một thread ghi Cell deleted (was C4), với các nút Resolve, Edit, Delete và Reply](/img/platform/sheets/sheets-comment-detached-light.png)
 
 ## Mention {#mentions}
 
@@ -127,6 +159,7 @@ Workbook bạn đọc được nhưng không sửa được sẽ ghi **View only
 
 - thấy ai đang sửa và theo dõi thay đổi của họ trực tiếp;
 - đọc comment và mở các mention của mình;
+- viết và trả lời comment, nếu bạn có `sheet:comment` (viewer có sẵn quyền này);
 - chọn, copy, zoom và chuyển tab.
 
 Bạn không thấy **Ask to edit** hay **Take over**. Muốn sửa, hãy xin người sở hữu cấp quyền sửa; xem
