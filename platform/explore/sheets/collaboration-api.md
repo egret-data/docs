@@ -150,8 +150,12 @@ them out. `anchor.key` tells which of your loaded rows a thread belongs to.
 - When a row is deleted or hidden, or the table cannot be read, its comments disappear. They come back when the row does.
 - A person who sees a key column masked cannot read or write row comments on that table.
 
-Two things can still hint that *some* comment exists, never its text, author or row: the `comments` event of the live stream, and
-the limit of 1,000 threads per workbook, which also counts threads you cannot see.
+Three things can still hint that *some* comment exists, never its text, author or row:
+
+- the `comments` event of the live stream;
+- the limit of 1,000 threads per workbook, which also counts threads you cannot see;
+- the response time of `GET /{id}/comments/rows` and `GET /mentions`: they ask the engine about rows only when there is a comment
+  or a mention to check, also one you cannot see.
 
 ### Mentions {#mentions}
 
@@ -161,6 +165,9 @@ who cannot open the workbook cannot be mentioned (`400 mention_no_access`).
 On a row of a connected table, use `POST /{id}/mention-candidates` with the `anchor` of the new comment, or the `thread` you
 reply to: it finds only people who see that row. If you mention someone who can open the workbook but does not see the row, the
 comment is saved and you get no error, but that person gets no entry in their mentions and no mail.
+
+This call can ask the engine about up to 40 people, so each person may make 30 of them per minute on each API server process.
+Above that the answer is `429`.
 
 `GET /mentions` lists your own mentions and `POST /mentions/read` marks them read. A mention is removed 90 days after it was
 read, and 180 days after it was written at the latest.

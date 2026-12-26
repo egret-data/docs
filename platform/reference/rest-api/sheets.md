@@ -1569,6 +1569,7 @@ As the GET, for a comment on a row of a connected table: only people who see tha
 | 404 | `row_not_found`; `comment_gone`; no such workbook |
 | 409 | `row_key_missing`; `row_key_not_unique` |
 | 410 | `session_expired` |
+| 429 | Too many of these calls in a short time: 30 per minute and person |
 | 500 | Internal error, or the table could not be read |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 

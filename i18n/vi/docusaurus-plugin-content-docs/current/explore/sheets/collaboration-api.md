@@ -151,8 +151,12 @@ comment này. `anchor.key` cho biết chuỗi comment thuộc dòng nào trong c
 - Khi dòng bị xoá hoặc bị ẩn, hoặc bảng không đọc được, comment của dòng biến mất. Dòng trở lại thì comment cũng trở lại.
 - Người thấy cột khoá bị mask không đọc và không viết được comment trên dòng của bảng đó.
 
-Còn hai điều có thể gợi ý rằng *có* comment nào đó, nhưng không bao giờ lộ nội dung, tác giả hay dòng: sự kiện `comments` của stream
-trực tiếp, và giới hạn 1.000 chuỗi mỗi workbook, vì giới hạn này tính cả những chuỗi bạn không thấy.
+Còn ba điều có thể gợi ý rằng *có* comment nào đó, nhưng không bao giờ lộ nội dung, tác giả hay dòng:
+
+- sự kiện `comments` của stream trực tiếp;
+- giới hạn 1.000 chuỗi mỗi workbook, vì giới hạn này tính cả những chuỗi bạn không thấy;
+- thời gian trả lời của `GET /{id}/comments/rows` và `GET /mentions`: hai endpoint này chỉ hỏi engine về dòng khi có comment hoặc
+  lần nhắc tên cần kiểm tra, kể cả cái bạn không thấy.
 
 ### Nhắc tên {#mentions}
 
@@ -162,6 +166,9 @@ nhắc tới người không mở được workbook (`400 mention_no_access`).
 Với dòng của bảng kết nối, dùng `POST /{id}/mention-candidates` kèm `anchor` của comment mới hoặc `thread` bạn đang trả lời: kết quả
 chỉ gồm người thấy dòng đó. Nếu bạn nhắc người mở được workbook nhưng không thấy dòng, comment vẫn được lưu và không có lỗi, nhưng
 người đó không có mục nào trong danh sách nhắc tên và không nhận mail.
+
+Mỗi lần gọi có thể hỏi engine về tối đa 40 người, nên mỗi người chỉ được gọi 30 lần mỗi phút trên từng tiến trình API server. Vượt
+mức đó, server trả `429`.
 
 `GET /mentions` liệt kê những lần bạn được nhắc tên và `POST /mentions/read` đánh dấu đã đọc. Một lần nhắc tên bị xoá 90 ngày sau
 khi được đọc, và muộn nhất là 180 ngày sau khi được viết.
