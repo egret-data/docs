@@ -37,6 +37,10 @@ const dashboards = await api('GET', `/ws/${WS}/dashboards`);
 const endpoints = await api('GET', `/ws/${WS}/data-api/endpoints`);
 const endpoint = list(endpoints).find((e) => e.name === 'Orders by status')?.id ?? null;
 
+// The dbt alert watches the sample project of the demo stack (deploy/demo/seed-dbt.sh); without it the alert is left out.
+const dbtProject = list(await api('GET', `/ws/${WS}/dbt/projects`)).find((p) => p.name === 'jaffle-shop');
+const dbtEnv = dbtProject && list(await api('GET', `/ws/${WS}/dbt/projects/${dbtProject.id}/environments`))[0];
+
 const email = (...addresses) => ({kind: 'email', config: {addresses}});
 const webhook = (url) => ({kind: 'webhook', config: {url}});
 const slack = (channel) => ({kind: 'slack', config: {channel}});
@@ -80,6 +84,10 @@ const items = [
     dataapi_endpoint_id: null, dataapi_metric: 'error_code_count', dataapi_error_code: 'rate_limited', dataapi_window_s: 3600,
     validator_type: 'operator', validator_config: {op: '>', threshold: 0},
     recipients: [email('api-owners@example.com')]},
+  ...(dbtEnv ? [{...base, type: 'dbt_alert', name: 'Orders: build time above normal', description: '',
+    timezone: 'UTC', crontab: '*/15 * * * *', validator_type: 'operator', validator_config: {op: '>', threshold: 0},
+    dbt_condition: {kind: 'build_time_above', project_id: dbtProject.id, environment_id: dbtEnv.id, scope: {kind: 'project', value: null}, threshold_pct: 50, send_resolved: true},
+    recipients: [email('data-team@example.com')]}] : []),
   {...base, type: 'report', name: 'Revenue by status CSV', description: 'Daily CSV for finance.',
     timezone: 'UTC', crontab: '30 6 * * *', report_format: 'csv',
     targets: [{kind: 'chart', object_id: byName(charts, 'Revenue by status', 'chart')}],

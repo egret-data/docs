@@ -13,7 +13,7 @@ sidebar_position: 1
 | **Data API alert** | Watches the traffic of a [Data API](../data-api/overview) endpoint (error rate, call count, latency) and notifies you when a measurement crosses a threshold. | **+ Data API alert** |
 | **Report** | Delivers a dashboard or a chart to a list of recipients on a schedule, as an image, PDF, CSV or text. | **+ Report** on the **Reports** tab |
 
-![The Alerts tab listing seven alerts, two of them Data API alerts, with their last scheduled result](/img/platform/alerts/alerts-list.png)
+![The Alerts tab listing eight alerts, two of them Data API alerts and one a dbt alert, with their last scheduled result](/img/platform/alerts/alerts-list.png)
 
 ## The list
 
@@ -34,7 +34,7 @@ Above the table: **Search** by name, description or owner; **Last run** filters 
 
 The **⋯** menu on a row:
 
-![The row menu with Run log, Run now, Edit, Move to new folder and Move to Trash](/img/platform/alerts/row-menu.png)
+![The row menu with Run log, Run now, Edit, Move to new folder, Share and Move to Trash](/img/platform/alerts/row-menu.png)
 
 | Action | What it does |
 |---|---|
