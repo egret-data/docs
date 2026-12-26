@@ -58,7 +58,7 @@ These runs were captured on the Docker demo stack, where email goes to Mailpit a
 
 The two reports show `—` under **Value** in this table only; their own run log has no **Value** column.
 
-Other messages you may see, all with **Error**: `email: smtp is not configured for this workspace`, `query failed: engine: line 2:8: Column 'nope' cannot be resolved` and `alert query must return a number or NULL in its first column, got "O"`.
+Other messages you may see, all with **Error**: `email: smtp is not configured for this workspace`, `email: the mail server did not accept the message within 30 seconds`, `email: not tried, because the mail server stopped answering earlier in this round`, `query failed: engine: line 2:8: Column 'nope' cannot be resolved` and `alert query must return a number or NULL in its first column, got "O"`.
 
 When several destinations fail, **Detail** lists every one, separated by `; `, each prefixed with the destination: `email: …`, `slack #channel: …` or `webhook <host>: …`. A webhook is named by its host only, because the path and query of a webhook URL often carry its secret. A note about a delivery that did go out, such as a skipped attachment, follows the failures; it does not make the run an **Error**.
 

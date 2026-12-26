@@ -108,6 +108,8 @@ The **Delivery** group and this setting are shown for alerts only. Reports and D
 
 Egret tries every destination of a run, even after one has failed. A run is **Success** only when every destination took the message; otherwise it is **Error**, the item counts as failing in the list, and the run log's **Detail** column names each destination that failed, for example `webhook 127.0.0.1: webhook host resolves to a blocked address (127.0.0.1): loopback; slack #ops: no slack bot token is configured for this destination`.
 
+A mail server that does not accept a message within 30 seconds counts as failed.
+
 What happens next depends on whether anyone received the message:
 
 | Outcome of the run | State | Grace period |
