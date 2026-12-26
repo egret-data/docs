@@ -37,10 +37,26 @@ The file holds the tab as **you** see it:
 | Tab | What the file holds |
 |---|---|
 | Data tab | Every row of the view, with its filters, sort, visible columns (in their order) and calculated columns, as of the snapshot on screen. Masked values stay masked and row filters stay applied |
-| Sheet tab | The values of the used cells (formula results, not the formulas) |
+| Sheet tab | The values of the used cells (formula results, not the formulas). An Excel file also keeps [how the tab looks](#formats-in-an-excel-file) |
 | Pivot or chart tab | The result table, flat |
 
-The first row holds the column names. The file is named *Workbook - Tab.csv* or *Workbook - Tab.xlsx*.
+The first row holds the column names; in a CSV of a sheet tab these are the column letters A, B, C… An Excel file of a
+sheet tab has no such row: every cell stays at its own address, so C3 is C3 in the file, also when you export a
+selection. The file is named *Workbook - Tab.csv* or *Workbook - Tab.xlsx*.
+
+### Formats in an Excel file
+
+An Excel file of a sheet tab, or of a selection on one, looks like the tab:
+
+| In the file | Not in the file |
+|---|---|
+| Number, date and time formats | Formulas: a cell holds its result |
+| Font, size, bold, italic, underline, strikethrough, text colour, fill and borders | Text set to *clip*: Excel has no such setting, so long text runs over the next empty cell |
+| Alignment and wrapped text | Merged areas that the edge of a selection or the row limit cuts through, and those past 200,000 merged cells in all |
+| Merged cells, column widths, row heights, hidden rows and columns | Sizes past Excel's own limits: a column stops at 1,790 pixels, a row at 546 |
+| Frozen rows and columns | |
+
+A CSV file holds values only. Data, pivot and chart tabs export as a plain table in both kinds of file.
 
 ### Progress and cancel
 
@@ -118,8 +134,8 @@ says *Cells that do not fit import as text*. A value with a leading zero, such a
 (*0912345678*), makes the column *Text* so the zero is kept.
 
 Below the table, notes say what else Egret changed, for example that formulas were imported as their last calculated
-values, that a merged range keeps its value only in its top-left cell, or that text longer than 32,767 characters was cut.
-A value that starts with `=` is imported as text, never as a formula.
+values, that some formats were left out, or that text longer than 32,767 characters was cut. A value that starts with
+`=` is imported as text, never as a formula.
 
 If the sheet would take the workbook over its filled-cell limit (`max_cells`, 200,000 by default), the preview says so
 in red (*This sheet has … filled cells; a workbook holds 200,000. Import fewer rows or columns.*) and **Import** is
@@ -128,6 +144,55 @@ greyed out. An upload is kept for an hour; after that **Import** says *This uplo
 On a phone the dialog takes almost the whole screen and the preview table scrolls sideways:
 
 ![The import preview at 390 px wide: the options stack, the preview table scrolls sideways, Import and Cancel at the bottom](/img/platform/sheets/sheets-import-preview-390.png)
+
+### What an Excel import keeps
+
+An Excel file brings its look with it:
+
+| Kept | Changed or left out |
+|---|---|
+| Number, date and time formats of up to 100 characters | Excel's own short date, which follows each reader's region, becomes *yyyy-mm-dd* |
+| Bold, italic, underline, strikethrough, sizes from 6 to 72, text colour and fill | The file's own default font and size become Egret's. So does a font Egret does not have; it has Inter, Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman and Verdana |
+| Borders: thin, medium, thick, dashed, dotted and double | Other border styles become the closest of these. A gradient fill is left out |
+| Left, centre and right; top, middle and bottom; wrapped text | Rotated text, indents, shrink to fit and other alignments |
+| Merged cells: 10,000 areas and 200,000 merged cells per sheet | Merged areas past that; their cells keep their values |
+| Column widths, row heights, hidden rows and columns, frozen rows and columns | Formats of empty cells outside the used part of the sheet |
+| | Conditional formatting, data bars and icon sets, charts and pictures |
+
+The preview counts what is changed or left out, for example *2 cells lost all or part of their format.* or
+*3 conditional formatting rules are not kept yet: number rules, data bars.* Charts and pictures are left out without a
+note. If the formats in the file cannot be read, the values are still imported, with *The formats in this file could not
+be read; only the values are imported.*
+
+In a file with formats, each cell also keeps its own kind. A title above a column of numbers makes the preview call the
+column *Text*, but the numbers are imported as numbers. Give the column another type yourself and that type counts for
+every cell. A plain file, and every CSV file, gets a bold first row that stays in view.
+
+If you leave out columns through the API, widths, merged cells and frozen columns follow the columns you keep. To import
+values only, send `keep_formats: false` with the [commit](../../reference/rest-api/sheets.md).
+
+### Times
+
+Excel stores a time as a part of a day: 09:00 is 0.375. Egret keeps that number and the cell's time format, so the sheet
+shows *9:00* and you can calculate with it. This holds for midnight, for durations over 24 hours such as *30:15* (format
+`[h]:mm`), and for workbooks from old versions of Excel for Mac that count days from 1904.
+
+- The preview calls a column of times *Number* and shows the number, for example 0.375. The imported cell shows the time.
+- Times in a column with dates make it *Date and time*. Choose *Text* to get the time as text, for example *09:00:00*.
+
+### Limits of an import
+
+| Limit | Value |
+|---|---|
+| File size | `import_max_mb`, 100 MB by default |
+| Filled cells in the workbook | `max_cells`, 200,000 by default |
+| Text in one cell | 32,767 characters, as in Excel; longer text is cut, with a note |
+| Text in all cells of an Excel sheet | 128 MB |
+| One piece of text, or space between two tags, inside an Excel file | 4 MB. No spreadsheet program writes this much; it stops files made to fill the server's memory |
+| Files read at the same time by one server | 2. Another import waits up to 10 seconds, then says *Other files are being imported right now. Try again in a minute.* |
+| Reading one file | 120 seconds |
+
+A file over one of the two text limits is refused with *Save the file as .xlsx or .csv and try again.*
 
 ## Further reading
 

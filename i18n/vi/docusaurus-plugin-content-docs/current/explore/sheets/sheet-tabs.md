@@ -221,8 +221,8 @@ dashed, dotted, double) và bảng màu **Border colour**: chọn chúng trướ
 
 Một lần bấm áp dụng định dạng một lần. Bấm đúp nút để giữ nó bật, sơn được nhiều chỗ; bấm lại hoặc nhấn Esc để dừng.
 
-Font, màu, viền và ô gộp được lưu cùng workbook. File CSV hoặc Excel xuất ra chỉ có giá trị của các ô, không có các định
-dạng này; xem [Nhập và xuất](./import-export.md).
+Font, màu, viền và ô gộp được lưu cùng workbook. File Excel xuất ra giữ lại chúng, file Excel import vào cũng vậy; file
+CSV chỉ có giá trị. Xem [Import và export](explore/sheets/import-export.md#formats-in-an-excel-file).
 
 ## Dòng và cột {#rows-and-columns}
 

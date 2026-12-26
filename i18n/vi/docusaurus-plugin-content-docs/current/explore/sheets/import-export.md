@@ -37,10 +37,26 @@ File chứa tab đúng như **bạn** thấy:
 | Tab | File chứa gì |
 |---|---|
 | Data tab | Mọi dòng của view, với bộ lọc, thứ tự sắp xếp, các cột đang hiện (theo thứ tự của chúng) và cột tính toán, tại snapshot đang hiển thị. Giá trị bị che vẫn bị che, bộ lọc dòng vẫn áp dụng |
-| Sheet tab | Giá trị của các ô đã dùng (kết quả công thức, không phải công thức) |
+| Sheet tab | Giá trị của các ô đã dùng (kết quả công thức, không phải công thức). File Excel còn giữ [hình thức của tab](#formats-in-an-excel-file) |
 | Tab pivot hoặc chart | Bảng kết quả, dạng phẳng |
 
-Dòng đầu tiên là tên cột. File có tên *Workbook - Tab.csv* hoặc *Workbook - Tab.xlsx*.
+Dòng đầu tiên là tên cột; với CSV của sheet tab, đó là các chữ cái cột A, B, C… File Excel của sheet tab không có dòng
+này: mỗi ô giữ nguyên địa chỉ của nó, nên C3 vẫn là C3 trong file, kể cả khi bạn export một vùng chọn. File có tên
+*Workbook - Tab.csv* hoặc *Workbook - Tab.xlsx*.
+
+### Định dạng trong file Excel {#formats-in-an-excel-file}
+
+File Excel của một sheet tab, hoặc của vùng chọn trên đó, trông giống như tab:
+
+| Có trong file | Không có trong file |
+|---|---|
+| Định dạng số, ngày và giờ | Công thức: ô chứa kết quả của nó |
+| Font, cỡ chữ, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, màu nền và viền | Chữ đặt là *clip*: Excel không có tuỳ chọn này, nên chữ dài tràn sang ô trống bên cạnh |
+| Căn lề và xuống dòng trong ô | Vùng gộp bị mép vùng chọn hoặc giới hạn số dòng cắt ngang, và các vùng vượt tổng 200.000 ô gộp |
+| Ô gộp, độ rộng cột, chiều cao dòng, dòng và cột ẩn | Kích thước vượt giới hạn của Excel: cột dừng ở 1.790 pixel, dòng ở 546 |
+| Dòng và cột được cố định | |
+
+File CSV chỉ chứa giá trị. Data tab, tab pivot và tab chart được export thành bảng thường trong cả hai loại file.
 
 ### Tiến trình và huỷ {#progress-and-cancel}
 
@@ -112,8 +128,8 @@ Nếu bạn đóng hộp thoại khi **Import** đang chạy, tab vẫn được
 Các ô đó được import **dạng chữ**, nên không mất gì. Khi bạn đổi kiểu một cột, cột báo *Cells that do not fit import as
 text*. Giá trị có số 0 ở đầu, như số điện thoại hay mã số thuế (*0912345678*), làm cột thành *Text* để giữ số 0.
 
-Dưới bảng có ghi chú về những gì Egret đã đổi, ví dụ công thức được import thành giá trị tính lần cuối, vùng gộp ô chỉ giữ
-giá trị ở ô trên cùng bên trái, hay chữ dài hơn 32.767 ký tự bị cắt. Giá trị bắt đầu bằng `=` được import dạng chữ, không
+Dưới bảng có ghi chú về những gì Egret đã đổi, ví dụ công thức được import thành giá trị tính lần cuối, một số định dạng
+bị bỏ, hay chữ dài hơn 32.767 ký tự bị cắt. Giá trị bắt đầu bằng `=` được import dạng chữ, không
 bao giờ thành công thức.
 
 Nếu sheet làm workbook vượt giới hạn ô có dữ liệu (`max_cells`, mặc định 200.000), bản xem trước báo đỏ (*This sheet has
@@ -123,6 +139,55 @@ giờ; sau đó **Import** báo *This upload has expired. Upload the file again.
 Trên điện thoại, hộp thoại gần như chiếm cả màn hình và bảng xem trước cuộn ngang:
 
 ![Bản xem trước khi import ở độ rộng 390 px: các tuỳ chọn xếp chồng, bảng xem trước cuộn ngang, Import và Cancel ở dưới cùng](/img/platform/sheets/sheets-import-preview-390.png)
+
+### Import Excel giữ lại những gì {#what-an-excel-import-keeps}
+
+File Excel mang theo hình thức của nó:
+
+| Giữ lại | Thay đổi hoặc bị bỏ |
+|---|---|
+| Định dạng số, ngày và giờ dài tối đa 100 ký tự | Ngày ngắn mặc định của Excel, vốn hiện theo vùng của từng người đọc, thành *yyyy-mm-dd* |
+| Đậm, nghiêng, gạch chân, gạch ngang, cỡ chữ từ 6 đến 72, màu chữ và màu nền | Font và cỡ chữ mặc định của file thành mặc định của Egret. Font Egret không có cũng vậy; Egret có Inter, Arial, Calibri, Courier New, Georgia, Roboto Mono, Times New Roman và Verdana |
+| Viền: mảnh, vừa, dày, gạch, chấm và đôi | Kiểu viền khác thành kiểu gần nhất trong số này. Nền chuyển màu bị bỏ |
+| Căn trái, giữa, phải; trên, giữa, dưới; xuống dòng trong ô | Chữ xoay, thụt lề, thu nhỏ cho vừa ô và các kiểu căn lề khác |
+| Ô gộp: 10.000 vùng và 200.000 ô gộp mỗi sheet | Các vùng gộp vượt mức đó; các ô của chúng giữ giá trị |
+| Độ rộng cột, chiều cao dòng, dòng và cột ẩn, dòng và cột cố định | Định dạng của ô trống nằm ngoài phần đã dùng của sheet |
+| | Định dạng có điều kiện, data bar và icon set, biểu đồ và hình ảnh |
+
+Bản xem trước đếm những gì bị đổi hoặc bị bỏ, ví dụ *2 cells lost all or part of their format.* hoặc *3 conditional
+formatting rules are not kept yet: number rules, data bars.* Biểu đồ và hình ảnh bị bỏ mà không có ghi chú. Nếu không đọc
+được định dạng trong file, giá trị vẫn được import, kèm *The formats in this file could not be read; only the values are
+imported.*
+
+Trong file có định dạng, mỗi ô còn giữ đúng loại giá trị của nó. Một tiêu đề nằm trên cột số làm bản xem trước gọi cột đó
+là *Text*, nhưng các số vẫn được import thành số. Nếu bạn tự chọn kiểu khác cho cột thì kiểu đó áp dụng cho mọi ô. File
+không có định dạng, và mọi file CSV, có dòng đầu in đậm và luôn hiện khi cuộn.
+
+Nếu bạn bỏ bớt cột qua API, độ rộng, ô gộp và cột cố định đi theo các cột bạn giữ. Muốn chỉ import giá trị, hãy gửi
+`keep_formats: false` trong yêu cầu [commit](reference/rest-api/sheets.md).
+
+### Giờ {#times}
+
+Excel lưu giờ thành một phần của ngày: 09:00 là 0,375. Egret giữ con số đó cùng định dạng giờ của ô, nên sheet hiện
+*9:00* và bạn tính toán được với nó. Điều này đúng với nửa đêm, với khoảng thời gian trên 24 giờ như *30:15* (định dạng
+`[h]:mm`), và với workbook từ các bản Excel cũ cho Mac đếm ngày từ năm 1904.
+
+- Bản xem trước gọi cột giờ là *Number* và hiện con số, ví dụ 0.375. Ô sau khi import hiện giờ.
+- Giờ nằm chung cột với ngày làm cột thành *Date and time*. Chọn *Text* để lấy giờ dạng chữ, ví dụ *09:00:00*.
+
+### Giới hạn khi import {#limits-of-an-import}
+
+| Giới hạn | Giá trị |
+|---|---|
+| Kích thước file | `import_max_mb`, mặc định 100 MB |
+| Số ô có dữ liệu trong workbook | `max_cells`, mặc định 200.000 |
+| Chữ trong một ô | 32.767 ký tự, như Excel; chữ dài hơn bị cắt, có ghi chú |
+| Chữ trong mọi ô của một sheet Excel | 128 MB |
+| Một đoạn chữ, hoặc khoảng trắng giữa hai thẻ, bên trong file Excel | 4 MB. Không phần mềm bảng tính nào ghi nhiều đến vậy; mức này chặn các file được tạo ra để làm đầy bộ nhớ server |
+| Số file một server đọc cùng lúc | 2. Lần import khác đợi tối đa 10 giây rồi báo *Other files are being imported right now. Try again in a minute.* |
+| Thời gian đọc một file | 120 giây |
+
+File vượt một trong hai giới hạn về chữ bị từ chối với *Save the file as .xlsx or .csv and try again.*
 
 ## Đọc thêm {#further-reading}
 
