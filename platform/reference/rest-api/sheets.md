@@ -1373,7 +1373,7 @@ Needs write on the workbook and `sheet:write`. The file is recognised by its con
 | 404 | No such workbook |
 | 413 | `import_too_large`: the file is over the workspace's `import_max_mb` |
 | 415 | `import_format`: not an XLSX, CSV or TSV file |
-| 429 | `too_many_imports`: the server is reading other files; try again after `Retry-After` seconds |
+| 429 | `too_many_imports`: you or others are importing other files; try again after `Retry-After` seconds |
 | 500 | Internal error |
 | 503 | `sheets_not_enabled`; `import_timeout`: reading the file took more than 120 seconds; `import_unavailable`: imports are not set up on this server |
 
@@ -1423,7 +1423,7 @@ Re-reads the upload with another worksheet, encoding or delimiter. Only the uplo
 | 401 | Not authenticated |
 | 404 | No such upload for you |
 | 410 | `import_expired`: this upload has expired |
-| 429 | `too_many_imports`: the server is reading other files; try again after `Retry-After` seconds |
+| 429 | `too_many_imports`: you or others are importing other files; try again after `Retry-After` seconds |
 | 500 | Internal error |
 | 503 | `sheets_not_enabled`; `import_timeout`: reading the file took more than 120 seconds; `import_unavailable`: imports are not set up on this server |
 
@@ -1496,7 +1496,7 @@ Converts the upload with the confirmed column types and returns the new sheet ta
 | 404 | No such upload for you |
 | 409 | refused early, nothing stored: `edit_locked`: someone else is editing this workbook (`details.state`); `edit_lost`: this tab no longer holds the lease (`details.state`) |
 | 410 | `import_expired`: this upload has expired |
-| 429 | `too_many_imports`: the server is reading other files; try again after `Retry-After` seconds |
+| 429 | `too_many_imports`: you or others are importing other files; try again after `Retry-After` seconds |
 | 500 | Internal error |
 | 503 | `sheets_not_enabled`; `import_timeout`: reading the file took more than 120 seconds; `import_unavailable`: imports are not set up on this server |
 

@@ -179,6 +179,8 @@ shows *9:00* and you can calculate with it. This holds for midnight, for duratio
 
 - The preview calls a column of times *Number* and shows the number, for example 0.375. The imported cell shows the time.
 - Times in a column with dates make it *Date and time*. Choose *Text* to get the time as text, for example *09:00:00*.
+- *mm:ss* shows minutes and seconds, and *mm:ss.0* to *mm:ss.000* parts of a second.
+- A time with a format of more than 100 characters stays a time and shows as *9:00:00*.
 
 ### Limits of an import
 
@@ -189,7 +191,7 @@ shows *9:00* and you can calculate with it. This holds for midnight, for duratio
 | Text in one cell | 32,767 characters, as in Excel; longer text is cut, with a note |
 | Text in all cells of an Excel sheet | 128 MB |
 | One piece of text, or space between two tags, inside an Excel file | 4 MB. No spreadsheet program writes this much; it stops files made to fill the server's memory |
-| Files read at the same time by one server | 2. Another import waits up to 10 seconds, then says *Other files are being imported right now. Try again in a minute.* |
+| Files read at the same time | One for each person and two for each server. Another import waits up to 10 seconds, then says *Other files are being imported right now. Try again in a minute.* A place that comes free goes first to a workspace that is reading nothing |
 | Reading one file | 120 seconds |
 
 A file over one of the two text limits is refused with *Save the file as .xlsx or .csv and try again.*

@@ -174,6 +174,8 @@ Excel lưu giờ thành một phần của ngày: 09:00 là 0,375. Egret giữ c
 
 - Bản xem trước gọi cột giờ là *Number* và hiện con số, ví dụ 0.375. Ô sau khi import hiện giờ.
 - Giờ nằm chung cột với ngày làm cột thành *Date and time*. Chọn *Text* để lấy giờ dạng chữ, ví dụ *09:00:00*.
+- *mm:ss* hiện phút và giây, *mm:ss.0* tới *mm:ss.000* hiện cả phần lẻ của giây.
+- Giờ có định dạng dài hơn 100 ký tự vẫn là giờ và hiện dạng *9:00:00*.
 
 ### Giới hạn khi import {#limits-of-an-import}
 
@@ -184,7 +186,7 @@ Excel lưu giờ thành một phần của ngày: 09:00 là 0,375. Egret giữ c
 | Chữ trong một ô | 32.767 ký tự, như Excel; chữ dài hơn bị cắt, có ghi chú |
 | Chữ trong mọi ô của một sheet Excel | 128 MB |
 | Một đoạn chữ, hoặc khoảng trắng giữa hai thẻ, bên trong file Excel | 4 MB. Không phần mềm bảng tính nào ghi nhiều đến vậy; mức này chặn các file được tạo ra để làm đầy bộ nhớ server |
-| Số file một server đọc cùng lúc | 2. Lần import khác đợi tối đa 10 giây rồi báo *Other files are being imported right now. Try again in a minute.* |
+| Số file được đọc cùng lúc | Mỗi người một file, mỗi server hai file. Lần import khác đợi tối đa 10 giây rồi báo *Other files are being imported right now. Try again in a minute.* Chỗ vừa trống được dành trước cho workspace chưa đọc file nào |
 | Thời gian đọc một file | 120 giây |
 
 File vượt một trong hai giới hạn về chữ bị từ chối với *Save the file as .xlsx or .csv and try again.*
