@@ -104,7 +104,7 @@ List workbooks
 
 ## POST `/api/v1/ws/{ws}/sheets`
 
-Operation id: `create_workbook`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing sheet:write.
+Operation id: `create_workbook`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing sheet:write; `source_forbidden` (the document names a source the caller may not read; nothing is stored and no column name or count is sent), or SQL without `query:run`.
 
 Create a workbook
 
@@ -142,8 +142,9 @@ Create a workbook
 | 201 | Workbook created |
 | 400 | Invalid name or workbook document |
 | 401 | Not authenticated |
-| 403 | Missing sheet:write |
+| 403 | Missing sheet:write; `source_forbidden` (the document names a source the caller may not read; nothing is stored and no column name or count is sent), or SQL without `query:run` |
 | 404 | Folder not in this workspace |
+| 409 | `doc_schema`: a schema-2 document while the server keeps documents at schema 1 |
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
@@ -427,7 +428,7 @@ Update a workbook
 | 401 | Not authenticated |
 | 403 | No write access to this workbook |
 | 404 | No such workbook in this workspace |
-| 409 | Stale version (`version_conflict` (`details.current_version`; `details.applied`: true when this request's `X-Egret-Sheet-Write` was the last accepted write and it was yours, so a retry can stop)); `edit_locked`: someone else is editing this... |
+| 409 | Stale version (`version_conflict` (`details.current_version`; `details.applied`: true when this request's `X-Egret-Sheet-Write` was the last accepted write and it was yours, so a retry can stop)); `object_overlap` (one body for every cause:... |
 | 413 | Request body over the sheets body limit (`payload_too_large`); the sheet tabs would hold more filled cells than the workbook limit (`sheet_too_large`, `details.kind: filled`, `limit`, `would`); over a lowered `sheets.max_cells`, a save that... |
 | 428 | If-Match is missing |
 | 500 | Internal error |
@@ -1747,11 +1748,11 @@ Needs write.
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells`
 
-Operation id: `apply_ops`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `session_forbidden` (the session belongs to another user); `paste_blocked` (op `details.index` is a `set_range` with `from_data_tab` and the workspace has `sheets.paste_from_data = block`; nothing is written. Advisory: `from_data_tab` is declared by the client, the server does not detect where pasted values came from).
+Operation id: `apply_ops`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent); `session_forbidden` (the session belongs to another user); `paste_blocked` (op `details.index` is a `set_range` with `from_data_tab` and the workspace has `sheets.paste_from_data = block`; nothing is written. Advisory: `from_data_tab` is declared by the client, the server does not detect where pasted values came from).
 
 Apply edit ops to a sheet tab
 
-Applies the ops in order and saves (coalescing like PUT). `changed` lists every cell whose input, style, value or format changed, on any sheet tab; a cell on another tab than the path's carries `tab`. Over 20,000 changed cells the list is empty and `reload` is true. `copy`, `move`, `fill` and the insert/delete ops shift relative refs; `move` and insert/delete rewrite formulas on every sheet tab that point at the cells; a ref pushed off the sheet or deleted becomes `#REF!`.
+Applies the ops in order and saves (coalescing like PUT). `changed` lists every cell whose input, style, value or format changed, on any sheet tab; a cell on another tab than the path's carries `tab`. Over 20,000 changed cells the list is empty and `reload` is true. An `object_update` that renames a table rewrites `Name[Col]` in every sheet and calculated formula in the same save and answers `reload: true` when it rewrote anything. `copy`, `move`, `fill` and the insert/delete ops shift relative refs; `move` and insert/delete rewrite formulas on every sheet tab that point at the cells; a ref pushed off the sheet or deleted becomes `#REF!`.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1780,17 +1781,18 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | `inverse` | CellOp[] | yes | Ops that restore the previous state exactly (undo). |
 | `rows` | integer (int32) | yes |  |
 | `cols` | integer (int32) | yes |  |
-| `reload` | boolean | yes | More than 20,000 cells changed: re-open the tab instead of patching. |
+| `reload` | boolean | yes | More than 20,000 cells changed, or an `object_update` renamed a table and the server rewrote `Name[Col]` formulas on other sheets: re-open the workbook instead of patching. |
 | `merges` | TabMerges[] | no | The full merge list of every tab whose merges changed; absent when none did. |
+| `objects` | TabObjects[] | no | The full object list of every sheet whose objects changed (G2); absent when none did. |
 
 | Status | Meaning |
 |---|---|
 | 200 | New rev and version, changed cells and the inverse ops |
 | 400 | `invalid_input` (malformed body, more than 500 ops, unknown op named as `ops[i].op`); `invalid_op` (op `index` cannot apply: `reason`, including a row past the workspace's `sheets.max_sheet_rows`, or a new cell past it on a tab already over... |
 | 401 | Not authenticated |
-| 403 | No write access to the workbook; `session_forbidden` (the session belongs to another user); `paste_blocked` (op `details.index` is a `set_range` with `from_data_tab` and the workspace has `sheets.paste_from_data = block`; nothing is... |
+| 403 | No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent); `session_forbidden` (the session... |
 | 404 | No such workbook or tab |
-| 409 | `version_conflict`: the workbook changed since it was read (`details.current_version`; `details.applied`: true when this request's `X-Egret-Sheet-Write` was the last accepted write and it was yours, so a retry can stop); `object_overlap`: a... |
+| 409 | `version_conflict`: the workbook changed since it was read (`details.current_version`; `details.applied`: true when this request's `X-Egret-Sheet-Write` was the last accepted write and it was yours, so a retry can stop); `object_overlap`... |
 | 410 | Session expired (`session_expired`); open the tab again |
 | 413 | `sheet_too_large` with `details.kind`, `limit` and `would`: `kind: filled` (over the workbook's filled-cell limit `sheets.max_cells`) or `kind: touched` (over 100,000 cells touched by one request); `payload_too_large` (body over the limit) |
 | 428 | `precondition_required`: If-Match is missing |
@@ -1993,6 +1995,7 @@ Open a workbook tab
 | `warnings` | TabWarning[] | yes | Notes about the data shown (`point_partial`, `point_expired`, `stale_refs`, `live_source`). Always sent: `[]` when there are none. |
 | `refresh_mode` | RefreshMode | yes | The workbook's refresh mode. |
 | `point_at` | string (date-time), nullable | yes | When the refresh point this read is pinned to was taken; `null` when the tab read the latest data. Always sent. |
+| `objects` | ObjectHeader[] | no | The objects of a sheet tab (G2); absent when there are none or on other tabs. |
 
 | Status | Meaning |
 |---|---|
@@ -2031,6 +2034,7 @@ Refresh a workbook data tab
 | `warnings` | TabWarning[] | yes | Notes about the data shown (`point_partial`, `point_expired`, `stale_refs`, `live_source`). Always sent: `[]` when there are none. |
 | `refresh_mode` | RefreshMode | yes | The workbook's refresh mode. |
 | `point_at` | string (date-time), nullable | yes | When the refresh point this read is pinned to was taken; `null` when the tab read the latest data. Always sent. |
+| `objects` | ObjectHeader[] | no | The objects of a sheet tab (G2); absent when there are none or on other tabs. |
 
 | Status | Meaning |
 |---|---|
@@ -2116,7 +2120,7 @@ Returns a new, unsaved data tab holding the rows behind the cell: the pivot's fi
 
 | Status | Meaning |
 |---|---|
-| 200 | The drill-through data tab, not saved |
+| 200 | The drill-through data tab, not saved. On a schema-2 document it is a `sheet` tab holding one filled table object instead of a `data` tab |
 | 400 | `viz_field_missing`, `viz_source_missing`, `invalid_session` or `invalid_input` (a key that is not a row or column field) |
 | 401 | Not authenticated |
 | 403 | No read access to the workbook or its source (`source_forbidden`) |
@@ -2316,7 +2320,7 @@ Get a workbook version
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/versions/{v}/restore`
 
-Operation id: `restore_version`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to this workbook.
+Operation id: `restore_version`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to this workbook, or `forbidden`: the version holds a SQL source the current document does not, and you lack `query:run`.
 
 Restore a workbook version
 
@@ -2351,9 +2355,9 @@ Restore a workbook version
 | 200 | Restored as a new version labelled "Restored from v\{v\}" |
 | 400 | `invalid_input`: the restored document is over a workspace limit lowered since it was saved; `details.field` names it (`tabs`, `tabs[i].calculated` for `sheets.max_calc_columns`, `tabs[i].content` for a sheet tab using a row past... |
 | 401 | Not authenticated |
-| 403 | No write access to this workbook |
+| 403 | No write access to this workbook, or `forbidden`: the version holds a SQL source the current document does not, and you lack `query:run` |
 | 404 | No such workbook or version |
-| 409 | `edit_locked`: someone else is editing this workbook (`details.state`); `edit_lost`: this tab no longer holds the lease (`details.state`); `version_conflict` when `If-Match` is stale (`details.current_version`; `details.applied`: true... |
+| 409 | `edit_locked`: someone else is editing this workbook (`details.state`); `edit_lost`: this tab no longer holds the lease (`details.state`); `version_conflict` when `If-Match` is stale, or when the workbook was saved while the restore was... |
 | 413 | `sheet_too_large` (`details.kind: filled`, `limit`, `would`): the sheet tabs would hold more filled cells than the workspace's `sheets.max_cells` |
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
