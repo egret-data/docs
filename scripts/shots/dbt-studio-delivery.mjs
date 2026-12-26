@@ -2,7 +2,7 @@
 // Same in-memory server and helpers as dbt-studio.mjs; the comment there says how to run them.
 import {PROJECT, WS} from '../dbt-mock.mjs';
 import {mergeGate} from '../dbt-gate.mjs';
-import {DEPLOY, ENVS, OBS, POLICY, RUN, WIDTH, around, both, click, deploy, observed, prod, release, runs, seen, shot, steps, testid} from './dbt-studio.mjs';
+import {DEPLOY, ENVS, OBS, POLICY, WIDTH, around, both, observed, prod, release, runs, seen, shot, steps, testid} from './dbt-studio.mjs';
 
 /** Answers that take the place of the fixture's, tried in order. */
 export const first = (...fns) => (...a) => { for (const f of fns) { const r = f(...a); if (r) return r; } return undefined; };
