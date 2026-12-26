@@ -6,7 +6,7 @@ sidebar_position: 3
 
 A consumer that calls your endpoints needs a credential. In the Data API that is an **OAuth2 client** owned by a **service account**. A service account is a machine identity: it is the "who" that endpoints grant access to and that the query engine sees. A client is one `client_id` and `client_secret` pair that lets a program prove it acts for that account.
 
-![The Clients page with three service accounts and their clients: Active, Revoked and Expired](/img/platform/data-api/clients-list.png)
+![The Clients page with four service accounts and their clients: Active, Revoked and Expired](/img/platform/data-api/clients-list.png)
 
 Open **Explore → Data API → Clients**. Each service account is a header row with its clients listed beneath it.
 

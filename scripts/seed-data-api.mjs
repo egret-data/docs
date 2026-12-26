@@ -317,4 +317,13 @@ if (process.env.TRAFFIC) {
   burst.forEach(note);
   console.log('traffic', JSON.stringify(tally));
 }
+// ---- Someone who can write endpoints but not manage service accounts (the disabled Try it tab). Needs seed-admin.mjs first.
+const roles = (await a.get('/api/control-plane/access/roles')).body;
+if (!roles.find((r) => r.name === 'api_author')) {
+  const role = must(await a.post('/api/control-plane/access/roles', {scope: 'workspace', name: 'api_author', description: 'Writes Data API endpoints', parentRoleId: roles.find((r) => r.name === 'ws_viewer').id}), 'role api_author');
+  must(await a.put(`/api/control-plane/access/roles/${role.id}/permissions`, {permissions: ['data_api_endpoint:read', 'data_api_endpoint:manage', 'service_account:read']}), 'permissions of api_author');
+}
+const reader = (await a.get('/api/control-plane/users')).body.find((u) => u.email === 'bao.tran@egret.local');
+if (reader && !JSON.stringify((await a.get(`/api/ws/${WS}/members`)).body).includes(reader.id)) must(await a.post(`/api/ws/${WS}/members`, {principal_type: 'user', principal_id: reader.id, role: 'api_author'}), 'member bao.tran');
+
 console.log('seeded data-api');

@@ -131,7 +131,7 @@ const list = [
     },
     settle: 800,
   },
-  {id: `${A}/clients-list`, path: `${ws}/data-api/clients`, prepare: tall(640), settle: 1500},
+  {id: `${A}/clients-list`, path: `${ws}/data-api/clients`, prepare: tall(900), settle: 1500},
   {
     id: `${A}/service-account-new`,
     path: `${ws}/data-api/clients/new`,
@@ -154,6 +154,29 @@ const list = [
     },
     settle: 800,
   },
+  {
+    id: `${A}/client-revoke-dialog`,
+    path: `${ws}/data-api/clients`,
+    prepare: async (page) => {
+      await page.getByRole('button', {name: 'Actions for weekly-export'}).click();
+      await page.getByRole('menuitem', {name: /Revoke/}).click();
+      await page.getByRole('alertdialog').or(page.getByRole('dialog')).first().waitFor();
+    },
+    settle: 600,
+  },
+  {id: `${A}/endpoint-try-copy`, path: `${ws}/data-api/endpoints`, prepare: openEndpoint('Status totals', 'Try it', 1000), settle: 1500},
+  // Someone with the role `api_author` (STATE_READER, bao.tran@egret.local) may open the tab but not run a trial.
+  {id: `${A}/endpoint-try-disabled`, as: 'reader', path: `${ws}/data-api/endpoints`, prepare: openEndpoint('Orders by status', 'Try it', 1100), settle: 1500},
+  {
+    id: `${A}/activity-narrow-390`,
+    path: `${ws}/data-api/activity`,
+    crop: 'page',
+    prepare: async (page) => {
+      await page.setViewportSize({width: 390, height: 640});
+      await page.getByText('Request ID', {exact: true}).first().evaluate((e) => e.scrollIntoView({block: 'start'}));
+    },
+    settle: 1500,
+  },
   {id: `${A}/activity`, path: `${ws}/data-api/activity`, prepare: tall(1250), settle: 2500},
 
   // Alerts & reports shots live in scripts/shots/alerts.mjs.
@@ -162,6 +185,7 @@ const list = [
 // screenshots.mjs reuses one page, so a viewport set by one shot would leak into the next: each Data API shot
 // starts at 1440x900 unless its own prepare changes it.
 export const shots = list.map((s) => !s.id.startsWith(`${A}/`) ? s : ({
+  crop: 'content',
   ...s,
   prepare: async (page) => {
     await page.setViewportSize({width: 1440, height: 900});
