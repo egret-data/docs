@@ -121,7 +121,7 @@ Vì vậy comment gắn với **khoá** của dòng: một hoặc vài cột có
 data tab hoặc id của bảng trên sheet. Bạn cần quyền sửa workbook và quyền đọc bảng.
 
 - Khoá có 1 tới 4 cột kiểu số nguyên (`tinyint` tới `bigint`), `varchar`, `date` hoặc `uuid`.
-- Không chọn được cột mà bạn thấy bị mask (`400 invalid_input`).
+- Không chọn được cột mà bạn thấy bị mask, hoặc cột mà Egret không xác định được (`400 invalid_input`).
 - Nếu hai dòng bạn thấy có cùng khoá, server trả `409 row_key_not_unique`. Bảng quá lớn, không kiểm tra xong trong 30 giây, được
   chấp nhận mà không qua bước này.
 
@@ -143,20 +143,22 @@ phát hiện được trường hợp này.
 Dòng có giá trị khoá trống, hoặc chữ dài quá 256 ký tự, không nhận comment. Khi chưa chọn khoá, server trả `409 row_key_missing`.
 
 **Đọc comment** bằng `GET /{id}/comments/rows?object=t1&session=<session>`. Danh sách chung `GET /{id}/comments` không có các
-comment này. `anchor.key` cho biết chuỗi comment thuộc dòng nào trong các dòng bạn đã tải.
+comment này. `anchor.key` cho biết chuỗi comment thuộc dòng nào trong các dòng bạn đã tải. Nếu câu trả lời có `"unavailable": true`,
+engine không tra được các dòng: danh sách trống không có nghĩa là không có comment. Hãy thử lại sau.
 
 **Ai thấy comment.** Egret tìm dòng với tư cách chính người đang hỏi, theo row filter và mask của họ:
 
 - Người không thấy dòng thì không nhận được comment, và không được báo là có comment.
 - Khi dòng bị xoá hoặc bị ẩn, hoặc bảng không đọc được, comment của dòng biến mất. Dòng trở lại thì comment cũng trở lại.
-- Người thấy cột khoá bị mask không đọc và không viết được comment trên dòng của bảng đó.
+- Người thấy cột khoá bị mask không đọc và không viết được comment trên dòng của bảng đó. Điều này cũng áp dụng khi Egret quản lý
+  mask của catalog nhưng không xác định được cột này có bị mask với họ hay không.
 
 Còn ba điều có thể gợi ý rằng *có* comment nào đó, nhưng không bao giờ lộ nội dung, tác giả hay dòng:
 
 - sự kiện `comments` của stream trực tiếp;
 - giới hạn 1.000 chuỗi mỗi workbook, vì giới hạn này tính cả những chuỗi bạn không thấy;
-- thời gian trả lời của `GET /{id}/comments/rows` và `GET /mentions`: hai endpoint này chỉ hỏi engine về dòng khi có comment hoặc
-  lần nhắc tên cần kiểm tra, kể cả cái bạn không thấy.
+- thời gian trả lời của `GET /{id}/comments/rows`, tăng theo số comment cần kiểm tra, và của `GET /mentions`, vốn chỉ hỏi engine khi
+  có lần nhắc tên trên dòng cần kiểm tra. Cả hai kiểm tra luôn những cái bạn không thấy.
 
 ### Nhắc tên {#mentions}
 
@@ -170,7 +172,8 @@ người đó không có mục nào trong danh sách nhắc tên và không nh�
 Mỗi lần gọi có thể hỏi engine về tối đa 40 người, nên mỗi người chỉ được gọi 30 lần mỗi phút trên từng tiến trình API server. Vượt
 mức đó, server trả `429`.
 
-`GET /mentions` liệt kê những lần bạn được nhắc tên và `POST /mentions/read` đánh dấu đã đọc. Một lần nhắc tên bị xoá 90 ngày sau
+`GET /mentions` liệt kê những lần bạn được nhắc tên và `POST /mentions/read` đánh dấu đã đọc. Lần nhắc trên dòng của bảng kết nối chỉ
+nằm trong danh sách khi bạn thấy dòng đó và engine trả lời trong 3 giây. Đánh dấu đọc tất cả vẫn để những lần nhắc khác là chưa đọc. Một lần nhắc tên bị xoá 90 ngày sau
 khi được đọc, và muộn nhất là 180 ngày sau khi được viết.
 
 ### Mail nhắc tên {#mention-mail}

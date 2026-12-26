@@ -208,7 +208,7 @@ Operation id: `mark_mentions_read`. Auth: Session cookie and `X-Egret-CSRF` head
 
 Mark mentions read
 
-These comments' mentions of the caller, or all when `comments` is empty.
+These comments' mentions of the caller, or all when `comments` is empty. All leaves out mentions on rows of connected tables that the caller does not see now, or that could not be checked in time: they stay unread.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -483,6 +483,7 @@ Threads on cells and rows of sheet tabs, newest activity first; `table_row` thre
 | `threads` | CommentThread[] | yes |  |
 | `next` | string, nullable | yes |  |
 | `open_count` | integer (int64) | yes |  |
+| `unavailable` | boolean | no | Only on `…/comments/rows`: the rows could not be looked up now, so `threads` is empty whether or not there are any. Omitted when false. |
 
 | Status | Meaning |
 |---|---|
@@ -546,7 +547,7 @@ Operation id: `list_row_comments`. Auth: Session cookie. Forbidden (403): `sourc
 
 Comment threads on rows of a connected table
 
-Threads of one connected table, open and resolved, newest activity first. A thread on a row the caller cannot see is left out and never counted: not in `open_count`, not by `next`. `anchor.key` finds the row among loaded rows; `anchor.row` is its place in the session's window order, null for an unsorted and unfiltered table and when it is not known. Needs read.
+Threads of one connected table, open and resolved, newest activity first. A thread on a row the caller cannot see is left out and never counted: not in `open_count`, not by `next`. `unavailable`: the rows could not be looked up now; it says nothing of whether there are threads. `anchor.key` finds the row among loaded rows; `anchor.row` is its place in the session's window order, null for an unsorted and unfiltered table and when it is not known. Needs read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -563,6 +564,7 @@ Threads of one connected table, open and resolved, newest activity first. A thre
 | `threads` | CommentThread[] | yes |  |
 | `next` | string, nullable | yes |  |
 | `open_count` | integer (int64) | yes |  |
+| `unavailable` | boolean | no | Only on `…/comments/rows`: the rows could not be looked up now, so `threads` is empty whether or not there are any. Omitted when false. |
 
 | Status | Meaning |
 |---|---|
@@ -1787,7 +1789,7 @@ Choose the row key of a connected table
 | Status | Meaning |
 |---|---|
 | 200 | The row key |
-| 400 | `invalid_input`: 1 to 4 columns, unknown column, a type that cannot be a key, a column you see masked; `unsupported_engine` |
+| 400 | `invalid_input`: 1 to 4 columns, unknown column, a type that cannot be a key, a column you see masked or for which Egret cannot tell; `unsupported_engine` |
 | 401 | Not authenticated |
 | 403 | No write access to this workbook; `source_forbidden` |
 | 404 | No such workbook or table, or you cannot read it |

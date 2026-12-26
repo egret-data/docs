@@ -119,7 +119,7 @@ comment is tied to the row's **key**, one or more columns whose values name the 
 data tab key or the id of the table object. You need write access to the workbook and access to the table.
 
 - A key has 1 to 4 columns of type integer (`tinyint` to `bigint`), `varchar`, `date` or `uuid`.
-- You cannot choose a column that you see masked (`400 invalid_input`).
+- You cannot choose a column that you see masked, or one where Egret cannot tell (`400 invalid_input`).
 - If two rows you see have the same key, the answer is `409 row_key_not_unique`. A table too large to check in 30 seconds is
   accepted without this check.
 
@@ -142,20 +142,22 @@ column, as text. A row with an empty key value, or a text longer than 256 charac
 the answer is `409 row_key_missing`.
 
 **Read them** with `GET /{id}/comments/rows?object=t1&session=<session>`. The list of all comments, `GET /{id}/comments`, leaves
-them out. `anchor.key` tells which of your loaded rows a thread belongs to.
+them out. `anchor.key` tells which of your loaded rows a thread belongs to. If the answer has `"unavailable": true`, the engine
+could not look the rows up: the empty list does not mean that there are no comments. Try again later.
 
 **Who sees a comment.** Egret looks the row up as the person who asks, with their own row filters and masks:
 
 - A person who does not see the row does not get the comment, and is not told that there is one.
 - When a row is deleted or hidden, or the table cannot be read, its comments disappear. They come back when the row does.
-- A person who sees a key column masked cannot read or write row comments on that table.
+- A person who sees a key column masked cannot read or write row comments on that table. The same holds when Egret manages the
+  masks of the catalog but cannot tell whether this column is masked for them.
 
 Three things can still hint that *some* comment exists, never its text, author or row:
 
 - the `comments` event of the live stream;
 - the limit of 1,000 threads per workbook, which also counts threads you cannot see;
-- the response time of `GET /{id}/comments/rows` and `GET /mentions`: they ask the engine about rows only when there is a comment
-  or a mention to check, also one you cannot see.
+- the response time of `GET /{id}/comments/rows`, which grows with the number of comments it checks, and of `GET /mentions`,
+  which asks the engine only when there is a mention on a row to check. Both also check the ones you cannot see.
 
 ### Mentions {#mentions}
 
@@ -169,7 +171,9 @@ comment is saved and you get no error, but that person gets no entry in their me
 This call can ask the engine about up to 40 people, so each person may make 30 of them per minute on each API server process.
 Above that the answer is `429`.
 
-`GET /mentions` lists your own mentions and `POST /mentions/read` marks them read. A mention is removed 90 days after it was
+`GET /mentions` lists your own mentions and `POST /mentions/read` marks them read. A mention on a row of a connected table is in
+the list only while you see the row, and only if the engine answers within 3 seconds. Marking all mentions read leaves the others
+unread. A mention is removed 90 days after it was
 read, and 180 days after it was written at the latest.
 
 ### Mention mail {#mention-mail}
