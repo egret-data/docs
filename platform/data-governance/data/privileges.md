@@ -55,12 +55,12 @@ An enforcement point is the part of the data plane that applies the compiled pol
 - **Trino on OPA** enforces **READ** and **WRITE** only. A grant of **CREATE**, **MANAGE** or **BROWSE** is reported as **Not enforced** by that target, with the reason. It is not treated as allowed. See [Trino on OPA](../engines-and-policy/trino-on-opa.md).
 
 :::warning
-Check the **Not enforced** answer before you rely on a **CREATE** or **MANAGE** grant on a profile that runs on OPA: the grant is stored, and the engine does not apply it.
+Check the **Not enforced** answer before you rely on a **CREATE** or **MANAGE** grant on an enforcement point that runs on OPA: the grant is stored, and the engine does not apply it.
 :::
 
 ## Existing grants do not change
 
-Every existing **read** and **write** grant compiles to exactly the same engine policies as before: the output is byte-identical, so no profile changes and no engine reloads because of this version. The new privileges affect an engine only after someone grants them.
+Every existing **read** and **write** grant compiles to exactly the same engine policies as before: the output is byte-identical, so no enforcement point changes and no engine reloads because of this version. The new privileges affect an engine only after someone grants them.
 
 ## Further reading
 

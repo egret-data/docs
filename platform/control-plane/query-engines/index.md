@@ -6,7 +6,7 @@ sidebar_position: 2
 
 **Control Plane → Infrastructure → Engines** is the registry of the query engines of the platform: the Trino and StarRocks clusters that run SQL for SQL Lab, charts and dashboards. An engine here is either **provisioned** by egret, or **external**: a cluster you run yourself and have registered so egret can manage its access policy.
 
-![The Engines list with the Trino and StarRocks tabs: the provisioned docs-trino and the external docs-trino-ext and trino-demo-ext](/img/platform/admin/cp-engines.png)
+![The Engines list with the Trino and StarRocks tabs: the provisioned docs-trino and the external trino-demo-ext](/img/platform/admin/cp-engines.png)
 
 You need **engine:read** to open the page. Registering and creating engines need **engine:create**.
 
@@ -27,7 +27,7 @@ A provisioned Trino engine can also carry a **Re-apply needed** badge (the API f
 Since platform #847 a StarRocks engine can carry two more badges beside the status:
 
 - **Security upgrade needed** for a provisioned engine on an image or login that lacks egret's security fixes. Open the engine and press **Upgrade security** (see [Engine detail](./engine-detail.md#security-upgrade-needed)).
-- **Not governed** for a StarRocks engine with no policy profile while Ranger is on (see [Engine detail](./engine-detail.md#not-governed)).
+- **Not governed** for a StarRocks engine with no enforcement point while Ranger is on (see [Engine detail](./engine-detail.md#not-governed)).
 
 ![The Engines list with the Security upgrade needed and Not governed badges on StarRocks engines](/img/platform/admin/cp-engines-security-upgrade-badge.png)
 
@@ -52,7 +52,7 @@ The Docker demo stack uses the Docker provisioner: **Add engine** starts Trino a
 |---|---|---|
 | Who runs the cluster | Egret, on Kubernetes or Docker | You |
 | Lifecycle, monitoring, restart | Egret | You |
-| Policy profile | Created and bound automatically | You create it and bind it (see [Engines and policy](../../data-governance/engines-and-policy/index.md)) |
+| Enforcement point | Created and bound automatically | You create it and bind it (see [Engines and policy](../../data-governance/engines-and-policy/index.md)) |
 | Ranger plugin | Configured by egret | You install it from the **Plugin config** tab |
 | Assign to workspaces | Yes, when JWT authentication is on | No: the workspace picker lists provisioned engines only |
 | Delete | Destroys the cluster (pods or containers) | Removes the record only |
@@ -65,11 +65,11 @@ Select the name or **Details** on a row. The page depends on the kind: see [Engi
 
 - A **catalog** (see [Catalogs](../catalogs/index.md)) becomes queryable on an engine when it is **attached** (provisioned engine) or **declared** (external engine).
 - A **workspace** sees the engines assigned to it, plus the database connections an admin adds in **Workspace settings → Connections** (see [Connections](../../workspace-settings/databases.md)).
-- **Governance** policies reach an engine through the profile the engine downloads (see [Engines and policy](../../data-governance/engines-and-policy/index.md)).
+- **Governance** policies reach an engine through the enforcement point the engine downloads (see [Engines and policy](../../data-governance/engines-and-policy/index.md)).
 
 ## Limits and known issues
 
-- Egret cannot see whether an external engine is up or whether it downloads its profile.
+- Egret cannot see whether an external engine is up or whether it downloads its enforcement point.
 - After a delete the list can keep showing the engine until you reload the page.
 
 ## Further reading

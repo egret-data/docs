@@ -19,9 +19,9 @@ Add several rows to require "any of these". To lift the gate, remove all rows. T
 
 The table lists each requirement with its **Type** and **Name** and a remove button.
 
-A clearance change recompiles the policy profiles the classification reaches. If an engine is bound to another profile while the change runs, so that the set of profiles grows, egret refuses the change and stores nothing. The tab shows the reason, as an alert and a toast: *the policy profiles this write recompiles changed while it ran (profile(s) 12 were bound or created meanwhile); nothing was written, retry*. Press **Add** or remove the row again. The API answers 409 with `"code": "profile_set_changed"` and `"retryable": true`; see [Errors](../../reference/rest-api/index.md#errors).
+A clearance change recompiles the enforcement points the classification reaches. If an engine is bound to another enforcement point while the change runs, so that the set of enforcement points grows, egret refuses the change and stores nothing. The tab shows the reason, as an alert and a toast: *the policy profiles this write recompiles changed while it ran (profile(s) 12 were bound or created meanwhile); nothing was written, retry*. Press **Add** or remove the row again. The API answers 409 with `"code": "profile_set_changed"` and `"retryable": true`; see [Errors](../../reference/rest-api/index.md#errors).
 
-![The Clearance tab of Confidential after a refused change: the alert and the toast say that the policy profiles changed while the write ran and nothing was written](/img/platform/admin/gov-clearance-409.png)
+![The Clearance tab of Confidential after a refused change: the alert and the toast say that the enforcement points changed while the write ran and nothing was written](/img/platform/admin/gov-clearance-409.png)
 
 ## How a clearance is enforced
 
@@ -38,7 +38,7 @@ Because a required group is resolved to real members, egret refuses to save a cl
 
 ### On columns or on a whole table
 
-A clearance applies wherever the classification is: on the columns that carry it, or on every column of a table that carries it on the table itself. When the clearance requires a role, the Clearance tab says what it compiles to: *Compiles to one deny tag policy in each Trino profile's tag service. On StarRocks it compiles to a select deny and a NULL mask per tagged column, or, on a whole table, one select deny on the table and a NULL mask per column. StarRocks does not access-check a masked column, so an uncleared reader reads NULL in a classified column rather than being refused, unless the classification is on the whole table.*
+A clearance applies wherever the classification is: on the columns that carry it, or on every column of a table that carries it on the table itself. When the clearance requires a role, the Clearance tab says what it compiles to: *Compiles to one deny tag policy in each Trino enforcement point's tag service. On StarRocks it compiles to a select deny and a NULL mask per tagged column, or, on a whole table, one select deny on the table and a NULL mask per column. StarRocks does not access-check a masked column, so an uncleared reader reads NULL in a classified column rather than being refused, unless the classification is on the whole table.*
 
 What an uncleared reader who holds a grant on the table gets:
 
@@ -51,7 +51,7 @@ A cleared reader reads the table as the rules give it to them. **Who can read?**
 
 On StarRocks the NULL masks need the table's columns, which egret reads from its catalog. So egret keeps them in step with the table:
 
-- A change to the table's columns (add or drop a column), and a create, register or undrop of the table, recompiles the StarRocks profiles at once. The plugin applies the new masks at its next poll ([KI-305](../../known-limitations.md)).
+- A change to the table's columns (add or drop a column), and a create, register or undrop of the table, recompiles the StarRocks enforcement points at once. The plugin applies the new masks at its next poll ([KI-305](../../known-limitations.md)).
 - A rename of the table, or of one of its columns, is held until every StarRocks plugin serves the masks under the new name, so a view over the renamed table reads NULL from its first read. See [Renames and drops](./tagging.md#renames-and-drops).
 - A change that would push a clearance over its ceiling is refused at the Iceberg commit with a 409 that names the table, for example *egret refused the table change: compiling the clearance on tag "PII" would expand to 501 policies on StarRocks, over the ceiling of 500: whole-table on demo_warehouse.sales.events (1 deny + 491 column masks) …*. The same check applies to a register and to an undrop from the **Recycle bin** (*egret refused the undrop: …*). A refused register is dropped again and stays in the Recycle bin ([KI-306](../../known-limitations.md)).
 - For a table that is not in the catalog yet (an unknown name, or a table not created yet), only the select deny is compiled, so a view over it is not protected until the table exists. Attaching the classification to such a table on a warehouse a StarRocks engine serves succeeds with a warning toast that says so (since platform #818; the API answers it as a notice, see [Tagging](./tagging.md#tag-a-table-or-a-column)), and **Who can read?** says it on the table's columns. The masks are written when the table is created.
@@ -71,7 +71,7 @@ A person who holds the required role through a group is *Cleared* in the engine,
 
 ## A StarRocks limit
 
-A StarRocks clearance expands, per profile, to one policy per tagged column, and to 1 plus the column count for each table that carries the classification as a whole. Above 500 for one clearance, or above 1,000 policies for the whole profile, egret refuses the write that would cause it rather than truncating the clearance: adding the classification, a rule or clearance write, a role membership change or a table change. The Clearance tab says: *A StarRocks clearance expands, per profile, to one policy per tagged column, and 1 plus the table's column count for a classification on a whole table: if that comes to more than 500 for one StarRocks profile, the write that would cause it is refused (a classification, rule or table change), rather than truncating the clearance. Profiles that see fewer are unaffected.*
+A StarRocks clearance expands, per enforcement point, to one policy per tagged column, and to 1 plus the column count for each table that carries the classification as a whole. Above 500 for one clearance, or above 1,000 policies for the whole enforcement point, egret refuses the write that would cause it rather than truncating the clearance: adding the classification, a rule or clearance write, a role membership change or a table change. The Clearance tab says: *A StarRocks clearance expands, per enforcement point, to one policy per tagged column, and 1 plus the table's column count for a classification on a whole table: if that comes to more than 500 for one StarRocks enforcement point, the write that would cause it is refused (a classification, rule or table change), rather than truncating the clearance. Enforcement points that see fewer are unaffected.*
 
 The refusal names up to five of the largest whole-table tables with their column counts and ends with *Attach PII to fewer tables, or to columns*. The API answers it as a 409 with the code `expansion_ceiling` (a catalog's workspace assignment answers a 409 with the same sentence and no code).
 

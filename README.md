@@ -46,7 +46,6 @@ with Playwright and the re-runnable script in this repository:
   `seed-charts-deep.mjs`, `seed-sql-datasets.mjs`, `seed-dashboards.mjs`, `seed-sql-charts-lists.mjs`, `seed-docs-states.mjs`,
   `TRAFFIC=1 seed-data-api.mjs`, `seed-alerts.mjs --run`, `seed-alert-history.sql`, `seed-apps.mjs` and `seed-get-started.mjs`.
   Some shots sign in as someone else: `STATE_VIEWER` (`viewer@egret.local`) and `STATE_READER` (`bao.tran@egret.local`).
-- A few captures need a staged state and have their own script: `scripts/capture-*.mjs`.
 - Viewport, cropping, file naming and alt-text rules are in [STYLE.md](STYLE.md#screenshots).
 
 Install the Playwright browser once with `npx playwright install chromium` if it is not present.

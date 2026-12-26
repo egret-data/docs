@@ -23,7 +23,7 @@ Explain needs the **policy:read** permission. There are two entry points:
 
 ## Read the answer for a user
 
-The answer is given **per policy profile**, so an object served by two engines with two profiles gets two answers. Each profile card shows the profile name, its type (**Trino** or **StarRocks**) and *service id*, then the answer as one or two sentences:
+The answer is given **per enforcement point**, so an object served by two engines with two enforcement points gets two answers. Each enforcement point card shows the enforcement point name, its type (**Trino** or **StarRocks**) and *service id*, then the answer as one or two sentences:
 
 - for a column read, what the person reads in the column;
 - for a read of a table or a column, which rows they see (row filters work on whole tables, so a column reader sees the table's rows);
@@ -71,9 +71,9 @@ The mask word is always the one the engine applies (the served clearance mask), 
 | Not cleared, a column read | member-sso is **refused** `email` (clearance *PII*, on the whole table); through a view it reads NULL |
 | Not cleared, a table read | member-sso is **refused** `sales.orders` (clearance *PII*, on the whole table) |
 | No NULL mask, because the table is not in the catalog | member-sso is **refused** `email` (clearance *PII*, on the whole table). No NULL mask for clearance *PII* is served here: egret found no table `sales.orders` in the catalog, so a view over it shows the values |
-| No NULL mask, because the column is newer than the compile | … No NULL mask for clearance *PII* is served here: the profile has not been recompiled since this column appeared, so a view over it shows the values |
+| No NULL mask, because the column is newer than the compile | … No NULL mask for clearance *PII* is served here: the enforcement point has not been recompiled since this column appeared, so a view over it shows the values |
 
-The last two lines name a gap that closes by itself: the masks are written when the table is created or when the profile is next recompiled ([KI-305](../../known-limitations.md)). The first case is also announced when the classification is attached (see [Tagging](../classifications/tagging.md#tag-a-table-or-a-column)).
+The last two lines name a gap that closes by itself: the masks are written when the table is created or when the enforcement point is next recompiled ([KI-305](../../known-limitations.md)). The first case is also announced when the classification is attached (see [Tagging](../classifications/tagging.md#tag-a-table-or-a-column)).
 
 **A reader with no grant.** StarRocks masks an uncleared reader's column to NULL without checking access on it, but the query still needs SELECT on the other columns it reads. When the person has no read on the table, the sentence says they are refused, not that they read NULL:
 
@@ -105,22 +105,22 @@ Other **undecided** answers name the reason, for example *(classification rules 
 
 ### Not enforced
 
-When no engine with a policy profile serves the catalog, the answer is a **Not enforced** badge with one sentence instead of profile cards:
+When no engine with an enforcement point serves the catalog, the answer is a **Not enforced** badge with one sentence instead of enforcement point cards:
 
 - *Not enforced: demo_warehouse has no engine.*: attach an engine to the catalog.
-- *Not enforced: demo_warehouse's engines have no policy profile.*: give the attached engine a policy profile.
+- *Not enforced: demo_warehouse's engines have no enforcement point.*: give the attached engine an enforcement point.
 
 This is not a refusal: nothing checks access to the catalog at all.
 
 ### Which policies decided this
 
-Under the sentences, the closed section **Which policies decided this** holds the evidence they were built from, *Evaluated over the policy set this profile's plugin downloads.*:
+Under the sentences, the closed section **Which policies decided this** holds the evidence they were built from, *Evaluated over the policy set this enforcement point's plugin downloads.*:
 
 - The action asked, for example **select**, and a verdict (see the table below).
 - The policy that decided: **View grant** links to the egret grant, **View rule** names the rule, and the Ranger policy name and id are shown, for example `perm-grant-8c01… , id 3`. A policy that egret did not write is labelled *Outside the permission model*, and one egret seeded *Seeded admin policy*.
 - **Mask on select**, for a column read: for example *masked to MASK_HASH by Ranger policy …*, *returns NULL (MASK_NULL, …)* or *no mask applies*.
 - **Row filter on select**: *no row filter applies*, or *rows where … , by Ranger policy …*.
-- On StarRocks, what happens to materialized views when the profile holds a classified column.
+- On StarRocks, what happens to materialized views when the enforcement point holds a classified column.
 - **Tags that could decide here**: the tags egret resolved for this target, rolled up the hierarchy the way the engine's own enricher does.
 
 ### Verdicts
@@ -137,12 +137,12 @@ Under the sentences, the closed section **Which policies decided this** holds th
 
 A group's or role's access is its members' access, and members can differ, so there is no single verdict. Egret evaluates each member and counts:
 
-- **Members allowed by every profile**
+- **Members allowed by every enforcement point**
 - **Members refused by at least one**
 - **Members undecidable on at least one**
 - **Members whose read is masked on at least one**
 
-The members table has a row per member: the **Member** (name and username) and, under **Verdicts**, each profile's name with that member's first sentence for it, for example *member-sso reads `email` as **hashed** (rule Hash personal data)*. The arrow at the end of a row (*Show the full answer for …*) opens the member's whole answer, with the rows sentence and **Which policies decided this**. A **Refused only** filter narrows the table to members who are refused.
+The members table has a row per member: the **Member** (name and username) and, under **Verdicts**, each enforcement point's name with that member's first sentence for it, for example *member-sso reads `email` as **hashed** (rule Hash personal data)*. The arrow at the end of a row (*Show the full answer for …*) opens the member's whole answer, with the rows sentence and **Which policies decided this**. A **Refused only** filter narrows the table to members who are refused.
 
 - Explain asks at most **200** members. A bigger group reads, for example, *Evaluated 200 of 350 members; 150 more were not asked (over the limit of 200).*
 - Members with no username yet are listed under **Not asked**: *No username yet, so no engine knows this user.*
@@ -170,7 +170,7 @@ Explain works only for engines whose plugin version egret models: Trino with plu
 
 ## In the API
 
-`POST /api/control-plane/perm/explain` (one user) and `POST /api/control-plane/perm/explain/principal` (a group's or role's members) return the same answer. Each profile carries `effect_lines`, the sentences as structured parts (`subject`, `strong`, `code`, `rule`, `clearance`, `principal`, `policy`, `catalog`, `text`) with the joined `text`. It also carries `row_filter` (the table's row-filter decision), `other_columns_access` (on StarRocks, when the column is not access-checked), `clearance_masks_missing` (on StarRocks, each clearance on the column or its table whose NULL mask is not served for the column, with `tag_id`, `tag_name` and a `reason` of `table_not_in_catalog` or `not_compiled`). Platform #755 removed `clearance_not_enforced`, and platform #818 removed `row_filter_not_applied`, which reported the Trino gap of a column-level classification. A rule attribution carries the rule's `name`, and a tie's cause lists each tied policy's `outcomes`. With no profile, the response carries `effect_line`, the **Not enforced** sentence. All of these fields are optional additions; see the [REST API reference](../../reference/rest-api/perm.md).
+`POST /api/control-plane/perm/explain` (one user) and `POST /api/control-plane/perm/explain/principal` (a group's or role's members) return the same answer. Each enforcement point carries `effect_lines`, the sentences as structured parts (`subject`, `strong`, `code`, `rule`, `clearance`, `principal`, `policy`, `catalog`, `text`) with the joined `text`. It also carries `row_filter` (the table's row-filter decision), `other_columns_access` (on StarRocks, when the column is not access-checked), `clearance_masks_missing` (on StarRocks, each clearance on the column or its table whose NULL mask is not served for the column, with `tag_id`, `tag_name` and a `reason` of `table_not_in_catalog` or `not_compiled`). Platform #755 removed `clearance_not_enforced`, and platform #818 removed `row_filter_not_applied`, which reported the Trino gap of a column-level classification. A rule attribution carries the rule's `name`, and a tie's cause lists each tied policy's `outcomes`. With no enforcement point, the response carries `effect_line`, the **Not enforced** sentence. All of these fields are optional additions; see the [REST API reference](../../reference/rest-api/perm.md).
 
 ## Troubleshooting
 
@@ -178,7 +178,7 @@ Explain works only for engines whose plugin version egret models: Trino with plu
 |---|---|
 | *Explaining access needs the policy:read permission.* | Your account lacks **policy:read**. |
 | *Access could not be explained. Try again.* | The explain call failed; the message from the server is shown when there is one. |
-| *No answer line was sent for this profile.* in the members table | The server returned no sentence for that profile. Open the member's full answer. |
+| *No answer line was sent for this enforcement point.* in the members table | The server returned no sentence for that enforcement point. Open the member's full answer. |
 
 ## Further reading
 

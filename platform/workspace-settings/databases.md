@@ -8,7 +8,7 @@ A **connection** tells the workspace how to reach a query engine. SQL Lab, datas
 
 The workspace level says *Connections*; the Control Plane's **Engines** are the query engines themselves (see [Query engines](../control-plane/query-engines/index.md)). The REST API and some older pages still call a connection a *database* (`/api/ws/{ws}/databases`, `database_id`); the address of this page is still `…/settings/engines`.
 
-![The Connections page of the Docs sandbox workspace: the provisioned engine docs-trino and the connections trino-demo and trino-sandbox](/img/platform/admin/ws-engines.png)
+![The Connections page of the Docs sandbox workspace: the provisioned engine docs-trino and the connection trino-sandbox](/img/platform/admin/ws-engines.png)
 
 *Connections to query engines that this workspace can use in SQL Lab and charts.* The page needs workspace-admin rights; without them it says *You don't have access to this section.* with *Only a workspace admin can manage connections.* A new workspace says *No connections yet.*
 

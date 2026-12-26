@@ -61,9 +61,9 @@ When a view is created in an egret catalog, egret uses its lineage to tag the vi
 
 ## How egret computes lineage
 
-Egret computes a view's lineage by sending `EXPLAIN` of the view to an engine that serves its catalog, as its own reader `egret-lineage`. Only egret mints that reader's token, and only `EXPLAIN` is sent as it. What the reader may do is added to the policies at download time, and only for the Ranger plugin of a **provisioned Trino engine in JWT delegation mode** bound to the profile, where egret signs every token (on Kubernetes or on the Docker provisioner). That plugin receives, for `egret-lineage`:
+Egret computes a view's lineage by sending `EXPLAIN` of the view to an engine that serves its catalog, as its own reader `egret-lineage`. Only egret mints that reader's token, and only `EXPLAIN` is sent as it. What the reader may do is added to the policies at download time, and only for the Ranger plugin of a **provisioned Trino engine in JWT delegation mode** bound to the enforcement point, where egret signs every token (on Kubernetes or on the Docker provisioner). That plugin receives, for `egret-lineage`:
 
-- `use` and `select` on every catalog the profile's engines attach;
+- `use` and `select` on every catalog the enforcement point's engines attach;
 - `impersonate` of itself only, `execute` on query ids and `alter` of the session property `query_max_run_time`;
 - a deny of every other access, and a leading exception in every mask, row filter and deny, so that a mask or filter cannot shorten the lineage it reads.
 

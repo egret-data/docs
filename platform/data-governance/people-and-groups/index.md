@@ -6,7 +6,7 @@ sidebar_position: 3
 
 **Governance → People & groups** answers "what reaches this person?" It lists the users, groups and roles that egret knows, and for each one shows the grants, rules, clearances and engine permissions that apply to them.
 
-![The Users tab of People and groups: seventeen people with their emails and engine usernames](/img/platform/admin/gov-people-users.png)
+![The Users tab of People and groups: thirteen people with their emails and engine usernames](/img/platform/admin/gov-people-users.png)
 
 The area needs the **policy:read** permission. A steward who holds only **tag:read** is refused. Editing a grant or rule from a person's page needs **policy:update**.
 
@@ -36,7 +36,7 @@ Since platform #823 every person gets a username when they are created (on **New
 
 A footnote reads *A member with no username gets one when a grant naming the group is compiled.* OIDC group membership changes at login.
 
-![The Groups tab: local groups and two groups synced from OIDC, one with a member who has no username yet](/img/platform/admin/gov-people-groups.png)
+![The Groups tab: local groups, two groups synced from OIDC and two managed groups that egret maintains](/img/platform/admin/gov-people-groups.png)
 
 ### Roles
 
@@ -73,7 +73,7 @@ The page says what it lists in a short paragraph, then shows one row per usernam
 | **Username** | The engine username. |
 | **Verdict** | **Definite**, **Possible**, **Stale** or **Dead** (below). A dead name that widens access also says **Widens access**. |
 | **Finding** | *Written before its holder joined* (a grant, rule or engine permission), *Policy older than its holder*, *Admin policy names someone who is not an active admin*, or *Names nobody, and nobody can hold it again*. |
-| **In** | Where the name is written, with a link: **Grant**, **Rule**, **Engine grant** (to the engine's **Engine permissions** tab), or *Policy \<name\> on \<profile\>* (to the profile's **Policies** tab). |
+| **In** | Where the name is written, with a link: **Grant**, **Rule**, **Engine grant** (to the engine's **Engine permissions** tab), or *Policy \<name\> on \<profile\>* (to the enforcement point's **Policies** tab). |
 | **Holder** | The person who holds the name now, with the date their account was created (*Since \<date\>*), or *Nobody*. |
 | **Evidence** | When and why, for example *governance event perm_grant:create named user:bob before its holder existed*. |
 
@@ -99,7 +99,7 @@ Select a row to open its page. The header shows the name, the kind (**USER**, **
 - **Grant access** opens the [grant dialog](../data/grants.md) with this principal already included.
 - **Manage in Control Plane** opens the matching user, group or role page in the Control Plane.
 
-![The page of Member SSO: her group, her roles and workspaces, and whether each applies on engines](/img/platform/admin/gov-person-overview.png)
+![The page of Member SSO: groups, roles and workspaces, and whether each applies on engines](/img/platform/admin/gov-person-overview.png)
 
 A user's header also shows the email, **Username** and the status (for example **Active**). A group's header shows its source (*OIDC: memberships change at login*) and member count. A role's header shows *Exists in platform* and the number of holders.
 
@@ -117,7 +117,7 @@ A user, a group and a role each have these tabs. A role has no **Masks & filters
 
 The egret grants that reach the principal, with filters for **Effect** and **Action**. Grants are grouped by how they reach the principal: **Directly**, or through a group or role they hold. Each row shows the grant, **How it reaches** (for example *Directly · applied on engines*) and the **Effect**. Below them, **Engine permissions** lists engine permissions granted to the principal; *No engine permission reaches this user.* when none.
 
-![The Permissions tab of Member SSO: a direct grant, and two grants that reach her through the group data-team](/img/platform/admin/gov-person-permissions.png)
+![The Permissions tab of Member SSO: a direct grant, and three grants that reach the user through the groups data-team and ws:default members](/img/platform/admin/gov-person-permissions.png)
 
 ### Masks & filters
 
