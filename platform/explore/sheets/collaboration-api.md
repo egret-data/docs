@@ -236,6 +236,63 @@ A table that begins in frozen columns and reaches past them no longer lines up w
 sheet sideways.
 :::
 
+## Pivot output in cells {#pivot-cells}
+
+A pivot object shows its result as cells from its anchor. Formulas, range charts and exports read those cells like any other.
+This is in the API only; the workbook screen does not show it yet.
+
+**Everyone sees their own.** The result is calculated as the person who asks, with their row filters and masks. Its values,
+labels and size are never saved in the workbook. A lost permission takes effect within 60 seconds.
+
+**Opening does not wait.** `open` returns the results it has and marks the rest `pending`. `pivots_pending: true` means that a
+pivot this sheet shows, or one its formulas read on another sheet, is not calculated yet. Call
+`POST /{id}/tabs/{tab}/pivots/run` with `"pivots": []`: it calculates them and returns the sheet again. An edit waits at most 2
+seconds for a pivot.
+
+| `state` | Meaning | At the anchor |
+|---|---|---|
+| `empty` | No value field, or nothing to group by | Nothing |
+| `pending` | Not calculated yet for you | `#N/A` |
+| `ok` | Shown | The result |
+| `blocked` | It does not fit; `message` says what is in the way. Nothing is overwritten | `#SPILL!` |
+| `too_many_cells` | Over a limit below; add a filter | `#N/A` |
+| `error` | The run failed; `code` and `message` say why | `#N/A` |
+
+**A formula never shows a number for a result that is not there.** While a pivot is pending, blocked or failed, every formula
+that reads one of its cells shows `#N/A`, `IFERROR` and `COUNT` included, and so does every formula built on it:
+
+- When Egret knows how large the pivot was for you in the last hour, this covers those cells.
+- Before your first result, it covers every empty cell to the right of and below the anchor.
+- When a pivot fails and its size is not known, it covers the columns the pivot would use (every column to the right when it has a
+  column field), as far as the first filled cell, table or merged area in the way. A whole-column `SUM` there stays `#N/A` until the pivot works, is moved or is deleted.
+
+### Editing around a pivot
+
+| Action | Result |
+|---|---|
+| Type, paste, fill, move or merge into it; insert or delete lines through it | `409 object_overlap` |
+| Move cells out of it, or fill from it | `409 object_overlap` |
+| Clear over it | Clears typed cells only |
+| Copy from it | Pastes values, not formats. It counts as a data paste: `paste_from_data` applies and `sheet.paste` is audited |
+| Insert lines above or to the left | The pivot moves, and formulas follow |
+| `pivot_toggle` | Opens or closes a group. The workbook stores a code for the group, not its label |
+
+The size that counts is your own. If somebody types where your larger pivot would be, their cell stays and your pivot shows as
+blocked.
+
+`styles` on the pivot sets the look and number format of a part: `header`, `row_labels`, `values` (all, or one value field),
+`subtotal` and `grand_total`. It stays when the pivot grows or shrinks. Totals use the number format of their value field unless
+they have their own. Shares of a total show as percents with one decimal.
+
+### Limits
+
+| Limit | Value |
+|---|---|
+| Cells of one pivot, headers included | 50,000 |
+| Pivot cells in one workbook, per person | 200,000 |
+| Result rows of one run | [`viz_max_rows`](./settings.md#limits), at most 10,000; a larger result is not shown |
+| Collapsed groups per pivot | 1,000 |
+
 ## Further reading
 
 - [Egret Sheets API](../../reference/rest-api/sheets.md)

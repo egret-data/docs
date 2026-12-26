@@ -231,6 +231,63 @@ Bảng nằm trên các ô, bắt đầu từ ô neo. Dòng đầu ghi tên bả
 Bảng bắt đầu trong các cột đóng băng và kéo dài ra ngoài sẽ không còn thẳng hàng với chữ cái cột sau khi bạn cuộn ngang sheet.
 :::
 
+## Kết quả pivot trong ô {#pivot-cells}
+
+Đối tượng pivot hiện kết quả thành các ô, bắt đầu từ ô neo. Công thức, chart theo vùng và bản xuất đọc các ô này như mọi ô khác.
+Phần này chỉ có qua API; màn hình workbook chưa hiện.
+
+**Mỗi người thấy kết quả của riêng mình.** Kết quả được tính dưới danh tính người gọi, với bộ lọc dòng và mask của họ. Giá trị,
+nhãn và kích thước không bao giờ được lưu vào workbook. Quyền bị thu hồi có hiệu lực trong vòng 60 giây.
+
+**Mở tab không phải chờ.** `open` trả về những kết quả đã có và đánh dấu phần còn lại là `pending`. `pivots_pending: true` nghĩa
+là một pivot trên sheet này, hoặc pivot trên sheet khác mà công thức ở đây đọc, chưa được tính. Hãy gọi
+`POST /{id}/tabs/{tab}/pivots/run` với `"pivots": []`: server tính các pivot đó rồi trả lại sheet. Một lần sửa chờ pivot tối đa 2
+giây.
+
+| `state` | Ý nghĩa | Tại ô neo |
+|---|---|---|
+| `empty` | Không có trường giá trị, hoặc không có gì để nhóm | Trống |
+| `pending` | Chưa tính cho bạn | `#N/A` |
+| `ok` | Đang hiện | Kết quả |
+| `blocked` | Không đủ chỗ; `message` cho biết vướng gì. Không ô nào bị ghi đè | `#SPILL!` |
+| `too_many_cells` | Vượt một giới hạn bên dưới; hãy thêm bộ lọc | `#N/A` |
+| `error` | Chạy lỗi; `code` và `message` cho biết lý do | `#N/A` |
+
+**Công thức không bao giờ hiện một con số khi chưa có kết quả.** Khi pivot đang chờ, bị chặn hoặc lỗi, mọi công thức đọc ô của nó
+đều hiện `#N/A`, kể cả `IFERROR` và `COUNT`, và mọi công thức dựa trên công thức đó cũng vậy:
+
+- Nếu Egret biết kích thước pivot của bạn trong một giờ qua, quy tắc áp dụng cho đúng các ô đó.
+- Trước kết quả đầu tiên, quy tắc áp dụng cho mọi ô trống bên phải và bên dưới ô neo.
+- Khi pivot lỗi và không biết kích thước, quy tắc áp dụng cho các cột mà pivot sẽ dùng (mọi cột bên phải nếu pivot có trường
+  cột), cho tới ô có dữ liệu, bảng hoặc vùng gộp đầu tiên vướng đường. Một `SUM` cả cột ở đó vẫn là `#N/A` cho tới khi pivot chạy được, được chuyển đi hoặc bị xóa.
+
+### Sửa quanh pivot
+
+| Thao tác | Kết quả |
+|---|---|
+| Gõ, dán, điền, chuyển hoặc gộp ô vào pivot; chèn hoặc xóa dòng, cột cắt qua pivot | `409 object_overlap` |
+| Chuyển ô ra khỏi pivot, hoặc điền từ ô của pivot | `409 object_overlap` |
+| Xóa nội dung đè lên pivot | Chỉ xóa các ô đã gõ |
+| Sao chép từ pivot | Dán giá trị, không dán định dạng. Được tính là dán dữ liệu: `paste_from_data` áp dụng và `sheet.paste` được ghi audit |
+| Chèn dòng phía trên hoặc cột bên trái | Pivot dời đi, công thức theo cùng |
+| `pivot_toggle` | Mở hoặc thu gọn một nhóm. Workbook lưu mã của nhóm, không lưu nhãn |
+
+Kích thước được xét là của chính bạn. Nếu ai đó gõ vào chỗ pivot lớn hơn của bạn cần, ô của họ được giữ và pivot của bạn hiện là bị
+chặn.
+
+`styles` của pivot đặt kiểu và định dạng số cho từng phần: `header`, `row_labels`, `values` (tất cả, hoặc một trường giá trị),
+`subtotal` và `grand_total`. Kiểu được giữ khi pivot lớn lên hay nhỏ đi. Dòng tổng dùng định dạng số của trường giá trị, trừ khi có
+định dạng riêng. Tỷ lệ trên tổng hiện dạng phần trăm với một chữ số thập phân.
+
+### Giới hạn
+
+| Giới hạn | Giá trị |
+|---|---|
+| Số ô của một pivot, gồm cả tiêu đề | 50.000 |
+| Số ô pivot trong một workbook, mỗi người | 200.000 |
+| Số dòng kết quả mỗi lần chạy | [`viz_max_rows`](explore/sheets/settings.md#limits), tối đa 10.000; kết quả lớn hơn không được hiện |
+| Số nhóm thu gọn mỗi pivot | 1.000 |
+
 ## Đọc thêm
 
 - [Egret Sheets API](reference/rest-api/sheets.md)

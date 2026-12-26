@@ -65,6 +65,7 @@ This page lists 63 endpoints (OpenAPI tag `sheets`). It is generated from `opena
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/edge` | `find_edge` | Find the next edge row in a column |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/export` | `start_export` | Export a tab as CSV or XLSX |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/open` | `open_tab` | Open a workbook tab |
+| POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/pivots/run` | `run_pivots` | Compute the pivots of a sheet |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/refresh` | `refresh_tab` | Refresh a workbook data tab |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/summary` | `summarize_column` | Summarize a column selection |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/viz/drill` | `drill_viz` | Drill through a pivot cell |
@@ -1799,7 +1800,7 @@ Choose the row key of a connected table
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells`
 
-Operation id: `apply_ops`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent); `session_forbidden` (the session belongs to another user); `paste_blocked` (op `details.index` is a `set_range` with `from_data_tab` and the workspace has `sheets.paste_from_data = block`; nothing is written. Advisory: `from_data_tab` is declared by the client, the server does not detect where pasted values came from).
+Operation id: `apply_ops`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent); `session_forbidden` (the session belongs to another user); `paste_blocked` (op `details.index` is a `set_range` with `from_data_tab` and the workspace has `sheets.paste_from_data = block`, or a `copy` of cells of a pivot, whose values are data too; nothing is written. Advisory for `set_range`: `from_data_tab` is declared by the client, the server does not detect where pasted values came from).
 
 Apply edit ops to a sheet tab
 
@@ -1835,6 +1836,8 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | `reload` | boolean | yes | More than 20,000 cells changed, or an `object_update` renamed a table and the server rewrote `Name[Col]` formulas on other sheets: re-open the workbook instead of patching. |
 | `merges` | TabMerges[] | no | The full merge list of every tab whose merges changed; absent when none did. |
 | `objects` | TabObjects[] | no | The full object list of every sheet whose objects changed (G2); absent when none did. |
+| `headers` | ObjectHeader[] | no | The object headers of the path's sheet as `open` returns them, when that sheet shows or reads a pivot (G4): an edit can block one or make room for it. Absent otherwise. |
+| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
 
 | Status | Meaning |
 |---|---|
@@ -2048,6 +2051,7 @@ Open a workbook tab
 | `refresh_mode` | RefreshMode | yes | The workbook's refresh mode. |
 | `point_at` | string (date-time), nullable | yes | When the refresh point this read is pinned to was taken; `null` when the tab read the latest data. Always sent. |
 | `objects` | ObjectHeader[] | no | The objects of a sheet tab (G2); absent when there are none or on other tabs. |
+| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
 
 | Status | Meaning |
 |---|---|
@@ -2058,6 +2062,46 @@ Open a workbook tab
 | 404 | No such workbook or tab |
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); a sheet tab took too long to calculate (`sheet_eval_timeout`) |
+
+## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/pivots/run`
+
+Operation id: `run_pivots`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook, or the session belongs to another user (`session_forbidden`).
+
+Compute the pivots of a sheet
+
+Runs the pivots the sheet needs on the engine as the viewer, so masks and row filters apply, places their output and recalculates the sheet. Each pivot's outcome is the `pivot` of its object header; one that fails never fails the call. Nothing evaluated is stored. A pivot over 50,000 cells, headers included, or with a cut result is not shown: `Too many cells; add a filter`. One that does not fit is `blocked` and overwrites nothing: `This pivot needs A1:F40, but B12 is not empty. Clear those cells or move the pivot.`, `This pivot needs A1:F40, which overlaps the table "Orders" (D1:H17). Move one of them.` or `This pivot needs 812 columns; a sheet has 702. Add a filter or move a field to...
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+| `tab` | path | string | yes | Key of a sheet tab: the sheet, not the pivot, because placing one pivot recalculates the whole sheet and can make room for another |
+
+**Request body (application/json)**: `PivotsRunRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `session` | string | yes | The sheet's session, from `open`. |
+| `pivots` | string[] | no | Ids of pivots on the sheet; `[]` is every pending pivot the sheet needs, those on other sheets its formulas read included. |
+
+**Response 200 (application/json)**: `PivotsRunResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `sheet` | SheetSnapshot | yes | The whole grid again (at most 50,000 cells, as `open`). |
+| `objects` | ObjectHeader[] | yes |  |
+| `pivots_pending` | boolean | no | As in `open`: true when the time was up before every pivot was calculated. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The sheet and its object headers after the run |
+| 400 | `invalid_input` (`tab` is not a sheet, or an id in `pivots` is not a pivot on it) or `invalid_session` |
+| 401 | Not authenticated |
+| 403 | No read access to the workbook, or the session belongs to another user (`session_forbidden`) |
+| 404 | No such workbook or tab |
+| 410 | The session expired (`session_expired`); open the tab again |
+| 500 | Internal error |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); calculation took too long (`sheet_eval_timeout`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/refresh`
 
@@ -2087,6 +2131,7 @@ Refresh a workbook data tab
 | `refresh_mode` | RefreshMode | yes | The workbook's refresh mode. |
 | `point_at` | string (date-time), nullable | yes | When the refresh point this read is pinned to was taken; `null` when the tab read the latest data. Always sent. |
 | `objects` | ObjectHeader[] | no | The objects of a sheet tab (G2); absent when there are none or on other tabs. |
+| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
 
 | Status | Meaning |
 |---|---|
@@ -2149,7 +2194,7 @@ Operation id: `drill_viz`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Drill through a pivot cell
 
-Returns a new, unsaved data tab holding the rows behind the cell: the pivot's filters plus one filter per key (`eq`, `is_null` for a blank key, a date range for a date-grouped key). The client saves it with the workbook PUT.
+The cell is given by its keys (`cell`) or by its place in the pivot's output (`at`): exactly one of them. Returns a new, unsaved data tab holding the rows behind the cell: the pivot's filters plus one filter per key (`eq`, `is_null` for a blank key, a date range for a date-grouped key). The client saves it with the workbook PUT.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2162,7 +2207,8 @@ Returns a new, unsaved data tab holding the rows behind the cell: the pivot's fi
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `session` | string | yes |  |
-| `cell` | object | yes |  |
+| `cell` | object, nullable | no | Row and column keys of the cell (a total leaves out the rolled-up fields); `null` is the blank key. |
+| `at` | Anchor | no |  |
 
 **Response 200 (application/json)**: `VizDrillResponse`
 
@@ -2173,13 +2219,13 @@ Returns a new, unsaved data tab holding the rows behind the cell: the pivot's fi
 | Status | Meaning |
 |---|---|
 | 200 | The drill-through data tab, not saved. On a schema-2 document it is a `sheet` tab holding one filled table object instead of a `data` tab |
-| 400 | `viz_field_missing`, `viz_source_missing`, `invalid_session` or `invalid_input` (a key that is not a row or column field) |
+| 400 | `viz_field_missing`, `viz_source_missing`, `invalid_session` or `invalid_input` (a key that is not a row or column field; both or neither of `cell` and `at`, on the field `at`) |
 | 401 | Not authenticated |
 | 403 | No read access to the workbook or its source (`source_forbidden`) |
 | 404 | No such workbook or tab |
 | 410 | The session expired (`session_expired`) |
 | 500 | Internal error |
-| 501 | Not built yet (`not_implemented`) |
+| 501 | `at` is not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/viz/run`
