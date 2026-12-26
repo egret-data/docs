@@ -18,13 +18,13 @@ The **Engine** picker on the project form lists **Trino** and **StarRocks** conn
 - A **StarRocks** connection binds with any profile.
 - Any other engine is refused when the project is saved: `400` with `engine_database_id: dbt supports Trino and StarRocks, not <kind>`, shown inline in the form.
 
-Selecting a StarRocks connection shows the limits on the form, and saving a project onto StarRocks shows the same reasons on the project page:
+The form of a new project makes no claim about the engine. Once the project is saved on a StarRocks connection, its settings form shows the limits, and the project page and the **Environments** tab show the same reasons:
 
 - Studio sessions: "This engine cannot give you a personal schema. Choose a Trino engine that Ranger controls."
 - Write-audit-publish: "Write-audit-publish (safe publish) is not available on StarRocks projects: StarRocks cannot move a table into another schema."
 
-![New dbt project form with a StarRocks connection selected, light](/img/platform/dbt-studio/starrocks-project-form-light.png)
-![New dbt project form with a StarRocks connection selected, dark](/img/platform/dbt-studio/starrocks-project-form-dark.png)
+![The settings form of a StarRocks project, with what the engine cannot do, light](/img/platform/dbt-studio/starrocks-project-form-light.png)
+![The settings form of a StarRocks project, with what the engine cannot do, dark](/img/platform/dbt-studio/starrocks-project-form-dark.png)
 
 On a StarRocks project the **Open Studio** button is hidden and the project page says "Studio sessions are not available for this project's engine… CI, preview and data diff are still available." Opening `/studio` directly shows **Studio is not available for this project** and creates no session. The session route itself answers `422 personal_schema_unsupported` ("this engine cannot enforce a personal schema; dbt sessions need a Ranger-compiled profile").
 
