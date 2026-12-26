@@ -75,7 +75,7 @@ Click a pipeline run in **Runs** to open it. A job run opens the same page witho
 
 On a narrow screen the sidebar shrinks to icons and the page uses the full width.
 
-![A queued run on a narrow screen (mock; the reason it shows is not sent by the server)](/img/platform/dbt-studio/run-detail-waiting-narrow.png)
+![A run that waits for a pool, on a narrow screen](/img/platform/dbt-studio/run-detail-waiting-narrow.png)
 
 ## Edit a pipeline
 
@@ -128,7 +128,7 @@ On a narrow screen the form is under the step list, like the others.
 
 The check names a problem of these steps in words, at the field it is about and in the list under the editor. A missing `timeout_s` is "Set a time limit in seconds." A step type the server cannot run is "This kind of step cannot run on this server yet. Pick another type, or ask an administrator." under **Command**. The codes that the server reserves for later (`connection_unknown`, `connection_not_permitted`, `host_not_allowed`, `script_disabled`, `image_not_allowed`) also have a sentence each, for the field they point at (the connection, the address, the image).
 
-![Problems of steps that cannot run yet, with the type list open](/img/platform/dbt-studio/step-kinds-problems-light.png)
+![Problems of steps that cannot run yet, light](/img/platform/dbt-studio/step-kinds-problems-light.png)
 ![Problems of steps that cannot run yet, dark](/img/platform/dbt-studio/step-kinds-problems-dark.png)
 
 On a run's page, a step of these kinds shows its kind next to its status, and **Attempt N** when it was tried more than once (a step tried once shows nothing). **Run now**, the rerun buttons and a backfill that meet `409 engine_runtime_required` say that the pipeline has steps that run only on the Workflows engine and that the environment does not use it yet, and that the switch is in the environment's settings.
@@ -177,7 +177,7 @@ Two defects found by the audit in egret-data/platform#1144 are being fixed in eg
 
 ## The Pipelines list
 
-**Pipelines** in the **Operate** group of the sidebar lists every pipeline of every project you can see, for one environment at a time (**Production** or **Staging**; with more than one project, also a **Project** filter). Each row shows its status (OK, Failing, Running, Paused, Not deployed, Invalid file), its triggers, the last run, the last 14 days as small cells, and the pool its file names (or —); a name that is not a pool in the workspace has no effect. A project that cannot list shows its own error line and the others still list.
+**Pipelines** in the **Operate** group of the sidebar lists every pipeline of every project you can see, for one environment at a time (**Production** or **Staging**; with more than one project, also a **Project** filter). Each row shows its status (OK, Failing, Running, Paused, Not deployed, Invalid file), its stage, its triggers, the last run, the last 14 days as small cells, and the pool its file names (or —); a name that is not a pool in the workspace has no effect. A project that cannot list shows its own error line and the others still list.
 
 ![Pipelines list](/img/platform/dbt-studio/pipelines-list-light.png)
 ![Pipelines list, dark](/img/platform/dbt-studio/pipelines-list-dark.png)
