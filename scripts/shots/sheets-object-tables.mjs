@@ -52,8 +52,8 @@ export async function cleanUp() {
   demo = null;
 }
 
-/** A sheet with a title over the place of the table, and these objects. */
-async function workbook(objects) {
+/** A sheet with a title over the place of the table, and these objects. `before`: what is set on it before it is opened. */
+async function workbook(objects, before = async () => {}) {
   const id = (await call('POST', API, {name: 'Orders review', doc: {schema: 1, active_tab: 's1', tabs: [{key: 's1', name: 'Review', kind: 'sheet'}]}})).body.id;
   demo.made.push(id);
   const {etag} = await call('GET', `${API}/${id}`);
@@ -66,7 +66,19 @@ async function workbook(objects) {
     ...objects.map((object) => ({op: 'object_insert', object})),
   ];
   await call('POST', `${API}/${id}/tabs/s1/cells`, {session: null, ops}, {'If-Match': etag});
+  await before(id);
   return open(id);
+}
+/** Data > Table options… on the only table of the sheet. */
+async function openPane(page) {
+  await rows(page, '15,000 rows');
+  const b = await box(page).boundingBox();
+  await page.mouse.click(b.x + 40, b.y + 52);
+  await page.getByRole('menuitem', {name: 'Data', exact: true}).click();
+  await page.getByRole('menuitem', {name: /^Table options/}).click();
+  const pane = page.getByRole('complementary', {name: 'Table options'});
+  await pane.getByRole('button', {name: 'Options for Order', exact: true}).waitFor();
+  return pane;
 }
 async function open(id) {
   const page = await demo.ctx.newPage();
@@ -145,7 +157,38 @@ export const shots = [
     await rows(page, '15,000 rows');
     await box(page).getByRole('button', {name: 'Actions for Orders'}).click();
     await page.getByRole('menuitem', {name: 'Fill the sheet'}).waitFor();
-    await shoot(page, file, 480);
+    await shoot(page, file, 520);
+  }),
+  shot('sheets-object-options-light', async (file) => {
+    const page = await workbook([orders()]);
+    await openPane(page);
+    await shoot(page, file, 640);
+  }),
+  shot('sheets-object-refresh-light', async (file) => {
+    const page = await workbook([orders()], async (id) => {
+      await call('PUT', `${API}/${id}/refresh`, {mode: 'scheduled', enabled: true, schedule: {cadence: 'daily', minute: 0, hour: 8, weekday: null, timezone: 'Asia/Bangkok'}});
+      await call('POST', `${API}/${id}/refresh/run`);
+    });
+    const pane = await openPane(page);
+    const section = pane.getByRole('region', {name: 'Refresh'});
+    await section.getByText(/^Succeeded/).waitFor();
+    await section.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
+    await section.screenshot({path: file});
+  }),
+  shot('sheets-object-status-light', async (file) => {
+    const page = await workbook([orders()]);
+    // Wide enough for all the figures.
+    await page.setViewportSize({width: 1480, height: 760});
+    await rows(page, '15,000 rows');
+    const b = await box(page).boundingBox();
+    await page.mouse.click(b.x + 2 * 110 + 40, b.y + 42 + 10);
+    for (const _ of [1, 2]) await page.keyboard.press('Shift+ArrowDown');
+    await page.locator('[data-name="sheet-status-bar"]').getByText('Max').waitFor({timeout: 30000});
+    await page.waitForTimeout(900);
+    const top = (await page.locator('[data-name="sheet-cell-address"]').boundingBox()).y - 9;
+    const bar = await page.locator('[data-name="bottom-bar"]').boundingBox();
+    await page.screenshot({path: file, clip: {x: bar.x - 1, y: top, width: bar.width + 2, height: bar.y + bar.height + 1 - top}});
   }),
   shot('sheets-object-filled-light', async (file) => {
     const id = (await call('POST', API, {name: 'Orders review', doc: {schema: 1, active_tab: 't1', tabs: [{key: 't1', name: 'Orders', kind: 'data', source: source('orders'), columns: COLUMNS, sort: [{column: 'orderkey', dir: 'asc'}]}]}})).body.id;

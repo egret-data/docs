@@ -71,6 +71,52 @@ nguồn. Sau khi sắp xếp hoặc lọc, bảng quay về dòng đầu tiên.
 
 Nếu kiểu dữ liệu của cột không có thứ tự, lần sắp xếp được huỷ, menu cho biết lý do, và **Sort** bị tắt với cột đó.
 
+## Tùy chọn của bảng {#options}
+
+Khung bên **Table options** gom mọi thiết lập của một bảng vào một chỗ. Mở nó từ menu ở cuối dòng tên bảng, hoặc chọn bảng rồi vào
+**Data → Table options…**. Khi bạn chọn bảng khác, khung chuyển theo. Nếu chỉ có quyền xem workbook, bạn đọc được khung này nhưng
+không sửa được.
+
+![Sheet có bảng Orders đang được chọn và khung Table options bên cạnh: tên Orders với nút Rename, nguồn tpch.tiny.orders với Change source, và danh sách cột](/img/platform/sheets/sheets-object-options-light.png)
+
+| Mục | Bạn làm được gì |
+|---|---|
+| Tên bảng | Gõ tên mới rồi nhấn **Rename**. Các công thức dùng tên cũ được đổi theo |
+| **Source** | **Change source…** đọc một bảng, dataset, saved query hoặc câu SQL khác ngay tại chỗ đó |
+| **Columns** | Mở một cột để sắp xếp, ẩn, di chuyển, cố định, đặt nhãn, định dạng hoặc lọc |
+| **Filters** | Xem mọi bộ lọc và bỏ chúng |
+| **Refresh** | Xem khi nào workbook có dữ liệu mới, và làm mới ngay |
+
+### Đổi nguồn
+
+Bảng giữ nguyên vị trí, kích thước và thiết lập cột. Nếu nguồn mới thiếu một cột mà bảng đang dùng để sắp xếp, lọc, định dạng hay tính
+toán, hộp thoại nêu tên cột đó trước. Nhấn **Change anyway** để tiếp tục: phần dùng cột đó ngừng hoạt động cho tới khi bạn sửa.
+Cột của saved query và câu SQL chỉ biết được sau khi chạy, nên hộp thoại liệt kê những cột bảng đang dùng.
+
+### Làm mới dữ liệu {#refresh}
+
+Việc làm mới áp dụng cho mọi bảng trong workbook, không chỉ bảng này.
+
+![Mục Refresh: Daily at 08:00 (Asia/Bangkok), lần chạy tiếp theo, thời điểm của dữ liệu, lần chạy gần nhất Succeeded, và hai nút Refresh now, Refresh settings](/img/platform/sheets/sheets-object-refresh-light.png)
+
+- **Refresh now** lấy dữ liệu mới, rồi mở lại các bảng và sheet, nên công thức đọc bảng dùng các dòng mới.
+- **Next run** tính theo múi giờ của lịch.
+- Nếu một lần chạy thất bại, **Last run** nêu tên từng bảng không đọc được và lý do. Workbook giữ dữ liệu đang có.
+- **Refresh settings…** đổi thời điểm lấy dữ liệu mới. Chỉ chủ sở hữu workbook đặt hoặc sửa được lịch.
+
+## Tìm bảng và đọc số liệu của bảng {#find}
+
+Khi một bảng được chọn, ô tên hiện tên bảng và thanh trạng thái nói về bảng đó: số dòng, thời điểm của dữ liệu và, khi bạn chọn các ô
+trong một cột, số lượng, tổng, trung bình, nhỏ nhất và lớn nhất. Các con số tính trên mọi dòng bạn chọn, kể cả dòng không hiện trên
+màn hình. Chúng cần nguồn Trino.
+
+![Bảng Orders với ba ô của cột Total được chọn; ô tên hiện Orders và thanh trạng thái hiện 15,000 rows, Go to row, Count 3 cùng Sum, Avg, Min và Max](/img/platform/sheets/sheets-object-status-light.png)
+
+- **Tới một bảng:** gõ tên bảng vào ô tên rồi nhấn Enter, không phân biệt chữ hoa chữ thường. Mũi tên cạnh ô tên liệt kê mọi bảng và
+  sheet.
+- Bảng có tên giống một ô, như `Q1`, thì chọn từ danh sách đó: gõ `Q1` sẽ tới ô Q1.
+- **Tới một dòng của bảng:** nhấn Ctrl+G, hoặc **Go to row** trên thanh trạng thái.
+
 ## Cho một bảng phủ cả sheet {#fill}
 
 Một bảng có thể chiếm cả sheet và hoạt động như một [data tab](explore/sheets/index.md): lưới đầy màn hình, thanh trạng thái, bảng
@@ -79,13 +125,13 @@ Một bảng có thể chiếm cả sheet và hoạt động như một [data ta
 1. Mở menu ở cuối dòng tên bảng, hoặc nhấp chuột phải vào dòng đó.
 2. Chọn **Fill the sheet**.
 
-![Menu của bảng Orders với Extract to cells, Explode table, Move or resize và Fill the sheet](/img/platform/sheets/sheets-object-actions-light.png)
+![Menu của bảng Orders với Extract to cells, Explode table, Move or resize, Table options và Fill the sheet](/img/platform/sheets/sheets-object-actions-light.png)
 
 Sheet không được chứa gì khác. Nếu có, thông báo phía trên lưới cho biết vướng gì.
 
 Để quay lại, chọn **Data → Show as a table in the sheet**. Bảng trở về chỗ cũ với số dòng như trước.
 
-![Bảng Orders phủ cả sheet, menu Data đang mở: Refresh, Refresh settings, Columns, Show as a table in the sheet, và các mục đang tắt](/img/platform/sheets/sheets-object-filled-light.png)
+![Bảng Orders phủ cả sheet, menu Data đang mở: Refresh, Refresh settings, Columns, Show as a table in the sheet, Table options, và các mục đang tắt](/img/platform/sheets/sheets-object-filled-light.png)
 
 Trên sheet đã bị phủ kín, menu **Insert** có **Connected table on a new sheet…**, vì không còn ô trống.
 

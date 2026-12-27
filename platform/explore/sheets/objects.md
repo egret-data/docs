@@ -72,6 +72,52 @@ the same source. After a sort or filter the table starts at its first row.
 
 If a column's type has no order, the sort is taken back, the menu says so, and **Sort** is off for that column.
 
+## Table options {#options}
+
+The side pane **Table options** has the settings of one table in one place. Open it from the menu at the right end of the caption, or
+select the table and choose **Data → Table options…**. When you select another table, the pane follows. If you can only view the
+workbook, you can read the pane but not change anything.
+
+![The sheet with the table Orders selected and the pane Table options beside it: the name Orders with Rename, the source tpch.tiny.orders with Change source, and the list of columns](/img/platform/sheets/sheets-object-options-light.png)
+
+| Section | What you can do |
+|---|---|
+| The table's name | Type a new name and press **Rename**. Formulas that use the old name follow |
+| **Source** | **Change source…** reads another table, dataset, saved query or SQL statement in the same place |
+| **Columns** | Open a column to sort, hide, move, freeze, label, format or filter it |
+| **Filters** | See all filters and remove them |
+| **Refresh** | See when the workbook gets new data, and refresh it now |
+
+### Change the source
+
+The table keeps its place, its size and its column settings. If the new source lacks a column that the table sorts, filters, formats or
+calculates with, the dialog names it first. Press **Change anyway** to go on: what used that column stops working until you change it.
+The columns of a saved query or a SQL statement are not known before it runs, so the dialog lists what the table uses instead.
+
+### Refresh the data {#refresh}
+
+The refresh applies to every table in the workbook, not to this one only.
+
+![The Refresh section: Daily at 08:00 (Asia/Bangkok), the next run, the time of the data, the last run Succeeded, and the buttons Refresh now and Refresh settings](/img/platform/sheets/sheets-object-refresh-light.png)
+
+- **Refresh now** gets new data, then opens the tables and the sheet again, so formulas over a table use the new rows.
+- **Next run** is on the clock of the schedule's time zone.
+- If a run fails, **Last run** names each table that could not be read and why. The workbook keeps the data it had.
+- **Refresh settings…** changes when new data comes. Only the owner of the workbook can set or change a schedule.
+
+## Find a table and read its figures {#find}
+
+With a table selected, the name box shows the table's name and the status bar is about the table: its rows, the time of its data and,
+when you select cells in one column, their count, sum, average, minimum and maximum. The figures cover all the rows you selected, also
+those not on screen. They need a Trino source.
+
+![The table Orders with three cells of Total selected; the name box shows Orders and the status bar shows 15,000 rows, Go to row, Count 3 with Sum, Avg, Min and Max](/img/platform/sheets/sheets-object-status-light.png)
+
+- **Go to a table:** type its name in the name box and press Enter. Capitals do not matter. The arrow beside the box lists all tables
+  and sheets.
+- A table named like a cell, such as `Q1`, is reached from that list: typing `Q1` goes to the cell.
+- **Go to a row of the table:** press Ctrl+G, or **Go to row** in the status bar.
+
 ## Fill the sheet with one table {#fill}
 
 A table can take the whole sheet and work as a [data tab](./index.md): full-size grid, status bar, **Columns…** panel and
@@ -80,13 +126,13 @@ calculated columns.
 1. Open the menu at the right end of the caption, or right-click the caption.
 2. Choose **Fill the sheet**.
 
-![The menu of the table Orders with Extract to cells, Explode table, Move or resize and Fill the sheet](/img/platform/sheets/sheets-object-actions-light.png)
+![The menu of the table Orders with Extract to cells, Explode table, Move or resize, Table options and Fill the sheet](/img/platform/sheets/sheets-object-actions-light.png)
 
 The sheet must hold nothing else. If it does, the message above the grid says what is in the way.
 
 To go back, choose **Data → Show as a table in the sheet**. The table returns to its place with the rows it had.
 
-![The table Orders filling its sheet, with the Data menu open: Refresh, Refresh settings, Columns, Show as a table in the sheet, and items that are off here](/img/platform/sheets/sheets-object-filled-light.png)
+![The table Orders filling its sheet, with the Data menu open: Refresh, Refresh settings, Columns, Show as a table in the sheet, Table options, and items that are off here](/img/platform/sheets/sheets-object-filled-light.png)
 
 On a filled sheet, **Insert** offers **Connected table on a new sheet…**, because there is no free cell.
 
