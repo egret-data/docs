@@ -479,9 +479,9 @@ Hãy chia sẻ với thành viên của workspace. Share không cho người kh�
 *Forbidden*. Để một thành viên sửa được trên màn hình, hãy cấp cho họ role trong workspace có `sheet:write`, chẳng hạn
 `ws_editor`; role đó áp dụng cho mọi workbook họ mở được, không chỉ workbook này.
 
-**People & groups with access** liệt kê các share của riêng workbook; nút thùng rác trên mỗi hàng gỡ share đó. Để hạ role
-hoặc đổi ngày hết hạn của ai đó, hãy gỡ share của họ rồi thêm lại: chọn **Viewer** cho một Editor thì share Editor vẫn còn
-hiệu lực ([KI-472](known-issues.md#egret-sheets)). Nếu workbook nằm trong thư mục, **Inherited from folder**
+**People & groups with access** liệt kê các share của riêng workbook; nút thùng rác trên mỗi hàng gỡ share đó. Chọn role khác
+trên một hàng để thay role cũ; ngày hết hạn được giữ nguyên. Để đổi ngày hết hạn, hãy thêm lại người hoặc nhóm đó với cùng
+role và ngày mới. Nếu workbook nằm trong thư mục, **Inherited from folder**
 liệt kê các share của thư mục; không đổi được chúng ở đây.
 
 Nút **Share** chỉ hiện với người có `sheet:manage` trong workspace (mặc định là quản trị workspace). Là người tạo workbook

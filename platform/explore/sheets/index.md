@@ -476,9 +476,9 @@ Share with members of the workspace. A share does not let anyone else in: a pers
 workbook sees *Forbidden*. To let a member edit on screen, give them a workspace role with `sheet:write`, such as
 `ws_editor`; that role covers every workbook they can open, not just this one.
 
-**People & groups with access** lists the workbook's own shares; the bin on a row removes one. To give someone a lower
-role or another expiry, remove their share and add it again: picking **Viewer** for an Editor leaves the Editor share in
-force ([KI-472](../../known-issues.md#egret-sheets)). If the workbook is in a folder, **Inherited from folder**
+**People & groups with access** lists the workbook's own shares; the bin on a row removes one. Pick another role on a row to
+replace the role; the expiry stays. To change the expiry, add the person or group again with the same role and the new
+date. If the workbook is in a folder, **Inherited from folder**
 lists the folder's shares, which cannot be changed here.
 
 **Share** is shown only to people with `sheet:manage` in the workspace (workspace admins by default). Creating the
