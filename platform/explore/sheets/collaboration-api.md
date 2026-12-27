@@ -274,7 +274,7 @@ that reads one of its cells shows `#N/A`, `IFERROR` and `COUNT` included, and so
 | Type, paste, fill, move or merge into it; insert or delete lines through it | `409 object_overlap` |
 | Move cells out of it, or fill from it | `409 object_overlap` |
 | Clear over it | Clears typed cells only |
-| Copy from it | Pastes values, not formats, from where the pivot stands when the copy runs. It counts as a data paste: `paste_from_data` applies and `sheet.paste` is audited. So does copying a formula that reads the pivot with `mode: values` |
+| Copy from it | Pastes values, not formats, from where the pivot stands when the copy runs. It counts as a data paste: `paste_from_data` applies and `sheet.paste` is audited. So does copying a formula that reads the pivot with `mode: values`. It does not need `sheet:export`; to stop it, set `paste_from_data` to `block` |
 | Insert lines above or to the left | The pivot moves, and formulas follow |
 | Move or delete a pivot that is `blocked` | Its `inverse` carries `blocked: true`: undo puts the pivot back without room, as it was |
 | `pivot_toggle` | Opens or closes a group. The workbook stores a code for the group, not its label |

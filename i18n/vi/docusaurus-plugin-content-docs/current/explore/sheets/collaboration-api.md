@@ -269,7 +269,7 @@ giây.
 | Gõ, dán, điền, chuyển hoặc gộp ô vào pivot; chèn hoặc xóa dòng, cột cắt qua pivot | `409 object_overlap` |
 | Chuyển ô ra khỏi pivot, hoặc điền từ ô của pivot | `409 object_overlap` |
 | Xóa nội dung đè lên pivot | Chỉ xóa các ô đã gõ |
-| Sao chép từ pivot | Dán giá trị, không dán định dạng, đọc từ chỗ pivot đang đứng khi thao tác sao chép chạy. Được tính là dán dữ liệu: `paste_from_data` áp dụng và `sheet.paste` được ghi audit. Sao chép một công thức đọc pivot với `mode: values` cũng vậy |
+| Sao chép từ pivot | Dán giá trị, không dán định dạng, đọc từ chỗ pivot đang đứng khi thao tác sao chép chạy. Được tính là dán dữ liệu: `paste_from_data` áp dụng và `sheet.paste` được ghi audit. Sao chép một công thức đọc pivot với `mode: values` cũng vậy. Thao tác này không cần `sheet:export`; muốn chặn thì đặt `paste_from_data` là `block` |
 | Chèn dòng phía trên hoặc cột bên trái | Pivot dời đi, công thức theo cùng |
 | Dời hoặc xóa pivot đang `blocked` | `inverse` có `blocked: true`: hoàn tác đặt pivot về chỗ cũ dù không đủ chỗ, như trước đó |
 | `pivot_toggle` | Mở hoặc thu gọn một nhóm. Workbook lưu mã của nhóm, không lưu nhãn |
