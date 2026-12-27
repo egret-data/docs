@@ -291,6 +291,14 @@ you change those.
 `403 source_forbidden` when you may not read the pivot's source. The message gives the pivot's own reason, and
 `details.pivot` its `id`, `state` and `code`. A dashboard tile shows the same sentence.
 
+**Rows behind a cell.** `POST …/tabs/{pivot id}/viz/drill` takes `at` (`r` and `c` from the pivot's anchor) with the session of the
+sheet the pivot stands on, or `cell` (the keys) with the session of its source table. Both return the same new sheet, not saved. A
+heading, a label or a place outside the pivot answers `400` on `at`; a pivot without a result `409 pivot_unavailable`.
+
+**Exports.** A pivot that is blocked, failed or not calculated in time leaves its error code in the file, and `#N/A` in the formulas
+that read it. The job is still `done`, with one `pivot_without_result` warning for each such pivot; the downloads message on the
+workbook screen shows it. In an Excel file the dates of a pivot are real dates.
+
 `styles` on the pivot sets the look and number format of a part: `header`, `row_labels`, `values` (all, or one value field),
 `subtotal` and `grand_total`. It stays when the pivot grows or shrinks. Totals use the number format of their value field unless
 they have their own. Shares of a total show as percents with one decimal.

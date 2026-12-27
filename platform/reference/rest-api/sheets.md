@@ -254,6 +254,7 @@ For workspace admins (`sheet:manage`): every scheduled workbook with its owner, 
 | 401 | Not authenticated |
 | 403 | Missing `sheet:manage` |
 | 500 | Internal error |
+| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## GET `/api/v1/ws/{ws}/sheets/settings`
@@ -735,7 +736,7 @@ Operation id: `resolve_comment_thread`. Auth: Session cookie and `X-Egret-CSRF` 
 
 Resolve or reopen a thread
 
-The author of the thread, anyone who can edit the workbook, or its creator.
+Who may: S5 spec §7.3.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1610,6 +1611,7 @@ The refresh mode, schedule, current refresh point and last run. Readers see it t
 | 403 | No read access to the workbook |
 | 404 | No such workbook |
 | 500 | Internal error |
+| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## PUT `/api/v1/ws/{ws}/sheets/{id}/refresh`
@@ -1654,6 +1656,7 @@ Needs write on the workbook. Only the owner sets or changes a schedule; a worksp
 | 403 | No write access; `not_owner`: only the owner of this workbook can change its schedule; `schedules_blocked`: a workspace admin has turned off refresh schedules |
 | 404 | No such workbook |
 | 500 | Internal error |
+| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/refresh/run`
@@ -1686,6 +1689,7 @@ Needs write on the workbook. Validates every data tab as the caller (the owner's
 | 404 | No such workbook |
 | 409 | `refresh_running`: a refresh of this workbook is already running |
 | 500 | Internal error |
+| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/restore`
@@ -1984,7 +1988,7 @@ Operation id: `start_export`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Export a tab as CSV or XLSX
 
-Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells and sizes, and every cell stays at its own address, in a selection too; a CSV holds values only. Pivot and chart tabs export their flat result and offer no `selection`.
+Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells and sizes, and every cell stays at its own address, in a selection too; a CSV holds values only. A pivot in the sheet is written as the caller sees it; one without a result leaves its error in the file and a `pivot_without_result` warning on the job. Pivot and chart tabs export their flat result and offer no `selection`.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2252,7 +2256,7 @@ Operation id: `drill_viz`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Drill through a pivot cell
 
-The cell is given by its keys (`cell`) or by its place in the pivot's output (`at`): exactly one of them. Returns a new, unsaved data tab holding the rows behind the cell: the pivot's filters plus one filter per key (`eq`, `is_null` for a blank key, a date range for a date-grouped key). The client saves it with the workbook PUT.
+The cell is given by its keys (`cell`) or by its place in the pivot's output (`at`): exactly one of them. `session` is one of the tab that shows the cell: the source table's with `cell`, the sheet's with `at`. Returns a new, unsaved data tab holding the rows behind the cell: the pivot's filters plus one filter per key (`eq`, `is_null` for a blank key, a date range for a date-grouped key). The client saves it with the workbook PUT.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2264,7 +2268,7 @@ The cell is given by its keys (`cell`) or by its place in the pivot's output (`a
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `session` | string | yes |  |
+| `session` | string | yes | Of the pivot's source table with `cell`; of the sheet the pivot stands on with `at`. |
 | `cell` | object, nullable | no | Row and column keys of the cell (a total leaves out the rolled-up fields); `null` is the blank key. |
 | `at` | Anchor | no |  |
 
@@ -2277,14 +2281,14 @@ The cell is given by its keys (`cell`) or by its place in the pivot's output (`a
 | Status | Meaning |
 |---|---|
 | 200 | The drill-through data tab, not saved. On a schema-2 document it is a `sheet` tab holding one filled table object instead of a `data` tab |
-| 400 | `viz_field_missing`, `viz_source_missing`, `invalid_session` or `invalid_input` (a key that is not a row or column field; both or neither of `cell` and `at`, on the field `at`) |
+| 400 | `viz_field_missing`, `viz_source_missing`, `invalid_session` or `invalid_input` (a key that is not a row or column field; both or neither of `cell` and `at`, or an `at` that is a heading, a label or outside the pivot, on the field `at`) |
 | 401 | Not authenticated |
 | 403 | No read access to the workbook or its source (`source_forbidden`) |
 | 404 | No such workbook or tab |
+| 409 | With `at`: the pivot is pending, blocked, failed or without a result (`pivot_unavailable`); the message is the pivot's own, `details.pivot` its `id`, `state` and `code` |
 | 410 | The session expired (`session_expired`) |
 | 500 | Internal error |
-| 501 | `at` is not built yet (`not_implemented`) |
-| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); with `at`, calculation took too long (`sheet_eval_timeout`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/viz/run`
 

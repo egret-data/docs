@@ -285,6 +285,14 @@ mình thành mã và bỏ các nhãn còn lại. Mã thay đổi theo nguồn v�
 khi bạn không được đọc nguồn của pivot. Thông báo nêu lý do của chính pivot, và `details.pivot` có `id`, `state` và `code`. Ô trên
 dashboard hiện cùng câu đó.
 
+**Các dòng đứng sau một ô.** `POST …/tabs/{id pivot}/viz/drill` nhận `at` (`r` và `c` tính từ ô neo của pivot) cùng session của sheet
+chứa pivot, hoặc `cell` (các khóa) cùng session của bảng nguồn. Cả hai trả về cùng một sheet mới, chưa lưu. Tiêu đề, nhãn hoặc vị trí
+ngoài pivot trả về `400` tại `at`; pivot chưa có kết quả trả về `409 pivot_unavailable`.
+
+**Xuất file.** Pivot bị chặn, bị lỗi hoặc chưa tính kịp để lại mã lỗi của nó trong file, và `#N/A` trong các công thức đọc nó. Job vẫn
+`done`, kèm một cảnh báo `pivot_without_result` cho mỗi pivot như vậy; thông báo tải xuống trên màn hình workbook hiện cảnh báo này.
+Trong file Excel, ngày của pivot là ngày thật.
+
 `styles` của pivot đặt kiểu và định dạng số cho từng phần: `header`, `row_labels`, `values` (tất cả, hoặc một trường giá trị),
 `subtotal` và `grand_total`. Kiểu được giữ khi pivot lớn lên hay nhỏ đi. Dòng tổng dùng định dạng số của trường giá trị, trừ khi có
 định dạng riêng. Tỷ lệ trên tổng hiện dạng phần trăm với một chữ số thập phân.
