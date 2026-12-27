@@ -561,6 +561,9 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** (Ctrl+/, �
 
 - Data tab được xây dựng cho Trino; trên StarRocks, các lần đọc đếm dòng, tóm tắt, điểm biên và window sâu trả về
   `400 unsupported_engine`.
+- 500 dòng đầu của một bảng chưa sắp xếp không có thứ tự cố định, nên lưới đọc chúng trong một request. Client dùng API
+  cũng nên làm vậy (`offset` 0, `limit` 500). Khi đọc theo trang nhỏ hơn, hoặc khi `window_max_rows` dưới 500, một dòng có
+  thể xuất hiện hai lần hoặc bị thiếu.
 - Data tab chỉ đọc: không sửa, không dán. Công thức nằm trong [cột tính toán](explore/sheets/formulas.md) hoặc trên
   [sheet tab](explore/sheets/sheet-tabs.md), với [giới hạn riêng](explore/sheets/sheet-tabs.md#limits).
 - Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị
