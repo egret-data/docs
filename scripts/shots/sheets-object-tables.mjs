@@ -100,10 +100,19 @@ async function shootDialog(page, file) {
   const d = await page.getByRole('dialog').boundingBox();
   await page.screenshot({path: file, clip: {x: d.x - 30, y: d.y - 30, width: d.width + 60, height: d.height + 60}});
 }
-async function insertDialog(page, at, table) {
+async function goTo(page, at) {
   const name = page.getByRole('textbox', {name: 'Name box'});
   await name.fill(at);
   await name.press('Enter');
+}
+async function askPivot(page, at) {
+  await goTo(page, at);
+  await page.getByRole('menuitem', {name: 'Insert', exact: true}).click();
+  await page.getByRole('menuitem', {name: 'Pivot table'}).click();
+  return page.getByRole('dialog');
+}
+async function insertDialog(page, at, table) {
+  await goTo(page, at);
   await page.getByRole('menuitem', {name: 'Insert', exact: true}).click();
   await page.getByRole('menuitem', {name: 'Connected table…'}).click();
   const dialog = page.getByRole('dialog');
@@ -157,7 +166,7 @@ export const shots = [
     await rows(page, '15,000 rows');
     await box(page).getByRole('button', {name: 'Actions for Orders'}).click();
     await page.getByRole('menuitem', {name: 'Fill the sheet'}).waitFor();
-    await shoot(page, file, 520);
+    await shoot(page, file, 560);
   }),
   shot('sheets-object-options-light', async (file) => {
     const page = await workbook([orders()]);
@@ -198,5 +207,40 @@ export const shots = [
     await page.getByRole('menuitem', {name: 'Data', exact: true}).click();
     await page.getByRole('menuitem', {name: 'Show as a table in the sheet'}).waitFor();
     await shoot(page, file, 520);
+  }),
+  shot('sheets-object-pivot-insert-light', async (file) => {
+    const page = await workbook([orders()]);
+    await rows(page, '15,000 rows');
+    await askPivot(page, 'G4');
+    await shootDialog(page, file);
+  }),
+  shot('sheets-object-pivot-light', async (file) => {
+    const page = await workbook([orders()]);
+    await rows(page, '15,000 rows');
+    const dialog = await askPivot(page, 'A1');
+    await dialog.getByRole('button', {name: 'Insert', exact: true}).click();
+    const pane = page.getByRole('complementary', {name: 'Pivot table'});
+    for (const [field, zone] of [['Priority', 'Rows'], ['Total', 'Values']]) {
+      await pane.getByRole('button', {name: `Field menu for ${field}`}).click({timeout: 30000});
+      await page.getByRole('menuitem', {name: `Add to ${zone}`}).click();
+    }
+    await pane.getByRole('button', {name: 'Add Count of rows'}).click();
+    await page.waitForTimeout(3000);
+    await goTo(page, 'B2');
+    for (const button of ['Format as currency', 'Decrease decimal places', 'Decrease decimal places']) {
+      await page.getByRole('button', {name: button}).click();
+      await page.waitForTimeout(1500);
+    }
+    await page.waitForTimeout(2500);
+    await shoot(page, file, 600);
+  }),
+  shot('sheets-object-delete-light', async (file) => {
+    const page = await workbook([orders(), {type: 'pivot', id: 'p1', name: 'Pivot 1', anchor: {r: 17, c: 0}, viz: {source: {tab: 'o1'}, viz_type: 'pivot_table', filters: [], params: {version: 2, spec: {metrics: [], dimensions: [], columns: [], filters: [], orderby: [], row_limit: 10000, rollup_groups: []}, settings: {}}}}]);
+    await rows(page, '15,000 rows');
+    await box(page).getByRole('button', {name: 'Actions for Orders'}).click();
+    await page.getByRole('menuitem', {name: 'Delete table…'}).click();
+    await page.waitForTimeout(700);
+    const d = await page.getByRole('alertdialog').boundingBox();
+    await page.screenshot({path: file, clip: {x: d.x - 30, y: d.y - 30, width: d.width + 60, height: d.height + 60}});
   }),
 ];

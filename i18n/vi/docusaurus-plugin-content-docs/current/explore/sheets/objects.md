@@ -125,7 +125,7 @@ Một bảng có thể chiếm cả sheet và hoạt động như một [data ta
 1. Mở menu ở cuối dòng tên bảng, hoặc nhấp chuột phải vào dòng đó.
 2. Chọn **Fill the sheet**.
 
-![Menu của bảng Orders với Extract to cells, Explode table, Move or resize, Table options và Fill the sheet](/img/platform/sheets/sheets-object-actions-light.png)
+![Menu của bảng Orders với Extract to cells, Explode table, Move or resize, Table options, Pivot table, Fill the sheet và Delete table](/img/platform/sheets/sheets-object-actions-light.png)
 
 Sheet không được chứa gì khác. Nếu có, thông báo phía trên lưới cho biết vướng gì.
 
@@ -134,6 +134,45 @@ Sheet không được chứa gì khác. Nếu có, thông báo phía trên lư�
 ![Bảng Orders phủ cả sheet, menu Data đang mở: Refresh, Refresh settings, Columns, Show as a table in the sheet, Table options, và các mục đang tắt](/img/platform/sheets/sheets-object-filled-light.png)
 
 Trên sheet đã bị phủ kín, menu **Insert** có **Connected table on a new sheet…**, vì không còn ô trống.
+
+## Đặt pivot trên sheet {#pivots}
+
+Pivot tổng hợp một bảng kết nối ngay trong các ô của sheet. Công thức đọc được các ô đó, nhưng không ai gõ vào được. Mỗi người thấy
+tổng của những dòng họ được đọc.
+
+1. Vào **Insert → Pivot table**, hoặc chọn **Pivot table…** trong menu của bảng.
+2. Chọn bảng ở **Table**.
+3. Chọn **New sheet**, hoặc **Selected cell** để đặt giữa các ô của bạn.
+4. Nhấn **Insert**, rồi thêm trường trong khung **Pivot table**. [Các trường và vùng](explore/sheets/pivots.md) giống như ở pivot tab.
+
+![Hộp thoại Insert a pivot table: bảng Orders, và lựa chọn giữa New sheet và Selected cell (G4)](/img/platform/sheets/sheets-object-pivot-insert-light.png)
+
+Nếu ô đã chọn bị vướng, hộp thoại vẫn mở và cho biết vướng gì.
+
+Khung mở ra khi bạn chọn một ô của pivot và đóng lại khi bạn rời đi. Nếu bạn đã đóng bằng **×**, vào **View → Pivot or chart editor**
+để mở lại. Các thay đổi liên tiếp được lưu cùng lúc và là một bước undo.
+
+![Một sheet có pivot đơn hàng theo độ ưu tiên với số lượng và tổng tiền, một giá trị đang được chọn, và khung Pivot table với các trường của Orders](/img/platform/sheets/sheets-object-pivot-light.png)
+
+### Định dạng pivot
+
+Chữ đậm, màu, căn lề và định dạng số áp dụng cho một phần của pivot, không phải cho một ô. Chú thích của nút cho biết phần nào, ví dụ
+*Applies to all Sum of Total values in this pivot*. Các phần gồm tiêu đề, nhãn dòng, giá trị của một trường, tổng phụ và tổng chung.
+Định dạng giữ nguyên khi pivot dài ra hay ngắn lại. Ô của pivot không gộp được và không có đường viền.
+
+### Xem các dòng tạo nên một giá trị
+
+Nhấp đúp vào một giá trị hoặc một tổng, hoặc chọn nó rồi nhấn Enter. Một sheet mới mở ra với các dòng đã dùng để tính. Bạn cần
+`sheet:write`, vì việc này thêm một sheet vào workbook.
+
+### Xoá bảng hoặc pivot
+
+- **Bảng:** chọn **Delete table…** trong menu của bảng. Hộp thoại nêu tên các pivot và chart đọc bảng đó, và chúng bị xoá cùng.
+- **Pivot:** chọn một ô của pivot, rồi nhấn **Delete pivot…** ở cuối khung.
+
+![Câu hỏi Delete Orders? với dòng Also delete Pivot 1? và hai nút Cancel, Delete table and pivot](/img/platform/sheets/sheets-object-delete-light.png)
+
+Một lần **Undo** đưa tất cả trở lại.
 
 ## Điều gì thay đổi khi bật định dạng 2 {#turn-on}
 
@@ -144,16 +183,20 @@ Trên sheet đã bị phủ kín, menu **Insert** có **Connected table on a new
 - Thay đổi trên bảng không lưu được sẽ bị huỷ kèm thông báo. Data tab ở định dạng 1 giữ lại thay đổi chưa lưu và tự thử lại.
 - Quay về `1` không hoàn tác việc nâng cấp.
 
-:::warning Pivot và chart chưa sẵn sàng ở định dạng 2
-Trong bản này bạn không thêm được pivot hay chart vào workbook ở định dạng 2, và các chart đã có không hiện ra. Đừng bật ở nơi mọi
-người đang dùng chúng.
+:::warning Chart chưa sẵn sàng ở định dạng 2
+Trong bản này bạn không thêm được chart vào workbook ở định dạng 2, và các chart đã có không hiện ra. Đừng bật ở nơi mọi người đang
+dùng chart.
 :::
 
 ## Giới hạn và vấn đề đã biết
 
 - Một bảng hiện tối đa 500 dòng và 500 cột cùng lúc; cuộn bên trong bảng để xem phần còn lại.
 - Bảng rộng hơn màn hình có nút menu nằm ngoài mép phải. Hãy nhấp chuột phải vào dòng tên bảng.
-- Trên màn hình cỡ điện thoại, dòng tên bảng không có menu.
+- Trên màn hình cỡ điện thoại (hẹp hơn 640 px), dòng tên bảng không có menu; bạn đọc được pivot và mở được các dòng của nó, nhưng
+  không chèn hay sửa được.
+- Giá trị lớn chưa có định dạng số có thể hiện dạng `4.26e+8` và bị cắt ở bên trái. Hãy đặt định dạng số, ví dụ **Number**.
+- Pivot có từ trước khi nâng cấp lên định dạng 2 dùng mã ngắn làm tiêu đề giá trị, như `sum:amount`, cho tới khi bạn sửa nó một lần
+  trong khung.
 
 ## Đọc thêm
 

@@ -126,7 +126,7 @@ calculated columns.
 1. Open the menu at the right end of the caption, or right-click the caption.
 2. Choose **Fill the sheet**.
 
-![The menu of the table Orders with Extract to cells, Explode table, Move or resize, Table options and Fill the sheet](/img/platform/sheets/sheets-object-actions-light.png)
+![The menu of the table Orders with Extract to cells, Explode table, Move or resize, Table options, Pivot table, Fill the sheet and Delete table](/img/platform/sheets/sheets-object-actions-light.png)
 
 The sheet must hold nothing else. If it does, the message above the grid says what is in the way.
 
@@ -135,6 +135,46 @@ To go back, choose **Data → Show as a table in the sheet**. The table returns 
 ![The table Orders filling its sheet, with the Data menu open: Refresh, Refresh settings, Columns, Show as a table in the sheet, Table options, and items that are off here](/img/platform/sheets/sheets-object-filled-light.png)
 
 On a filled sheet, **Insert** offers **Connected table on a new sheet…**, because there is no free cell.
+
+## Put a pivot on a sheet {#pivots}
+
+A pivot summarises a connected table in cells of a sheet. Formulas can read those cells, but nobody can type in them. Everyone sees
+the totals of the rows they may read.
+
+1. Go to **Insert → Pivot table**, or choose **Pivot table…** in the table's own menu.
+2. Pick the **Table**.
+3. Choose **New sheet**, or **Selected cell** to put it among your own cells.
+4. Press **Insert**, then add fields in the panel **Pivot table**. The [fields and zones](./pivots.md#fields-and-zones) are those of a
+   pivot tab.
+
+![The dialog Insert a pivot table: the table Orders, and the choice between New sheet and Selected cell (G4)](/img/platform/sheets/sheets-object-pivot-insert-light.png)
+
+If the selected cell is taken, the dialog stays open and says what is in the way.
+
+The panel opens when you select a cell of the pivot and closes when you leave it. After you close it with **×**, **View → Pivot or
+chart editor** opens it again. Changes you make quickly one after the other are saved together and are one undo step.
+
+![A sheet with a pivot of orders by priority with their count and total, one value selected, and the panel Pivot table with the fields of Orders](/img/platform/sheets/sheets-object-pivot-light.png)
+
+### Format a pivot
+
+Bold, colours, alignment and number formats apply to a part of the pivot, not to one cell. The button's tooltip says which part, for
+example *Applies to all Sum of Total values in this pivot*. The parts are the headers, the row labels, the values of one field, the
+subtotals and the grand totals. The look stays when the pivot grows or shrinks. Cells of a pivot cannot be merged or have borders.
+
+### See the rows behind a value
+
+Double-click a value or a total, or select it and press Enter. A new sheet opens with the rows it was calculated from. You need
+`sheet:write`, because this adds a sheet to the workbook.
+
+### Delete a table or a pivot
+
+- **A table:** choose **Delete table…** in its menu. The dialog names the pivots and charts that read it, and they are deleted with it.
+- **A pivot:** select one of its cells, then press **Delete pivot…** at the end of the panel.
+
+![The question Delete Orders? with the line Also delete Pivot 1? and the buttons Cancel and Delete table and pivot](/img/platform/sheets/sheets-object-delete-light.png)
+
+One **Undo** brings all of it back.
 
 ## What changes when format 2 is turned on {#turn-on}
 
@@ -146,16 +186,20 @@ On a filled sheet, **Insert** offers **Connected table on a new sheet…**, beca
   again.
 - Going back to `1` does not undo the upgrade.
 
-:::warning Pivots and charts are not ready in format 2
-In this release you cannot add a pivot table or a chart to a workbook in format 2, and charts it had are not shown. Do not turn it
-on where people use them.
+:::warning Charts are not ready in format 2
+In this release you cannot add a chart to a workbook in format 2, and charts it had are not shown. Do not turn it on where people use
+them.
 :::
 
 ## Limits and known issues
 
 - A table shows at most 500 rows and 500 columns at a time; scroll inside it for the rest.
 - A table wider than the screen has its menu button off the right edge. Right-click the caption instead.
-- On a phone-size screen the caption has no menu.
+- On a phone-size screen (narrower than 640 px) the caption has no menu, and a pivot can be read and its rows opened, but not inserted or
+  changed.
+- A large value without a number format can show as `4.26e+8`, cut off at the left. Give the values a number format, such as **Number**.
+- A pivot made before the upgrade to format 2 heads its values with a short code, such as `sum:amount`, until you change it once in the
+  panel.
 
 ## Further reading
 
