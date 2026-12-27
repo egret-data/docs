@@ -8,7 +8,7 @@ description: REST endpoints in the sheets group.
 
 Egret Sheets: workbooks, data and sheet tabs, formulas, windows, summaries and version history; pivot and chart tabs; refresh points and schedules, exports and imports; one editor at a time, live changes, comments and mentions.
 
-This page lists 63 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 65 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -64,6 +64,7 @@ This page lists 63 endpoints (OpenAPI tag `sheets`). It is generated from `opena
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/count` | `count_rows` | Count rows in a tab |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/edge` | `find_edge` | Find the next edge row in a column |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/export` | `start_export` | Export a tab as CSV or XLSX |
+| POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/extract/preview` | `preview_extract` | Preview an extract |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/open` | `open_tab` | Open a workbook tab |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/pivots/run` | `run_pivots` | Compute the pivots of a sheet |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/refresh` | `refresh_tab` | Refresh a workbook data tab |
@@ -1800,7 +1801,7 @@ Choose the row key of a connected table
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells`
 
-Operation id: `apply_ops`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent); `session_forbidden` (the session belongs to another user); `paste_blocked` (op `details.index` is a `set_range` with `from_data_tab` and the workspace has `sheets.paste_from_data = block`, or a `copy` of cells of a pivot, whose values are data too; nothing is written. Advisory for `set_range`: `from_data_tab` is declared by the client, the server does not detect where pasted values came from).
+Operation id: `apply_ops`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent; or an extract of a table the caller may not read); `extract_forbidden` (an extract op without `sheet:export`); `extract_blocked` (an extract op while `sheets.paste_from_data = block`); `session_forbidden` (the session belongs to another user); `paste_blocked` (op `details.index` is a `set_range` with `from_data_tab` and the workspace has `sheets.paste_from_data = block`, or a `copy` of cells of a pivot, whose values are data too; nothing is written. Advisory for `set_range`: `from_data_tab` is declared by the client, the server does not detect where pasted values came from).
 
 Apply edit ops to a sheet tab
 
@@ -1838,18 +1839,23 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | `objects` | TabObjects[] | no | The full object list of every sheet whose objects changed (G2); absent when none did. |
 | `headers` | ObjectHeader[] | no | The object headers of the path's sheet as `open` returns them, when that sheet shows or reads a pivot (G4): an edit can block one or make room for it. Absent otherwise. |
 | `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
+| `extract` | ExtractReport | no |  |
+| `extracts` | LinkedBlock[] | no | Every extract link of the path's sheet after the ops; absent when it has none (G6). |
 
 | Status | Meaning |
 |---|---|
 | 200 | New rev and version, changed cells and the inverse ops |
 | 400 | `invalid_input` (malformed body, more than 500 ops, unknown op named as `ops[i].op`); `invalid_op` (op `index` cannot apply: `reason`, including a row past the workspace's `sheets.max_sheet_rows`, or a new cell past it on a tab already over... |
 | 401 | Not authenticated |
-| 403 | No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent); `session_forbidden` (the session... |
+| 403 | No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent; or an extract of a table the caller... |
 | 404 | No such workbook or tab |
-| 409 | `version_conflict`: the workbook changed since it was read (`details.current_version`; `details.applied`: true when this request's `X-Egret-Sheet-Write` was the last accepted write and it was yours, so a retry can stop); `object_overlap`... |
+| 408 | `body_timeout`: a body over about 1 MB took more than 2 minutes to arrive |
+| 409 | `extract_review_changed`: what the extract's preview showed is no longer true; `extract_target_not_empty` (`details.range`); `extract_source_gone`: the linked table is no longer in the workbook. `version_conflict`: the workbook changed... |
 | 410 | Session expired (`session_expired`); open the tab again |
-| 413 | `sheet_too_large` with `details.kind`, `limit` and `would`: `kind: filled` (over the workbook's filled-cell limit `sheets.max_cells`) or `kind: touched` (over 100,000 cells touched by one request); `payload_too_large` (body over the limit) |
+| 413 | `extract_too_large` (`details \{cells, limit\}`, or `details \{max_bytes\}` when its texts are over 16 MB together); `sheet_too_large` with `details.kind`, `limit` and `would`: `kind: filled` (over the workbook's filled-cell limit... |
 | 428 | `precondition_required`: If-Match is missing |
+| 429 | `too_many_large_edits`: a body over about 1 MB while the caller's last one is not finished, or while the server has 2 going. It is read only after the permission, the lease and the rev are checked |
+| 501 | `not_implemented`, nothing is stored: `object_order`, `index` of `object_move`, and object ops on a chart that fills its sheet (save the document instead) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); calculation took too long (`sheet_eval_timeout`) |
 
 | Status | Response header | Description |
@@ -2023,6 +2029,58 @@ Starts a job that writes the tab as the caller sees it (filters, sort, visible c
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
+## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/extract/preview`
+
+Operation id: `preview_extract`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `extract_forbidden` (no `sheet:export`); `extract_blocked` (`sheets.paste_from_data = block`); `source_forbidden`; `session_forbidden` (the session belongs to another user).
+
+Preview an extract
+
+What copying a table's rows into cells of this sheet would write, read as the caller with the checks of the write: size, target, masked columns, and what is in the way. Writes nothing and is not audited. The extract op sends `review` back.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+| `tab` | path | string | yes | Key of the sheet the cells go to |
+
+**Request body (application/json)**: `ExtractPreviewRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `object` | string | yes | The table to read; ignored for `update`, which reads the link's. |
+| `source_session` | string, nullable | yes | The table's session from `open`; null when it opened without one (`pinned: false`). |
+| `mode` | ExtractMode | yes |  |
+| `at` | CellAddr | yes |  |
+| `header` | boolean | yes | Ignored for `update`, which keeps the link's. |
+| `extract_id` | string, nullable | yes | The link to update; required for `update`, ignored otherwise. |
+
+**Response 200 (application/json)**: `ExtractPreview`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `review` | string | yes | Send it back in the op. It stands for the target (sheet, cell, header), the snapshot, the table's settings, its columns, their masks and the number of rows, and grants nothing: the op checks every permission again. |
+| `rows` | integer (int64) | yes |  |
+| `columns` | integer (int32) | yes | Visible columns without the masked ones. |
+| `cells` | integer (int64) | yes | Including the header row. |
+| `max_cells` | integer (int64) | yes |  |
+| `range` | CellRange | yes |  |
+| `masked` | string[] | yes | Ids of the columns masked for the caller, which must be skipped. |
+| `unknown` | string[] | yes | Ids of the columns Egret cannot tell about; each is skipped or accepted. |
+| `blank` | string[] | yes | `update` only: ids of the block's columns that stay empty, because they are masked for the caller or the table no longer shows them. The others keep their places. |
+| `blocked_by` | ExtractBlock | yes |  |
+| `used_by` | string[] | yes | `explode` only, at most 20: the cells and objects that read the table. |
+
+| Status | Meaning |
+|---|---|
+| 200 | What would be written; over the limit `cells` is more than `max_cells` |
+| 400 | `invalid_input`; `invalid_op` (not a sheet tab, the object is not a table of this sheet, or no such link on it); `invalid_session`; `unsupported_engine` (not a Trino connection) |
+| 401 | Not authenticated |
+| 403 | No write access to the workbook; `extract_forbidden` (no `sheet:export`); `extract_blocked` (`sheets.paste_from_data = block`); `source_forbidden`; `session_forbidden` (the session belongs to another user) |
+| 404 | No such workbook, tab or table |
+| 409 | `extract_source_gone`: the linked table is no longer in the workbook |
+| 410 | `session_expired`: open the table again |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/open`
 
 Operation id: `open_tab`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook or source (`source_forbidden`).
@@ -2069,7 +2127,7 @@ Operation id: `run_pivots`. Auth: Session cookie and `X-Egret-CSRF` header. Forb
 
 Compute the pivots of a sheet
 
-Runs the pivots the sheet needs on the engine as the viewer, so masks and row filters apply, places their output and recalculates the sheet. Each pivot's outcome is the `pivot` of its object header; one that fails never fails the call. Nothing evaluated is stored. A pivot over 50,000 cells, headers included, or with a cut result is not shown: `Too many cells; add a filter`. One that does not fit is `blocked` and overwrites nothing: `This pivot needs A1:F40, but B12 is not empty. Clear those cells or move the pivot.`, `This pivot needs A1:F40, which overlaps the table "Orders" (D1:H17). Move one of them.` or `This pivot needs 812 columns; a sheet has 702. Add a filter or move a field to...
+Runs the pivots the sheet needs on the engine as the viewer, so masks and row filters apply, places their output and recalculates the sheet. Each pivot's outcome is the `pivot` of its object header; one that fails never fails the call. Nothing evaluated is stored. A pivot over 50,000 cells, headers included, or with a cut result is not shown: `Too many cells; add a filter`. One that does not fit is `blocked` and overwrites nothing: `This pivot needs A1:F40, but B12 is not empty. Clear those cells or move the pivot.`, `This pivot needs A1:F40, which overlaps the table "Orders" (D1:H17). Move one of them.` `This pivot needs 812 columns; a sheet has 702. Add a filter or move a field to Rows.`...
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2230,7 +2288,7 @@ The cell is given by its keys (`cell`) or by its place in the pivot's output (`a
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/viz/run`
 
-Operation id: `run_viz`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook or its source (`source_forbidden`), or the session belongs to another user (`session_forbidden`).
+Operation id: `run_viz`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook or its source, or to the source of a pivot in a chart's range (`source_forbidden`), or the session belongs to another user (`session_forbidden`).
 
 Run a pivot or chart tab
 
