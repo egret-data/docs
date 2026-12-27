@@ -8,7 +8,7 @@ description: REST endpoints in the sheets group.
 
 Egret Sheets: workbooks, data and sheet tabs, formulas, windows, summaries and version history; pivot and chart tabs; refresh points and schedules, exports and imports; one editor at a time, live changes, comments and mentions.
 
-This page lists 65 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 66 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -60,6 +60,7 @@ This page lists 65 endpoints (OpenAPI tag `sheets`). It is generated from `opena
 | GET | `/api/v1/ws/{ws}/sheets/{id}/tables/{object}/row-key` | `get_row_key` | Row key of a connected table |
 | PUT | `/api/v1/ws/{ws}/sheets/{id}/tables/{object}/row-key` | `put_row_key` | Choose the row key of a connected table |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells` | `apply_ops` | Apply edit ops to a sheet tab |
+| POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells/format-view` | `format_view` | Colours of a sheet tab's rules for the visible cells |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells/read` | `read_cells` | Read computed cells of a sheet tab by range |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/count` | `count_rows` | Count rows in a tab |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/edge` | `find_edge` | Find the next edge row in a column |
@@ -138,7 +139,7 @@ Create a workbook
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore (not cell ops). |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|
@@ -371,7 +372,7 @@ Get a workbook
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore (not cell ops). |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|
@@ -422,7 +423,7 @@ Update a workbook
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore (not cell ops). |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|
@@ -735,7 +736,7 @@ Operation id: `resolve_comment_thread`. Auth: Session cookie and `X-Egret-CSRF` 
 
 Resolve or reopen a thread
 
-The author of the thread, anyone who can edit the workbook, or its creator.
+The author of the thread, anyone who may edit the workbook, and the person who created the workbook can resolve or reopen a thread.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -831,7 +832,7 @@ Duplicate a workbook
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore (not cell ops). |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|
@@ -1805,7 +1806,7 @@ Operation id: `apply_ops`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Apply edit ops to a sheet tab
 
-Applies the ops in order and saves (coalescing like PUT). `changed` lists every cell whose input, style, value or format changed, on any sheet tab; a cell on another tab than the path's carries `tab`. Over 20,000 changed cells the list is empty and `reload` is true. An `object_update` that renames a table rewrites `Name[Col]` in every sheet and calculated formula in the same save and answers `reload: true` when it rewrote anything. `copy`, `move`, `fill` and the insert/delete ops shift relative refs; `move` and insert/delete rewrite formulas on every sheet tab that point at the cells; a ref pushed off the sheet or deleted becomes `#REF!`.
+Applies the ops in order and saves (coalescing like PUT). `changed` lists every cell whose input, style, value or format changed, on any sheet tab; a cell on another tab than the path's carries `tab`. Over 20,000 changed cells the list is empty and `reload` is true. An `object_update` that renames a table rewrites `Name[Col]` in every sheet and calculated formula in the same save and answers `reload: true` when it rewrote anything. `copy`, `move`, `fill` and the insert/delete ops shift relative refs; `move` and insert/delete rewrite formulas on every sheet tab that point at the cells; a ref pushed off the sheet or deleted becomes `#REF!`. The `cond_*` ops edit conditional formatting rules...
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1836,16 +1837,18 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | `cols` | integer (int32) | yes |  |
 | `reload` | boolean | yes | More than 20,000 cells changed, or an `object_update` renamed a table and the server rewrote `Name[Col]` formulas on other sheets: re-open the workbook instead of patching. |
 | `merges` | TabMerges[] | no | The full merge list of every tab whose merges changed; absent when none did. |
-| `objects` | TabObjects[] | no | The full object list of every sheet whose objects changed (G2); absent when none did. |
-| `headers` | ObjectHeader[] | no | The object headers of the path's sheet as `open` returns them, when that sheet shows or reads a pivot (G4): an edit can block one or make room for it. Absent otherwise. |
-| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
+| `objects` | TabObjects[] | no | The full object list of every sheet whose objects changed; absent when none did. |
+| `cond_formats` | TabCondFormats[] | no | The full rule list of every sheet whose rules changed, by an op on them or by moved rows, columns or cells; absent when none did. A table's rules are in `objects`. |
+| `banding` | TabBanding[] | no | The same for alternating colours. |
+| `headers` | ObjectHeader[] | no | The object headers of the path's sheet as `open` returns them, when that sheet shows or reads a pivot: an edit can block one or make room for it. Absent otherwise. |
+| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer: call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
 | `extract` | ExtractReport | no |  |
-| `extracts` | LinkedBlock[] | no | Every extract link of the path's sheet after the ops; absent when it has none (G6). |
+| `extracts` | LinkedBlock[] | no | Every extract link of the path's sheet after the ops; absent when it has none. |
 
 | Status | Meaning |
 |---|---|
 | 200 | New rev and version, changed cells and the inverse ops |
-| 400 | `invalid_input` (malformed body, more than 500 ops, unknown op named as `ops[i].op`); `invalid_op` (op `index` cannot apply: `reason`, including a row past the workspace's `sheets.max_sheet_rows`, or a new cell past it on a tab already over... |
+| 400 | `invalid_input` (malformed body, more than 500 ops, unknown op named as `ops[i].op`; a rule or alternating colours that break a limit or name a colour, number, range or formula that is not allowed, with the field such as... |
 | 401 | Not authenticated |
 | 403 | No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent; or an extract of a table the caller... |
 | 404 | No such workbook or tab |
@@ -1861,6 +1864,46 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | Status | Response header | Description |
 |---|---|---|
 | 200 | `ETag` | Quoted new workbook rev |
+
+## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells/format-view`
+
+Operation id: `format_view`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook; `session_forbidden` (the session belongs to another user).
+
+Colours of a sheet tab's rules for the visible cells
+
+What the conditional formatting rules set on the cells of the range, worked out from the caller's own values, so two people may see different colours. Ask only when the sheet has rules, and again after an edit. A rule that cannot run for the caller is in `skipped` and colours nothing; the values are never affected.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+| `tab` | path | string | yes | Tab key |
+
+**Request body (application/json)**: `FormatViewRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `session` | string, nullable | no |  |
+| `range` | CellRange | yes | At most 5,000 cells. |
+
+**Response 200 (application/json)**: `FormatViewResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `rev` | integer (int64) | yes | The workbook rev the colours belong to; drop the answer when it is not the one shown. |
+| `styles` | CondStyle[] | yes |  |
+| `cells` | integer (int32)[][] | yes | `[row, column, index in styles]`, matched cells only. |
+| `skipped` | CondSkip[] | yes | Rules that did not run for this viewer. |
+
+| Status | Meaning |
+|---|---|
+| 200 | Matched cells and what the rules set on them |
+| 400 | Invalid range or more than 5,000 cells (`invalid_input`), a data tab (`invalid_input`) or an invalid session (`invalid_session`) |
+| 401 | Not authenticated |
+| 403 | No read access to the workbook; `session_forbidden` (the session belongs to another user) |
+| 404 | No such workbook or tab |
+| 410 | Session expired (`session_expired`); open the tab again |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); calculation took too long (`sheet_eval_timeout`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells/read`
 
@@ -1984,7 +2027,7 @@ Operation id: `start_export`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Export a tab as CSV or XLSX
 
-Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells and sizes, and every cell stays at its own address, in a selection too; a CSV holds values only. Pivot and chart tabs export their flat result and offer no `selection`.
+Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells and sizes, and every cell stays at its own address, in a selection too; a CSV holds values only. A pivot in the sheet is written as the caller sees it; one without a result leaves its error in the file and a `pivot_without_result` warning on the job. Pivot and chart tabs export their flat result and offer no `selection`.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2108,8 +2151,8 @@ Open a workbook tab
 | `warnings` | TabWarning[] | yes | Notes about the data shown (`point_partial`, `point_expired`, `stale_refs`, `live_source`). Always sent: `[]` when there are none. |
 | `refresh_mode` | RefreshMode | yes | The workbook's refresh mode. |
 | `point_at` | string (date-time), nullable | yes | When the refresh point this read is pinned to was taken; `null` when the tab read the latest data. Always sent. |
-| `objects` | ObjectHeader[] | no | The objects of a sheet tab (G2); absent when there are none or on other tabs. |
-| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
+| `objects` | ObjectHeader[] | no | The objects of a sheet tab; absent when there are none or on other tabs. |
+| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer: call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
 
 | Status | Meaning |
 |---|---|
@@ -2188,8 +2231,8 @@ Refresh a workbook data tab
 | `warnings` | TabWarning[] | yes | Notes about the data shown (`point_partial`, `point_expired`, `stale_refs`, `live_source`). Always sent: `[]` when there are none. |
 | `refresh_mode` | RefreshMode | yes | The workbook's refresh mode. |
 | `point_at` | string (date-time), nullable | yes | When the refresh point this read is pinned to was taken; `null` when the tab read the latest data. Always sent. |
-| `objects` | ObjectHeader[] | no | The objects of a sheet tab (G2); absent when there are none or on other tabs. |
-| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
+| `objects` | ObjectHeader[] | no | The objects of a sheet tab; absent when there are none or on other tabs. |
+| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer: call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
 
 | Status | Meaning |
 |---|---|
@@ -2252,7 +2295,7 @@ Operation id: `drill_viz`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Drill through a pivot cell
 
-The cell is given by its keys (`cell`) or by its place in the pivot's output (`at`): exactly one of them. Returns a new, unsaved data tab holding the rows behind the cell: the pivot's filters plus one filter per key (`eq`, `is_null` for a blank key, a date range for a date-grouped key). The client saves it with the workbook PUT.
+The cell is given by its keys (`cell`) or by its place in the pivot's output (`at`): exactly one of them. `session` is one of the tab that shows the cell: the source table's with `cell`, the sheet's with `at`. Returns a new, unsaved data tab holding the rows behind the cell: the pivot's filters plus one filter per key (`eq`, `is_null` for a blank key, a date range for a date-grouped key). The client saves it with the workbook PUT.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2264,9 +2307,10 @@ The cell is given by its keys (`cell`) or by its place in the pivot's output (`a
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `session` | string | yes |  |
+| `session` | string | yes | Of the pivot's source table with `cell`; of the sheet the pivot stands on with `at`. |
 | `cell` | object, nullable | no | Row and column keys of the cell (a total leaves out the rolled-up fields); `null` is the blank key. |
 | `at` | Anchor | no |  |
+| `rev` | integer (int64), nullable | no | With `at`: the workbook rev of the cells on the screen. Another one is 409 `version_conflict`, because the place may hold another group by now. Without it the place is looked up in the pivot as it is now. |
 
 **Response 200 (application/json)**: `VizDrillResponse`
 
@@ -2277,14 +2321,14 @@ The cell is given by its keys (`cell`) or by its place in the pivot's output (`a
 | Status | Meaning |
 |---|---|
 | 200 | The drill-through data tab, not saved. On a schema-2 document it is a `sheet` tab holding one filled table object instead of a `data` tab |
-| 400 | `viz_field_missing`, `viz_source_missing`, `invalid_session` or `invalid_input` (a key that is not a row or column field; both or neither of `cell` and `at`, on the field `at`) |
+| 400 | `viz_field_missing`, `viz_source_missing`, `invalid_session` or `invalid_input` (a key that is not a row or column field; both or neither of `cell` and `at`, or an `at` that is a heading, a label or outside the pivot, on the field `at`) |
 | 401 | Not authenticated |
 | 403 | No read access to the workbook or its source (`source_forbidden`) |
 | 404 | No such workbook or tab |
+| 409 | With `at`: `version_conflict` (`details.current_version`), the workbook is no longer at `rev`: read the cells again; or the pivot is pending, blocked, failed or without a result (`pivot_unavailable`); the message is the pivot's own,... |
 | 410 | The session expired (`session_expired`) |
 | 500 | Internal error |
-| 501 | `at` is not built yet (`not_implemented`) |
-| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); with `at`, calculation took too long (`sheet_eval_timeout`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/viz/run`
 
@@ -2363,6 +2407,7 @@ Read a window of rows
 | `total_exact` | boolean | yes |  |
 | `session` | string, nullable | no |  |
 | `data_as_of` | string (date-time) | yes |  |
+| `cond` | WindowCond | no |  |
 
 | Status | Meaning |
 |---|---|
@@ -2505,7 +2550,7 @@ Restore a workbook version
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore (not cell ops). |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|

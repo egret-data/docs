@@ -67,7 +67,7 @@ thay đổi qua các endpoint thường dùng, nơi row filter và mask của ch
 |---|---|
 | `hello` | Sự kiện đầu tiên: ai đang sửa và revision hiện tại |
 | `state` | Lease thay đổi |
-| `rev` | Workbook vừa được lưu. Chờ ít nhất `refresh_min_ms` giữa hai lần đọc |
+| `rev` | Workbook vừa được lưu. Chờ ít nhất `refresh_min_ms` giữa hai lần đọc. Khi `layout_rev` hoặc `doc_rev` tăng, hãy mở lại tab; nếu không thì đọc lại các ô |
 | `refresh` | Data tab vừa được làm mới cho mọi người |
 | `comments` | Có comment thay đổi |
 | `trashed`, `revoked` | Workbook đã vào thùng rác hoặc bị xoá, hoặc bạn mất quyền đọc. Stream kết thúc |
@@ -210,7 +210,7 @@ trả `409 object_overlap`, và `details.reason` cho biết vướng gì. Mọi 
 [Egret Sheets API](reference/rest-api/sheets.md).
 
 Bảng đọc nguồn dưới danh tính người gọi, với bộ lọc dòng và mask của họ. Thêm một nguồn bạn không được đọc nhận
-`403 source_forbidden`, và không có gì được lưu.
+`403 source_forbidden`, và không có gì được lưu. Chèn một bảng không tồn tại với `auto_cols` nhận `400 source_missing`.
 
 ### Bảng kết nối trên màn hình {#tables-on-the-screen}
 
@@ -230,6 +230,78 @@ Bảng nằm trên các ô, bắt đầu từ ô neo. Dòng đầu ghi tên bả
 :::note
 Bảng bắt đầu trong các cột đóng băng và kéo dài ra ngoài sẽ không còn thẳng hàng với chữ cái cột sau khi bạn cuộn ngang sheet.
 :::
+
+## Định dạng có điều kiện và màu xen kẽ {#conditional-formatting}
+
+Một **quy tắc** (rule) đặt chữ đậm, nghiêng, gạch chân, gạch ngang, màu chữ hoặc màu nền cho các ô có giá trị khớp. **Màu xen kẽ**
+tô luân phiên hai màu nền cho các dòng của một vùng, kèm màu riêng cho dòng tiêu đề nếu muốn. Cả hai chỉ có qua API; màn hình
+workbook chưa hiện chúng.
+
+| Quy tắc | Trên ô | Trên bảng kết nối |
+|---|---|---|
+| Số: lớn hơn, nhỏ hơn, bằng, khác, trong khoảng, ngoài khoảng | Có | Có |
+| Chữ: chứa, không chứa, bắt đầu bằng, kết thúc bằng, bằng | Có | Có |
+| Trống, không trống | Có | Có |
+| Thang màu hai hoặc ba màu | Có | Có, trừ percentile |
+| Công thức riêng | Có | Không. Hãy thêm một cột tính toán rồi tô màu cột đó |
+
+Quy tắc số khớp với số và ngày, không bao giờ khớp với chữ hay ô trống. Quy tắc chữ không phân biệt hoa thường, và `*`, `?` là ký tự
+bình thường.
+
+**Thứ tự.** Quy tắc chạy từ đầu đến cuối. Với mỗi thuộc tính, quy tắc khớp đầu tiên được dùng, nên một quy tắc có thể đặt chữ đậm và
+quy tắc sau đặt màu nền. Quy tắc có `stop` kết thúc danh sách cho các ô nó khớp. Quy tắc mạnh hơn định dạng của chính ô, và định dạng
+của ô mạnh hơn màu xen kẽ.
+
+**Thay đổi.** Gửi `cond_insert`, `cond_update`, `cond_delete`, `cond_move`, `band_set` hoặc `band_delete` tới
+`POST /{id}/tabs/{tab}/cells`. Với quy tắc của một bảng, thêm `object`. Bạn cần quyền ghi; với quy tắc của bảng, bạn còn cần quyền đọc
+nguồn của bảng (`403 source_forbidden`). Quy tắc đi theo các ô được chèn, xoá và di chuyển, nhưng sao chép, dán và điền không chép quy
+tắc. Khi có người đổi quy tắc, sự kiện `rev` của [stream trực tiếp](#live-stream) tăng `doc_rev`: hãy mở lại tab để nhận quy tắc mới.
+
+**Đọc màu.** `POST /{id}/tabs/{tab}/cells/format-view` trả về màu cho tối đa 5.000 ô. Các dòng của bảng mang theo màu trong `cond`. Hãy
+bỏ câu trả lời có `rev` khác với `rev` trên màn hình của bạn.
+
+### Ai thấy màu nào {#who-sees-which-colours}
+
+- **Hai người có thể thấy màu khác nhau cho cùng một số.** Màu được tính từ những giá trị mỗi người được xem. Hai đầu của thang màu
+  lấy từ các dòng của chính người đó, nên bộ lọc dòng làm chúng thay đổi.
+- **Ai mở được workbook cũng đọc được quy tắc trên ô của sheet**, gồm cả số, chữ và công thức trong đó. Đừng gõ một con số mật vào quy
+  tắc. Quy tắc của bảng chỉ hiện với người đọc được nguồn của bảng.
+- Nếu bạn trỏ một bảng sang nguồn khác mà không được đọc nguồn cũ, các quy tắc của bảng bị gỡ bỏ.
+
+Quy tắc không chạy được với bạn thì không tô màu gì và được liệt kê trong `skipped`. Giá trị của các ô không bị ảnh hưởng.
+
+| `reason` | Ý nghĩa |
+|---|---|
+| `masked` | Quy tắc đọc một cột bị mask với bạn, trực tiếp hoặc qua ô khác |
+| `source_unavailable` | Bạn không được đọc nguồn, không đọc được nguồn, bảng không có cột đó, hoặc pivot chưa có kết quả |
+| `too_slow` | Quy tắc chạy quá lâu, hoặc thang màu còn đang tải. Hãy gọi lại; công thức riêng bị hết giờ được thử lại sau một phút, hoặc sau một lần sửa |
+| `formula_error` | Công thức báo lỗi ở mọi ô |
+
+### Công thức riêng trong quy tắc {#custom-formulas-in-rules}
+
+Viết công thức cho ô trên cùng bên trái của vùng đầu tiên, ví dụ `=$A2>100`. Với các ô khác, công thức dịch theo như khi sao chép.
+`TRUE` hoặc một số khác 0 là khớp.
+
+Quy tắc bị từ chối với `400 invalid_input` khi công thức:
+
+- đọc một bảng, như `Orders[Amount]`. Hãy trỏ nó tới một ô đọc bảng đó;
+- nêu tên một sheet không tồn tại;
+- dùng hàm Egret không hỗ trợ trên sheet;
+- không bao giờ chạy xong được, như `=FACT(A1+1)>1`.
+
+`=A1>AVERAGE(A:A)` dùng được: các hàm thông dụng như `AVERAGE`, `MAX`, `MIN`, `COUNT` và `MEDIAN` đọc cả cột tới dòng cuối cùng có dữ liệu.
+
+### Giới hạn của quy tắc {#limits-of-rules}
+
+| Giới hạn | Giá trị |
+|---|---|
+| Số quy tắc trên một sheet, và trên một bảng | 100 |
+| Số quy tắc công thức riêng trên một sheet | 10 |
+| Số vùng hoặc cột của một quy tắc | 20 |
+| Chữ hoặc công thức của một quy tắc | 255 ký tự |
+| Màu xen kẽ trên một sheet | 20 vùng không chồng nhau (`409 object_overlap`) |
+
+File export không có quy tắc và màu xen kẽ. Job export cho biết đã bỏ lại bao nhiêu (`rules_not_exported`).
 
 ## Kết quả pivot trong ô {#pivot-cells}
 
@@ -284,6 +356,16 @@ mình thành mã và bỏ các nhãn còn lại. Mã thay đổi theo nguồn v�
 **Chart trên pivot.** Chart có vùng chứa một pivot chưa có kết quả trả về `409 pivot_unavailable`, hoặc `403 source_forbidden`
 khi bạn không được đọc nguồn của pivot. Thông báo nêu lý do của chính pivot, và `details.pivot` có `id`, `state` và `code`. Ô trên
 dashboard hiện cùng câu đó.
+
+**Các dòng đứng sau một ô.** `POST …/tabs/{id pivot}/viz/drill` nhận `at` (`r` và `c` tính từ ô neo của pivot) cùng session của sheet
+chứa pivot, hoặc `cell` (các khóa) cùng session của bảng nguồn. Cả hai trả về cùng một sheet mới, chưa lưu. Tiêu đề, nhãn hoặc vị trí
+ngoài pivot trả về `400` tại `at`; pivot chưa có kết quả trả về `409 pivot_unavailable`. Với `at`, hãy gửi kèm `rev` của các ô bạn đang hiện:
+nếu workbook đã thay đổi từ đó, câu trả lời là `409 version_conflict` và bạn đọc lại các ô. Không có `rev` thì vị trí được tra trong
+pivot hiện tại.
+
+**Xuất file.** Pivot bị chặn, bị lỗi hoặc chưa tính kịp để lại mã lỗi của nó trong file, và `#N/A` trong các công thức đọc nó. Job vẫn
+`done`, kèm một cảnh báo `pivot_without_result` cho mỗi pivot như vậy; thông báo tải xuống trên màn hình workbook hiện cảnh báo này.
+Trong file Excel, ngày của pivot là ngày thật kể từ tháng 3 năm 1900; ngày trước đó và nhóm theo giờ là chữ.
 
 `styles` của pivot đặt kiểu và định dạng số cho từng phần: `header`, `row_labels`, `values` (tất cả, hoặc một trường giá trị),
 `subtotal` và `grand_total`. Kiểu được giữ khi pivot lớn lên hay nhỏ đi. Dòng tổng dùng định dạng số của trường giá trị, trừ khi có

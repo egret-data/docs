@@ -65,7 +65,7 @@ the change through the usual endpoints, which apply your own row filters and mas
 |---|---|
 | `hello` | First event: who is editing and the current revision |
 | `state` | The lease changed |
-| `rev` | The workbook was saved. Wait at least `refresh_min_ms` between two reads |
+| `rev` | The workbook was saved. Wait at least `refresh_min_ms` between two reads. When `layout_rev` or `doc_rev` went up, open the tab again; otherwise read its cells |
 | `refresh` | The data tabs were refreshed for everyone |
 | `comments` | A comment changed |
 | `trashed`, `revoked` | The workbook is in the Trash or deleted, or you lost access. The stream ends |
@@ -213,7 +213,7 @@ pivot: the answer is `409 object_overlap`, and `details.reason` says what is in 
 [Egret Sheets API](../../reference/rest-api/sheets.md) reference.
 
 A table reads its source as the person who asks, with their row filters and masks. Adding a source you may not read answers
-`403 source_forbidden`, and nothing is saved.
+`403 source_forbidden`, and nothing is saved. Inserting a table that does not exist with `auto_cols` answers `400 source_missing`.
 
 ### Connected tables on the screen {#tables-on-the-screen}
 
@@ -235,6 +235,78 @@ names follow, then the rows.
 A table that begins in frozen columns and reaches past them no longer lines up with the column letters after you scroll the
 sheet sideways.
 :::
+
+## Conditional formatting and alternating colours {#conditional-formatting}
+
+A **rule** sets bold, italic, underline, strikethrough, a text colour or a fill on the cells whose value matches. **Alternating
+colours** give the rows of a range two fills in turn, with an optional header colour. Both are in the API only; the workbook screen
+does not show them yet.
+
+| Rule | On cells | On a connected table |
+|---|---|---|
+| Number: greater, less, equal, not equal, between, not between | Yes | Yes |
+| Text: contains, does not contain, starts with, ends with, equals | Yes | Yes |
+| Empty, not empty | Yes | Yes |
+| Colour scale with two or three colours | Yes | Yes, without percentiles |
+| Custom formula | Yes | No. Add a calculated column and colour that |
+
+Number rules match numbers and dates, never text or blank cells. Text rules ignore case, and `*` and `?` are ordinary characters.
+
+**Order.** Rules run from first to last. For each property the first matching rule wins, so one rule can set bold and a later one
+the fill. A rule with `stop` ends the list for the cells it matches. A rule is stronger than the cell's own format, and that is
+stronger than alternating colours.
+
+**Change them.** Send `cond_insert`, `cond_update`, `cond_delete`, `cond_move`, `band_set` or `band_delete` to
+`POST /{id}/tabs/{tab}/cells`. Give `object` for the rules of a table. You need write access; for a table's rules also read access to
+its source (`403 source_forbidden`). Rules move with inserted, deleted and moved cells, but copy, paste and fill do not copy them.
+When somebody changes a rule, the `rev` event of the [live stream](#live-stream) moves `doc_rev`: open the tab again to get it.
+
+**Read the colours.** `POST /{id}/tabs/{tab}/cells/format-view` returns them for up to 5,000 cells. The rows of a table bring theirs
+in `cond`. Drop an answer whose `rev` is not the one on your screen.
+
+### Who sees which colours
+
+- **Two people can see different colours for the same number.** Colours come from the values each person may see. The ends of a
+  colour scale come from their own rows, so a row filter changes them.
+- **Everyone who can open the workbook can read the rules on sheet cells**, with their numbers, text and formulas. Do not type a
+  confidential number into one. The rules of a table are shown only to people who can read its source.
+- If you point a table at another source and may not read the old one, its rules are removed.
+
+A rule that cannot run for you colours nothing and is listed in `skipped`. The values of the cells are not affected.
+
+| `reason` | Meaning |
+|---|---|
+| `masked` | The rule reads a column that is masked for you, directly or through other cells |
+| `source_unavailable` | You may not read the source, it could not be read, the table has no such column, or a pivot has no result |
+| `too_slow` | The rule took too long, or a scale is still loading. Ask again; custom formulas that ran out of time are tried again after a minute, or after an edit |
+| `formula_error` | The formula gives an error in every cell |
+
+### Custom formulas in rules
+
+Write the formula for the top-left cell of the rule's first range, for example `=$A2>100`. It shifts for the other cells like a
+copied formula. `TRUE` or a number other than 0 matches.
+
+A rule is refused with `400 invalid_input` when its formula:
+
+- reads a table, such as `Orders[Amount]`. Point it at a cell that reads the table;
+- names a sheet that does not exist;
+- uses a function Egret does not support on sheets;
+- could never finish, such as `=FACT(A1+1)>1`.
+
+`=A1>AVERAGE(A:A)` works: common functions such as `AVERAGE`, `MAX`, `MIN`, `COUNT` and `MEDIAN` read a whole column down to the last
+used row.
+
+### Limits of rules
+
+| Limit | Value |
+|---|---|
+| Rules on a sheet, and on a table | 100 |
+| Custom formula rules on a sheet | 10 |
+| Ranges or columns of one rule | 20 |
+| Text or formula of one rule | 255 characters |
+| Alternating colours on a sheet | 20 ranges that do not overlap (`409 object_overlap`) |
+
+Exported files do not hold rules or alternating colours. The export job says how many it left out (`rules_not_exported`).
 
 ## Pivot output in cells {#pivot-cells}
 
@@ -290,6 +362,17 @@ you change those.
 **Charts over a pivot.** A chart whose range holds a pivot without a result answers `409 pivot_unavailable`, or
 `403 source_forbidden` when you may not read the pivot's source. The message gives the pivot's own reason, and
 `details.pivot` its `id`, `state` and `code`. A dashboard tile shows the same sentence.
+
+**Rows behind a cell.** `POST …/tabs/{pivot id}/viz/drill` takes `at` (`r` and `c` from the pivot's anchor) with the session of the
+sheet the pivot stands on, or `cell` (the keys) with the session of its source table. Both return the same new sheet, not saved. A
+heading, a label or a place outside the pivot answers `400` on `at`; a pivot without a result `409 pivot_unavailable`.
+With `at`, send the `rev` of the cells you show: when the workbook has changed since, the answer is `409 version_conflict` and you read
+the cells again. Without `rev`, the place is looked up in the pivot as it is now.
+
+**Exports.** A pivot that is blocked, failed or not calculated in time leaves its error code in the file, and `#N/A` in the formulas
+that read it. The job is still `done`, with one `pivot_without_result` warning for each such pivot; the downloads message on the
+workbook screen shows it. In an Excel file the dates of
+a pivot are real dates from March 1900 on; earlier dates, and groups by hour, are text.
 
 `styles` on the pivot sets the look and number format of a part: `header`, `row_labels`, `values` (all, or one value field),
 `subtotal` and `grand_total`. It stays when the pivot grows or shrinks. Totals use the number format of their value field unless

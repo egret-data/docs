@@ -54,7 +54,7 @@ An Excel file of a sheet tab, or of a selection on one, looks like the tab:
 | Font, size, bold, italic, underline, strikethrough, text colour, fill and borders | Text set to *clip*: Excel has no such setting, so long text runs over the next empty cell |
 | Alignment and wrapped text | Merged areas that the edge of a selection or the row limit cuts through, and those past 200,000 merged cells in all |
 | Merged cells, column widths, row heights, hidden rows and columns | Sizes past Excel's own limits: a column stops at 1,790 pixels, a row at 546 |
-| Frozen rows and columns | |
+| Frozen rows and columns | [Conditional formatting rules and alternating colours](./collaboration-api.md#conditional-formatting) |
 
 A CSV file holds values only. Data, pivot and chart tabs export as a plain table in both kinds of file.
 
