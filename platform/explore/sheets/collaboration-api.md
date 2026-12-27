@@ -289,7 +289,9 @@ used row.
 | Text or formula of one rule | 255 characters |
 | Alternating colours on a sheet | 20 ranges that do not overlap (`409 object_overlap`) |
 
-Exported files do not hold rules or alternating colours. The export job says how many it left out (`rules_not_exported`).
+An Excel file of a sheet tab holds its rules, and alternating colours as fills; an Excel import keeps the rules Egret has. See
+[Rules in an Excel file](./import-export.md#rules-in-an-excel-file). The export job counts what it left out (`rules_not_exported`), the
+import too (`rules_dropped`).
 
 ## Pivot output in cells {#pivot-cells}
 
