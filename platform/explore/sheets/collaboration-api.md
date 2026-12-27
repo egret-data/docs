@@ -238,7 +238,8 @@ sheet sideways.
 
 ## Pivot output in cells {#pivot-cells}
 
-A pivot object shows its result as cells from its anchor. Formulas, range charts and exports read those cells like any other.
+A pivot object shows its result as cells from its anchor. Formulas, range charts and exports read those cells like any other;
+a CSV or Excel file holds what the person who exports sees, and the error code of a pivot without a result.
 This is in the API only; the workbook screen does not show it yet.
 
 **Everyone sees their own.** The result is calculated as the person who asks, with their row filters and masks. Its values,

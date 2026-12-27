@@ -233,7 +233,8 @@ Bảng bắt đầu trong các cột đóng băng và kéo dài ra ngoài sẽ k
 
 ## Kết quả pivot trong ô {#pivot-cells}
 
-Đối tượng pivot hiện kết quả thành các ô, bắt đầu từ ô neo. Công thức, chart theo vùng và bản xuất đọc các ô này như mọi ô khác.
+Đối tượng pivot hiện kết quả thành các ô, bắt đầu từ ô neo. Công thức, chart theo vùng và bản xuất đọc các ô này như mọi ô khác;
+file CSV hay Excel chứa đúng những gì người xuất thấy, và mã lỗi nếu pivot chưa có kết quả.
 Phần này chỉ có qua API; màn hình workbook chưa hiện.
 
 **Mỗi người thấy kết quả của riêng mình.** Kết quả được tính dưới danh tính người gọi, với bộ lọc dòng và mask của họ. Giá trị,
