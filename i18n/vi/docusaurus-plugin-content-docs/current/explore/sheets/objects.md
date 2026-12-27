@@ -165,6 +165,9 @@ Chữ đậm, màu, căn lề và định dạng số áp dụng cho một phầ
 Nhấp đúp vào một giá trị hoặc một tổng, hoặc chọn nó rồi nhấn Enter. Một sheet mới mở ra với các dòng đã dùng để tính. Bạn cần
 `sheet:write`, vì việc này thêm một sheet vào workbook.
 
+Nếu có người sửa workbook sau khi pivot được vẽ, sẽ không có gì mở ra và Egret báo cho bạn biết. Sheet được đọc lại; sau đó hãy thử lại.
+Khi pivot đang được tính, hãy đợi đến khi có giá trị.
+
 ### Xoá bảng hoặc pivot
 
 - **Bảng:** chọn **Delete table…** trong menu của bảng. Hộp thoại nêu tên các pivot và chart đọc bảng đó, và chúng bị xoá cùng.
@@ -194,7 +197,8 @@ dùng chart.
 - Bảng rộng hơn màn hình có nút menu nằm ngoài mép phải. Hãy nhấp chuột phải vào dòng tên bảng.
 - Trên màn hình cỡ điện thoại (hẹp hơn 640 px), dòng tên bảng không có menu; bạn đọc được pivot và mở được các dòng của nó, nhưng
   không chèn hay sửa được.
-- Giá trị lớn chưa có định dạng số có thể hiện dạng `4.26e+8` và bị cắt ở bên trái. Hãy đặt định dạng số, ví dụ **Number**.
+- Số hoặc ngày rộng hơn cột sẽ hiện là `###`. Giá trị vẫn nguyên vẹn: thanh công thức và bản copy có đầy đủ. Hãy kéo mép của tiêu đề cột,
+  hoặc nhấp đúp vào mép đó để cột vừa với nội dung.
 - Pivot có từ trước khi nâng cấp lên định dạng 2 dùng mã ngắn làm tiêu đề giá trị, như `sum:amount`, cho tới khi bạn sửa nó một lần
   trong khung.
 

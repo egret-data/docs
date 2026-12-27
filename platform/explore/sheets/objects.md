@@ -167,6 +167,9 @@ subtotals and the grand totals. The look stays when the pivot grows or shrinks. 
 Double-click a value or a total, or select it and press Enter. A new sheet opens with the rows it was calculated from. You need
 `sheet:write`, because this adds a sheet to the workbook.
 
+If someone changed the workbook after the pivot was drawn, nothing opens and Egret says so. The sheet is read again; then try once more.
+While a pivot is calculated, wait until its values are back.
+
 ### Delete a table or a pivot
 
 - **A table:** choose **Delete table…** in its menu. The dialog names the pivots and charts that read it, and they are deleted with it.
@@ -197,7 +200,8 @@ them.
 - A table wider than the screen has its menu button off the right edge. Right-click the caption instead.
 - On a phone-size screen (narrower than 640 px) the caption has no menu, and a pivot can be read and its rows opened, but not inserted or
   changed.
-- A large value without a number format can show as `4.26e+8`, cut off at the left. Give the values a number format, such as **Number**.
+- A number or date wider than its column shows as `###`. The value itself is unchanged: the formula bar and a copy have all of it. Drag the
+  edge of the column header, or double-click it to fit the column.
 - A pivot made before the upgrade to format 2 heads its values with a short code, such as `sum:amount`, until you change it once in the
   panel.
 

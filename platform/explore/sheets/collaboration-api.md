@@ -195,9 +195,9 @@ link, never the text of the comment or a cell address.
 A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell, on
 a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
 
-:::warning Pivots and charts are not ready in the browser
-The workbook screen inserts, sorts and filters connected tables ([Objects on a sheet](./objects.md)), but cannot add pivots or charts
-in this format and does not show charts. With `doc_schema` `2` a workbook is upgraded when it is read or saved: its data, pivot and
+:::warning Charts are not ready in the browser
+The workbook screen inserts and changes connected tables and pivots ([Objects on a sheet](./objects.md)), but cannot add charts
+in this format and does not show them. With `doc_schema` `2` a workbook is upgraded when it is read or saved: its data, pivot and
 chart tabs become objects on sheet tabs.
 :::
 

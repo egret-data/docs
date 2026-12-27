@@ -11,7 +11,7 @@ source in a window on the sheet: put your notes and formulas next to it, move it
 Everything on this page, except where it says otherwise, needs a server with
 [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`; the default is `1`. Read
 [what `2` changes](./objects.md#turn-on) before you turn it on. To put a table on a sheet, sort it, filter it or change its settings, see
-[Objects on a sheet](./objects.md). A pivot is put there through the [API](./collaboration-api.md#sheet-objects) only.
+[Objects on a sheet](./objects.md). The same page says how to add and change a pivot.
 [Comments on rows](./working-together.md#row-comments) work with `1` as well, on data tabs.
 :::
 
@@ -130,7 +130,7 @@ A pivot on a sheet shows its result as cells. Formulas can read them like any ot
 - **When it cannot be shown:** it says why at its first cell, for example that filled cells are in the way. Clear or move them, or
   press **Calculate again**.
 
-The pivot editor does not open for a pivot on a sheet yet. How results are calculated, and the limits, are under
+To add a pivot, change its fields or open the rows behind a value, see [Put a pivot on a sheet](./objects.md#pivots). How results are calculated, and the limits, are under
 [Pivot output in cells](./collaboration-api.md#pivot-cells). For a pivot on a tab of its own, see [Pivot tables](./pivots.md).
 
 ## What this release does not show {#not-shown}
