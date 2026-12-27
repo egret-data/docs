@@ -59,6 +59,8 @@ Operation id: `grant_put`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Grant access to an object
 
+Sets the principal's access on this object. An `allow` replaces any other `allow` role the principal has on it, so changing Editor to Viewer removes write access. The expiry is replaced too: a request without `expires_at` clears the stored one. A `deny` (Blocked) grant is separate: an `allow` never removes it, and it wins until it is deleted or expires.
+
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
@@ -74,7 +76,7 @@ Grant access to an object
 | `principal_id` | string | yes | A user's email, a group's name, or a UUID. |
 | `role` | string | yes | `ws_viewer` (Viewer, read) \| `ws_editor` (Editor, manage). For a "Blocked" grant, send `ws_editor` with `effect="deny"`. |
 | `effect` | string | no | `allow` (default) \| `deny`. A deny blocks the principal on this object. |
-| `expires_at` | string (date-time), nullable | no | Optional expiry (RFC3339). `None` = never expires (unchanged default). Enforced at read time by the PDP/admission predicates, not here. |
+| `expires_at` | string (date-time), nullable | no | Optional expiry (RFC3339). Omitted or `null` = never expires, which also clears the expiry of an existing grant; send the current value to keep it. Enforced at read time by the PDP/admission predicates, not here. |
 
 **Response 200 (application/json)**: `ObjectGrantDto`
 
@@ -90,7 +92,7 @@ Grant access to an object
 
 | Status | Meaning |
 |---|---|
-| 200 | Grant created (or already existed) |
+| 200 | Grant created, or the principal's existing grant replaced |
 | 400 | Unknown kind, role, or principal_type |
 | 401 | Not authenticated |
 | 403 | Missing &lt;kind>:manage on the object |
@@ -157,7 +159,7 @@ List tags on an object
 | 400 | Unknown kind |
 | 401 | Not authenticated |
 | 403 | Missing &lt;kind>:read on the object |
-| 404 | No such object in this workspace |
+| 404 | No such object in this workspace, or it is a trashed dataset, chart, dashboard, sheet, app, workflow or alert you cannot manage |
 | 500 | Internal error |
 
 ## PUT `/api/ws/{workspace}/objects/{kind}/{id}/tags/{tag_id}`
