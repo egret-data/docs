@@ -563,9 +563,14 @@ These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on m
 
 - Data tabs are built for Trino; on StarRocks the count, summary, edge and deep-window reads answer
   `400 unsupported_engine`.
-- The first 500 rows of an unsorted table have no fixed order, so the grid reads them in one request. A client of the API
-  should do the same (`offset` 0, `limit` 500). In smaller pages, or with `window_max_rows` below 500, a row can appear
-  twice or be missing.
+- An unsorted data tab on Trino has a fixed order: columns whose name ends in `id` or `key` first (at most three), then
+  the others from left to right, empty values last. Add a sort to choose your own. The first screen therefore reads the
+  whole key column, or the whole table when no column looks like a key, so a very large table opens more slowly.
+- Rows that are equal in every column except a `map`, `json` or `array` column can swap places while you scroll. When the
+  source is not pinned to a snapshot (a view or a query), the order holds while its data does not change.
+- On StarRocks, and on a source with no column that can be sorted, the first 500 rows have no fixed order, so the grid
+  reads them in one request. A client of the API should do the same (`offset` 0, `limit` 500). In smaller pages, or with
+  `window_max_rows` below 500, a row can appear twice or be missing.
 - Data tabs are read-only: no editing or pasting. Formulas go in [calculated columns](./formulas.md) or on
   [sheet tabs](./sheet-tabs.md), which have [their own limits](./sheet-tabs.md#limits).
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger

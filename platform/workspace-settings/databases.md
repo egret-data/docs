@@ -103,6 +103,7 @@ On the Docker demo stack, the workspace `default` connects to the demo Trino as 
 ## Limits and known issues
 
 - **Connections** is hidden from a non-admin's settings menu, and a non-admin who opens it by its address gets *You don't have access to this section.* with *Only a workspace admin can manage connections.* When the workspace has no connection at all, though, that reader sees the same *No connections yet.* empty state as an admin, and its **Add connection** button then answers 403 (KI-243).
+- A StarRocks connection without **Per-user delegation** signs in with one login for everyone. Statements that belong to the engine's administrator are not sent on it, also when **Run queries as the logged-in user** is on: `KILL`, `SHOW PROCESSLIST`, `ADMIN …`, `EXECUTE AS`, `ALTER USER`, `SET GLOBAL`, `SET PASSWORD`, `SET PROPERTY` and `SET DEFAULT ROLE`. The answer says so; run them with your own StarRocks client.
 - Only Trino and StarRocks connections can be added here. External engines for Governance are registered in the Control Plane (see [Register an external engine](../control-plane/query-engines/register-external.md)).
 
 ## Further reading

@@ -561,9 +561,14 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** (Ctrl+/, �
 
 - Data tab được xây dựng cho Trino; trên StarRocks, các lần đọc đếm dòng, tóm tắt, điểm biên và window sâu trả về
   `400 unsupported_engine`.
-- 500 dòng đầu của một bảng chưa sắp xếp không có thứ tự cố định, nên lưới đọc chúng trong một request. Client dùng API
-  cũng nên làm vậy (`offset` 0, `limit` 500). Khi đọc theo trang nhỏ hơn, hoặc khi `window_max_rows` dưới 500, một dòng có
-  thể xuất hiện hai lần hoặc bị thiếu.
+- Data tab chưa sắp xếp trên Trino có thứ tự cố định: các cột có tên kết thúc bằng `id` hoặc `key` trước (tối đa ba cột),
+  rồi các cột còn lại từ trái sang phải, giá trị trống ở cuối. Thêm sắp xếp để tự chọn thứ tự. Vì vậy màn hình đầu đọc hết
+  cột khoá, hoặc cả bảng khi không có cột nào giống khoá, nên bảng rất lớn mở chậm hơn.
+- Các dòng giống nhau ở mọi cột, chỉ khác ở cột `map`, `json` hoặc `array`, có thể đổi chỗ khi cuộn. Khi nguồn không được
+  ghim snapshot (view hoặc câu truy vấn), thứ tự giữ nguyên chừng nào dữ liệu không đổi.
+- Trên StarRocks, và với nguồn không có cột nào sắp xếp được, 500 dòng đầu không có thứ tự cố định, nên lưới đọc chúng
+  trong một request. Client dùng API cũng nên làm vậy (`offset` 0, `limit` 500). Khi đọc theo trang nhỏ hơn, hoặc khi
+  `window_max_rows` dưới 500, một dòng có thể xuất hiện hai lần hoặc bị thiếu.
 - Data tab chỉ đọc: không sửa, không dán. Công thức nằm trong [cột tính toán](explore/sheets/formulas.md) hoặc trên
   [sheet tab](explore/sheets/sheet-tabs.md), với [giới hạn riêng](explore/sheets/sheet-tabs.md#limits).
 - Giới hạn mỗi workbook: tối đa `max_tabs` tab (mặc định 20), 500 cột mỗi tab, tài liệu workbook 1 MiB (lưu bản lớn hơn bị

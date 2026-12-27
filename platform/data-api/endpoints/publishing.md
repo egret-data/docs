@@ -17,7 +17,7 @@ Consumers never see your draft. They see a **version**: a frozen snapshot of the
 
 A message confirms *Published vN*, and the header badge becomes **Live · vN**. The new version answers every call from that moment. The first publish of an endpoint reads *Nothing is serving this endpoint yet, so there is nothing to break.*
 
-Publishing validates the draft first, with the same checks as **Validate saved draft** on the **Config** tab: one read-only `SELECT`, every `{{ name }}` declared, parameters bound safely, columns described by the engine. A refusal is shown in the dialog in red.
+Publishing validates the draft first, with the same checks as **Validate saved draft** on the **Config** tab: one read-only `SELECT`, every `{{ name }}` declared, parameters bound safely, columns described by the engine. A refusal is shown in the dialog in red. The engine describes the columns as you, so you need read access to the tables yourself, with or without parameters.
 
 :::note
 Publishing does not grant data access. A call runs as the service account against the workspace connection, so an administrator must also grant that account the underlying tables in the engine, or the contract has nothing to serve.

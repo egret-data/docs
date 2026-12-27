@@ -228,9 +228,11 @@ Plugin tasks need the plugin host image, a container runner, and both workspace 
 
 ## 9. Egret platform tasks
 
-The schema registers `egret.sql`, `egret.dataapi.call`, `egret.dataset.refresh`, `egret.report.send`, `core.http` and `core.slack` task types, but no deployment starts their handlers yet. A flow that uses one fails the check *this egret deployment has no handler for `egret.sql`* and cannot be started. They do not appear in the editor's suggestions.
+`egret.sql` runs one statement on a connection of the workspace, as the flow's creator, so only the creator can publish and start such a flow. A task that the engine does not run ends `FAILED` with a sentence that says why, and then `retry:`, `errors:` and flow triggers on `FAILED` work as for any other task. That includes a connection that cannot switch to the flow's creator: *the connection could not switch to the signed-in user. An administrator must check that the user exists in the engine and that the connection's login may impersonate them*.
 
-So a flow cannot run SQL on an egret database, send a report or post a message today. There is no mail task either: Kestra's `notifications.mail.MailSend` is an unknown type, and the workspace SMTP setting (which delivers alerts and reports, to Mailpit on the demo stack) is not used by workflows. Workflows send no notifications: to find failed runs, filter the [Executions](../executions/index.md) page by **State: Failed**.
+The schema also registers `egret.dataapi.call`, `egret.dataset.refresh`, `egret.report.send`, `core.http` and `core.slack` task types, but no deployment starts their handlers yet. A flow that uses one fails the check *this egret deployment has no handler for …* and cannot be started. They do not appear in the editor's suggestions.
+
+So a flow cannot send a report or post a message today. There is no mail task either: Kestra's `notifications.mail.MailSend` is an unknown type, and the workspace SMTP setting (which delivers alerts and reports, to Mailpit on the demo stack) is not used by workflows. Workflows send no notifications: to find failed runs, filter the [Executions](../executions/index.md) page by **State: Failed**.
 
 ## Tasks Kestra has that egret does not
 
