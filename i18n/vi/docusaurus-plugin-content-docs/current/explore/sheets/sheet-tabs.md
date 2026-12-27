@@ -13,6 +13,8 @@ workbook, nên một công thức trên data tab cho mỗi người xem tổng t
 
 ![Sheet tab Budget đã định dạng: tiêu đề gộp qua A1:E1 chữ đậm màu trắng trên nền xanh đậm, hàng tiêu đề nền xám với đường kẻ dày bên dưới, viền mảnh quanh bảng, cột Owner gộp từng hai hàng trên nền vàng, một số màu đỏ, cột Note có chữ xuống dòng và một mục bị gạch ngang, và hàng tổng chữ đậm trên nền xanh lá dưới đường kẻ đôi](/img/platform/sheets/sheets-format-sheet-light.png)
 
+Để đặt các dòng trực tiếp của một nguồn ngay trên sheet, xem [Đối tượng trên sheet](explore/sheets/objects.md).
+
 ## Thêm tab {#add-a-tab}
 
 Bạn cần workbook mà bạn sửa được.

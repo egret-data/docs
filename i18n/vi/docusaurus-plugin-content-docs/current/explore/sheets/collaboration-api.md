@@ -190,13 +190,13 @@ tác giả, tên workbook và một liên kết, không bao giờ có nội dung
 
 ## Đối tượng trên sheet {#sheet-objects}
 
-Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô. Chúng chỉ được thêm qua API, và chỉ
-trên server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
+Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô, trên
+server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
 
-:::warning Không bật trên server đang có người dùng qua trình duyệt
-Màn hình workbook của bản này hiện [bảng kết nối và pivot](explore/sheets/connected-tables.md) trên sheet. Nó không hiện chart hay
-bảng phủ kín sheet. Với `doc_schema` là `2`, workbook được nâng cấp khi đọc hoặc lưu: các data
-tab, pivot tab và chart tab trở thành đối tượng trên sheet tab, và data tab trở thành bảng phủ kín sheet.
+:::warning Chart chưa sẵn sàng trên trình duyệt
+Màn hình workbook chèn và sửa được bảng kết nối và pivot ([Đối tượng trên sheet](explore/sheets/objects.md)), nhưng ở định dạng này
+chưa thêm được chart và không hiện chart. Với `doc_schema` là `2`, workbook được nâng cấp khi đọc hoặc lưu: các data
+tab, pivot tab và chart tab trở thành đối tượng trên sheet tab.
 :::
 
 | `doc_schema` | Điều xảy ra |
