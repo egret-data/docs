@@ -196,8 +196,8 @@ A sheet tab can hold **objects**: connected tables, pivots and charts, each at a
 only on a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
 
 :::warning Do not switch a server that people use in the browser
-The workbook screen of this release shows a connected table that takes part of a sheet. It does not show pivots, charts or a
-table that fills its sheet. With `doc_schema` `2` a workbook is upgraded when it is read or
+The workbook screen of this release shows [connected tables and pivots](./connected-tables.md) on a sheet. It does not show charts
+or a table that fills its sheet. With `doc_schema` `2` a workbook is upgraded when it is read or
 saved: its data, pivot and chart tabs become objects on sheet tabs, and a data tab becomes a table that fills its sheet.
 :::
 
@@ -215,32 +215,15 @@ pivot: the answer is `409 object_overlap`, and `details.reason` says what is in 
 A table reads its source as the person who asks, with their row filters and masks. Adding a source you may not read answers
 `403 source_forbidden`, and nothing is saved.
 
-### Connected tables on the screen {#tables-on-the-screen}
+### On the workbook screen {#tables-on-the-screen}
 
-A table lies over the cells from its anchor. Its first line shows its name, its source and how many rows there are; the column
-names follow, then the rows.
-
-![A sheet with the Orders table from cell A3: a line with its name, source and 48,210 rows, the column names and eight rows, and typed notes beside it](/img/platform/sheets/sheets-table-on-sheet-light.png)
-
-- **Scroll:** the wheel over the table scrolls its rows. At the first or last row it scrolls the sheet. Rows are read as you reach
-  them.
-- **Select:** press the table to select it. Its cells are read-only: Delete, typing and paste do nothing there. **Ctrl+Z** and
-  **Ctrl+Y** undo and redo changes of the workbook.
-- **Format:** while a table is selected, the format and clipboard actions of the toolbar and the menus are off and say that the
-  table is selected. Press a cell, or enter its address in the name box, to use them on cells.
-- **Access:** you see the rows and masked columns you may read. If you may not read the source, the table says so and names it,
-  with a link to **Access requests**; the rest of the sheet still works.
-
-:::note
-A table that begins in frozen columns and reaches past them no longer lines up with the column letters after you scroll the
-sheet sideways.
-:::
+What people see and can do with tables and pivots is in [Tables and pivots on a sheet](./connected-tables.md).
 
 ## Pivot output in cells {#pivot-cells}
 
 A pivot object shows its result as cells from its anchor. Formulas, range charts and exports read those cells like any other;
 a CSV or Excel file holds what the person who exports sees, and the error code of a pivot without a result.
-This is in the API only; the workbook screen does not show it yet.
+The workbook screen shows them too: see [Pivots in cells](./connected-tables.md#pivots).
 
 **Everyone sees their own.** The result is calculated as the person who asks, with their row filters and masks. Its values,
 labels and size are never saved in the workbook. A lost permission takes effect within 60 seconds.
@@ -307,7 +290,7 @@ they have their own. Shares of a total show as percents with one decimal.
 ## Copy a table into cells {#extract}
 
 **Extract** writes the rows of a connected table into cells, **update** runs it again, and **explode** replaces the table with
-its rows. They exist in the API only.
+its rows. People do the same [on the workbook screen](./connected-tables.md#extract).
 
 :::warning Everyone who opens the workbook sees the copied values
 The rows are read as you, with your row filters. Once they are cells, other people see them without their own filters. Columns

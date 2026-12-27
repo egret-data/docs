@@ -194,7 +194,8 @@ Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot 
 trên server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
 
 :::warning Không bật trên server đang có người dùng qua trình duyệt
-Màn hình workbook của bản này hiện bảng kết nối chiếm một phần sheet. Nó không hiện pivot, chart hay bảng phủ kín sheet. Với `doc_schema` là `2`, workbook được nâng cấp khi đọc hoặc lưu: các data
+Màn hình workbook của bản này hiện [bảng kết nối và pivot](explore/sheets/connected-tables.md) trên sheet. Nó không hiện chart hay
+bảng phủ kín sheet. Với `doc_schema` là `2`, workbook được nâng cấp khi đọc hoặc lưu: các data
 tab, pivot tab và chart tab trở thành đối tượng trên sheet tab, và data tab trở thành bảng phủ kín sheet.
 :::
 
@@ -212,30 +213,15 @@ trả `409 object_overlap`, và `details.reason` cho biết vướng gì. Mọi 
 Bảng đọc nguồn dưới danh tính người gọi, với bộ lọc dòng và mask của họ. Thêm một nguồn bạn không được đọc nhận
 `403 source_forbidden`, và không có gì được lưu.
 
-### Bảng kết nối trên màn hình {#tables-on-the-screen}
+### Trên màn hình workbook {#tables-on-the-screen}
 
-Bảng nằm trên các ô, bắt đầu từ ô neo. Dòng đầu ghi tên bảng, nguồn và số dòng; sau đó là tên cột, rồi đến dữ liệu.
-
-![Sheet có bảng Orders từ ô A3: dòng ghi tên, nguồn và 48,210 rows, tên cột và tám dòng dữ liệu, bên cạnh là ghi chú tự nhập](/img/platform/sheets/sheets-table-on-sheet-light.png)
-
-- **Cuộn:** lăn chuột trên bảng thì cuộn các dòng của bảng. Ở dòng đầu hoặc dòng cuối thì cuộn sheet. Dữ liệu được đọc khi bạn cuộn
-  tới.
-- **Chọn:** bấm vào bảng để chọn. Các ô của bảng chỉ đọc: Delete, gõ chữ và dán không có tác dụng ở đó. **Ctrl+Z** và **Ctrl+Y**
-  hoàn tác và làm lại thay đổi của workbook.
-- **Định dạng:** khi một bảng đang được chọn, các lệnh định dạng và clipboard trên thanh công cụ và menu bị tắt và cho biết bảng đang
-  được chọn. Bấm vào một ô, hoặc nhập địa chỉ ô vào ô tên, để dùng chúng cho các ô.
-- **Quyền:** bạn thấy các dòng và cột đã mask theo quyền của mình. Nếu bạn không được đọc nguồn, bảng nói rõ và nêu tên nguồn, kèm
-  liên kết **Access requests**; phần còn lại của sheet vẫn dùng được.
-
-:::note
-Bảng bắt đầu trong các cột đóng băng và kéo dài ra ngoài sẽ không còn thẳng hàng với chữ cái cột sau khi bạn cuộn ngang sheet.
-:::
+Người dùng thấy gì và làm được gì với bảng và pivot: xem [Bảng và pivot trên sheet](explore/sheets/connected-tables.md).
 
 ## Kết quả pivot trong ô {#pivot-cells}
 
 Đối tượng pivot hiện kết quả thành các ô, bắt đầu từ ô neo. Công thức, chart theo vùng và bản xuất đọc các ô này như mọi ô khác;
 file CSV hay Excel chứa đúng những gì người xuất thấy, và mã lỗi nếu pivot chưa có kết quả.
-Phần này chỉ có qua API; màn hình workbook chưa hiện.
+Màn hình workbook cũng hiện chúng: xem [Pivot trong ô](explore/sheets/connected-tables.md#pivots).
 
 **Mỗi người thấy kết quả của riêng mình.** Kết quả được tính dưới danh tính người gọi, với bộ lọc dòng và mask của họ. Giá trị,
 nhãn và kích thước không bao giờ được lưu vào workbook. Quyền bị thu hồi có hiệu lực trong vòng 60 giây.
@@ -301,7 +287,7 @@ dashboard hiện cùng câu đó.
 ## Copy bảng thành ô {#extract}
 
 **Extract** ghi các dòng của một bảng kết nối thành ô, **update** chạy lại lần đó, và **explode** thay bảng bằng các dòng của nó.
-Chúng chỉ có qua API.
+Người dùng làm việc này [trên màn hình workbook](explore/sheets/connected-tables.md#extract).
 
 :::warning Ai mở workbook cũng thấy giá trị đã copy
 Các dòng được đọc dưới danh tính của bạn, với bộ lọc dòng của bạn. Khi đã thành ô, người khác thấy chúng mà không qua bộ lọc của

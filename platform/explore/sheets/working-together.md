@@ -98,7 +98,7 @@ not kept when it is over 1 MB.
 
 ## Comments {#comments}
 
-A comment sits on a cell or a row of a sheet tab. You can comment without having control, also while someone else is editing.
+A comment sits on a cell or a row of a sheet tab, or on a [row of a table](#row-comments). You can comment without having control, also while someone else is editing.
 You need `sheet:comment` or write access to the workbook.
 
 The **Comments** button at the end of the title row opens the panel and shows the number of open threads. A small triangle in
@@ -143,6 +143,33 @@ When the cell itself goes, the comment stays. It moves to **Detached**, without 
 You can still answer and resolve a detached thread. Undoing the change to the rows, columns or cells puts the comment back on its cell.
 
 ![The Detached list in the Comments panel: a thread headed Cell deleted (was C4), with the buttons Resolve, Edit, Delete and Reply](/img/platform/sheets/sheets-comment-detached-light.png)
+
+## Comments on rows of a table {#row-comments}
+
+You can comment on a row of a data tab and, with [`doc_schema` 2](./connected-tables.md), of a connected table on a sheet. The
+comment stays with its row through sorting, filtering and refreshes.
+
+![A comment on the row with order_id 1003 of the Orders table: the row has a triangle, and the Comments panel shows Rows of Orders, the row key and the thread](/img/platform/sheets/sheets-connected-row-comment-light.png)
+
+1. Right-click a cell of the row and choose **Comment on this row**, or select the cell and press Ctrl+Alt+M (⌘⌥M on a Mac).
+2. The first time, someone who can edit the workbook chooses the **row key**: one to four columns that together name one row, such
+   as `order_id`. Press **Save row key**.
+3. Type the comment and press **Comment**.
+
+**Change row key** in the panel sets another key. It is for new comments only; older ones keep the key they were made with.
+
+:::warning The key must be unique in the whole table
+Egret checks only the rows you see. If two rows of the whole table share a key, a person who sees the other row can read the comment.
+:::
+
+- Only people who see the row can read its comments. If a row filter hides it from you, or it is deleted, you do not see them.
+- A key column must hold whole numbers, text, dates or UUIDs, and you must not see it masked.
+- If a key column is masked for you, you can neither read nor write comments on rows of that table.
+- A row with an empty key value takes no comments.
+- The source must be on Trino.
+
+On a sheet with a table, **Rows of** *table* and **Cells** at the top of the panel switch between the two kinds of comments. The
+[API page](./collaboration-api.md#comments-on-table-rows) has the full rules.
 
 ## Mentions {#mentions}
 
