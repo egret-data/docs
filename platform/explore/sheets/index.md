@@ -457,10 +457,39 @@ again once on its own and retries, so you normally do not notice; an API client 
 
 ## Sharing and row-level access
 
-The workbook screen has no **Share** button in this release ([KI-462](../../known-issues.md#egret-sheets)). Share a
-workbook through the object grant API, `PUT /api/ws/{workspace}/objects/sheet/{id}/grants` (see the
-[Sharing API](../../reference/rest-api/shares.md)); granting needs `sheet:manage`. Once shared, the workbook is listed under
-[Shared objects](../../workspace-settings/shared-objects.md), where its shares can be changed like any other object's.
+### Share a workbook
+
+1. Open the workbook and press **Share** at the top right.
+2. Choose **User** or **Group**, type the email or the group name, and choose a role.
+3. Optionally set **Access expires** to a date. Leave it blank for no expiry.
+4. Press **Add**. A toast says *Access granted*, and the person or group joins the list.
+
+![The Share dialog of the Revenue workbook: the row for adding a user or group, and the list with finance-analysts as Viewer and carla@example.com as Editor](/img/platform/sheets/sheets-share-dialog-light.png)
+
+| Role | Effect on this workbook |
+|---|---|
+| **Viewer** | Read it. A member who already has `sheet:read`, as in every default role, gains nothing |
+| **Editor** | Also save changes to it, but only through the API. On screen, a member without `sheet:write` in the workspace (a workspace viewer) still gets the workbook read-only ([KI-471](../../known-issues.md#egret-sheets)). An Editor cannot share it: that needs `sheet:manage` |
+| **Blocked (No access)** | No access, even if a workspace role or another share would allow it |
+
+Share with members of the workspace. A share does not let anyone else in: a person outside the workspace who opens the
+workbook sees *Forbidden*. To let a member edit on screen, give them a workspace role with `sheet:write`, such as
+`ws_editor`; that role covers every workbook they can open, not just this one.
+
+**People & groups with access** lists the workbook's own shares; the bin on a row removes one. Pick another role on a row to
+replace the role; the expiry stays. To change the expiry, add the person or group again with the same role and the new
+date. If the workbook is in a folder, **Inherited from folder**
+lists the folder's shares, which cannot be changed here.
+
+**Share** is shown only to people with `sheet:manage` in the workspace (workspace admins by default). Creating the
+workbook is not enough. Names are suggested as you type if you also hold the platform permission `policy:read`; without it,
+type the full email or group name.
+
+Every share is also listed under [Shared objects](../../workspace-settings/shared-objects.md). To share from a script, use
+`PUT /api/ws/{workspace}/objects/sheet/{id}/grants` (see the [Sharing API](../../reference/rest-api/shares.md)).
+
+### Each person sees their own data
+
 Sharing gives access to the **workbook**, never to the data behind it. Each viewer's reads run as themselves:
 
 - Two people with different row filters who open the same workbook each see only their own rows, and their row counts
@@ -545,7 +574,7 @@ These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on m
   API server process. It is not saved: after a restart, or on another API replica, the first deep read of a view builds
   it again. (The design called for a Postgres table; this release keeps it in memory, at most 256 views per process;
   [KI-470](../../known-issues.md#egret-sheets).)
-- No **Share** button and no **Open in Sheets** on a saved query in the UI yet; see
+- No **Open in Sheets** on a saved query in the UI yet; see
   [Known issues](../../known-issues.md#egret-sheets).
 - After a row-filter or mask change, sorting may take up to **5 minutes** to use the new policy when it breaks ties
   between equal values (Egret caches the key columns it orders by).
