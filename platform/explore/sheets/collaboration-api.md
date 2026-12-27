@@ -207,13 +207,47 @@ chart tabs become objects on sheet tabs.
 | `2` | Workbooks are upgraded when they are read or saved |
 | Back from `2` to `1` | Upgraded workbooks stay upgraded and can still be edited. A save that would drop their objects answers `409 doc_schema` |
 
-`POST /{id}/tabs/{tab}/cells` takes the ops `object_insert`, `object_move`, `object_resize`, `object_update` and
+`POST /{id}/tabs/{tab}/cells` takes the ops `object_insert`, `object_move`, `object_order`, `object_resize`, `object_update` and
 `object_delete`. Opening the tab returns the `objects` on it. An object may not cover filled cells, merged cells or another table or
 pivot: the answer is `409 object_overlap`, and `details.reason` says what is in the way. Every field is in the
 [Egret Sheets API](../../reference/rest-api/sheets.md) reference.
 
 A table reads its source as the person who asks, with their row filters and masks. Adding a source you may not read answers
 `403 source_forbidden`, and nothing is saved. Inserting a table that does not exist with `auto_cols` answers `400 source_missing`.
+
+### Floating charts {#floating-charts}
+
+A chart lies above the cells and does not block them.
+
+**Stacking order.** The order of `objects` is the stacking order of the charts: the last one is on top. `object_order` puts an
+object at `index`; 0 is the bottom, and a number past the end is the top. The place it already has saves nothing: the revision stays
+and `inverse` is empty. `object_move` takes an `index` too, for the place on the sheet the object goes to. Without it, an object that
+goes to another sheet goes on top.
+
+**Size.** `object_resize` sets `px`, from 120 × 80 to 4,000 × 4,000. `object_update` changes the name and the definition of a chart;
+it ignores `px`, `fill_sheet` and `home`.
+
+**Rows and columns.** A chart moves and sizes with the cells under it:
+
+| Change to rows or columns | The chart |
+|---|---|
+| Inserted before its top left corner | Moves |
+| Inserted inside it | Grows by their height or width |
+| Deleted inside it | Shrinks by the part it covered, not below 120 × 80 |
+| The row or column of its corner is deleted | Its corner takes the next one |
+| Resized or hidden inside it | Grows or shrinks by the difference |
+
+When charts change this way, `objects` in the answer has the full list of their sheet. `inverse` may then hold `object_move` and
+`object_resize`: send the whole list back in its order to undo exactly. Do not size charts yourself after such an edit.
+
+**A chart on its own sheet.** A chart with `fill_sheet` covers a sheet that is otherwise empty. Save the workbook document to put a
+chart on its own sheet or to take it back. Nothing else fits on that sheet: the answer is `409 object_overlap`. The size of such a
+chart does not change with rows and columns.
+
+`home` is the sheet and the cell the chart came from. It follows the rows and columns you insert or delete on that sheet, so
+`objects` in the answer can name the chart's own sheet, although you edited another one. When the home sheet is deleted, `home` keeps
+its name and its cell. To set another `home`, send it with `object_move`; a chart without `fill_sheet` and `home` answers
+`400 invalid_op`.
 
 ### On the workbook screen {#tables-on-the-screen}
 
