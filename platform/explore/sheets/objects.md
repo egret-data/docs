@@ -189,9 +189,8 @@ One **Undo** brings all of it back.
   again.
 - Going back to `1` does not undo the upgrade.
 
-:::warning Charts are not ready in format 2
-In this release you cannot add a chart to a workbook in format 2, and charts it had are not shown. Do not turn it on where people use
-them.
+:::note
+A chart of a chart tab becomes a [chart on a sheet](./connected-tables.md#charts). Dashboards that show it keep working.
 :::
 
 ## Limits and known issues
