@@ -563,6 +563,9 @@ These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on m
 
 - Data tabs are built for Trino; on StarRocks the count, summary, edge and deep-window reads answer
   `400 unsupported_engine`.
+- The first 500 rows of an unsorted table have no fixed order, so the grid reads them in one request. A client of the API
+  should do the same (`offset` 0, `limit` 500). In smaller pages, or with `window_max_rows` below 500, a row can appear
+  twice or be missing.
 - Data tabs are read-only: no editing or pasting. Formulas go in [calculated columns](./formulas.md) or on
   [sheet tabs](./sheet-tabs.md), which have [their own limits](./sheet-tabs.md#limits).
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger
