@@ -73,7 +73,7 @@ tab** can be saved, not a pivot. The tile always runs the **current** version of
 tile follows. See [Sheet chart cards](../dashboards/cards.md#sheet-chart-cards) for what people who look at the dashboard see.
 
 Before you move a workbook to the Trash or delete a chart tab, Egret tells you on which dashboards the chart is used
-(*Revenue chart is on 2 dashboards*). Deleting it anyway leaves the tile saying the chart was deleted.
+(*Revenue chart is on 2 dashboards: Sales and Ops*). Deleting it anyway leaves the tile saying the chart was deleted.
 
 ## Running and errors
 

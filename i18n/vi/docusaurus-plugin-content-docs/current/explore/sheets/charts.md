@@ -70,7 +70,7 @@ thì không. Ô luôn chạy phiên bản **hiện tại** của workbook: sửa
 [Sheet chart card](explore/dashboards/cards.md#sheet-chart-cards) để biết người xem dashboard thấy gì.
 
 Trước khi chuyển workbook vào Trash hoặc xoá chart tab, Egret cho biết chart được dùng trên dashboard nào (*Revenue chart is
-on 2 dashboards*). Vẫn xoá thì ô báo chart đã bị xoá.
+on 2 dashboards: Sales and Ops*). Vẫn xoá thì ô báo chart đã bị xoá.
 
 ## Chạy và lỗi {#running-and-errors}
 

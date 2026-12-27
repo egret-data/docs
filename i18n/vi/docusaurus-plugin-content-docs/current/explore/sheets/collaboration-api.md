@@ -193,9 +193,9 @@ tác giả, tên workbook và một liên kết, không bao giờ có nội dung
 Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô, trên
 server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
 
-:::warning Chưa hiện chart phủ kín sheet
+:::note
 Màn hình workbook chèn và sửa được bảng kết nối, pivot ([Đối tượng trên sheet](explore/sheets/objects.md)) và chart
-([Chart trên sheet](explore/sheets/connected-tables.md#charts)). Nó chưa vẽ chart phủ kín sheet. Với `doc_schema` là `2`, workbook được nâng
+([Chart trên sheet](explore/sheets/connected-tables.md#charts)). Với `doc_schema` là `2`, workbook được nâng
 cấp khi đọc hoặc lưu: các data tab, pivot tab và chart tab trở thành đối tượng trên sheet tab.
 :::
 

@@ -277,4 +277,21 @@ export const shots = [
     await page.waitForTimeout(1200);
     await shoot(page, file, page.locator('[data-name="sheet-formula-bar"]'), 480, 1152);
   }),
+  shot('sheets-chart-own-sheet-light', {width: 1440, height: 900}, charted, async (page, file) => {
+    const menu = page.getByRole('button', {name: 'Actions for Open orders by region'});
+    await page.locator('[data-object-id="c1"]').getByRole('img', {name: /chart of/i}).first().waitFor();
+    await menu.click();
+    await page.getByRole('menuitem', {name: 'Move to own sheet'}).click();
+    await page.locator('[data-name="chart-sheet"]').getByRole('img', {name: /chart of/i}).first().waitFor();
+    await menu.click();
+    await page.waitForTimeout(1200);
+    await page.locator('[data-name="workbook-grid-area"]').scrollIntoViewIfNeeded();
+    const area = await page.locator('[data-name="workbook-grid-area"]').boundingBox();
+    const bar = await page.locator('[data-name="bottom-bar"]').boundingBox();
+    await page.screenshot({path: file, clip: {x: area.x - 8, y: area.y - 8, width: area.width + 16, height: bar.y + bar.height - area.y + 8}});
+    await page.keyboard.press('Escape');
+    await menu.click();
+    await page.getByRole('menuitem', {name: 'Move back to Plan'}).click();
+    await page.locator('[data-name="sheet-tab-grid"]').waitFor();
+  }),
 ];

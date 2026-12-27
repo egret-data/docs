@@ -153,7 +153,26 @@ hiện cạnh vùng chọn và trình sửa mở sẵn. Trên sheet do một b�
 
 Bạn cần quyền sửa workbook để thêm hoặc sửa chart, và màn hình rộng ít nhất 640 px. Trên màn hình nhỏ hơn, chart chỉ để xem. Mỗi người thấy chart với bộ lọc dòng và mask của
 riêng mình. Nếu bạn không được đọc nguồn, chart nói rõ và không hiện số cũ. Một sheet chứa tối đa 50 bảng, pivot và chart cộng lại, và một
-chart đọc tối đa 10,000 ô. Với chart có tab riêng, xem [Chart](explore/sheets/charts.md).
+chart đọc tối đa 10,000 ô.
+
+### Cho chart một sheet riêng {#own-sheet}
+
+Chọn **Move to own sheet** trong menu của chart (**⋮**). Chart chuyển sang một sheet mới mang tên nó, phủ kín vùng làm việc và co giãn
+theo cửa sổ. Ctrl+Z hoàn tác.
+
+![Chart Open orders by region trên sheet riêng, menu đang mở: Edit chart, Move back to Plan, Save to dashboard, Delete](/img/platform/sheets/sheets-chart-own-sheet-light.png)
+
+Để đưa chart về, chọn **Move back to** *(tên sheet)*. Chart trở lại ô và kích thước cũ, và sheet riêng của nó bị xoá. Nếu sheet cũ đã
+bị xoá hoặc đã đầy, Egret hỏi bạn chọn sheet nào và đặt chart tại B2.
+
+### Chart trên dashboard {#dashboards}
+
+[Ô trên dashboard](explore/dashboards/cards.md#sheet-chart-cards) đi theo chart dù nó nằm ở sheet nào trong workbook. **Open in Sheets** trên
+ô đó mở đúng sheet có chart và chọn sẵn chart.
+
+Trước khi bạn xoá một chart đang có trên dashboard, hoặc xoá sheet hay bảng mà nó cần, Egret nêu tên các dashboard: *Revenue is on 2
+dashboards: Sales weekly and Board pack*. Chỉ những dashboard bạn mở được mới được nêu tên. Chart không nằm trên dashboard nào thì bị xoá
+ngay; Ctrl+Z đưa nó trở lại.
 
 ## Đọc thêm {#further-reading}
 

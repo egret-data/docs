@@ -195,10 +195,10 @@ link, never the text of the comment or a cell address.
 A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell, on
 a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
 
-:::warning A chart that fills its sheet is not shown yet
+:::note
 The workbook screen inserts and changes connected tables, pivots ([Objects on a sheet](./objects.md)) and charts
-([Charts on a sheet](./connected-tables.md#charts)). It does not draw a chart that fills its sheet. With `doc_schema` `2` a workbook is
-upgraded when it is read or saved: its data, pivot and chart tabs become objects on sheet tabs.
+([Charts on a sheet](./connected-tables.md#charts)). With `doc_schema` `2` a workbook is upgraded when it is read or saved: its data,
+pivot and chart tabs become objects on sheet tabs.
 :::
 
 | `doc_schema` | What happens |

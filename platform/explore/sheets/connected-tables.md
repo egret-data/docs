@@ -156,7 +156,25 @@ there.
 
 You need write access to the workbook to add or change a chart, and a screen at least 640 px wide. On a smaller screen charts can only be read. Everyone sees a chart with their own
 row filters and masks. If you may not read its source, the chart says so and shows no old numbers. A sheet holds at most 50 tables, pivots
-and charts together, and a chart reads at most 10,000 cells. For a chart on a tab of its own, see [Charts](./charts.md).
+and charts together, and a chart reads at most 10,000 cells.
+
+### Give a chart its own sheet {#own-sheet}
+
+Choose **Move to own sheet** in the chart's menu (**⋮**). The chart moves to a new sheet named after it, fills the area and follows the
+size of the window. Ctrl+Z takes the move back.
+
+![The chart Open orders by region on a sheet of its own, with its menu open: Edit chart, Move back to Plan, Save to dashboard, Delete](/img/platform/sheets/sheets-chart-own-sheet-light.png)
+
+To put it back, choose **Move back to** *(sheet)*. The chart returns to its old cell and size, and its own sheet is removed. If the old
+sheet was deleted or is full, Egret asks which sheet to use and puts the chart at B2.
+
+### Charts on dashboards {#dashboards}
+
+A [dashboard tile](../dashboards/cards.md#sheet-chart-cards) follows the chart wherever it moves in the workbook. **Open in Sheets** on the
+tile opens the sheet with the chart and selects it.
+
+Before you delete a chart that a dashboard shows, or the sheet or table it needs, Egret names the dashboards: *Revenue is on 2 dashboards:
+Sales weekly and Board pack*. It names only dashboards you can open. A chart on no dashboard is deleted at once; Ctrl+Z brings it back.
 
 ## Further reading
 
