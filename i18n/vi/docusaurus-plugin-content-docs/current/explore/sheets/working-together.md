@@ -99,7 +99,7 @@ khi lớn hơn 1 MB.
 
 ## Comment {#comments}
 
-Comment nằm trên một ô hoặc một dòng của sheet tab. Bạn comment được mà không cần quyền điều khiển, kể cả khi người khác đang sửa.
+Comment nằm trên một ô hoặc một dòng của sheet tab, hoặc trên một [dòng của bảng](#row-comments). Bạn comment được mà không cần quyền điều khiển, kể cả khi người khác đang sửa.
 Bạn cần `sheet:comment` hoặc quyền sửa workbook.
 
 Nút **Comments** ở cuối hàng tên workbook mở panel và cho biết số thread đang mở. Một tam giác nhỏ ở góc ô hoặc góc số dòng đánh dấu
@@ -143,6 +143,33 @@ Khi chính ô đó không còn, comment vẫn được giữ. Thread sang **Deta
 Bạn vẫn trả lời và resolve được thread đã detached. Undo thay đổi về dòng, cột hoặc ô sẽ đưa comment về lại ô của nó.
 
 ![Danh sách Detached trong panel Comments: một thread ghi Cell deleted (was C4), với các nút Resolve, Edit, Delete và Reply](/img/platform/sheets/sheets-comment-detached-light.png)
+
+## Comment trên dòng của bảng {#row-comments}
+
+Bạn comment được trên một dòng của data tab và, với [`doc_schema` là 2](explore/sheets/connected-tables.md), của bảng kết nối trên
+sheet. Comment đi theo dòng của nó khi sắp xếp, lọc và refresh.
+
+![Comment trên dòng có order_id 1003 của bảng Orders: dòng có hình tam giác, và panel Comments hiện Rows of Orders, row key và thread](/img/platform/sheets/sheets-connected-row-comment-light.png)
+
+1. Nhấp chuột phải vào một ô của dòng và chọn **Comment on this row**, hoặc chọn ô rồi nhấn Ctrl+Alt+M (⌘⌥M trên Mac).
+2. Lần đầu, một người sửa được workbook chọn **row key**: một đến bốn cột mà gộp lại chỉ đúng một dòng, ví dụ `order_id`. Nhấn
+   **Save row key**.
+3. Gõ nội dung rồi nhấn **Comment**.
+
+**Change row key** trong panel đặt khoá khác. Khoá mới chỉ dùng cho comment mới; comment cũ giữ khoá lúc được viết.
+
+:::warning Khoá phải là duy nhất trong cả bảng
+Egret chỉ kiểm tra các dòng bạn thấy. Nếu hai dòng trong cả bảng trùng khoá, người thấy dòng kia có thể đọc được comment.
+:::
+
+- Chỉ người thấy dòng mới đọc được comment của dòng đó. Nếu bộ lọc dòng ẩn nó với bạn, hoặc dòng bị xoá, bạn không thấy comment.
+- Cột khoá phải chứa số nguyên, chữ, ngày hoặc UUID, và không bị mask với bạn.
+- Nếu một cột khoá bị mask với bạn, bạn không đọc và không viết được comment trên các dòng của bảng đó.
+- Dòng có giá trị khoá trống không nhận comment.
+- Nguồn phải thuộc Trino.
+
+Trên sheet có bảng, **Rows of** *tên bảng* và **Cells** ở đầu panel chuyển giữa hai loại comment. Quy tắc đầy đủ có ở
+[trang API](explore/sheets/collaboration-api.md#comments-on-table-rows).
 
 ## Mention {#mentions}
 

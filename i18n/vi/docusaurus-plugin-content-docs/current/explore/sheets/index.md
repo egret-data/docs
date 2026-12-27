@@ -92,7 +92,8 @@ Nếu bạn không đọc được nguồn, trang báo *You do not have access t
 
 Màn hình workbook bố trí giống một bảng tính trên máy tính, từ trên xuống:
 
-- **Dòng tiêu đề**: tên workbook (sửa trực tiếp) và trạng thái lưu.
+- **Dòng tiêu đề**: tên workbook và trạng thái lưu. Tên hiện như chữ thường: bấm vào để sửa. Enter kết thúc việc sửa, Esc trả lại
+  tên cũ.
 - **Thanh menu**: **File**, **Edit**, **View**, **Insert**, **Format**, **Data** và **Help** (xem [Menu](#menus)).
 - **Thanh công cụ**: một hàng gồm các mục menu hay dùng nhất: **Undo**, **Redo**, zoom, định dạng số, font và cỡ chữ, định
   dạng chữ và ô, căn lề, **Insert chart**, **Insert pivot table** và **Refresh**. Phần không đủ chỗ nằm trong **…** (*More*).
@@ -115,7 +116,7 @@ nay nằm trong menu **Edit**, **Data** và **File**.
 | **View** | **Gridlines**, **Zoom ▸** (xem [Zoom](explore/sheets/sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (đậm, nghiêng, gạch chân, gạch ngang, font, cỡ chữ), **Alignment ▸** (căn ngang, căn dọc, xuống dòng), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); xem [Định dạng ô](./sheet-tabs.md#format-cells) |
-| **Data** | **Refresh**, **Refresh settings…** (xem [Điểm refresh](#refresh-point)), **Columns…** |
+| **Data** | **Refresh**, **Refresh settings…** (xem [Điểm refresh](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (xem [Bảng và pivot trên sheet](explore/sheets/connected-tables.md)) |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
 
 Mục nào không chạy được thì bị mờ, rê chuột lên sẽ thấy lý do: ví dụ *Select a cell on a sheet tab to format it* cho các
@@ -608,6 +609,7 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** (Ctrl+/, �
 - [Công thức và cột tính toán](explore/sheets/formulas.md)
 - [Danh sách hàm](explore/sheets/functions.md)
 - [Sheet tab](explore/sheets/sheet-tabs.md)
+- [Bảng và pivot trên sheet](explore/sheets/connected-tables.md)
 - [Import và export](explore/sheets/import-export.md)
 - [Cài đặt và giới hạn](explore/sheets/settings.md)
 - [API chỉnh sửa và comment](explore/sheets/collaboration-api.md)

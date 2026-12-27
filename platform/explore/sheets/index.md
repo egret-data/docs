@@ -92,7 +92,8 @@ If you cannot read the source, the page says *You do not have access to* the obj
 
 The workbook screen is laid out like a desktop spreadsheet, top to bottom:
 
-- **Title row**: the workbook name (edit it in place) and the save state.
+- **Title row**: the workbook name and the save state. The name is plain text: click it to edit it. Enter ends the edit, and
+  Esc puts the old name back.
 - **Menu bar**: **File**, **Edit**, **View**, **Insert**, **Format**, **Data** and **Help** (see [Menus](#menus)).
 - **Toolbar**: one row with the most used menu items: **Undo**, **Redo**, zoom, number formats, font and size, text and cell
   formats, alignment, **Insert chart**, **Insert pivot table** and **Refresh**. What does not fit is under **…** (*More*).
@@ -116,7 +117,7 @@ the screen: they are now in the **Edit**, **Data** and **File** menus.
 | **View** | **Gridlines**, **Zoom ▸** (see [Zoom](./sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (bold, italic, underline, strikethrough, font, font size), **Alignment ▸** (horizontal, vertical, wrapping), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); see [Format cells](./sheet-tabs.md#format-cells) |
-| **Data** | **Refresh**, **Refresh settings…** (see [Refresh point](#refresh-point)), **Columns…** |
+| **Data** | **Refresh**, **Refresh settings…** (see [Refresh point](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (see [Tables and pivots on a sheet](./connected-tables.md)) |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
 
 An item that cannot run is greyed out, and hovering it says why: for example *Select a cell on a sheet tab to format it*
@@ -610,6 +611,7 @@ These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on m
 - [Formulas and calculated columns](./formulas.md)
 - [Functions reference](./functions.md)
 - [Sheet tabs](./sheet-tabs.md)
+- [Tables and pivots on a sheet](./connected-tables.md)
 - [Import and export](./import-export.md)
 - [Settings and limits](./settings.md)
 - [Editing and comments API](./collaboration-api.md)
