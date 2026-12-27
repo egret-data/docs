@@ -54,7 +54,7 @@ File Excel của một sheet tab, hoặc của vùng chọn trên đó, trông g
 | Font, cỡ chữ, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, màu nền và viền | Chữ đặt là *clip*: Excel không có tuỳ chọn này, nên chữ dài tràn sang ô trống bên cạnh |
 | Căn lề và xuống dòng trong ô | Vùng gộp bị mép vùng chọn hoặc giới hạn số dòng cắt ngang, và các vùng vượt tổng 200.000 ô gộp |
 | Ô gộp, độ rộng cột, chiều cao dòng, dòng và cột ẩn | Kích thước vượt giới hạn của Excel: cột dừng ở 1.790 pixel, dòng ở 546 |
-| Dòng và cột được cố định | |
+| Dòng và cột được cố định | [Quy tắc định dạng có điều kiện và màu xen kẽ](explore/sheets/collaboration-api.md#conditional-formatting) |
 
 File CSV chỉ chứa giá trị. Data tab, tab pivot và tab chart được export thành bảng thường trong cả hai loại file.
 
