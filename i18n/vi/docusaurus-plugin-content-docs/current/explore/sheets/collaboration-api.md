@@ -81,7 +81,7 @@ stream mỗi workbook và 10 stream mỗi người trên một workbook. Vượt
 
 ## Comment {#comments}
 
-Một chuỗi comment nằm trên một ô hoặc một dòng của **sheet tab**.
+Một chuỗi comment nằm trên một ô hoặc một dòng của **sheet tab**, hoặc trên một [dòng của bảng kết nối](#comments-on-table-rows).
 
 ```bash
 curl -X POST "$BASE/api/v1/ws/sales/sheets/$ID/comments" \
@@ -112,14 +112,68 @@ lần ghi tiếp theo. Nó kết thúc bằng op `comment_attach` khi có chuỗ
 | Số người được nhắc trong một comment | 20 | `400 invalid_input` |
 | Số comment mới mỗi người trên một workbook | 30 mỗi phút, tính trên từng tiến trình API server | `429 comment_rate` |
 
-Chưa có comment trên dòng của bảng kết nối: `/comments/rows` và `/tables/{object}/row-key` trả `501`.
+### Comment trên dòng của bảng kết nối {#comments-on-table-rows}
+
+Dòng của bảng kết nối không có số cố định: làm mới, sắp xếp hay lọc đều làm dòng đổi chỗ, và mỗi người thấy những dòng khác nhau.
+Vì vậy comment gắn với **khoá** của dòng: một hoặc vài cột có giá trị xác định đúng dòng đó.
+
+**Chọn khoá một lần cho mỗi bảng** bằng `PUT /{id}/tables/{object}/row-key` với `{"columns": ["order_id"]}`. `{object}` là key của
+data tab hoặc id của bảng trên sheet. Bạn cần quyền sửa workbook và quyền đọc bảng.
+
+- Khoá có 1 tới 4 cột kiểu số nguyên (`tinyint` tới `bigint`), `varchar`, `date` hoặc `uuid`.
+- Không chọn được cột mà bạn thấy bị mask, hoặc cột mà Egret không xác định được (`400 invalid_input`).
+- Nếu hai dòng bạn thấy có cùng khoá, server trả `409 row_key_not_unique`. Bảng quá lớn, không kiểm tra xong trong 30 giây, được
+  chấp nhận mà không qua bước này.
+
+:::warning Khoá phải là duy nhất trên toàn bảng
+Egret chỉ kiểm tra khoá trên những dòng bạn thấy. Nếu row filter ẩn bớt dòng với bạn, hãy tự bảo đảm không có hai dòng nào của
+**toàn bảng** trùng khoá. Nếu trùng, người thấy một dòng khác có cùng khoá sẽ đọc được comment, và đọc ở sai dòng. Egret không
+phát hiện được trường hợp này.
+:::
+
+Đổi khoá chỉ ảnh hưởng comment mới. Comment cũ giữ nguyên cột và giá trị lúc được viết.
+
+**Viết comment** bằng `POST /{id}/comments` với anchor của dòng:
+
+```json
+{"rev": 12, "anchor": {"kind": "table_row", "object": "t1", "session": "<session>", "key": ["1042"], "column": null}, "body": "Đã hoàn tiền chưa?", "mentions": []}
+```
+
+`session` là giá trị nhận được khi mở bảng; nếu không có thì gửi chuỗi rỗng. `key` có một giá trị cho mỗi cột khoá, ở dạng chữ.
+Dòng có giá trị khoá trống, hoặc chữ dài quá 256 ký tự, không nhận comment. Khi chưa chọn khoá, server trả `409 row_key_missing`.
+
+**Đọc comment** bằng `GET /{id}/comments/rows?object=t1&session=<session>`. Danh sách chung `GET /{id}/comments` không có các
+comment này. `anchor.key` cho biết chuỗi comment thuộc dòng nào trong các dòng bạn đã tải. Nếu câu trả lời có `"unavailable": true`,
+engine không tra được các dòng: danh sách trống không có nghĩa là không có comment. Hãy thử lại sau.
+
+**Ai thấy comment.** Egret tìm dòng với tư cách chính người đang hỏi, theo row filter và mask của họ:
+
+- Người không thấy dòng thì không nhận được comment, và không được báo là có comment.
+- Khi dòng bị xoá hoặc bị ẩn, hoặc bảng không đọc được, comment của dòng biến mất. Dòng trở lại thì comment cũng trở lại.
+- Người thấy cột khoá bị mask không đọc và không viết được comment trên dòng của bảng đó. Điều này cũng áp dụng khi Egret quản lý
+  mask của catalog nhưng không xác định được cột này có bị mask với họ hay không.
+
+Còn ba điều có thể gợi ý rằng *có* comment nào đó, nhưng không bao giờ lộ nội dung, tác giả hay dòng:
+
+- sự kiện `comments` của stream trực tiếp;
+- giới hạn 1.000 chuỗi mỗi workbook, vì giới hạn này tính cả những chuỗi bạn không thấy;
+- thời gian trả lời của `GET /{id}/comments/rows`, tăng theo số comment cần kiểm tra, và của `GET /mentions`, vốn chỉ hỏi engine khi
+  có lần nhắc tên trên dòng cần kiểm tra. Cả hai kiểm tra luôn những cái bạn không thấy.
 
 ### Nhắc tên {#mentions}
 
 Viết `@[<user id>]` trong nội dung và đưa đúng id đó vào `mentions`. `GET /{id}/mention-candidates?q=` giúp tìm người. Không thể
 nhắc tới người không mở được workbook (`400 mention_no_access`).
 
-`GET /mentions` liệt kê những lần bạn được nhắc tên và `POST /mentions/read` đánh dấu đã đọc. Một lần nhắc tên bị xoá 90 ngày sau
+Với dòng của bảng kết nối, dùng `POST /{id}/mention-candidates` kèm `anchor` của comment mới hoặc `thread` bạn đang trả lời: kết quả
+chỉ gồm người thấy dòng đó. Nếu bạn nhắc người mở được workbook nhưng không thấy dòng, comment vẫn được lưu và không có lỗi, nhưng
+người đó không có mục nào trong danh sách nhắc tên và không nhận mail.
+
+Mỗi lần gọi có thể hỏi engine về tối đa 40 người, nên mỗi người chỉ được gọi 30 lần mỗi phút trên từng tiến trình API server. Vượt
+mức đó, server trả `429`.
+
+`GET /mentions` liệt kê những lần bạn được nhắc tên và `POST /mentions/read` đánh dấu đã đọc. Lần nhắc trên dòng của bảng kết nối chỉ
+nằm trong danh sách khi bạn thấy dòng đó và engine trả lời trong 3 giây. Đánh dấu đọc tất cả vẫn để những lần nhắc khác là chưa đọc. Một lần nhắc tên bị xoá 90 ngày sau
 khi được đọc, và muộn nhất là 180 ngày sau khi được viết.
 
 ### Mail nhắc tên {#mention-mail}
@@ -130,6 +184,7 @@ tác giả, tên workbook và một liên kết, không bao giờ có nội dung
 - Mail được gửi khoảng một tới hai phút sau khi comment được viết.
 - Không có mail khi comment đã bị xoá, lần nhắc đã được đọc, người đó không còn mở được workbook, hoặc workspace không có mail
   server.
+- Với comment trên dòng của bảng kết nối, người đó phải thấy dòng vào lúc gửi mail. Nếu 3 lần đều không đọc được bảng, không có mail.
 - Mỗi người nhận tối đa một mail cho mỗi chuỗi comment trong 10 phút.
 - Mail gửi lỗi được thử 3 lần. Hiếm khi, ví dụ server khởi động lại đúng lúc đang gửi, một mail có thể tới hai lần.
 
@@ -175,6 +230,140 @@ Bảng nằm trên các ô, bắt đầu từ ô neo. Dòng đầu ghi tên bả
 :::note
 Bảng bắt đầu trong các cột đóng băng và kéo dài ra ngoài sẽ không còn thẳng hàng với chữ cái cột sau khi bạn cuộn ngang sheet.
 :::
+
+## Kết quả pivot trong ô {#pivot-cells}
+
+Đối tượng pivot hiện kết quả thành các ô, bắt đầu từ ô neo. Công thức, chart theo vùng và bản xuất đọc các ô này như mọi ô khác;
+file CSV hay Excel chứa đúng những gì người xuất thấy, và mã lỗi nếu pivot chưa có kết quả.
+Phần này chỉ có qua API; màn hình workbook chưa hiện.
+
+**Mỗi người thấy kết quả của riêng mình.** Kết quả được tính dưới danh tính người gọi, với bộ lọc dòng và mask của họ. Giá trị,
+nhãn và kích thước không bao giờ được lưu vào workbook. Quyền bị thu hồi có hiệu lực trong vòng 60 giây.
+
+**Mở tab không phải chờ.** `open` trả về những kết quả đã có và đánh dấu phần còn lại là `pending`. `pivots_pending: true` nghĩa
+là một pivot trên sheet này, hoặc pivot trên sheet khác mà công thức ở đây đọc, chưa được tính. Hãy gọi
+`POST /{id}/tabs/{tab}/pivots/run` với `"pivots": []`: server tính các pivot đó rồi trả lại sheet. Một lần sửa chờ pivot tối đa 2
+giây.
+
+| `state` | Ý nghĩa | Tại ô neo |
+|---|---|---|
+| `empty` | Không có trường giá trị, hoặc không có gì để nhóm | Trống |
+| `pending` | Chưa tính cho bạn | `#N/A` |
+| `ok` | Đang hiện | Kết quả |
+| `blocked` | Không đủ chỗ; `message` cho biết vướng gì. Không ô nào bị ghi đè | `#SPILL!` |
+| `too_many_cells` | Vượt một giới hạn bên dưới; hãy thêm bộ lọc | `#N/A` |
+| `error` | Chạy lỗi; `code` và `message` cho biết lý do | `#N/A` |
+
+**Công thức không bao giờ hiện một con số khi chưa có kết quả.** Khi pivot đang chờ, bị chặn hoặc lỗi, mọi công thức đọc ô của nó
+đều hiện `#N/A`, kể cả `IFERROR` và `COUNT`, và mọi công thức dựa trên công thức đó cũng vậy:
+
+- Nếu Egret biết kích thước pivot của bạn trong một giờ qua, quy tắc áp dụng cho đúng các ô đó.
+- Trước kết quả đầu tiên, quy tắc áp dụng cho mọi ô trống bên phải và bên dưới ô neo.
+- Khi pivot lỗi và không biết kích thước, quy tắc áp dụng cho các cột mà pivot sẽ dùng (mọi cột bên phải nếu pivot có trường
+  cột), cho tới ô có dữ liệu, bảng hoặc vùng gộp đầu tiên vướng đường. Một `SUM` cả cột ở đó vẫn là `#N/A` cho tới khi pivot chạy được, được chuyển đi hoặc bị xóa.
+
+### Sửa quanh pivot
+
+| Thao tác | Kết quả |
+|---|---|
+| Gõ, dán, điền, chuyển hoặc gộp ô vào pivot; chèn hoặc xóa dòng, cột cắt qua pivot | `409 object_overlap` |
+| Chuyển ô ra khỏi pivot, hoặc điền từ ô của pivot | `409 object_overlap` |
+| Xóa nội dung đè lên pivot | Chỉ xóa các ô đã gõ |
+| Sao chép từ pivot | Dán giá trị, không dán định dạng, đọc từ chỗ pivot đang đứng khi thao tác sao chép chạy. Được tính là dán dữ liệu: `paste_from_data` áp dụng và `sheet.paste` được ghi audit. Sao chép một công thức đọc pivot với `mode: values` cũng vậy. Thao tác này không cần `sheet:export`; muốn chặn thì đặt `paste_from_data` là `block` |
+| Chèn dòng phía trên hoặc cột bên trái | Pivot dời đi, công thức theo cùng |
+| Dời hoặc xóa pivot đang `blocked` | `inverse` có `blocked: true`: hoàn tác đặt pivot về chỗ cũ dù không đủ chỗ, như trước đó |
+| `pivot_toggle` | Mở hoặc thu gọn một nhóm. Workbook lưu mã của nhóm, không lưu nhãn |
+
+Kích thước được xét là của chính bạn. Nếu ai đó gõ vào chỗ pivot lớn hơn của bạn cần, ô của họ được giữ và pivot của bạn hiện là bị
+chặn.
+
+**Nhãn của nhóm.** `pivot_toggle` chỉ lưu mã. Nhãn được ghi vào `pivot.collapsedRows` qua API, như pivot tab đang làm, thì được lưu
+nguyên văn, và mọi người mở được workbook đều đọc được. Lần `pivot_toggle` kế tiếp đổi những nhãn bạn thấy trong kết quả của
+mình thành mã và bỏ các nhãn còn lại. Mã thay đổi theo nguồn và trường dòng, nên các nhóm mở lại khi bạn đổi chúng.
+
+**Chart trên pivot.** Chart có vùng chứa một pivot chưa có kết quả trả về `409 pivot_unavailable`, hoặc `403 source_forbidden`
+khi bạn không được đọc nguồn của pivot. Thông báo nêu lý do của chính pivot, và `details.pivot` có `id`, `state` và `code`. Ô trên
+dashboard hiện cùng câu đó.
+
+`styles` của pivot đặt kiểu và định dạng số cho từng phần: `header`, `row_labels`, `values` (tất cả, hoặc một trường giá trị),
+`subtotal` và `grand_total`. Kiểu được giữ khi pivot lớn lên hay nhỏ đi. Dòng tổng dùng định dạng số của trường giá trị, trừ khi có
+định dạng riêng. Tỷ lệ trên tổng hiện dạng phần trăm với một chữ số thập phân.
+
+### Giới hạn
+
+| Giới hạn | Giá trị |
+|---|---|
+| Số ô của một pivot, gồm cả tiêu đề | 50.000 |
+| Số ô pivot trong một workbook, mỗi người | 200.000 |
+| Số dòng kết quả mỗi lần chạy | [`viz_max_rows`](explore/sheets/settings.md#limits), tối đa 10.000; kết quả lớn hơn không được hiện |
+| Số nhóm thu gọn mỗi pivot | 1.000 |
+
+## Copy bảng thành ô {#extract}
+
+**Extract** ghi các dòng của một bảng kết nối thành ô, **update** chạy lại lần đó, và **explode** thay bảng bằng các dòng của nó.
+Chúng chỉ có qua API.
+
+:::warning Ai mở workbook cũng thấy giá trị đã copy
+Các dòng được đọc dưới danh tính của bạn, với bộ lọc dòng của bạn. Khi đã thành ô, người khác thấy chúng mà không qua bộ lọc của
+họ. Cột bị mask với bạn không bao giờ được copy.
+:::
+
+Bạn cần quyền ghi workbook, `sheet:export`, và quyền đọc bảng. Cài đặt [`paste_from_data`](explore/sheets/settings.md) của
+workspace phải là `allow`. Bảng phải thuộc một kết nối Trino.
+
+1. Mở bảng: `POST /{id}/tabs/{object}/open`. Giữ lại `session`.
+2. Gọi `POST /{id}/tabs/{tab}/extract/preview` với bảng (`object`), session của bảng (`source_session`), `mode`, ô đầu tiên
+   (`at`), `header` và `extract_id` (null, trừ khi update). Câu trả lời có kích thước, vùng đích `range`, thứ đang vướng
+   (`blocked_by`) và một `review`.
+3. Gửi op `extract`, `extract_update` hoặc `explode` tới `POST /{id}/tabs/{tab}/cells`, một mình trong request, kèm `review` đó.
+   Đưa mọi id trong `masked` vào `skip_columns`. Đưa từng id trong `unknown`, là các cột Egret không biết có mask hay không, vào
+   `skip_columns` hoặc `accept_unknown`.
+
+Nếu điều bạn đã xem thay đổi trong lúc đó, ví dụ mask, bộ lọc hay số dòng, câu trả lời là `409 extract_review_changed` và không có
+gì được ghi.
+
+### Khối có liên kết
+
+Đặt `link` là `true` trong `extract` để có thể update khối đó về sau. `extracts` của tab liệt kê các khối có liên kết, không kèm tên
+cột. Khối di chuyển theo dòng và cột được chèn hoặc xoá, và mất liên kết khi cả khối bị xoá nội dung. `extract_unlink` bỏ liên kết
+và giữ lại các ô.
+
+Update thay cả khối, kể cả những gì người khác đã gõ vào. Mỗi cột giữ nguyên chỗ: cột nay bị mask với bạn, hoặc bảng không còn, để
+trống (`blank` trong preview), nên công thức bên cạnh khối không bao giờ đọc nhầm cột khác. Cột mới của bảng không được thêm vào.
+
+Để hoàn tác, gửi nguyên `inverse` của câu trả lời. Nó không hỏi lại nguồn. Op `extract_relink` trong đó đặt lại liên kết. Chỉ bạn
+dùng được, trên cùng sheet. Nó không làm gì khi bảng không còn hoặc ai đó đã sửa các ô, và không cho quyền nào trên bảng.
+
+### Giới hạn và câu trả lời
+
+| Giới hạn | Giá trị | Câu trả lời khi vượt |
+|---|---|---|
+| Số ô một lần extract, kể cả dòng tiêu đề | 100.000 | `413 extract_too_large` |
+| Lượng chữ một lần extract, tính theo JSON | 16 MB | `413 extract_too_large` |
+| Khối có liên kết trên một sheet | 50 | `400 invalid_op` |
+| Kích thước request thường | Khoảng 1 MB | Xem [Request lớn](#large-requests) |
+
+| Câu trả lời | Ý nghĩa |
+|---|---|
+| `403 extract_forbidden` | Bạn không có `sheet:export` |
+| `403 extract_blocked` | Workspace đặt `paste_from_data` là `block` |
+| `403 source_forbidden` | Bạn không được đọc bảng |
+| `409 extract_target_not_empty` | Có thứ đang vướng tại `details.range` |
+| `409 extract_source_gone` | Bảng được liên kết không còn trong workbook |
+
+### Request lớn {#large-requests}
+
+Hoàn tác một lần update phải gửi lại các giá trị cũ, nên request tới `/tabs/{tab}/cells` có thể tới 20 MB. Trên khoảng 1 MB, các quy
+tắc sau áp dụng:
+
+- Request phải có `Content-Length`; nếu không, câu trả lời là `413 payload_too_large`.
+- Quyền của bạn, edit lease và `If-Match` được kiểm tra trước khi đọc nội dung.
+- Mỗi người có một request lớn tại một thời điểm, và mỗi tiến trình API server xử lý hai. Quá mức đó, câu trả lời là
+  `429 too_many_large_edits`: thử lại sau giây lát.
+- Nội dung phải tới trong vòng 2 phút (`408 body_timeout`).
+
+Một ô được nhiều op trong một request ghi chỉ tính một lần vào mức 100.000 ô mỗi thay đổi, miễn là tất cả op cộng lại ghi không quá
+500.000 ô.
 
 ## Đọc thêm
 

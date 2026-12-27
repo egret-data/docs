@@ -79,7 +79,7 @@ few seconds instead. Do the same on `503 stream_not_ready`.
 
 ## Comments {#comments}
 
-A comment thread sits on a cell or a row of a **sheet tab**.
+A comment thread sits on a cell or a row of a **sheet tab**, or on a [row of a connected table](#comments-on-table-rows).
 
 ```bash
 curl -X POST "$BASE/api/v1/ws/sales/sheets/$ID/comments" \
@@ -110,14 +110,70 @@ write, unchanged. It ends with a `comment_attach` op when threads moved.
 | People mentioned in a comment | 20 | `400 invalid_input` |
 | New comments per person and workbook | 30 per minute on each API server process | `429 comment_rate` |
 
-Comments on rows of a connected table are not available: `/comments/rows` and `/tables/{object}/row-key` answer `501`.
+### Comments on rows of a connected table {#comments-on-table-rows}
+
+A row of a connected table has no fixed number: a refresh, a sort or a filter moves it, and each person sees other rows. So a
+comment is tied to the row's **key**, one or more columns whose values name the row.
+
+**Choose the key once per table**, with `PUT /{id}/tables/{object}/row-key` and `{"columns": ["order_id"]}`. `{object}` is the
+data tab key or the id of the table object. You need write access to the workbook and access to the table.
+
+- A key has 1 to 4 columns of type integer (`tinyint` to `bigint`), `varchar`, `date` or `uuid`.
+- You cannot choose a column that you see masked, or one where Egret cannot tell (`400 invalid_input`).
+- If two rows you see have the same key, the answer is `409 row_key_not_unique`. A table too large to check in 30 seconds is
+  accepted without this check.
+
+:::warning The key must be unique in the whole table
+Egret checks the key only on the rows that you see. If a row filter hides rows from you, make sure yourself that no two rows of
+the **whole** table share a key. Otherwise a person who sees a different row with the same key can read the comment, on the wrong
+row. Egret cannot detect this.
+:::
+
+Changing the key affects new comments only. Older comments keep the columns and values they were written with.
+
+**Write a comment** with `POST /{id}/comments` and an anchor for the row:
+
+```json
+{"rev": 12, "anchor": {"kind": "table_row", "object": "t1", "session": "<session>", "key": ["1042"], "column": null}, "body": "Refunded?", "mentions": []}
+```
+
+`session` is the one you got when you opened the table; send an empty string if you got none. `key` has one value per key
+column, as text. A row with an empty key value, or a text longer than 256 characters, takes no comments. Before a key is chosen
+the answer is `409 row_key_missing`.
+
+**Read them** with `GET /{id}/comments/rows?object=t1&session=<session>`. The list of all comments, `GET /{id}/comments`, leaves
+them out. `anchor.key` tells which of your loaded rows a thread belongs to. If the answer has `"unavailable": true`, the engine
+could not look the rows up: the empty list does not mean that there are no comments. Try again later.
+
+**Who sees a comment.** Egret looks the row up as the person who asks, with their own row filters and masks:
+
+- A person who does not see the row does not get the comment, and is not told that there is one.
+- When a row is deleted or hidden, or the table cannot be read, its comments disappear. They come back when the row does.
+- A person who sees a key column masked cannot read or write row comments on that table. The same holds when Egret manages the
+  masks of the catalog but cannot tell whether this column is masked for them.
+
+Three things can still hint that *some* comment exists, never its text, author or row:
+
+- the `comments` event of the live stream;
+- the limit of 1,000 threads per workbook, which also counts threads you cannot see;
+- the response time of `GET /{id}/comments/rows`, which grows with the number of comments it checks, and of `GET /mentions`,
+  which asks the engine only when there is a mention on a row to check. Both also check the ones you cannot see.
 
 ### Mentions {#mentions}
 
 Write `@[<user id>]` in the text and put the same id in `mentions`. `GET /{id}/mention-candidates?q=` finds people. A person
 who cannot open the workbook cannot be mentioned (`400 mention_no_access`).
 
-`GET /mentions` lists your own mentions and `POST /mentions/read` marks them read. A mention is removed 90 days after it was
+On a row of a connected table, use `POST /{id}/mention-candidates` with the `anchor` of the new comment, or the `thread` you
+reply to: it finds only people who see that row. If you mention someone who can open the workbook but does not see the row, the
+comment is saved and you get no error, but that person gets no entry in their mentions and no mail.
+
+This call can ask the engine about up to 40 people, so each person may make 30 of them per minute on each API server process.
+Above that the answer is `429`.
+
+`GET /mentions` lists your own mentions and `POST /mentions/read` marks them read. A mention on a row of a connected table is in
+the list only while you see the row, and only if the engine answers within 3 seconds. Marking all mentions read leaves the others
+unread. A mention is removed 90 days after it was
 read, and 180 days after it was written at the latest.
 
 ### Mention mail {#mention-mail}
@@ -129,6 +185,8 @@ link, never the text of the comment or a cell address.
 - It leaves about a minute or two after the comment was written.
 - There is no mail when the comment was deleted, the mention was already read, the person can no longer open the workbook, or
   the workspace has no mail server.
+- For a comment on a row of a connected table, the person must see the row when the mail is sent. If the table cannot be read in 3
+  tries, no mail is sent.
 - One person gets at most one mail per thread in 10 minutes.
 - A mail that fails is tried 3 times. In rare cases, such as a server restart while sending, a mail can arrive twice.
 
@@ -177,6 +235,143 @@ names follow, then the rows.
 A table that begins in frozen columns and reaches past them no longer lines up with the column letters after you scroll the
 sheet sideways.
 :::
+
+## Pivot output in cells {#pivot-cells}
+
+A pivot object shows its result as cells from its anchor. Formulas, range charts and exports read those cells like any other;
+a CSV or Excel file holds what the person who exports sees, and the error code of a pivot without a result.
+This is in the API only; the workbook screen does not show it yet.
+
+**Everyone sees their own.** The result is calculated as the person who asks, with their row filters and masks. Its values,
+labels and size are never saved in the workbook. A lost permission takes effect within 60 seconds.
+
+**Opening does not wait.** `open` returns the results it has and marks the rest `pending`. `pivots_pending: true` means that a
+pivot this sheet shows, or one its formulas read on another sheet, is not calculated yet. Call
+`POST /{id}/tabs/{tab}/pivots/run` with `"pivots": []`: it calculates them and returns the sheet again. An edit waits at most 2
+seconds for a pivot.
+
+| `state` | Meaning | At the anchor |
+|---|---|---|
+| `empty` | No value field, or nothing to group by | Nothing |
+| `pending` | Not calculated yet for you | `#N/A` |
+| `ok` | Shown | The result |
+| `blocked` | It does not fit; `message` says what is in the way. Nothing is overwritten | `#SPILL!` |
+| `too_many_cells` | Over a limit below; add a filter | `#N/A` |
+| `error` | The run failed; `code` and `message` say why | `#N/A` |
+
+**A formula never shows a number for a result that is not there.** While a pivot is pending, blocked or failed, every formula
+that reads one of its cells shows `#N/A`, `IFERROR` and `COUNT` included, and so does every formula built on it:
+
+- When Egret knows how large the pivot was for you in the last hour, this covers those cells.
+- Before your first result, it covers every empty cell to the right of and below the anchor.
+- When a pivot fails and its size is not known, it covers the columns the pivot would use (every column to the right when it has a
+  column field), as far as the first filled cell, table or merged area in the way. A whole-column `SUM` there stays `#N/A` until the pivot works, is moved or is deleted.
+
+### Editing around a pivot
+
+| Action | Result |
+|---|---|
+| Type, paste, fill, move or merge into it; insert or delete lines through it | `409 object_overlap` |
+| Move cells out of it, or fill from it | `409 object_overlap` |
+| Clear over it | Clears typed cells only |
+| Copy from it | Pastes values, not formats, from where the pivot stands when the copy runs. It counts as a data paste: `paste_from_data` applies and `sheet.paste` is audited. So does copying a formula that reads the pivot with `mode: values`. It does not need `sheet:export`; to stop it, set `paste_from_data` to `block` |
+| Insert lines above or to the left | The pivot moves, and formulas follow |
+| Move or delete a pivot that is `blocked` | Its `inverse` carries `blocked: true`: undo puts the pivot back without room, as it was |
+| `pivot_toggle` | Opens or closes a group. The workbook stores a code for the group, not its label |
+
+The size that counts is your own. If somebody types where your larger pivot would be, their cell stays and your pivot shows as
+blocked.
+
+**Group labels.** `pivot_toggle` stores codes only. Labels written into `pivot.collapsedRows` through the API, as a pivot tab
+does, are stored as they are, and everyone who can open the workbook can read them. The next `pivot_toggle` turns the ones you
+see in your own result into codes and drops the rest. Codes change with the source and the row fields, so groups open again when
+you change those.
+
+**Charts over a pivot.** A chart whose range holds a pivot without a result answers `409 pivot_unavailable`, or
+`403 source_forbidden` when you may not read the pivot's source. The message gives the pivot's own reason, and
+`details.pivot` its `id`, `state` and `code`. A dashboard tile shows the same sentence.
+
+`styles` on the pivot sets the look and number format of a part: `header`, `row_labels`, `values` (all, or one value field),
+`subtotal` and `grand_total`. It stays when the pivot grows or shrinks. Totals use the number format of their value field unless
+they have their own. Shares of a total show as percents with one decimal.
+
+### Limits
+
+| Limit | Value |
+|---|---|
+| Cells of one pivot, headers included | 50,000 |
+| Pivot cells in one workbook, per person | 200,000 |
+| Result rows of one run | [`viz_max_rows`](./settings.md#limits), at most 10,000; a larger result is not shown |
+| Collapsed groups per pivot | 1,000 |
+
+## Copy a table into cells {#extract}
+
+**Extract** writes the rows of a connected table into cells, **update** runs it again, and **explode** replaces the table with
+its rows. They exist in the API only.
+
+:::warning Everyone who opens the workbook sees the copied values
+The rows are read as you, with your row filters. Once they are cells, other people see them without their own filters. Columns
+masked for you are never copied.
+:::
+
+You need write access to the workbook, `sheet:export`, and read access to the table. The workspace setting
+[`paste_from_data`](./settings.md#limits) must be `allow`. The table must come from a Trino connection.
+
+1. Open the table: `POST /{id}/tabs/{object}/open`. Keep its `session`.
+2. `POST /{id}/tabs/{tab}/extract/preview` with the table (`object`), its session (`source_session`), `mode`, the first cell
+   (`at`), `header`, and `extract_id` (null, except to update). The answer has the size, the target `range`, what is in the way
+   (`blocked_by`), and a `review`.
+3. Send the op `extract`, `extract_update` or `explode` to `POST /{id}/tabs/{tab}/cells`, alone in its request, with that
+   `review`. Put every id of `masked` in `skip_columns`. Put each id of `unknown`, columns Egret cannot tell about, in
+   `skip_columns` or in `accept_unknown`.
+
+If anything you reviewed changed in between, such as a mask, a filter or the number of rows, the answer is
+`409 extract_review_changed` and nothing is written.
+
+### Linked blocks
+
+Set `link` to `true` in `extract` to be able to update the block later. The tab's `extracts` lists its linked blocks, without
+the names of their columns. A block moves with inserted and deleted lines, and its link goes when the whole block is cleared.
+`extract_unlink` removes the link and keeps the cells.
+
+An update replaces the whole block, also what people typed in it. Every column keeps its place: one that is now masked for you, or
+that the table no longer has, stays empty (`blank` in the preview), so a formula beside the block never reads another column. New
+columns of the table do not join.
+
+To undo, send the `inverse` of the answer unchanged. It never asks the source again. Its `extract_relink` op puts a link back. Only
+you can use it, on the same sheet. It does nothing when the table is gone or somebody changed the cells since, and it gives no
+right to the table.
+
+### Limits and answers
+
+| Limit | Value | Answer above it |
+|---|---|---|
+| Cells in one extract, with the header | 100,000 | `413 extract_too_large` |
+| Text in one extract, measured as JSON | 16 MB | `413 extract_too_large` |
+| Linked blocks on a sheet | 50 | `400 invalid_op` |
+| Size of a normal request | About 1 MB | See [Large requests](#large-requests) |
+
+| Answer | Meaning |
+|---|---|
+| `403 extract_forbidden` | You have no `sheet:export` |
+| `403 extract_blocked` | The workspace sets `paste_from_data` to `block` |
+| `403 source_forbidden` | You may not read the table |
+| `409 extract_target_not_empty` | Something is in the way at `details.range` |
+| `409 extract_source_gone` | The linked table is no longer in the workbook |
+
+### Large requests {#large-requests}
+
+Undoing an update sends the old values back, so a request to `/tabs/{tab}/cells` may be up to 20 MB. Above about 1 MB, these rules
+apply:
+
+- The request must have a `Content-Length`; without one the answer is `413 payload_too_large`.
+- Your permission, the edit lease and `If-Match` are checked before the body is read.
+- You can have one large request at a time, and each API server process handles two. Above that the answer is
+  `429 too_many_large_edits`: try again in a moment.
+- The body must arrive within 2 minutes (`408 body_timeout`).
+
+A cell that several ops of a request write counts once towards the 100,000 cells one change can touch, as long as all ops together
+write at most 500,000.
 
 ## Further reading
 

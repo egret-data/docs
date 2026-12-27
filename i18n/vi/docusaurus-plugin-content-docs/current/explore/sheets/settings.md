@@ -43,7 +43,7 @@ Giới hạn áp dụng cho mọi workbook trong workspace. Workspace chưa từ
 | `max_cells` | Số ô có dữ liệu một workbook được chứa, cộng mọi sheet tab. Thay đổi hoặc lần lưu vượt mức bị từ chối với `413 sheet_too_large` | 200.000 | 1 – 200.000 |
 | `max_calc_columns` | Số cột tính toán một data tab được chứa. Lần lưu có nhiều hơn bị từ chối với `400`, `details.field` = `tabs[i].calculated`. Tab đã vượt giới hạn vừa hạ vẫn lưu được khi giữ nguyên hoặc bớt cột tính toán (xem [Công thức](explore/sheets/formulas.md#add-a-calculated-column)) | 50 | 1 – 50 |
 | `max_sheet_rows` | Số dòng một sheet tab được dùng. Thay đổi ghi vào dòng vượt mức bị từ chối với `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). Tab đã có dòng vượt mức vừa hạ vẫn sửa, di chuyển, xoá nội dung và thu nhỏ được, nhưng không thêm được ô mới vượt mức (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100.000 | 1 – 100.000 |
-| `paste_from_data` | Có cho dán ô copy từ data tab vào sheet tab không. `allow` ghi giá trị và ghi `sheet.paste` vào audit log; `block` từ chối lần dán với `403 paste_blocked` và không ghi gì. Xem [Sheet tab → Copy, cắt và dán](explore/sheets/sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
+| `paste_from_data` | Có cho dán ô copy từ data tab vào sheet tab không. `allow` ghi giá trị và ghi `sheet.paste` vào audit log; `block` từ chối lần dán với `403 paste_blocked` và không ghi gì. Cài đặt này cũng áp dụng cho việc copy bảng thành ô qua API (`403 extract_blocked`, [Copy bảng thành ô](explore/sheets/collaboration-api.md#extract)). Xem [Sheet tab → Copy, cắt và dán](explore/sheets/sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 | `viz_max_rows` | Số dòng tối đa một kết quả pivot hoặc chart được giữ. Vượt mức đó kết quả bị cắt và có cảnh báo ([Pivot table](explore/sheets/pivots.md#running-warnings-and-errors)). Chỉ hạ thấp được mức có sẵn | 10.000 | 100 – 10.000 |
 | `export_max_rows` | Số dòng tối đa một lần export được ghi. Vượt mức đó file bị cắt và hộp Downloads báo *Only the first … rows were exported (workspace limit).* File Excel còn dừng ở 1.048.575 dòng. Xem [Import và export](explore/sheets/import-export.md#progress-and-cancel) | 1.000.000 | 1 – 1.000.000 |
 | `import_max_mb` | Dung lượng tối đa của một file import, tính bằng MB. Upload lớn hơn bị từ chối với `413 import_too_large` (*This file is … MB; the limit is … MB.*) | 100 | 1 – 100 |
@@ -172,7 +172,7 @@ Với Helm chart, cả hai mặc định tắt: lịch vẫn lưu được và v
 
 Egret Sheets ghi các sự kiện sau vào [audit log](control-plane/audit-log.md), mỗi sự kiện kèm id và version của
 workbook: `sheet.create`, `sheet.update`, `sheet.duplicate`, `sheet.trash`, `sheet.restore`, `sheet.delete`,
-`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.drill` (drill-through của pivot: số field, không có giá trị) và `sheet.dashboard_add` (chart được lưu vào dashboard), cùng `sheet.settings_update` cho cài đặt. Không sự
+`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.extract`, `sheet.extract_update`, `sheet.explode`, `sheet.drill` (drill-through của pivot: số field, không có giá trị) và `sheet.dashboard_add` (chart được lưu vào dashboard), cùng `sheet.settings_update` cho cài đặt. Không sự
 kiện nào mang giá trị ô hay tài liệu:
 
 | Sự kiện | Chi tiết |
@@ -180,10 +180,12 @@ kiện nào mang giá trị ô hay tài liệu:
 | `sheet.update` khi lưu tài liệu | Version |
 | `sheet.update` khi sửa ô trên sheet tab | `tab`, `ops` (số thay đổi trong request) và `cells_touched` |
 | `sheet.paste` | `tab` (nơi nhận giá trị), `from_data_tab` và `cells` (số ô) |
+| `sheet.extract`, `sheet.extract_update`, `sheet.explode` | `tab`, `object` (bảng), `rows`, `columns` và `cells` đã ghi, `skipped` (số cột bỏ qua), `unknown` (số cột được ghi dù Egret không biết có mask hay không) và `linked` |
 
 [API chỉnh sửa và comment](explore/sheets/collaboration-api.md) còn ghi `sheet.edit_start`, `sheet.edit_take_over`, `sheet.comment_create`, `sheet.comment_update`, `sheet.comment_delete`,
 `sheet.comment_resolve` và `sheet.comment_reopen`. Các sự kiện
-này mang id và số đếm, không bao giờ có nội dung comment, địa chỉ ô hay người được nhắc tới.
+này mang id và số đếm, không bao giờ có nội dung comment, địa chỉ ô hay người được nhắc tới. Khi chọn khoá dòng của bảng kết nối,
+Egret ghi `sheet.row_key` với id của bảng trong workbook và số cột, không bao giờ có tên cột.
 
 Thay đổi share được ghi bởi audit chung của object grant với kind `sheet`.
 

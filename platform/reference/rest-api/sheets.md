@@ -8,7 +8,7 @@ description: REST endpoints in the sheets group.
 
 Egret Sheets: workbooks, data and sheet tabs, formulas, windows, summaries and version history; pivot and chart tabs; refresh points and schedules, exports and imports; one editor at a time, live changes, comments and mentions.
 
-This page lists 62 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 65 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -51,6 +51,7 @@ This page lists 62 endpoints (OpenAPI tag `sheets`). It is generated from `opena
 | DELETE | `/api/v1/ws/{ws}/sheets/{id}/imports/{import}` | `delete_import` | Drop an upload |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/imports/{import}/commit` | `commit_import` | Turn an upload into a new sheet tab |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/mention-candidates` | `list_mention_candidates` | People who can be mentioned |
+| POST | `/api/v1/ws/{ws}/sheets/{id}/mention-candidates` | `list_row_mention_candidates` | People who can be mentioned on a row |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/refresh` | `get_refresh` | Get a workbook's refresh policy |
 | PUT | `/api/v1/ws/{ws}/sheets/{id}/refresh` | `put_refresh` | Change a workbook's refresh mode or schedule |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/refresh/run` | `run_refresh` | Update the workbook's data for everyone |
@@ -63,7 +64,9 @@ This page lists 62 endpoints (OpenAPI tag `sheets`). It is generated from `opena
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/count` | `count_rows` | Count rows in a tab |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/edge` | `find_edge` | Find the next edge row in a column |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/export` | `start_export` | Export a tab as CSV or XLSX |
+| POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/extract/preview` | `preview_extract` | Preview an extract |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/open` | `open_tab` | Open a workbook tab |
+| POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/pivots/run` | `run_pivots` | Compute the pivots of a sheet |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/refresh` | `refresh_tab` | Refresh a workbook data tab |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/summary` | `summarize_column` | Summarize a column selection |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/viz/drill` | `drill_viz` | Drill through a pivot cell |
@@ -207,7 +210,7 @@ Operation id: `mark_mentions_read`. Auth: Session cookie and `X-Egret-CSRF` head
 
 Mark mentions read
 
-These comments' mentions of the caller, or all when `comments` is empty.
+These comments' mentions of the caller, or all when `comments` is empty. All leaves out mentions on rows of connected tables that the caller does not see now, or that could not be checked in time: they stay unread.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -482,6 +485,7 @@ Threads on cells and rows of sheet tabs, newest activity first; `table_row` thre
 | `threads` | CommentThread[] | yes |  |
 | `next` | string, nullable | yes |  |
 | `open_count` | integer (int64) | yes |  |
+| `unavailable` | boolean | no | Only on `…/comments/rows`: the rows could not be looked up now, so `threads` is empty whether or not there are any. Omitted when false. |
 
 | Status | Meaning |
 |---|---|
@@ -494,7 +498,7 @@ Threads on cells and rows of sheet tabs, newest activity first; `table_row` thre
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/comments`
 
-Operation id: `create_comment_thread`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): `comment_forbidden`: you cannot comment in this workbook.
+Operation id: `create_comment_thread`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): `comment_forbidden`: you cannot comment in this workbook; `source_forbidden`; `session_forbidden`.
 
 Start a comment thread
 
@@ -529,29 +533,31 @@ Needs `sheet:comment`. Mentioned people must be able to open the workbook.
 | Status | Meaning |
 |---|---|
 | 201 | The new thread |
-| 400 | `invalid_input`; `mention_no_access`: someone you mentioned cannot open this workbook |
+| 400 | `invalid_input`; `invalid_session`; `mention_no_access`: someone you mentioned cannot open this workbook |
 | 401 | Not authenticated |
-| 403 | `comment_forbidden`: you cannot comment in this workbook |
+| 403 | `comment_forbidden`: you cannot comment in this workbook; `source_forbidden`; `session_forbidden` |
 | 404 | `row_not_found`: this row was not found; no such workbook |
-| 409 | `place_moved` (`details.layout_rev`): the sheet changed while you were writing; `comment_limit` (`details.limit`); `row_key_missing`: choose the row key of this table first |
+| 409 | `place_moved` (`details.layout_rev`): the sheet changed while you were writing; `comment_limit` (`details.limit`); `row_key_missing`: choose the row key of this table first; `row_key_not_unique`: several rows have this key |
+| 410 | `session_expired`: open the table again |
 | 429 | `comment_rate`: too many comments in a short time |
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## GET `/api/v1/ws/{ws}/sheets/{id}/comments/rows`
 
-Operation id: `list_row_comments`. Auth: Session cookie.
+Operation id: `list_row_comments`. Auth: Session cookie. Forbidden (403): `source_forbidden`; `session_forbidden`.
 
 Comment threads on rows of a connected table
 
-Threads of one connected table, each with `row` in this session's window order if known. Rows the caller cannot see are left out. Needs read.
+Threads of one connected table, open and resolved, newest activity first. A thread on a row the caller cannot see is left out and never counted: not in `open_count`, not by `next`. `unavailable`: the rows could not be looked up now; it says nothing of whether there are threads. `anchor.key` finds the row among loaded rows; `anchor.row` is its place in the session's window order, null for an unsorted and unfiltered table and when it is not known. Needs read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `ws` | path | string | yes | Workspace id or slug |
 | `id` | path | string (uuid) | yes | Workbook id |
-| `object` | query | string | yes | The connected table. |
-| `session` | query | string | yes | The open tab's session; rows come in its window order when known. |
+| `object` | query | string | yes | The connected table: its data tab key or object id. |
+| `session` | query | string | yes | The open table's session; empty for a table that opened without one. It gives `row`. |
+| `cursor` | query | string | no | `next` of the previous page. |
 
 **Response 200 (application/json)**: `CommentPage`
 
@@ -560,16 +566,18 @@ Threads of one connected table, each with `row` in this session's window order i
 | `threads` | CommentThread[] | yes |  |
 | `next` | string, nullable | yes |  |
 | `open_count` | integer (int64) | yes |  |
+| `unavailable` | boolean | no | Only on `…/comments/rows`: the rows could not be looked up now, so `threads` is empty whether or not there are any. Omitted when false. |
 
 | Status | Meaning |
 |---|---|
 | 200 | A page of `table_row` threads |
-| 400 | `invalid_input`; `invalid_session` |
+| 400 | `invalid_input`; `invalid_session`; `unsupported_engine` |
 | 401 | Not authenticated |
-| 404 | No such workbook, or you cannot read it |
+| 403 | `source_forbidden`; `session_forbidden` |
+| 404 | No such workbook or table, or you cannot read it |
 | 409 | `row_key_missing`: the table has no row key |
+| 410 | `session_expired`: open the table again |
 | 500 | Internal error |
-| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## GET `/api/v1/ws/{ws}/sheets/{id}/comments/{thread}`
@@ -1529,6 +1537,46 @@ People who can open this workbook, matching `q`. Needs `sheet:comment`.
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
+## POST `/api/v1/ws/{ws}/sheets/{id}/mention-candidates`
+
+Operation id: `list_row_mention_candidates`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): `comment_forbidden`; `source_forbidden`; `session_forbidden`.
+
+People who can be mentioned on a row
+
+As the GET, for a comment on a row of a connected table: only people who see that row. Give the `anchor` of a new comment or the `thread` of a reply; without either, or on a sheet tab, the answer is the GET's. At most 40 people are asked about per call, in name order. Reads only; a body, because key values must not be in a URL. Needs `sheet:comment`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+
+**Request body (application/json)**: `MentionCandidatesRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `q` | string, nullable | no | What the person typed after `@`. |
+| `anchor` | CommentAnchor | no |  |
+| `thread` | string (uuid), nullable | no |  |
+
+**Response 200 (application/json)**: `MentionCandidates`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `people` | MentionCandidate[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Matching people |
+| 400 | `invalid_input`; `invalid_session` |
+| 401 | Not authenticated |
+| 403 | `comment_forbidden`; `source_forbidden`; `session_forbidden` |
+| 404 | `row_not_found`; `comment_gone`; no such workbook |
+| 409 | `row_key_missing`; `row_key_not_unique` |
+| 410 | `session_expired` |
+| 429 | Too many of these calls in a short time: 30 per minute and person |
+| 500 | Internal error, or the table could not be read |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+
 ## GET `/api/v1/ws/{ws}/sheets/{id}/refresh`
 
 Operation id: `get_refresh`. Auth: Session cookie. Forbidden (403): No read access to the workbook.
@@ -1692,13 +1740,13 @@ Operation id: `get_row_key`. Auth: Session cookie.
 
 Row key of a connected table
 
-`columns` empty: not chosen. Needs read.
+The columns that name one row, for comments on rows. `columns` empty: not chosen. Needs read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `ws` | path | string | yes | Workspace id or slug |
 | `id` | path | string (uuid) | yes | Workbook id |
-| `object` | path | string | yes | The connected table (`catalog.schema.table`) |
+| `object` | path | string | yes | The connected table: its data tab key or object id |
 
 **Response 200 (application/json)**: `RowKey`
 
@@ -1710,24 +1758,23 @@ Row key of a connected table
 |---|---|
 | 200 | The row key |
 | 401 | Not authenticated |
-| 404 | No such workbook, or you cannot read it |
+| 404 | No such workbook or table, or you cannot read it |
 | 500 | Internal error |
-| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## PUT `/api/v1/ws/{ws}/sheets/{id}/tables/{object}/row-key`
 
-Operation id: `put_row_key`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to this workbook.
+Operation id: `put_row_key`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to this workbook; `source_forbidden`.
 
 Choose the row key of a connected table
 
-Needs write.
+1 to 4 integer, text, date or uuid columns that name one row of the whole table. Comments made before keep the key they were made with. Needs write.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `ws` | path | string | yes | Workspace id or slug |
 | `id` | path | string (uuid) | yes | Workbook id |
-| `object` | path | string | yes | The connected table (`catalog.schema.table`) |
+| `object` | path | string | yes | The connected table: its data tab key or object id |
 
 **Request body (application/json)**: `RowKey`
 
@@ -1744,18 +1791,17 @@ Needs write.
 | Status | Meaning |
 |---|---|
 | 200 | The row key |
-| 400 | `invalid_input`: unknown column |
+| 400 | `invalid_input`: 1 to 4 columns, unknown column, a type that cannot be a key, a column you see masked or for which Egret cannot tell; `unsupported_engine` |
 | 401 | Not authenticated |
-| 403 | No write access to this workbook |
-| 404 | No such workbook, or you cannot read it |
+| 403 | No write access to this workbook; `source_forbidden` |
+| 404 | No such workbook or table, or you cannot read it |
 | 409 | `row_key_not_unique`: several rows have the same key |
 | 500 | Internal error |
-| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/cells`
 
-Operation id: `apply_ops`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent); `session_forbidden` (the session belongs to another user); `paste_blocked` (op `details.index` is a `set_range` with `from_data_tab` and the workspace has `sheets.paste_from_data = block`; nothing is written. Advisory: `from_data_tab` is declared by the client, the server does not detect where pasted values came from).
+Operation id: `apply_ops`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent; or an extract of a table the caller may not read); `extract_forbidden` (an extract op without `sheet:export`); `extract_blocked` (an extract op while `sheets.paste_from_data = block`); `session_forbidden` (the session belongs to another user); `paste_blocked` (op `details.index` is a `set_range` with `from_data_tab` and the workspace has `sheets.paste_from_data = block`, or a `copy` of cells of a pivot, whose values are data too; nothing is written. Advisory for `set_range`: `from_data_tab` is declared by the client, the server does not detect where pasted values came from).
 
 Apply edit ops to a sheet tab
 
@@ -1791,18 +1837,25 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | `reload` | boolean | yes | More than 20,000 cells changed, or an `object_update` renamed a table and the server rewrote `Name[Col]` formulas on other sheets: re-open the workbook instead of patching. |
 | `merges` | TabMerges[] | no | The full merge list of every tab whose merges changed; absent when none did. |
 | `objects` | TabObjects[] | no | The full object list of every sheet whose objects changed (G2); absent when none did. |
+| `headers` | ObjectHeader[] | no | The object headers of the path's sheet as `open` returns them, when that sheet shows or reads a pivot (G4): an edit can block one or make room for it. Absent otherwise. |
+| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
+| `extract` | ExtractReport | no |  |
+| `extracts` | LinkedBlock[] | no | Every extract link of the path's sheet after the ops; absent when it has none (G6). |
 
 | Status | Meaning |
 |---|---|
 | 200 | New rev and version, changed cells and the inverse ops |
 | 400 | `invalid_input` (malformed body, more than 500 ops, unknown op named as `ops[i].op`); `invalid_op` (op `index` cannot apply: `reason`, including a row past the workspace's `sheets.max_sheet_rows`, or a new cell past it on a tab already over... |
 | 401 | Not authenticated |
-| 403 | No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent); `session_forbidden` (the session... |
+| 403 | No write access to the workbook; `source_forbidden` (an inserted or updated table reads a source the caller may not read, or SQL without `query:run`; nothing is stored and no column name or count is sent; or an extract of a table the caller... |
 | 404 | No such workbook or tab |
-| 409 | `version_conflict`: the workbook changed since it was read (`details.current_version`; `details.applied`: true when this request's `X-Egret-Sheet-Write` was the last accepted write and it was yours, so a retry can stop); `object_overlap`... |
+| 408 | `body_timeout`: a body over about 1 MB took more than 2 minutes to arrive |
+| 409 | `extract_review_changed`: what the extract's preview showed is no longer true; `extract_target_not_empty` (`details.range`); `extract_source_gone`: the linked table is no longer in the workbook. `version_conflict`: the workbook changed... |
 | 410 | Session expired (`session_expired`); open the tab again |
-| 413 | `sheet_too_large` with `details.kind`, `limit` and `would`: `kind: filled` (over the workbook's filled-cell limit `sheets.max_cells`) or `kind: touched` (over 100,000 cells touched by one request); `payload_too_large` (body over the limit) |
+| 413 | `extract_too_large` (`details \{cells, limit\}`, or `details \{max_bytes\}` when its texts are over 16 MB together); `sheet_too_large` with `details.kind`, `limit` and `would`: `kind: filled` (over the workbook's filled-cell limit... |
 | 428 | `precondition_required`: If-Match is missing |
+| 429 | `too_many_large_edits`: a body over about 1 MB while the caller's last one is not finished, or while the server has 2 going. It is read only after the permission, the lease and the rev are checked |
+| 501 | `not_implemented`, nothing is stored: `object_order`, `index` of `object_move`, and object ops on a chart that fills its sheet (save the document instead) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); calculation took too long (`sheet_eval_timeout`) |
 
 | Status | Response header | Description |
@@ -1976,6 +2029,58 @@ Starts a job that writes the tab as the caller sees it (filters, sort, visible c
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
+## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/extract/preview`
+
+Operation id: `preview_extract`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No write access to the workbook; `extract_forbidden` (no `sheet:export`); `extract_blocked` (`sheets.paste_from_data = block`); `source_forbidden`; `session_forbidden` (the session belongs to another user).
+
+Preview an extract
+
+What copying a table's rows into cells of this sheet would write, read as the caller with the checks of the write: size, target, masked columns, and what is in the way. Writes nothing and is not audited. The extract op sends `review` back.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+| `tab` | path | string | yes | Key of the sheet the cells go to |
+
+**Request body (application/json)**: `ExtractPreviewRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `object` | string | yes | The table to read; ignored for `update`, which reads the link's. |
+| `source_session` | string, nullable | yes | The table's session from `open`; null when it opened without one (`pinned: false`). |
+| `mode` | ExtractMode | yes |  |
+| `at` | CellAddr | yes |  |
+| `header` | boolean | yes | Ignored for `update`, which keeps the link's. |
+| `extract_id` | string, nullable | yes | The link to update; required for `update`, ignored otherwise. |
+
+**Response 200 (application/json)**: `ExtractPreview`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `review` | string | yes | Send it back in the op. It stands for the target (sheet, cell, header), the snapshot, the table's settings, its columns, their masks and the number of rows, and grants nothing: the op checks every permission again. |
+| `rows` | integer (int64) | yes |  |
+| `columns` | integer (int32) | yes | Visible columns without the masked ones. |
+| `cells` | integer (int64) | yes | Including the header row. |
+| `max_cells` | integer (int64) | yes |  |
+| `range` | CellRange | yes |  |
+| `masked` | string[] | yes | Ids of the columns masked for the caller, which must be skipped. |
+| `unknown` | string[] | yes | Ids of the columns Egret cannot tell about; each is skipped or accepted. |
+| `blank` | string[] | yes | `update` only: ids of the block's columns that stay empty, because they are masked for the caller or the table no longer shows them. The others keep their places. |
+| `blocked_by` | ExtractBlock | yes |  |
+| `used_by` | string[] | yes | `explode` only, at most 20: the cells and objects that read the table. |
+
+| Status | Meaning |
+|---|---|
+| 200 | What would be written; over the limit `cells` is more than `max_cells` |
+| 400 | `invalid_input`; `invalid_op` (not a sheet tab, the object is not a table of this sheet, or no such link on it); `invalid_session`; `unsupported_engine` (not a Trino connection) |
+| 401 | Not authenticated |
+| 403 | No write access to the workbook; `extract_forbidden` (no `sheet:export`); `extract_blocked` (`sheets.paste_from_data = block`); `source_forbidden`; `session_forbidden` (the session belongs to another user) |
+| 404 | No such workbook, tab or table |
+| 409 | `extract_source_gone`: the linked table is no longer in the workbook |
+| 410 | `session_expired`: open the table again |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/open`
 
 Operation id: `open_tab`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook or source (`source_forbidden`).
@@ -2004,6 +2109,7 @@ Open a workbook tab
 | `refresh_mode` | RefreshMode | yes | The workbook's refresh mode. |
 | `point_at` | string (date-time), nullable | yes | When the refresh point this read is pinned to was taken; `null` when the tab read the latest data. Always sent. |
 | `objects` | ObjectHeader[] | no | The objects of a sheet tab (G2); absent when there are none or on other tabs. |
+| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
 
 | Status | Meaning |
 |---|---|
@@ -2014,6 +2120,46 @@ Open a workbook tab
 | 404 | No such workbook or tab |
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); a sheet tab took too long to calculate (`sheet_eval_timeout`) |
+
+## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/pivots/run`
+
+Operation id: `run_pivots`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook, or the session belongs to another user (`session_forbidden`).
+
+Compute the pivots of a sheet
+
+Runs the pivots the sheet needs on the engine as the viewer, so masks and row filters apply, places their output and recalculates the sheet. Each pivot's outcome is the `pivot` of its object header; one that fails never fails the call. Nothing evaluated is stored. A pivot over 50,000 cells, headers included, or with a cut result is not shown: `Too many cells; add a filter`. One that does not fit is `blocked` and overwrites nothing: `This pivot needs A1:F40, but B12 is not empty. Clear those cells or move the pivot.`, `This pivot needs A1:F40, which overlaps the table "Orders" (D1:H17). Move one of them.` `This pivot needs 812 columns; a sheet has 702. Add a filter or move a field to Rows.`...
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+| `tab` | path | string | yes | Key of a sheet tab: the sheet, not the pivot, because placing one pivot recalculates the whole sheet and can make room for another |
+
+**Request body (application/json)**: `PivotsRunRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `session` | string | yes | The sheet's session, from `open`. |
+| `pivots` | string[] | no | Ids of pivots on the sheet; `[]` is every pending pivot the sheet needs, those on other sheets its formulas read included. |
+
+**Response 200 (application/json)**: `PivotsRunResponse`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `sheet` | SheetSnapshot | yes | The whole grid again (at most 50,000 cells, as `open`). |
+| `objects` | ObjectHeader[] | yes |  |
+| `pivots_pending` | boolean | no | As in `open`: true when the time was up before every pivot was calculated. |
+
+| Status | Meaning |
+|---|---|
+| 200 | The sheet and its object headers after the run |
+| 400 | `invalid_input` (`tab` is not a sheet, or an id in `pivots` is not a pivot on it) or `invalid_session` |
+| 401 | Not authenticated |
+| 403 | No read access to the workbook, or the session belongs to another user (`session_forbidden`) |
+| 404 | No such workbook or tab |
+| 410 | The session expired (`session_expired`); open the tab again |
+| 500 | Internal error |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); calculation took too long (`sheet_eval_timeout`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/refresh`
 
@@ -2043,6 +2189,7 @@ Refresh a workbook data tab
 | `refresh_mode` | RefreshMode | yes | The workbook's refresh mode. |
 | `point_at` | string (date-time), nullable | yes | When the refresh point this read is pinned to was taken; `null` when the tab read the latest data. Always sent. |
 | `objects` | ObjectHeader[] | no | The objects of a sheet tab (G2); absent when there are none or on other tabs. |
+| `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer (G4): call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
 
 | Status | Meaning |
 |---|---|
@@ -2105,7 +2252,7 @@ Operation id: `drill_viz`. Auth: Session cookie and `X-Egret-CSRF` header. Forbi
 
 Drill through a pivot cell
 
-Returns a new, unsaved data tab holding the rows behind the cell: the pivot's filters plus one filter per key (`eq`, `is_null` for a blank key, a date range for a date-grouped key). The client saves it with the workbook PUT.
+The cell is given by its keys (`cell`) or by its place in the pivot's output (`at`): exactly one of them. Returns a new, unsaved data tab holding the rows behind the cell: the pivot's filters plus one filter per key (`eq`, `is_null` for a blank key, a date range for a date-grouped key). The client saves it with the workbook PUT.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2118,7 +2265,8 @@ Returns a new, unsaved data tab holding the rows behind the cell: the pivot's fi
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `session` | string | yes |  |
-| `cell` | object | yes |  |
+| `cell` | object, nullable | no | Row and column keys of the cell (a total leaves out the rolled-up fields); `null` is the blank key. |
+| `at` | Anchor | no |  |
 
 **Response 200 (application/json)**: `VizDrillResponse`
 
@@ -2129,18 +2277,18 @@ Returns a new, unsaved data tab holding the rows behind the cell: the pivot's fi
 | Status | Meaning |
 |---|---|
 | 200 | The drill-through data tab, not saved. On a schema-2 document it is a `sheet` tab holding one filled table object instead of a `data` tab |
-| 400 | `viz_field_missing`, `viz_source_missing`, `invalid_session` or `invalid_input` (a key that is not a row or column field) |
+| 400 | `viz_field_missing`, `viz_source_missing`, `invalid_session` or `invalid_input` (a key that is not a row or column field; both or neither of `cell` and `at`, on the field `at`) |
 | 401 | Not authenticated |
 | 403 | No read access to the workbook or its source (`source_forbidden`) |
 | 404 | No such workbook or tab |
 | 410 | The session expired (`session_expired`) |
 | 500 | Internal error |
-| 501 | Not built yet (`not_implemented`) |
+| 501 | `at` is not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/tabs/{tab}/viz/run`
 
-Operation id: `run_viz`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook or its source (`source_forbidden`), or the session belongs to another user (`session_forbidden`).
+Operation id: `run_viz`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook or its source, or to the source of a pivot in a chart's range (`source_forbidden`), or the session belongs to another user (`session_forbidden`).
 
 Run a pivot or chart tab
 
@@ -2175,8 +2323,9 @@ Runs the tab's saved `viz`, or `draft` (an unsaved edit, validated the same way)
 | 200 | Result rows; warnings `too_many_rows`, `calc_errors`, `masked` |
 | 400 | `viz_field_missing` (with `fields`), `viz_aggregate_not_allowed`, `viz_source_missing`, `unsupported_engine` (not a Trino connection), `invalid_session` or `invalid_input` |
 | 401 | Not authenticated |
-| 403 | No read access to the workbook or its source (`source_forbidden`), or the session belongs to another user (`session_forbidden`) |
+| 403 | No read access to the workbook or its source, or to the source of a pivot in a chart's range (`source_forbidden`), or the session belongs to another user (`session_forbidden`) |
 | 404 | No such workbook or tab |
+| 409 | The range of a chart holds a pivot that is pending, blocked, failed or without a result (`pivot_unavailable`); the message is the pivot's own, `details.pivot` its `id`, `state` and `code` |
 | 410 | The session expired (`session_expired`); open the tab again |
 | 422 | The engine refused the run for a resource limit: memory, CPU, scanned bytes or time (`viz_too_heavy`); remove a count distinct or add a filter |
 | 429 | Too many pivots are calculating at once for this viewer (`too_many_runs`) |

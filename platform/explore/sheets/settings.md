@@ -43,7 +43,7 @@ be read and changed only while Egret Sheets is on for the workspace.
 | `max_cells` | Filled cells one workbook may hold, all sheet tabs together. A change or save over it is refused with `413 sheet_too_large` | 200,000 | 1 – 200,000 |
 | `max_calc_columns` | Calculated columns one data tab may hold. A save with more is refused with `400`, `details.field` = `tabs[i].calculated`. A tab already over a lowered limit can still be saved while it keeps or reduces its calculated columns (see [Formulas](./formulas.md#add-a-calculated-column)) | 50 | 1 – 50 |
 | `max_sheet_rows` | Rows a sheet tab may use. A change that writes a row past it is refused with `400 invalid_op` (*Row … is past this workspace's limit of … rows per sheet tab*). A tab that already has rows past a lowered limit can still be edited, moved, cleared and shrunk, but no new cell can be added past the limit (*This tab is already past this workspace's limit of … rows per sheet tab: existing cells there can be edited or cleared, but no new ones added*) | 100,000 | 1 – 100,000 |
-| `paste_from_data` | Whether cells copied from a data tab may be pasted into a sheet tab. `allow` writes the values and records `sheet.paste` in the audit log; `block` refuses the paste with `403 paste_blocked` and writes nothing. See [Sheet tabs → Copy, cut and paste](./sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
+| `paste_from_data` | Whether cells copied from a data tab may be pasted into a sheet tab. `allow` writes the values and records `sheet.paste` in the audit log; `block` refuses the paste with `403 paste_blocked` and writes nothing. It also covers copying a table into cells through the API (`403 extract_blocked`, [Copy a table into cells](./collaboration-api.md#extract)). See [Sheet tabs → Copy, cut and paste](./sheet-tabs.md#copy-cut-and-paste) | `allow` | `allow`, `block` |
 | `viz_max_rows` | Rows one pivot or chart result may hold. Past it the result is cut and a warning says so ([Pivot tables](./pivots.md#running-warnings-and-errors)). It can only lower the built-in limit | 10,000 | 100 – 10,000 |
 | `export_max_rows` | Rows one export may write. Past it the file is cut and the Downloads box says *Only the first … rows were exported (workspace limit).* An Excel file also stops at 1,048,575 rows. See [Import and export](./import-export.md#progress-and-cancel) | 1,000,000 | 1 – 1,000,000 |
 | `import_max_mb` | Size of one imported file, in MB. A larger upload is refused with `413 import_too_large` (*This file is … MB; the limit is … MB.*) | 100 | 1 – 100 |
@@ -177,7 +177,7 @@ With the Helm chart both are off by default: a schedule can be saved and shows a
 
 Egret Sheets writes these events to the [audit log](../../control-plane/audit-log.md), each with the workbook id and
 version: `sheet.create`, `sheet.update`, `sheet.duplicate`, `sheet.trash`, `sheet.restore`, `sheet.delete`,
-`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.drill` (a pivot drill-through: the number of fields, no values) and `sheet.dashboard_add` (a chart saved to a dashboard), plus `sheet.settings_update` for the settings.
+`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.extract`, `sheet.extract_update`, `sheet.explode`, `sheet.drill` (a pivot drill-through: the number of fields, no values) and `sheet.dashboard_add` (a chart saved to a dashboard), plus `sheet.settings_update` for the settings.
 None of them carries cell values or the document:
 
 | Event | Detail |
@@ -185,10 +185,12 @@ None of them carries cell values or the document:
 | `sheet.update` for a document save | The version |
 | `sheet.update` for cell edits on a sheet tab | `tab`, `ops` (the number of changes in the request) and `cells_touched` |
 | `sheet.paste` | `tab` (where the values went), `from_data_tab` and `cells` (how many) |
+| `sheet.extract`, `sheet.extract_update`, `sheet.explode` | `tab`, `object` (the table), `rows`, `columns` and `cells` written, `skipped` (number of columns left out), `unknown` (number of columns written although Egret cannot tell whether they are masked) and `linked` |
 
 The [editing and comments API](./collaboration-api.md) also writes `sheet.edit_start`, `sheet.edit_take_over`, `sheet.comment_create`, `sheet.comment_update`, `sheet.comment_delete`,
 `sheet.comment_resolve` and `sheet.comment_reopen`. They carry
-ids and counts, never the text of a comment, a cell address or a mentioned person.
+ids and counts, never the text of a comment, a cell address or a mentioned person. Choosing the row key of a connected table writes
+`sheet.row_key` with the table's id in the workbook and the number of columns, never their names.
 
 Share changes are recorded by the shared object-grant audit with the kind `sheet`.
 
