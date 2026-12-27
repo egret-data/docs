@@ -67,7 +67,7 @@ thay đổi qua các endpoint thường dùng, nơi row filter và mask của ch
 |---|---|
 | `hello` | Sự kiện đầu tiên: ai đang sửa và revision hiện tại |
 | `state` | Lease thay đổi |
-| `rev` | Workbook vừa được lưu. Chờ ít nhất `refresh_min_ms` giữa hai lần đọc. Khi `layout_rev` hoặc `doc_rev` tăng, hãy mở lại tab; nếu không thì đọc lại các ô |
+| `rev` | Workbook vừa được lưu. Chờ ít nhất `refresh_min_ms` giữa hai lần đọc. Khi `layout_rev` hoặc `doc_rev` tăng, hãy mở lại tab; nếu không thì đọc lại các ô. Bảng được sắp xếp hoặc lọc, hay pivot được sửa, làm tăng `doc_rev` |
 | `refresh` | Data tab vừa được làm mới cho mọi người |
 | `comments` | Có comment thay đổi |
 | `trashed`, `revoked` | Workbook đã vào thùng rác hoặc bị xoá, hoặc bạn mất quyền đọc. Stream kết thúc |
@@ -351,6 +351,8 @@ pivot hiện tại.
 
 **Xuất file.** Pivot bị chặn, bị lỗi hoặc chưa tính kịp để lại mã lỗi của nó trong file, và `#N/A` trong các công thức đọc nó. Job vẫn
 `done`, kèm một cảnh báo `pivot_without_result` cho mỗi pivot như vậy; thông báo tải xuống trên màn hình workbook hiện cảnh báo này.
+Các dòng của bảng kết nối trên sheet không nằm trong file: job có một cảnh báo `table_not_exported` cho mỗi bảng trong vùng được xuất.
+`POST …/tabs/{id bảng}/export` xuất chính bảng đó.
 Trong file Excel, ngày của pivot là ngày thật kể từ tháng 3 năm 1900; ngày trước đó và nhóm theo giờ là chữ.
 
 `styles` của pivot đặt kiểu và định dạng số cho từng phần: `header`, `row_labels`, `values` (tất cả, hoặc một trường giá trị),

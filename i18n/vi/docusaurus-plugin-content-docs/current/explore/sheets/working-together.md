@@ -69,7 +69,7 @@ Khi người khác sửa một sheet tab, thay đổi của họ hiện trên m�
 lại trang, và vị trí cuộn giữ nguyên.
 
 - Bạn thấy dữ liệu của chính mình. Mỗi thay đổi được đọc lại với quyền của bạn, nên row filter và mask cột vẫn áp dụng.
-- Khi dòng, cột hoặc tab được thêm, di chuyển hay xoá, màn hình của bạn mở lại tab và giữ nguyên chỗ bạn đang xem.
+- Khi dòng, cột hoặc tab được thêm, di chuyển hay xoá, hoặc một bảng kết nối được sắp xếp hay lọc, màn hình của bạn mở lại tab và giữ nguyên chỗ bạn đang xem.
 - Nếu người đang sửa xoá đúng tab bạn đang đọc, tab kế tiếp được mở.
 - Nếu kết nối trực tiếp bị ngắt, nó tự kết nối lại.
 
