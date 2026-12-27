@@ -54,9 +54,35 @@ An Excel file of a sheet tab, or of a selection on one, looks like the tab:
 | Font, size, bold, italic, underline, strikethrough, text colour, fill and borders | Text set to *clip*: Excel has no such setting, so long text runs over the next empty cell |
 | Alignment and wrapped text | Merged areas that the edge of a selection or the row limit cuts through, and those past 200,000 merged cells in all |
 | Merged cells, column widths, row heights, hidden rows and columns | Sizes past Excel's own limits: a column stops at 1,790 pixels, a row at 546 |
-| Frozen rows and columns | [Conditional formatting rules and alternating colours](./collaboration-api.md#conditional-formatting) |
+| Frozen rows and columns | [Conditional formatting rules](#rules-in-an-excel-file) that would give other colours in the file |
+| [Conditional formatting rules](./collaboration-api.md#conditional-formatting), with their order and *stop*; alternating colours as plain fills | Alternating colours over more than 200,000 cells in all |
 
 A CSV file holds values only. Data, pivot and chart tabs export as a plain table in both kinds of file.
+
+### Rules in an Excel file
+
+The Excel file of a sheet tab holds its conditional formatting rules, so the colours follow when somebody changes a number in
+Excel. Some rules are left out:
+
+- **Rules you may not see the colours of:** those that read a column masked for you, or a source you may not read.
+- **Rules that read what is not in the file:** another sheet, or, when you export a selection or the row limit cuts the file,
+  filled cells outside it. A colour scale is left out as well when some of its numbers are outside, unless all its ends are fixed
+  numbers.
+- **Rules that only say *not bold*, *not italic*, *not underlined* or *not struck through*.** The file cannot hold these. A rule
+  that also sets something else is kept without that part.
+
+The download says how many were left out, without naming columns: *2 conditional formatting rules and ranges of alternating
+colours were left out of the file; its colours are not exported.* CSV files and the files of data tabs hold no rules, and count
+them all.
+
+Two things look different in Excel:
+
+- **Stop on a colour scale** does not exist there. The scale is kept, but later rules also apply to its cells.
+- **Some number and text rules appear as formulas**, such as `=AND(ISNUMBER(A1),A1>100)`. On its own, Excel counts text as more
+  than any number and a blank cell as 0, and would colour cells that Egret leaves alone. When you import the file again, Egret
+  reads them back as the rules they were.
+
+Alternating colours do not move with new or sorted rows in Excel, and come back from an import as plain fills.
 
 ### Progress and cancel
 
@@ -157,10 +183,12 @@ An Excel file brings its look with it:
 | Left, centre and right; top, middle and bottom; wrapped text | Rotated text, indents, shrink to fit and other alignments |
 | Merged cells: 10,000 areas and 200,000 merged cells per sheet | Merged areas past that; their cells keep their values |
 | Column widths, row heights, hidden rows and columns, frozen rows and columns | Formats of empty cells outside the used part of the sheet |
-| | Conditional formatting, data bars and icon sets, charts and pictures |
+| [Conditional formatting](./collaboration-api.md#conditional-formatting) with number, text, empty and custom formula rules and colour scales, in its order and with *stop* | Data bars, icon sets, top or bottom values, duplicate values, date rules, above or below average |
+| Up to 100 rules on a sheet, 10 of them with a custom formula | Rules past that, on more than 20 ranges or with more than 255 characters; formulas that read another sheet or use a function Egret does not have |
+| | *Stop* on a colour scale, charts and pictures |
 
 The preview counts what is changed or left out, for example *2 cells lost all or part of their format.* or
-*3 conditional formatting rules are not kept yet: number rules, data bars.* Charts and pictures are left out without a
+*3 conditional formatting rules were left out: custom formulas, data bars.* Charts and pictures are left out without a
 note. If the formats in the file cannot be read, the values are still imported, with *The formats in this file could not
 be read; only the values are imported.*
 
@@ -168,8 +196,9 @@ In a file with formats, each cell also keeps its own kind. A title above a colum
 column *Text*, but the numbers are imported as numbers. Give the column another type yourself and that type counts for
 every cell. A plain file, and every CSV file, gets a bold first row that stays in view.
 
-If you leave out columns through the API, widths, merged cells and frozen columns follow the columns you keep. To import
-values only, send `keep_formats: false` with the [commit](../../reference/rest-api/sheets.md).
+If you leave out columns through the API, widths, merged cells, rules and frozen columns follow the columns you keep. A rule
+that reads a column you left out is dropped, and so is every custom formula when you change the order of the columns; the answer to
+the commit counts them. To import values only, send `keep_formats: false` with the [commit](../../reference/rest-api/sheets.md).
 
 ### Times
 
