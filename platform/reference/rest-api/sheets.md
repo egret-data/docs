@@ -2030,7 +2030,7 @@ Operation id: `start_export`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Export a tab as CSV or XLSX
 
-Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells, sizes and conditional formatting rules (alternating colours as fills), and every cell stays at its own address, in a selection too; a CSV holds values only. A pivot in the sheet is written as the caller sees it; one without a result leaves its error in the file and a `pivot_without_result` warning on the job. The rows of a connected table on the sheet are not in the file, which a `table_not_exported` warning says; export the table by its own id. Pivot and chart tabs...
+Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells, sizes and conditional formatting rules (alternating colours as fills), and every cell stays at its own address, in a selection too; a CSV holds values only. A pivot in the sheet is written as the caller sees it; one without a result leaves its error in the file and a `pivot_without_result` warning on the job. A connected table on the sheet is read as the caller, at the data the sheet's formulas use. An XLSX shows it in its place, and one that is longer or wider than its...
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2160,7 +2160,7 @@ Open a workbook tab
 | Status | Meaning |
 |---|---|
 | 200 | Data tab: session pin, column metadata and data timestamp. Sheet tab: session and the computed grid (`sheet`, first 50,000 cells by row) |
-| 400 | A pivot or chart tab whose source tab was deleted (`viz_source_missing`) |
+| 400 | A pivot or chart tab whose source tab was deleted (`viz_source_missing`). `viz/run` answers the same for a chart whose cells were deleted: its `viz.source.range` then has `"gone": true` |
 | 401 | Not authenticated |
 | 403 | No read access to the workbook or source (`source_forbidden`) |
 | 404 | No such workbook or tab |
