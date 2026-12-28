@@ -416,7 +416,7 @@ không thêm được ô mới vượt mức.
 
 ## Đọc thêm {#further-reading}
 
-- [Bảng và pivot trên sheet](explore/sheets/connected-tables.md)
+- [Bảng, pivot và chart trên sheet](explore/sheets/connected-tables.md)
 - [Import và export](explore/sheets/import-export.md)
 - [Công thức và cột tính toán](explore/sheets/formulas.md)
 - [Danh sách hàm](explore/sheets/functions.md)

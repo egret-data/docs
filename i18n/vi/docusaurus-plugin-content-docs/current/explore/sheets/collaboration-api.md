@@ -193,10 +193,10 @@ tác giả, tên workbook và một liên kết, không bao giờ có nội dung
 Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô, trên
 server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
 
-:::warning Chart chưa sẵn sàng trên trình duyệt
-Màn hình workbook chèn và sửa được bảng kết nối và pivot ([Đối tượng trên sheet](explore/sheets/objects.md)), nhưng ở định dạng này
-chưa thêm được chart và không hiện chart. Với `doc_schema` là `2`, workbook được nâng cấp khi đọc hoặc lưu: các data
-tab, pivot tab và chart tab trở thành đối tượng trên sheet tab.
+:::note
+Màn hình workbook chèn và sửa được bảng kết nối, pivot ([Đối tượng trên sheet](explore/sheets/objects.md)) và chart
+([Chart trên sheet](explore/sheets/connected-tables.md#charts)). Với `doc_schema` là `2`, workbook được nâng
+cấp khi đọc hoặc lưu: các data tab, pivot tab và chart tab trở thành đối tượng trên sheet tab.
 :::
 
 | `doc_schema` | Điều xảy ra |
@@ -250,7 +250,7 @@ gửi nó cùng `object_move`; chart không có `fill_sheet` và `home` nhận `
 
 ### Trên màn hình workbook {#tables-on-the-screen}
 
-Người dùng thấy gì và làm được gì với bảng và pivot: xem [Bảng và pivot trên sheet](explore/sheets/connected-tables.md).
+Người dùng thấy gì và làm được gì với bảng và pivot: xem [Bảng, pivot và chart trên sheet](explore/sheets/connected-tables.md).
 
 ## Định dạng có điều kiện và màu xen kẽ {#conditional-formatting}
 

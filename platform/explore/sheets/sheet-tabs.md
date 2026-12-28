@@ -429,7 +429,7 @@ but no new cell can be added past the limit.
 
 ## Further reading
 
-- [Tables and pivots on a sheet](./connected-tables.md)
+- [Tables, pivots and charts on a sheet](./connected-tables.md)
 - [Import and export](./import-export.md)
 - [Formulas and calculated columns](./formulas.md)
 - [Functions reference](./functions.md)

@@ -117,7 +117,7 @@ the screen: they are now in the **Edit**, **Data** and **File** menus.
 | **View** | **Gridlines**, **Zoom ▸** (see [Zoom](./sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (bold, italic, underline, strikethrough, font, font size), **Alignment ▸** (horizontal, vertical, wrapping), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); see [Format cells](./sheet-tabs.md#format-cells) |
-| **Data** | **Refresh**, **Refresh settings…** (see [Refresh point](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (see [Tables and pivots on a sheet](./connected-tables.md)) |
+| **Data** | **Refresh**, **Refresh settings…** (see [Refresh point](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (see [Tables, pivots and charts on a sheet](./connected-tables.md)) |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
 
 An item that cannot run is greyed out, and hovering it says why: for example *Select a cell on a sheet tab to format it*
@@ -616,7 +616,7 @@ These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on m
 - [Formulas and calculated columns](./formulas.md)
 - [Functions reference](./functions.md)
 - [Sheet tabs](./sheet-tabs.md)
-- [Tables and pivots on a sheet](./connected-tables.md)
+- [Tables, pivots and charts on a sheet](./connected-tables.md)
 - [Import and export](./import-export.md)
 - [Settings and limits](./settings.md)
 - [Editing and comments API](./collaboration-api.md)
