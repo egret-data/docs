@@ -255,6 +255,7 @@ For workspace admins (`sheet:manage`): every scheduled workbook with its owner, 
 | 401 | Not authenticated |
 | 403 | Missing `sheet:manage` |
 | 500 | Internal error |
+| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## GET `/api/v1/ws/{ws}/sheets/settings`
@@ -1611,6 +1612,7 @@ The refresh mode, schedule, current refresh point and last run. Readers see it t
 | 403 | No read access to the workbook |
 | 404 | No such workbook |
 | 500 | Internal error |
+| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## PUT `/api/v1/ws/{ws}/sheets/{id}/refresh`
@@ -1655,6 +1657,7 @@ Needs write on the workbook. Only the owner sets or changes a schedule; a worksp
 | 403 | No write access; `not_owner`: only the owner of this workbook can change its schedule; `schedules_blocked`: a workspace admin has turned off refresh schedules |
 | 404 | No such workbook |
 | 500 | Internal error |
+| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/refresh/run`
@@ -1687,6 +1690,7 @@ Needs write on the workbook. Validates every data tab as the caller (the owner's
 | 404 | No such workbook |
 | 409 | `refresh_running`: a refresh of this workbook is already running |
 | 500 | Internal error |
+| 501 | Not built yet (`not_implemented`) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
 ## POST `/api/v1/ws/{ws}/sheets/{id}/restore`
@@ -1858,7 +1862,6 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | 413 | `extract_too_large` (`details \{cells, limit\}`, or `details \{max_bytes\}` when its texts are over 16 MB together); `sheet_too_large` with `details.kind`, `limit` and `would`: `kind: filled` (over the workbook's filled-cell limit... |
 | 428 | `precondition_required`: If-Match is missing |
 | 429 | `too_many_large_edits`: a body over about 1 MB while the caller's last one is not finished, or while the server has 2 going. It is read only after the permission, the lease and the rev are checked |
-| 501 | `not_implemented`, nothing is stored: `object_order`, `index` of `object_move`, and object ops on a chart that fills its sheet (save the document instead) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); calculation took too long (`sheet_eval_timeout`) |
 
 | Status | Response header | Description |
@@ -2027,7 +2030,7 @@ Operation id: `start_export`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Export a tab as CSV or XLSX
 
-Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells and sizes, and every cell stays at its own address, in a selection too; a CSV holds values only. A pivot in the sheet is written as the caller sees it; one without a result leaves its error in the file and a `pivot_without_result` warning on the job. The rows of a connected table on the sheet are not in the file, which a `table_not_exported` warning says; export the table by its own id. Pivot and chart tabs export their flat result and offer no `selection`.
+Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells, sizes and conditional formatting rules (alternating colours as fills), and every cell stays at its own address, in a selection too; a CSV holds values only. A pivot in the sheet is written as the caller sees it; one without a result leaves its error in the file and a `pivot_without_result` warning on the job. The rows of a connected table on the sheet are not in the file, which a `table_not_exported` warning says; export the table by its own id. Pivot and chart tabs...
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
