@@ -65,7 +65,7 @@ the change through the usual endpoints, which apply your own row filters and mas
 |---|---|
 | `hello` | First event: who is editing and the current revision |
 | `state` | The lease changed |
-| `rev` | The workbook was saved. Wait at least `refresh_min_ms` between two reads. When `layout_rev` or `doc_rev` went up, open the tab again; otherwise read its cells |
+| `rev` | The workbook was saved. Wait at least `refresh_min_ms` between two reads. When `layout_rev` or `doc_rev` went up, open the tab again; otherwise read its cells. A table that was sorted or filtered, or a pivot that was changed, moves `doc_rev` |
 | `refresh` | The data tabs were refreshed for everyone |
 | `comments` | A comment changed |
 | `trashed`, `revoked` | The workbook is in the Trash or deleted, or you lost access. The stream ends |
@@ -388,7 +388,8 @@ the cells again. Without `rev`, the place is looked up in the pivot as it is now
 
 **Exports.** A pivot that is blocked, failed or not calculated in time leaves its error code in the file, and `#N/A` in the formulas
 that read it. The job is still `done`, with one `pivot_without_result` warning for each such pivot; the downloads message on the
-workbook screen shows it. In an Excel file the dates of
+workbook screen shows it. The rows of a connected table on the sheet are not in the file: the job has one `table_not_exported`
+warning for each table in the exported range. `POST …/tabs/{table id}/export` exports the table itself. In an Excel file the dates of
 a pivot are real dates from March 1900 on; earlier dates, and groups by hour, are text.
 
 `styles` on the pivot sets the look and number format of a part: `header`, `row_labels`, `values` (all, or one value field),

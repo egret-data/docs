@@ -275,6 +275,7 @@ on the same data tab at the same level run as one query, split into several when
 | A data-tab column outside one of the functions above, such as `=Sales[Revenue]` or `=Sales[Revenue]*2` | `#VALUE!` | *Use a data tab column inside SUM, SUMIFS, … or XLOOKUP* |
 | A data tab you cannot read | `#REF!` | *You do not have access to …* (the table) |
 | A column that is masked for you | `#VALUE!` | *The column … is masked for you* |
+| `INDEX` or `MATCH` in another form than the ones above, such as `=INDEX(Sales[Revenue], 3)`. Other formulas keep their values | `#VALUE!` | *On data tabs INDEX works only as INDEX(Tab[column], MATCH(value, Tab[key], 0))* |
 | More than **20** data-tab queries in one calculation (one query per data tab and nesting level, more when a level has over 200 calls) | `#VALUE!` | *This sheet reads too many data-tab columns at once; split it into smaller sheets* |
 | The value was not read: the 5-second calculation had no time left to start its query (a query that has already started is only given the time that is left) | `#VALUE!` | *The calculation ran out of time before this value could be read; try again* |
 | Columns of two data tabs in one function | `#VALUE!` | *Use columns of one data tab inside a single function* |

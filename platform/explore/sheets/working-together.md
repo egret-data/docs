@@ -68,7 +68,7 @@ While someone else edits a sheet tab, their changes appear on your screen about 
 to reload, and your scroll position stays where it is.
 
 - You see your own data. A change is read again with your access, so row filters and column masks still apply to you.
-- When rows, columns or tabs are added, moved or deleted, your screen opens the tab again and keeps your place.
+- When rows, columns or tabs are added, moved or deleted, or a connected table is sorted or filtered, your screen opens the tab again and keeps your place.
 - If the person editing deletes the tab you are reading, the next tab opens.
 - If the live connection drops, it reconnects by itself.
 

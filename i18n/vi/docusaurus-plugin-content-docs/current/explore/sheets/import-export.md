@@ -44,6 +44,10 @@ Dòng đầu tiên là tên cột; với CSV của sheet tab, đó là các ch�
 này: mỗi ô giữ nguyên địa chỉ của nó, nên C3 vẫn là C3 trong file, kể cả khi bạn export một vùng chọn. File có tên
 *Workbook - Tab.csv* hoặc *Workbook - Tab.xlsx*.
 
+Các dòng của [bảng kết nối](explore/sheets/connected-tables.md) trên một sheet tab **không** nằm trong file. Hộp Downloads nêu tên từng
+bảng bị thiếu: *The connected table "Orders" is not in this file. To have its rows in the file, extract them to cells first.*
+Bảng lấp đầy cả sheet (**Fill the sheet** trong menu của nó) được export như một data tab, với mọi dòng của nó.
+
 ### Định dạng trong file Excel {#formats-in-an-excel-file}
 
 File Excel của một sheet tab, hoặc của vùng chọn trên đó, trông giống như tab:
