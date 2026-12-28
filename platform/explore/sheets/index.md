@@ -434,6 +434,10 @@ tab, or a sheet tab whose formulas read it: *Data from 08:15, 19 Dec is no longe
 of the point. A calculated column that looks up values in such a table reads the latest data of that table only. When
 the engine fails for another reason, the read is an error: it never shows other data in its place.
 
+The latest data is also used when columns of the table were renamed or removed after the point: *The columns of
+sales.orders may have changed since 08:15, 19 Dec. Showing the latest data.* An open tab opens again by itself then. New
+columns, or another order of them, change nothing.
+
 ![A data tab with the line Data from 08:15, 19 Dec is no longer kept. Showing the latest data. and Dismiss above the grid, and Data as of 2026-12-24 02:10 UTC in the status bar](/img/platform/sheets/sheets-open-notice-light.png)
 
 The same place shows the other notes the server sends when a tab opens:
@@ -564,9 +568,14 @@ These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on m
 
 - Data tabs are built for Trino; on StarRocks the count, summary, edge and deep-window reads answer
   `400 unsupported_engine`.
-- The first 500 rows of an unsorted table have no fixed order, so the grid reads them in one request. A client of the API
-  should do the same (`offset` 0, `limit` 500). In smaller pages, or with `window_max_rows` below 500, a row can appear
-  twice or be missing.
+- An unsorted data tab on Trino has a fixed order: columns whose name ends in `id` or `key` first (at most three), then
+  the others from left to right, empty values last. Add a sort to choose your own. The first screen therefore reads the
+  whole key column, or the whole table when no column looks like a key, so a very large table opens more slowly.
+- Rows that are equal in every column except a `map`, `json` or `array` column can swap places while you scroll. When the
+  source is not pinned to a snapshot (a view or a query), the order holds while its data does not change.
+- On StarRocks, and on a source with no column that can be sorted, the first 500 rows have no fixed order, so the grid
+  reads them in one request. A client of the API should do the same (`offset` 0, `limit` 500). In smaller pages, or with
+  `window_max_rows` below 500, a row can appear twice or be missing.
 - Data tabs are read-only: no editing or pasting. Formulas go in [calculated columns](./formulas.md) or on
   [sheet tabs](./sheet-tabs.md), which have [their own limits](./sheet-tabs.md#limits).
 - Limits per workbook: at most `max_tabs` tabs (20 by default), 500 columns per tab, a 1 MiB workbook document (a larger

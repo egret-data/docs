@@ -205,13 +205,48 @@ tab, pivot tab và chart tab trở thành đối tượng trên sheet tab.
 | `2` | Workbook được nâng cấp khi đọc hoặc lưu |
 | Quay từ `2` về `1` | Workbook đã nâng cấp vẫn giữ định dạng mới và vẫn sửa được. Lần lưu làm mất đối tượng nhận `409 doc_schema` |
 
-`POST /{id}/tabs/{tab}/cells` nhận các op `object_insert`, `object_move`, `object_resize`, `object_update` và `object_delete`.
+`POST /{id}/tabs/{tab}/cells` nhận các op `object_insert`, `object_move`, `object_order`, `object_resize`, `object_update` và
+`object_delete`.
 Khi mở tab, câu trả lời có `objects` trên tab đó. Đối tượng không được đè lên ô có dữ liệu, ô đã gộp, bảng hay pivot khác: server
 trả `409 object_overlap`, và `details.reason` cho biết vướng gì. Mọi trường có trong
 [Egret Sheets API](reference/rest-api/sheets.md).
 
 Bảng đọc nguồn dưới danh tính người gọi, với bộ lọc dòng và mask của họ. Thêm một nguồn bạn không được đọc nhận
 `403 source_forbidden`, và không có gì được lưu. Chèn một bảng không tồn tại với `auto_cols` nhận `400 source_missing`.
+
+### Chart nổi {#floating-charts}
+
+Chart nằm phía trên các ô và không chặn ô nào.
+
+**Thứ tự chồng.** Thứ tự trong `objects` là thứ tự chồng của các chart: cái cuối cùng nằm trên cùng. `object_order` đặt một đối tượng
+vào vị trí `index`; 0 là dưới cùng, số vượt quá cuối danh sách là trên cùng. Nếu đối tượng đã ở đúng vị trí đó thì không có gì được
+lưu: revision giữ nguyên và `inverse` rỗng. `object_move` cũng nhận `index`, là vị trí trên sheet mà đối tượng chuyển tới. Nếu không
+gửi, đối tượng chuyển sang sheet khác sẽ nằm trên cùng.
+
+**Kích thước.** `object_resize` đặt `px`, từ 120 × 80 đến 4.000 × 4.000. `object_update` đổi tên và định nghĩa của chart; nó bỏ qua
+`px`, `fill_sheet` và `home`.
+
+**Dòng và cột.** Chart di chuyển và đổi kích thước theo các ô bên dưới:
+
+| Thay đổi dòng hoặc cột | Chart |
+|---|---|
+| Chèn trước góc trên bên trái | Di chuyển |
+| Chèn bên trong chart | Lớn thêm bằng chiều cao hoặc chiều rộng của chúng |
+| Xoá bên trong chart | Nhỏ lại đúng phần chart đã che, không dưới 120 × 80 |
+| Xoá dòng hoặc cột chứa góc của chart | Góc chuyển sang dòng hoặc cột kế tiếp |
+| Đổi kích thước hoặc ẩn bên trong chart | Lớn thêm hoặc nhỏ lại đúng phần chênh lệch |
+
+Khi chart thay đổi theo cách này, `objects` trong câu trả lời có toàn bộ danh sách đối tượng của sheet đó. `inverse` khi ấy có thể
+chứa `object_move` và `object_resize`: gửi lại cả danh sách, đúng thứ tự, để hoàn tác chính xác. Đừng tự đổi kích thước chart sau
+thao tác như vậy.
+
+**Chart trên sheet riêng.** Chart có `fill_sheet` phủ kín một sheet không chứa gì khác. Hãy lưu tài liệu workbook để đưa chart sang
+sheet riêng hoặc đưa về. Không đặt được gì khác lên sheet đó: server trả `409 object_overlap`. Kích thước của chart này không đổi
+theo dòng và cột.
+
+`home` là sheet và ô mà chart xuất phát. Nó đi theo các dòng và cột bạn chèn hoặc xoá trên sheet đó, nên `objects` trong câu trả lời
+có thể nêu sheet riêng của chart dù bạn sửa một sheet khác. Khi sheet gốc bị xoá, `home` vẫn giữ tên sheet và ô. Để đặt `home` khác,
+gửi nó cùng `object_move`; chart không có `fill_sheet` và `home` nhận `400 invalid_op`.
 
 ### Trên màn hình workbook {#tables-on-the-screen}
 
