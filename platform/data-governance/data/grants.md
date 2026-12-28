@@ -103,11 +103,13 @@ For `ALTER TABLE sales.orders RENAME TO sales.orders_v2`:
 | A **Deny** grant, a mask rule or a row-filter rule written on the table's path or on one of its columns | Copied to `sales.orders_v2` before the catalog commits the rename. The original stays on `sales.orders`, dormant, so a table created later under the old name, or renamed into it, is still restricted. A copied rule is named after the original and the new table, for example *pii-email (sales.orders_v2)*, with *#2*, *#3* … when that name is taken. |
 | An **Allow** grant on the table's path or one of its columns | Moved to `sales.orders_v2` after the commit. It keeps its id, so its page and its history stay. |
 | A catalog grant on the table under **Control plane → Catalogs → \<catalog\> → Roles & grants** | Moved to the new name after the commit. See [Catalog detail](../../control-plane/catalogs/catalog-detail.md#roles--grants-warehouse). |
-| A classification | Moved. See [Renames and drops](../classifications/tagging.md#renames-and-drops). |
+| A classification | Moved. A renamed column's stays on the old column name as well. See [Renames and drops](../classifications/tagging.md#renames-and-drops). |
 
 Only grants and rules whose schema and table are plain names follow the table. A grant or rule written with a pattern (`ord*`, `order?`, `*`) is a statement about names, so it stays as written; see [When a rename is refused](#when-a-rename-is-refused). Grants a workspace assignment writes cover the whole catalog and need nothing. A copy is skipped when the new name already carries the same restriction, so renaming back and forth does not stack copies.
 
 A column rename, for example `ALTER TABLE sales.orders_v2 RENAME COLUMN email TO mail`, works the same way one level down: a deny grant or a mask on `email` is copied to `mail` and stays on `email`, and an allow grant on `email` moves to `mail`. egret pairs columns by their Iceberg field id. Row filters name no column and are not affected. An expression that names the renamed column, in a row filter or a custom mask, is not rewritten (KI-321).
+
+Restrictions stay on the old column name because older versions of the table still have it. Before you delete one, check whether a kept snapshot has the column: see [Column names of older versions](../classifications/tagging.md#column-names-of-older-versions).
 
 A rename that changes only upper and lower case carries nothing: engines match names case-insensitively, so the grants already cover the new spelling.
 
