@@ -24,6 +24,9 @@ Control covers the whole workbook: its cells, formats, tabs, name and settings. 
 | *Name* **is editing** | Someone else has control. The toolbar and menus are greyed out for you |
 | **You are editing in another tab** | You opened the workbook twice. **Edit here** moves control to this tab |
 
+Looking is not editing. Open any tab, scroll, or jump to a cell or a table with the name box: you do not get control, and you take it
+from nobody. Each person has their own open tab. When you come back in the same browser, the workbook opens on the tab you looked at last.
+
 You keep control while you work. It ends when you press **Done editing**, close the workbook, hand it over, or do nothing for
 10 minutes with everything saved. If your browser or computer stops, others can edit after about a minute.
 

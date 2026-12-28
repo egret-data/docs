@@ -125,7 +125,7 @@ Một bảng có thể chiếm cả sheet và hoạt động như một [data ta
 1. Mở menu ở cuối dòng tên bảng, hoặc nhấp chuột phải vào dòng đó.
 2. Chọn **Fill the sheet**.
 
-![Menu của bảng Orders với Extract to cells, Explode table, Move or resize, Table options, Pivot table, Fill the sheet và Delete table](/img/platform/sheets/sheets-object-actions-light.png)
+![Menu của bảng Orders với Extract to cells, Explode table, Move or resize, Table options, Download as CSV, Download as Excel, Pivot table, Fill the sheet và Delete table](/img/platform/sheets/sheets-object-actions-light.png)
 
 Sheet không được chứa gì khác. Nếu có, thông báo phía trên lưới cho biết vướng gì.
 

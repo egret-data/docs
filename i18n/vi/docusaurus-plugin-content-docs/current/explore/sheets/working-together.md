@@ -24,6 +24,9 @@ Quyền sửa áp dụng cho cả workbook: ô, định dạng, tab, tên và c�
 | *Tên* **is editing** | Người khác đang giữ quyền sửa. Thanh công cụ và các menu bị mờ với bạn |
 | **You are editing in another tab** | Bạn mở workbook hai lần. **Edit here** chuyển quyền sửa sang tab này |
 
+Xem không phải là sửa. Bạn mở tab bất kỳ, cuộn, hoặc nhảy tới một ô hay một bảng bằng name box: bạn không nhận quyền sửa và cũng không
+lấy quyền của ai. Mỗi người có tab đang mở của riêng mình. Khi bạn quay lại bằng cùng trình duyệt, workbook mở ở tab bạn xem gần nhất.
+
 Bạn giữ quyền sửa trong lúc làm việc. Quyền này kết thúc khi bạn nhấn **Done editing**, đóng workbook, chuyển cho người khác, hoặc
 không làm gì trong 10 phút và mọi thứ đã lưu. Nếu trình duyệt hoặc máy của bạn dừng đột ngột, người khác sửa được sau khoảng một
 phút.

@@ -32,6 +32,18 @@ Bạn cũng có thể nhấp chuột phải vào một tab trên dải tab và c
 Trên chart tab, hai mục này là **Download data as CSV** và **Download data as Excel (.xlsx)**: file chứa bảng kết quả
 của biểu đồ.
 
+### Xuất một bảng kết nối {#export-a-table}
+
+[Bảng kết nối](./objects.md) nằm trên các ô của sheet không thuộc file của sheet đó. Hãy xuất riêng bảng:
+
+- Nhấp vào bảng, mở **File** và chọn **Export table “Orders” as Excel (.xlsx)** hoặc **as CSV**. Nếu sheet chỉ có một bảng, bạn không cần
+  nhấp vào bảng trước; nếu có nhiều bảng, hai mục này bị mờ với dòng *Select a table first*.
+- Nếu bạn sửa được workbook, menu riêng của bảng cũng có **Download as CSV** và **Download as Excel (.xlsx)**.
+
+File chứa mọi dòng của bảng, với bộ lọc, thứ tự sắp xếp và các cột đang hiện, đúng như bạn thấy.
+
+### File chứa gì {#what-the-file-holds}
+
 File chứa tab đúng như **bạn** thấy:
 
 | Tab | File chứa gì |
