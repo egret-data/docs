@@ -95,7 +95,7 @@ File CSV chỉ có một lưới:
 
 ![Hộp Downloads sau khi xuất CSV của một sheet có ba bảng. Missing: các dòng của Payroll, không có quyền đọc nguồn. Missing: chỉ có 8 dòng đầu của Orders. Note: Customers có dữ liệu mới nhất](/img/platform/sheets/sheets-export-tables-notes-light.png)
 
-*Missing* là các dòng không có trong file; *Note* là dữ liệu chỉ mới hơn trên màn hình của bạn. Khi có hơn ba ghi chú, nhấn **Show … more
+*Missing* là các dòng không có trong file; *Note* đánh dấu dữ liệu chỉ mới hơn so với trên màn hình của bạn. Khi có hơn ba ghi chú, nhấn **Show … more
 notes**. Hộp Downloads còn báo khi:
 
 - **Một bảng không có trong file:** *The rows of "Orders" are not in this file: you do not have access to its source.* File có tên bảng,
