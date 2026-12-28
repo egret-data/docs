@@ -80,9 +80,15 @@ When you rename a classified table, for example `ALTER TABLE sales.orders RENAME
 egret holds the rename before the catalog commits it:
 
 1. It copies the classifications to the new name, while the old name keeps them, and recompiles the Trino and StarRocks enforcement points of the catalog.
-2. It waits until every Trino plugin bound to the catalog serves the new tag version and every StarRocks plugin the new policy version.
+2. It waits until every Trino plugin bound to the catalog serves the new tag version and every StarRocks plugin the new policy version. An engine that uses [OPA](../engines-and-policy/index.md) asks egret for each decision, so egret waits until each of its own processes answers from the new rules, usually a few seconds.
 3. It lets the catalog rename the table.
 4. It removes the classifications from a table's old name (a column's old name keeps them), recompiles, and records the move in **Recent changes** on the [Governance overview](../overview.md#recent-changes).
+
+With an engine that uses OPA:
+
+- Do not rename protected tables or columns while egret is being upgraded. Processes of the older version do not report their rules, so a rename does not wait for them.
+- A process that crashed holds renames back for up to 5 minutes: they are refused until its last report runs out.
+- A process that has not been able to report its rules for 4 minutes denies every OPA request, and answers again once it can. If it then cannot build the current rules of an enforcement point, it keeps denying that point's requests until it can.
 
 So the renamed table is protected from its first read under its new name, on both engines. The client waits meanwhile: about two StarRocks policy polls when a StarRocks engine is bound (36 to 56 seconds measured with the 30-second poll), and never more than 90 seconds. With no engine bound to the catalog there is nothing to wait for ([KI-310](../../known-limitations.md)).
 
@@ -91,7 +97,6 @@ So the renamed table is protected from its first read under its new name, on bot
 An Iceberg table keeps older versions (snapshots), and each is read with the column names it had when it was written. So egret keeps restrictions on both names of a renamed column: its classifications, its deny grants and its mask rules.
 
 - **A new column that takes the old name is restricted too.** If you add a column `email` after the rename, the classifications kept on `email` apply to it. Remove them from `email` if the new column does not need them and no older version does.
-- **A restriction you add after the rename covers only the name you put it on.** It is not copied to the older name. If older versions of the table must be covered too, expire them.
 - **Both names count** toward the limits on compiled rules of a StarRocks profile (500 columns for one rule, 1,000 policies for a profile). A rename that would exceed a limit is refused and nothing is renamed.
 - **Columns renamed before this version of egret** get their classifications on the older names once, when the server first starts, for names that kept snapshots have and today's table does not use. What you remove afterwards stays removed.
 
@@ -143,7 +148,7 @@ A refused rename answers the Iceberg client with a 409 (`CommitFailedException`)
 | Cause | The message continues |
 |---|---|
 | The classifications cannot be compiled on the new name, for example a ceiling or a mask that conflicts with a path rule on the new name | *the table's classifications cannot move to sales.orders_v3: \<the compiler's reason\>. Nothing was renamed.* |
-| A bound engine did not confirm within 90 seconds, for example it is stopped | *engines did not confirm the moved classifications within 90 s: \<plugin ids\>; check that the engines are running and polling egret's Ranger endpoint, then retry. Nothing was renamed.* egret removes the copied classifications. When no plugin has polled lately, the list reads `<no plugin has polled>`. |
+| A bound engine did not confirm within 90 seconds, for example it is stopped | *engines did not confirm the moved classifications within 90 s: \<plugin ids\>; check that the engines are running and that egret serves them their rules, then retry. Nothing was renamed.* egret removes the copied classifications. When no plugin has polled lately, the list reads `<no plugin has polled>`. For an engine on OPA it names the egret process that is behind, or reads `<no egret process answers this profile's OPA requests>`. After an engine is switched between Ranger and OPA, or an egret process is restarted, a rename can take up to 90 seconds once. |
 | The new name belongs to a table in the catalog's **Recycle bin** | *the new name sales.tmp1 belongs to a dropped table in the recycle bin, and the catalog does not rename onto it; undrop that table, purge it, or choose another name. Nothing was renamed.* |
 | The new schema has more than one level | *the table carries classifications and its new namespace has more than one level, where egret cannot keep them; use a single-level schema* |
 | Another rename of the same name is being held | *another change to this table or its new name is being held; retry when it has finished (at most 90 s)* |
