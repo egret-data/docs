@@ -44,9 +44,48 @@ The first row holds the column names; in a CSV of a sheet tab these are the colu
 sheet tab has no such row: every cell stays at its own address, so C3 is C3 in the file, also when you export a
 selection. The file is named *Workbook - Tab.csv* or *Workbook - Tab.xlsx*.
 
-The rows of a [connected table](./connected-tables.md) on a sheet tab are **not** in the file. The Downloads box names each
-table that is missing: *The connected table "Orders" is not in this file. To have its rows in the file, extract them to cells
-first.* A table that fills its whole sheet (**Fill the sheet** in its menu) exports like a data tab, with all its rows.
+A table that fills its whole sheet (**Fill the sheet** in its menu) exports like a data tab. Other connected tables are part of
+the [file of their sheet](#connected-tables-in-the-file).
+
+### Connected tables in the file
+
+A [connected table](./connected-tables.md) on a sheet tab stands in the file where it stands on the sheet: a line with its name, its
+column names, then its rows. Its filters, sort, visible columns and calculated columns apply. The rows are read as **you**, so masks
+and row filters apply as they do on screen. Every other cell keeps its address.
+
+What happens when the table is larger than its place on the sheet depends on the file:
+
+| | Excel | CSV |
+|---|---|---|
+| The table fits its place | All rows, in place | All rows, in place |
+| More rows or columns than its place shows | The first rows in place, and **all** rows and columns on a worksheet of its own, named after the table | See below |
+| You export a selection | The selected cells only | The selected cells only |
+| You may not read its source | Its name only | Its name only |
+
+In Excel, the line with the name says where the rest is: *Orders: first 8 of 48,210 rows. All rows are on the sheet "Orders".* A name
+that Excel does not take for a worksheet is changed: at most 31 characters, `_` for characters such as `/` and `:`, and `(2)` after a
+name that is already there.
+
+A CSV file has only one grid:
+
+- **All rows run on below the table's place** when it is the only table with more rows than its place shows, and no filled cell,
+  pivot or other table stands below it in its columns. Cells beside it stay on their rows.
+- **Otherwise the file has the first rows,** as many as its place shows. The Downloads box says so: *The file has the first 8 rows of
+  "Orders". For all rows, export the sheet as Excel or download the table by itself.*
+- **Columns that do not fit the table's place** are in the file when nothing stands to the right of it. Otherwise the message names
+  how many columns the file has.
+
+The Downloads box also tells you about:
+
+- **A table that is not in the file:** *The rows of "Orders" are not in this file: you do not have access to its source.* The file has
+  the table's name, which anyone who opens the workbook sees, but no column names, no rows and no number of rows.
+- **A table with other data than on your screen:** *"Orders" has the latest data in this file: its data of when you opened the sheet, or
+  of the last refresh, can no longer be read.* This happens when the table's columns changed in the meantime.
+
+Tables and formulas are read at the same snapshot, so `=SUM(Orders[total])` is the sum of the rows in the file. Two things make it
+differ: the formula also counts rows that the table's own filter hides, and rows that the row limit cut from the file.
+
+The table's own colours, fonts and conditional formatting are not in the file. Its number formats are.
 
 ### Formats in an Excel file
 
@@ -70,11 +109,12 @@ Excel. Some rules are left out:
 
 - **Rules you may not see the colours of:** those that read a column masked for you, or a source you may not read.
 - **Rules that read what is not in the file:** another sheet, or, when you export a selection or the row limit cuts the file,
-  filled cells outside it. A colour scale is left out as well when some of its numbers are outside, unless all its ends are fixed
+  filled cells outside it. A custom formula that reads a cell under a connected table is left out too: on the sheet that cell is
+  blank, in the file it holds a value. A colour scale is left out as well when some of its numbers are outside, unless all its ends are fixed
   numbers.
 - **Rules the file cannot show the same,** which is rare: a text rule on cells that hold numbers of more than 15 digits, a text
-  of more than 255 characters once `*`, `?` and `~` are written the way Excel wants them, or an *is empty* or custom formula
-  rule that connected tables cut into more than 20 ranges.
+  of more than 255 characters once `*`, `?` and `~` are written the way Excel wants them, or a rule that
+  connected tables cut into more than 20 ranges.
 - **Rules that only say *not bold*, *not italic*, *not underlined* or *not struck through*.** The file cannot hold these. A rule
   that also sets something else is kept without that part.
 
@@ -111,11 +151,11 @@ tabs. When the file is ready the browser downloads it and the line says *Downloa
   Reloading the page does not bring an export back. To get the file again, export again. A used or expired file says
   *This download has expired or was already used. Export again.*
 - **Row limit.** An export writes at most the workspace's `export_max_rows` rows (1,000,000 by default; Excel files also
-  stop at Excel's own 1,048,575 rows). Past it the file is cut and the line says *Only the first 1,000,000 rows were
+  stop at Excel's own 1,048,575 rows). On a sheet tab the rows of the sheet count first, then those of its connected tables. Past it the file is cut and the line says *Only the first 1,000,000 rows were
   exported (workspace limit).* See [Settings and limits](./settings.md#limits).
 - You can run **two** exports at a time: *You already have 2 downloads in progress. Wait for one to finish.*
 - An export that runs longer than 10 minutes stops: *The export took more than 10 minutes. Add a filter or export fewer
-  columns.*
+  columns.* The tables of a sheet are read one after another; when several are very large, export each by itself.
 - Without `sheet:export` the server refuses the export with `403 export_forbidden` (*You can open this workbook but not
   download its data. Ask a workspace admin for export rights.*).
 

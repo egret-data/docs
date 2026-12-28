@@ -44,9 +44,46 @@ Dòng đầu tiên là tên cột; với CSV của sheet tab, đó là các ch�
 này: mỗi ô giữ nguyên địa chỉ của nó, nên C3 vẫn là C3 trong file, kể cả khi bạn export một vùng chọn. File có tên
 *Workbook - Tab.csv* hoặc *Workbook - Tab.xlsx*.
 
-Các dòng của [bảng kết nối](explore/sheets/connected-tables.md) trên một sheet tab **không** nằm trong file. Hộp Downloads nêu tên từng
-bảng bị thiếu: *The connected table "Orders" is not in this file. To have its rows in the file, extract them to cells first.*
-Bảng lấp đầy cả sheet (**Fill the sheet** trong menu của nó) được export như một data tab, với mọi dòng của nó.
+Bảng lấp đầy cả sheet (**Fill the sheet** trong menu của nó) được export như một data tab. Các bảng kết nối khác nằm trong
+[file của sheet chứa chúng](#connected-tables-in-the-file).
+
+### Bảng kết nối trong file {#connected-tables-in-the-file}
+
+[Bảng kết nối](explore/sheets/connected-tables.md) trên một sheet tab nằm trong file đúng chỗ của nó trên sheet: một dòng ghi tên bảng, rồi
+tên các cột, rồi các dòng. Bộ lọc, thứ tự sắp xếp, các cột đang hiện và cột tính toán của bảng đều áp dụng. Dữ liệu được đọc bằng quyền
+của **bạn**, nên mask và bộ lọc dòng áp dụng như trên màn hình. Mọi ô khác giữ nguyên địa chỉ.
+
+Khi bảng lớn hơn chỗ của nó trên sheet, kết quả tuỳ loại file:
+
+| | Excel | CSV |
+|---|---|---|
+| Bảng vừa với chỗ của nó | Mọi dòng, tại chỗ | Mọi dòng, tại chỗ |
+| Nhiều dòng hoặc cột hơn chỗ của nó hiện được | Các dòng đầu tại chỗ, và **mọi** dòng và cột trên một worksheet riêng mang tên bảng | Xem bên dưới |
+| Bạn export một vùng chọn | Chỉ các ô đang chọn | Chỉ các ô đang chọn |
+| Bạn không được đọc nguồn của bảng | Chỉ có tên bảng | Chỉ có tên bảng |
+
+Trong Excel, dòng ghi tên cho biết phần còn lại ở đâu: *Orders: first 8 of 48,210 rows. All rows are on the sheet "Orders".* Tên mà Excel
+không nhận làm tên worksheet sẽ được đổi: tối đa 31 ký tự, `_` thay cho các ký tự như `/` và `:`, và thêm `(2)` khi tên đã có.
+
+File CSV chỉ có một lưới:
+
+- **Mọi dòng chạy tiếp xuống dưới chỗ của bảng** khi đó là bảng duy nhất có nhiều dòng hơn chỗ của nó, và bên dưới, trong các cột của
+  bảng, không có ô có dữ liệu, pivot hay bảng nào khác. Các ô bên cạnh giữ nguyên dòng của chúng.
+- **Nếu không, file chỉ có các dòng đầu,** đúng bằng số dòng chỗ đó hiện được. Hộp Downloads báo: *The file has the first 8 rows of
+  "Orders". For all rows, export the sheet as Excel or download the table by itself.*
+- **Các cột không vừa chỗ của bảng** có trong file khi bên phải bảng không có gì. Nếu không, thông báo cho biết file có bao nhiêu cột.
+
+Hộp Downloads còn báo khi:
+
+- **Một bảng không có trong file:** *The rows of "Orders" are not in this file: you do not have access to its source.* File có tên bảng,
+  thứ mà ai mở workbook cũng thấy, nhưng không có tên cột, không có dòng nào và không có số dòng.
+- **Dữ liệu của bảng khác với màn hình:** *"Orders" has the latest data in this file: its data of when you opened the sheet, or of the last
+  refresh, can no longer be read.* Điều này xảy ra khi các cột của bảng đã thay đổi trong lúc đó.
+
+Bảng và công thức được đọc tại cùng một snapshot, nên `=SUM(Orders[total])` bằng tổng các dòng trong file. Có hai điều làm chúng khác nhau:
+công thức tính cả những dòng mà bộ lọc của chính bảng đang ẩn, và những dòng bị giới hạn số dòng cắt khỏi file.
+
+Màu, font và định dạng có điều kiện của riêng bảng không có trong file. Định dạng số của bảng thì có.
 
 ### Định dạng trong file Excel {#formats-in-an-excel-file}
 
@@ -70,10 +107,9 @@ trong Excel. Một số quy tắc bị bỏ lại:
 
 - **Quy tắc mà bạn không được thấy màu:** quy tắc đọc một cột bị mask với bạn, hoặc một nguồn bạn không được đọc.
 - **Quy tắc đọc thứ không có trong file:** một sheet khác, hoặc các ô có dữ liệu nằm ngoài file khi bạn export một vùng chọn hay khi giới
-  hạn số dòng cắt file. Thang màu cũng bị bỏ khi một phần các số của nó nằm ngoài file, trừ khi mọi đầu của thang là số cố định.
+  hạn số dòng cắt file. Công thức tự viết đọc một ô nằm dưới bảng kết nối cũng bị bỏ: trên sheet ô đó trống, trong file nó có giá trị. Thang màu cũng bị bỏ khi một phần các số của nó nằm ngoài file, trừ khi mọi đầu của thang là số cố định.
 - **Quy tắc mà file không thể hiện giống được,** hiếm gặp: quy tắc chữ trên ô chứa số dài hơn 15 chữ số, chữ dài hơn 255 ký tự sau
-  khi `*`, `?` và `~` được viết theo cách của Excel, hoặc quy tắc *is empty* hay công thức tự viết bị các bảng đã kết nối cắt thành
-  hơn 20 vùng.
+  khi `*`, `?` và `~` được viết theo cách của Excel, hoặc quy tắc bị các bảng đã kết nối cắt thành hơn 20 vùng.
 - **Quy tắc chỉ nói *không đậm*, *không nghiêng*, *không gạch chân* hoặc *không gạch ngang*.** File không chứa được điều này. Quy
   tắc còn đặt thêm thứ khác thì được giữ, chỉ mất phần đó.
 
@@ -107,10 +143,11 @@ sàng, trình duyệt tự tải về và dòng đó báo *Downloaded …*; đó
   export trở lại. Muốn có file lần nữa thì export lại. File đã dùng hoặc đã hết hạn báo *This download has expired or was
   already used. Export again.*
 - **Giới hạn số dòng.** Một lần export ghi tối đa `export_max_rows` dòng của workspace (mặc định 1.000.000; file Excel
-  còn dừng ở mức 1.048.575 dòng của chính Excel). Vượt mức đó file bị cắt và dòng đó báo *Only the first 1,000,000 rows
+  còn dừng ở mức 1.048.575 dòng của chính Excel). Trên sheet tab, các dòng của sheet được tính trước, rồi đến các bảng kết nối của nó. Vượt mức đó file bị cắt và dòng đó báo *Only the first 1,000,000 rows
   were exported (workspace limit).* Xem [Cài đặt và giới hạn](explore/sheets/settings.md#limits).
 - Bạn chạy được **hai** lần export cùng lúc: *You already have 2 downloads in progress. Wait for one to finish.*
 - Lần export chạy quá 10 phút sẽ dừng: *The export took more than 10 minutes. Add a filter or export fewer columns.*
+  Các bảng của một sheet được đọc lần lượt; khi có nhiều bảng rất lớn, hãy export từng bảng riêng.
 - Không có `sheet:export` thì server từ chối với `403 export_forbidden` (*You can open this workbook but not download its
   data. Ask a workspace admin for export rights.*).
 
