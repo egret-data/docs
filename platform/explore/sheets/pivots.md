@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Pivot tables
 
-A **pivot tab** summarises a data tab without leaving the workbook: drag fields into **Rows**, **Columns** and **Values**,
+A **pivot** summarises a connected table without leaving the workbook: drag fields into **Rows**, **Columns** and **Values**,
 and Egret shows totals, subtotals and percentages. The numbers are computed by the query engine over **all the rows you
 may read**, not over the rows already loaded in the grid, and they run as **you**: two people who open the same workbook
 see the totals of their own rows, with their own column masks.
@@ -17,21 +17,16 @@ connection.*
 
 ## Insert a pivot
 
-1. Open a workbook and select the **data tab** you want to summarise.
-2. Choose **Insert → Pivot table** in the menu bar, or press **Insert pivot table** on the toolbar. A new tab, *Pivot 1*,
-   opens next to the data tab, with the pivot editor in the [side panel](./index.md#side-panel) on the right.
-3. Add fields to the zones (see below). The result redraws after every change.
+1. Open a workbook with a [connected table](./objects.md) or a data tab.
+2. Choose **Insert → Pivot table** in the menu bar, or press **Insert pivot table** on the toolbar.
+3. Pick the **Table**, then **New sheet**, or **Selected cell** to put the pivot among your own cells. Press **Insert**.
+4. Add fields to the zones (see below) in the editor, in the [side panel](./index.md#side-panel) on the right. The result redraws after
+   every change.
 
-**Insert** (or its toolbar buttons) is the one place that adds a pivot or a chart. The **+** at the start of the tab strip
-adds only a sheet tab or a data tab.
-
-The pivot table fills the tab; the editor sits beside it. Closing the panel (**×**) keeps the pivot as it is. A row
-above the result shows the pivot's name and, while the editor is closed, an **Edit** button: press it, or double-click
-the row, to open the editor again. **View → Pivot or chart editor** does the same. Opening a pivot tab opens its editor
-by itself. Without `sheet:write` (see [Roles](./roles.md)) the row shows only the name: **Edit** is hidden and a
-double-click does nothing, because a viewer cannot change the pivot.
-
-![Pivot 1 with the editor closed: the pivot fills the tab, with the tab name and an Edit button in the row above it](/img/platform/sheets/sheets-pivot-result-header-light.png)
+The pivot stands in the cells of its sheet. Formulas can read them, and nobody can type in them. The editor opens when you select a
+cell of the pivot and closes when you leave it; **View → Pivot or chart editor** opens it again. Without `sheet:write` (see
+[Roles](./roles.md)) you see the pivot and cannot change it. [Put a pivot on a sheet](./objects.md#pivots) has the rest: formats, the rows
+behind a value, and deleting one.
 
 ## Fields and zones
 

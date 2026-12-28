@@ -115,7 +115,7 @@ the screen: they are now in the **Edit**, **Data** and **File** menus.
 | **File** | **New workbook**, **Open…** (the Sheets list), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Export table as Excel (.xlsx)** and **Export table as CSV** (on a sheet with a connected table), **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Zoom ▸** (see [Zoom](./sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
-| **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
+| **Insert** | **Connected table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (bold, italic, underline, strikethrough, font, font size), **Alignment ▸** (horizontal, vertical, wrapping), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); see [Format cells](./sheet-tabs.md#format-cells) |
 | **Data** | **Refresh**, **Refresh settings…** (see [Refresh point](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (see [Tables, pivots and charts on a sheet](./connected-tables.md)) |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
@@ -159,7 +159,7 @@ There is **one formula bar** for the whole workbook. What it shows depends on th
 - On a **sheet tab**, the active cell's input, which you edit as in the cell (see [Sheet tabs](./sheet-tabs.md)).
 - On a **data tab**, the formula of the selected [calculated column](./formulas.md#edit-rename-delete-move-and-format);
   any other column shows *Select a calculated column to see and edit its formula.*
-- On a **pivot** or **chart** tab, the kind of tab (*Pivot table* or *Chart*).
+- On a cell of a **pivot**, *Pivot table (read-only)*; in a **connected table**, *Table cells are read-only.*
 
 ### Side panel
 
@@ -167,10 +167,9 @@ There is **one formula bar** for the whole workbook. What it shows depends on th
 the grid stays in view. Only one panel is open at a time: opening another replaces it. Drag its left edge to change its
 width; **×** (*Close panel*) or Esc closes it and puts focus back where it was.
 
-A pivot or chart tab opens its editor in the panel by itself. Closing the editor keeps the pivot or chart as it is.
-To open it again, press **Edit** in the row above the result, double-click that row, or choose **View → Pivot or chart
-editor**. Without `sheet:write` the row shows only the name: **Edit** is hidden and a double-click does nothing, because
-a viewer cannot change the pivot or chart. See [Pivot tables](./pivots.md) and [Charts](./charts.md).
+Selecting a pivot opens its editor in the panel, and leaving it closes it. A chart's editor opens with a double-click or Enter. Closing an
+editor keeps the pivot or chart as it is; **View → Pivot or chart editor** opens it again. Without `sheet:write` there is no editor.
+See [Pivot tables](./pivots.md) and [Charts](./charts.md).
 
 Below 769 px wide (768 px and narrower) the panel is a **bottom sheet** instead: it spans the full width, sits on the
 bottom edge and takes at most 45% of the screen height. It cannot be resized there. The result stays in view above it,

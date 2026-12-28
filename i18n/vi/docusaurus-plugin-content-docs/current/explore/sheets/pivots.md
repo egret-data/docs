@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Pivot table {#pivot-tables}
 
-**Pivot tab** tóm tắt một data tab mà không phải rời workbook: kéo field vào **Rows**, **Columns** và **Values**, Egret hiện
+**Pivot** tóm tắt một bảng kết nối mà không phải rời workbook: kéo field vào **Rows**, **Columns** và **Values**, Egret hiện
 tổng, tổng phụ và phần trăm. Con số do query engine tính trên **mọi dòng bạn được đọc**, không chỉ các dòng đã tải vào
 lưới, và chạy với tư cách **chính bạn**: hai người mở cùng một workbook thấy tổng của các dòng của riêng mình, với mask cột
 của riêng mình.
@@ -16,21 +16,16 @@ Bạn cần `sheet:write` để thêm hoặc sửa pivot và `sheet:read` để 
 
 ## Chèn pivot {#insert-a-pivot}
 
-1. Mở workbook và chọn **data tab** cần tóm tắt.
-2. Chọn **Insert → Pivot table** trên thanh menu, hoặc nhấn **Insert pivot table** trên thanh công cụ. Một tab mới,
-   *Pivot 1*, mở cạnh data tab, với trình soạn pivot trong [side panel](explore/sheets/index.md#side-panel) bên phải.
-3. Thêm field vào các vùng (xem bên dưới). Kết quả vẽ lại sau mỗi thay đổi.
+1. Mở workbook có [bảng kết nối](explore/sheets/objects.md) hoặc data tab.
+2. Chọn **Insert → Pivot table** trên thanh menu, hoặc nhấn **Insert pivot table** trên thanh công cụ.
+3. Chọn **Table**, rồi **New sheet**, hoặc **Selected cell** để đặt pivot giữa các ô của bạn. Nhấn **Insert**.
+4. Thêm field vào các vùng (xem bên dưới) trong trình soạn, ở [side panel](explore/sheets/index.md#side-panel) bên phải. Kết quả vẽ lại
+   sau mỗi thay đổi.
 
-**Insert** (hoặc các nút của nó trên thanh công cụ) là nơi duy nhất thêm pivot hoặc chart. Nút **+** ở đầu dải tab chỉ
-thêm sheet tab hoặc data tab.
-
-Bảng pivot chiếm cả tab; trình soạn nằm bên cạnh. Đóng panel (**×**) giữ nguyên pivot. Hàng phía trên kết quả hiện tên
-pivot và, khi trình soạn đang đóng, nút **Edit**: nhấn nút đó, hoặc nhấp đúp vào hàng, để mở lại trình soạn.
-**View → Pivot or chart editor** cũng làm vậy. Mở một tab pivot sẽ tự mở trình soạn của nó. Không có `sheet:write`
-(xem [Vai trò](./roles.md)) thì hàng đó chỉ hiện tên: nút **Edit** bị ẩn và nhấp đúp không làm gì, vì người chỉ xem
-không sửa được pivot.
-
-![Pivot 1 khi trình soạn đã đóng: pivot chiếm cả tab, hàng phía trên có tên tab và nút Edit](/img/platform/sheets/sheets-pivot-result-header-light.png)
+Pivot nằm trong các ô của sheet. Công thức đọc được các ô đó, và không ai gõ vào được. Trình soạn mở khi bạn chọn một ô của pivot và đóng
+khi bạn rời đi; **View → Pivot or chart editor** mở lại nó. Không có `sheet:write` (xem [Vai trò](./roles.md)) thì bạn xem được pivot nhưng
+không sửa được. [Đặt pivot lên sheet](explore/sheets/objects.md#pivots) nói phần còn lại: định dạng, các dòng đằng sau một giá trị, và
+cách xoá.
 
 ## Field và các vùng {#fields-and-zones}
 

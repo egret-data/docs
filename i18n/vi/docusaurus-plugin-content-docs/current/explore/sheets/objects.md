@@ -10,11 +10,8 @@ nhiều bảng trên một sheet. Các dòng luôn chỉ đọc, và mỗi ngư�
 
 ![Một sheet có tiêu đề Orders to check và một ghi chú ở dòng 1 và 2, bảng kết nối Orders bắt đầu từ A4: dòng đầu có bộ lọc Status is O, nguồn và 7,333 rows, rồi tới các cột Order, Status, Total xếp từ cao xuống thấp, Date và Priority](/img/platform/sheets/sheets-object-table-light.png)
 
-:::note Quản trị viên phải bật tính năng này
-Bảng trên sheet cần workbook ở định dạng 2: cấu hình server
-[`doc_schema`](reference/configuration-keys.md#sheets) (`EGRET_SHEETS__DOC_SCHEMA=2`). Mặc định là `1`; khi đó menu **Insert** có
-**Data table…**, dùng để thêm một data tab. Đọc [những gì thay đổi](#turn-on) trước khi bật.
-:::
+Workbook có từ trước bản này tự có bảng, pivot và chart trên sheet; xem [những gì thay đổi](#turn-on). Quản trị viên có thể tạm giữ
+lại bằng [`doc_schema`](reference/configuration-keys.md#sheets).
 
 ## Chèn bảng kết nối {#insert}
 
@@ -143,7 +140,7 @@ tổng của những dòng họ được đọc.
 1. Vào **Insert → Pivot table**, hoặc chọn **Pivot table…** trong menu của bảng.
 2. Chọn bảng ở **Table**.
 3. Chọn **New sheet**, hoặc **Selected cell** để đặt giữa các ô của bạn.
-4. Nhấn **Insert**, rồi thêm trường trong khung **Pivot table**. [Các trường và vùng](explore/sheets/pivots.md) giống như ở pivot tab.
+4. Nhấn **Insert**, rồi thêm trường trong khung **Pivot table**. [Các trường và vùng](explore/sheets/pivots.md) có trang riêng.
 
 ![Hộp thoại Insert a pivot table: bảng Orders, và lựa chọn giữa New sheet và Selected cell (G4)](/img/platform/sheets/sheets-object-pivot-insert-light.png)
 
@@ -177,18 +174,25 @@ Khi pivot đang được tính, hãy đợi đến khi có giá trị.
 
 Một lần **Undo** đưa tất cả trở lại.
 
-## Điều gì thay đổi khi bật định dạng 2 {#turn-on}
+## Workbook có từ trước bản này {#turn-on}
 
-- Workbook được nâng cấp ở lần đọc hoặc lưu tiếp theo. Mỗi data tab, pivot tab và chart tab trở thành một sheet chứa đối tượng đó.
-  Data tab trở thành sheet bị một bảng phủ kín và hoạt động như trước.
-- **New data tab…** thêm một sheet như vậy. Undo cần hai bước: bảng, rồi tới sheet.
+Ở các bản trước, mỗi bảng, pivot hoặc chart có một tab riêng. Giờ chúng nằm trên sheet. Bạn không phải tự chuyển gì:
+
+- **Mở** một workbook như vậy sẽ thấy nó ở dạng mới, và chưa lưu gì. Lần **lưu** đầu tiên của một người được sửa sẽ lưu nó ở dạng mới.
+  Người chỉ xem không bao giờ làm nó thay đổi.
+- Mỗi data tab, pivot tab và chart tab là một sheet chứa bảng, pivot hoặc chart đó. Cài đặt, comment, công thức và lịch refresh được giữ
+  nguyên, và dashboard vẫn hiện các chart. Data tab là một [sheet bị bảng phủ kín](#fill) và hoạt động như trước.
+- Chart được nâng cấp rộng 640 × 360 pixel, đặt ở ô B2. **Move to own sheet** trong menu của nó cho nó chiếm cả màn hình như cũ.
+- Tên mà sheet không dùng được sẽ đổi: *Hours/region* thành *Hours_region*, và nếu có hai tab tên *Orders* thì tab sau là *Orders (2)*.
+- **New data tab…** thêm một sheet bị bảng phủ kín. Undo cần hai bước: bảng, rồi tới sheet.
 - Xoá một data tab cũng xoá các pivot và chart đọc nó, như trước. Sheet chứa chúng vẫn còn, nhưng trống.
-- Thay đổi trên bảng không lưu được sẽ bị huỷ kèm thông báo. Data tab ở định dạng 1 giữ lại thay đổi chưa lưu và tự thử lại.
-- Quay về `1` không hoàn tác việc nâng cấp.
+- Thay đổi trên bảng không lưu được sẽ bị huỷ kèm thông báo.
 
-:::note
-Chart ở tab chart trở thành [chart trên sheet](explore/sheets/connected-tables.md#charts). Các dashboard đang hiện nó vẫn chạy bình thường.
-:::
+Nếu workbook đang mở trong trình duyệt lúc nâng cấp, bạn cứ làm tiếp. Tải lại trang khi tiện để có màn hình mới. Nếu một lần lưu bị từ
+chối đúng lúc đó, Egret báo cho bạn và giữ lại những gì bạn đã gõ để bạn copy hoặc nhập lại.
+
+Dành cho quản trị viên: [Nâng cấp](deploy-operate/upgrade.md#sheets-format-2) (tiếng Anh) nói cách tạm
+giữ lại và đường quay về.
 
 ## Giới hạn và vấn đề đã biết
 
@@ -198,7 +202,7 @@ Chart ở tab chart trở thành [chart trên sheet](explore/sheets/connected-ta
   không chèn hay sửa được.
 - Số hoặc ngày rộng hơn cột sẽ hiện là `###`. Giá trị vẫn nguyên vẹn: thanh công thức và bản copy có đầy đủ. Hãy kéo mép của tiêu đề cột,
   hoặc nhấp đúp vào mép đó để cột vừa với nội dung.
-- Pivot có từ trước khi nâng cấp lên định dạng 2 dùng mã ngắn làm tiêu đề giá trị, như `sum:amount`, cho tới khi bạn sửa nó một lần
+- Pivot có từ trước bản này dùng mã ngắn làm tiêu đề giá trị, như `sum:amount`, cho tới khi bạn sửa nó một lần
   trong khung.
 
 ## Đọc thêm

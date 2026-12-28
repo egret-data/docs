@@ -149,8 +149,7 @@ Bạn vẫn trả lời và resolve được thread đã detached. Undo thay đ�
 
 ## Comment trên dòng của bảng {#row-comments}
 
-Bạn comment được trên một dòng của data tab và, với [`doc_schema` là 2](explore/sheets/connected-tables.md), của bảng kết nối trên
-sheet. Comment đi theo dòng của nó khi sắp xếp, lọc và refresh.
+Bạn comment được trên một dòng của [bảng kết nối](explore/sheets/connected-tables.md), kể cả khi bảng phủ kín sheet. Comment đi theo dòng của nó khi sắp xếp, lọc và refresh.
 
 ![Comment trên dòng có order_id 1003 của bảng Orders: dòng có hình tam giác, và panel Comments hiện Rows of Orders, row key và thread](/img/platform/sheets/sheets-connected-row-comment-light.png)
 

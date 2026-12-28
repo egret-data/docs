@@ -7,13 +7,8 @@ sidebar_position: 4.3
 A sheet tab can hold **connected tables**, **pivots** and **charts** beside the cells you type. A connected table shows live rows of its
 source in a window on the sheet: put your notes and formulas next to it, move it, or copy its rows into cells.
 
-:::info Needs `doc_schema` 2
-Everything on this page, except where it says otherwise, needs a server with
-[`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`; the default is `1`. Read
-[what `2` changes](./objects.md#turn-on) before you turn it on. To put a table on a sheet, sort it, filter it or change its settings, see
-[Objects on a sheet](./objects.md). The same page says how to add and change a pivot.
-[Comments on rows](./working-together.md#row-comments) work with `1` as well, on data tabs.
-:::
+To put a table on a sheet, sort it, filter it or change its settings, see [Objects on a sheet](./objects.md). The same page says how to
+add and change a pivot, and what happens to [workbooks from before this release](./objects.md#turn-on).
 
 ## Read a table {#read}
 

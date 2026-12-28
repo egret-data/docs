@@ -109,6 +109,7 @@ The complete file is `deploy/helm/egret/values.yaml`. These are the values to kn
 
 | Value | Default | Meaning |
 |---|---|---|
+| `sheets.docSchema` | empty | Format of stored workbooks. Empty: the server's default, `2`. `"1"` holds [the upgrade of workbooks](./upgrade.md#sheets-format-2) back. |
 | `sharedStore.enabled` | `false` | Render and use the in-chart Valkey. |
 | `sharedStore.url` | empty | Use an existing Redis or Valkey instead (`redis://valkey:6379/1`). Wins over `enabled`. |
 | `sharedStore.maxmemory`, `.maxmemoryPolicy` | `256mb`, `allkeys-lru` | Eviction so a full cache sheds keys instead of failing writes. |
