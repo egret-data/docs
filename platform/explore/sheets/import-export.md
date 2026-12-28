@@ -56,6 +56,10 @@ The first row holds the column names; in a CSV of a sheet tab these are the colu
 sheet tab has no such row: every cell stays at its own address, so C3 is C3 in the file, also when you export a
 selection. The file is named *Workbook - Tab.csv* or *Workbook - Tab.xlsx*.
 
+The rows of a [connected table](./connected-tables.md) on a sheet tab are **not** in the file. The Downloads box names each
+table that is missing: *The connected table "Orders" is not in this file. To have its rows in the file, extract them to cells
+first.* A table that fills its whole sheet (**Fill the sheet** in its menu) exports like a data tab, with all its rows.
+
 ### Formats in an Excel file
 
 An Excel file of a sheet tab, or of a selection on one, looks like the tab:

@@ -268,6 +268,7 @@ data tab ở cùng mức chạy chung một truy vấn, và được tách thàn
 | Cột data tab nằm ngoài các hàm trên, như `=Sales[Revenue]` hoặc `=Sales[Revenue]*2` | `#VALUE!` | *Use a data tab column inside SUM, SUMIFS, … or XLOOKUP* |
 | Data tab bạn không đọc được | `#REF!` | *You do not have access to …* (tên bảng) |
 | Cột bị mask với bạn | `#VALUE!` | *The column … is masked for you* |
+| `INDEX` hoặc `MATCH` ở dạng khác các dạng nêu trên, ví dụ `=INDEX(Sales[Revenue], 3)`. Các công thức khác giữ nguyên giá trị | `#VALUE!` | *On data tabs INDEX works only as INDEX(Tab[column], MATCH(value, Tab[key], 0))* |
 | Hơn **20** truy vấn data tab trong một lần tính (mỗi data tab và mỗi tầng lồng nhau một truy vấn, nhiều hơn khi một tầng có trên 200 lời gọi) | `#VALUE!` | *This sheet reads too many data-tab columns at once; split it into smaller sheets* |
 | Giá trị không được đọc: lần tính 5 giây không còn thời gian để bắt đầu truy vấn (truy vấn đã bắt đầu thì chỉ được dùng phần thời gian còn lại) | `#VALUE!` | *The calculation ran out of time before this value could be read; try again* |
 | Cột của hai data tab trong một hàm | `#VALUE!` | *Use columns of one data tab inside a single function* |

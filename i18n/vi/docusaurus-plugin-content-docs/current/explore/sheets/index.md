@@ -438,6 +438,10 @@ trong API). Trên data tab, **Data as of** khi đó hiện lúc tab được m�
 tra cứu giá trị trong một bảng như vậy chỉ đọc dữ liệu mới nhất của riêng bảng đó. Khi engine lỗi vì lý do khác, lần đọc
 báo lỗi chứ không hiện dữ liệu khác thay thế.
 
+Dữ liệu mới nhất cũng được dùng khi bảng có cột bị đổi tên hoặc bị xoá sau điểm refresh: *The columns of sales.orders
+may have changed since 08:15, 19 Dec. Showing the latest data.* Tab đang mở khi đó tự mở lại. Thêm cột hoặc đổi thứ tự
+cột không ảnh hưởng gì.
+
 ![Một data tab với dòng Data from 08:15, 19 Dec is no longer kept. Showing the latest data. và Dismiss phía trên lưới, còn thanh trạng thái hiện Data as of 2026-12-24 02:10 UTC](/img/platform/sheets/sheets-open-notice-light.png)
 
 Cùng chỗ này hiện các ghi chú khác mà server gửi khi mở tab:

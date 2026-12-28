@@ -434,6 +434,10 @@ tab, or a sheet tab whose formulas read it: *Data from 08:15, 19 Dec is no longe
 of the point. A calculated column that looks up values in such a table reads the latest data of that table only. When
 the engine fails for another reason, the read is an error: it never shows other data in its place.
 
+The latest data is also used when columns of the table were renamed or removed after the point: *The columns of
+sales.orders may have changed since 08:15, 19 Dec. Showing the latest data.* An open tab opens again by itself then. New
+columns, or another order of them, change nothing.
+
 ![A data tab with the line Data from 08:15, 19 Dec is no longer kept. Showing the latest data. and Dismiss above the grid, and Data as of 2026-12-24 02:10 UTC in the status bar](/img/platform/sheets/sheets-open-notice-light.png)
 
 The same place shows the other notes the server sends when a tab opens:

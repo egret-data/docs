@@ -139,7 +139,7 @@ Create a workbook
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed a table, pivot or chart where it stands, conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|
@@ -372,7 +372,7 @@ Get a workbook
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed a table, pivot or chart where it stands, conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|
@@ -423,7 +423,7 @@ Update a workbook
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed a table, pivot or chart where it stands, conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|
@@ -832,7 +832,7 @@ Duplicate a workbook
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed a table, pivot or chart where it stands, conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|
@@ -2026,7 +2026,7 @@ Operation id: `start_export`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Export a tab as CSV or XLSX
 
-Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells and sizes, and every cell stays at its own address, in a selection too; a CSV holds values only. A pivot in the sheet is written as the caller sees it; one without a result leaves its error in the file and a `pivot_without_result` warning on the job. Pivot and chart tabs export their flat result and offer no `selection`.
+Starts a job that writes the tab as the caller sees it (filters, sort, visible columns, masks), at the session's snapshot. Needs read on the workbook and `sheet:export`. An XLSX of a sheet tab keeps its formats, merged cells and sizes, and every cell stays at its own address, in a selection too; a CSV holds values only. A pivot in the sheet is written as the caller sees it; one without a result leaves its error in the file and a `pivot_without_result` warning on the job. The rows of a connected table on the sheet are not in the file, which a `table_not_exported` warning says; export the table by its own id. Pivot and chart tabs export their flat result and offer no `selection`.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -2549,7 +2549,7 @@ Restore a workbook version
 | `doc` | WorkbookDoc | yes |  |
 | `refresh_status` | RefreshStatus | yes |  |
 | `layout_rev` | integer (int64) | no | the last `rev` that moved rows or columns, changed the ordered tab keys, changed a name a formula can refer to (a tab name, a data tab's calculated column id or name, a data column label) or restored a version. Ops made at a `rev`... |
-| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed conditional formatting rules or alternating colours: open the tab again. |
+| `doc_rev` | integer (int64) | no | the last `rev` made by a document PUT or a version restore, or by cell ops that changed a table, pivot or chart where it stands, conditional formatting rules or alternating colours: open the tab again. |
 
 | Status | Meaning |
 |---|---|
