@@ -190,20 +190,24 @@ tác giả, tên workbook và một liên kết, không bao giờ có nội dung
 
 ## Đối tượng trên sheet {#sheet-objects}
 
-Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô, trên
-server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
+Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô. Tài liệu của workbook (`doc`) có trường
+`schema`: `2` khi mọi tab là sheet có đối tượng ở trên, `1` khi data tab, pivot và chart là các tab riêng, như ở các bản trước.
 
-:::note
-Màn hình workbook chèn và sửa được bảng kết nối, pivot ([Đối tượng trên sheet](explore/sheets/objects.md)) và chart
-([Chart trên sheet](explore/sheets/connected-tables.md#charts)). Với `doc_schema` là `2`, workbook được nâng
-cấp khi đọc hoặc lưu: các data tab, pivot tab và chart tab trở thành đối tượng trên sheet tab.
-:::
+Mặc định server trả schema 2 cho mọi workbook, kể cả workbook còn lưu ở schema 1, và lưu thành schema 2 ở lần lưu tiếp theo. Client viết
+cho schema 1:
 
-| `doc_schema` | Điều xảy ra |
+- không còn thấy tab có `kind` là `data`, `pivot` hay `chart`. **Key của tab cũ là `id` của đối tượng**, nên `/tabs/{id}/open`, `/window`,
+  `/count`, `/export` và `/viz/run` vẫn chạy với nó, thẻ dashboard cũng vậy. Sheet chứa nó có key mới, và `/count` trên key đó trả
+  `501 not_implemented`.
+- vẫn gửi được body schema 1. Body được lưu, và câu trả lời là schema 2. Như mọi khi, `PUT` thay cả tài liệu: đối tượng không có trong
+  body sẽ bị xoá. Lịch sử phiên bản vẫn giữ tài liệu trước đó.
+
+Quản trị viên có thể đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `1`. Khi đó:
+
+| Workbook đang lưu ở | Điều xảy ra |
 |---|---|
-| `1` (mặc định) | Workbook giữ nguyên. Op đối tượng trên workbook đó, hoặc tạo workbook theo định dạng mới, nhận `409 doc_schema` |
-| `2` | Workbook được nâng cấp khi đọc hoặc lưu |
-| Quay từ `2` về `1` | Workbook đã nâng cấp vẫn giữ định dạng mới và vẫn sửa được. Lần lưu làm mất đối tượng nhận `409 doc_schema` |
+| Schema 1 | Giữ nguyên. Op đối tượng trên nó, hoặc body schema 2, nhận `409 doc_schema`, và không lưu gì |
+| Schema 2 | Giữ nguyên và vẫn sửa được, kể cả đối tượng. Body schema 1 nhận `409 doc_schema`, vì nó sẽ làm mất đối tượng |
 
 `POST /{id}/tabs/{tab}/cells` nhận các op `object_insert`, `object_move`, `object_order`, `object_resize`, `object_update` và
 `object_delete`.

@@ -7,12 +7,8 @@ sidebar_position: 4.3
 Một sheet tab có thể chứa **bảng kết nối**, **pivot** và **chart** bên cạnh các ô bạn gõ. Bảng kết nối hiện dữ liệu trực tiếp của nguồn trong
 một khung trên sheet: bạn ghi chú và viết công thức ngay cạnh nó, di chuyển nó, hoặc copy các dòng của nó thành ô.
 
-:::info Cần `doc_schema` là 2
-Mọi thứ trên trang này, trừ chỗ ghi khác, cần server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`; mặc định
-là `1`. Hãy đọc [`2` thay đổi những gì](explore/sheets/objects.md#turn-on) trước khi bật. Để đặt bảng lên sheet, sắp xếp, lọc hoặc đổi
-cài đặt của bảng, xem [Đối tượng trên sheet](explore/sheets/objects.md). Trang đó cũng nói cách thêm và sửa pivot.
-[Comment trên dòng](explore/sheets/working-together.md#row-comments) dùng được cả với `1`, trên data tab.
-:::
+Để đặt bảng lên sheet, sắp xếp, lọc hoặc đổi cài đặt của bảng, xem [Đối tượng trên sheet](explore/sheets/objects.md). Trang đó cũng nói
+cách thêm và sửa pivot, và điều gì xảy ra với [workbook có từ trước bản này](explore/sheets/objects.md#turn-on).
 
 ## Đọc một bảng {#read}
 

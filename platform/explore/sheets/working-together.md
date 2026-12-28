@@ -149,7 +149,7 @@ You can still answer and resolve a detached thread. Undoing the change to the ro
 
 ## Comments on rows of a table {#row-comments}
 
-You can comment on a row of a data tab and, with [`doc_schema` 2](./connected-tables.md), of a connected table on a sheet. The
+You can comment on a row of a [connected table](./connected-tables.md), also when the table fills its sheet. The
 comment stays with its row through sorting, filtering and refreshes.
 
 ![A comment on the row with order_id 1003 of the Orders table: the row has a triangle, and the Comments panel shows Rows of Orders, the row key and the thread](/img/platform/sheets/sheets-connected-row-comment-light.png)

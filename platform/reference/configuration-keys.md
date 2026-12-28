@@ -403,7 +403,7 @@ Server-wide settings of [Egret Sheets](explore/sheets/index.md). The per-workspa
 | `model_cache_mb` | `EGRET_SHEETS__MODEL_CACHE_MB` | `512` | Memory cap, in MB, of the per-viewer cache of sheet-tab calculation models. 16 to 65,536; a value outside that range stops the server at startup. |
 | `viz_cache_mb` | `EGRET_SHEETS__VIZ_CACHE_MB` | `64` | Memory cap, in MB, of the per-viewer cache of pivot and chart results. 1 to 16,384. |
 | `max_streams` | `EGRET_SHEETS__MAX_STREAMS` | `1000` | Live workbook streams ([Editing and comments API](explore/sheets/collaboration-api.md#live-stream)) one API server process serves at once. 0 to 20,000; `0` turns the streams off and clients poll. A value outside that range stops the server at startup. |
-| `doc_schema` | `EGRET_SHEETS__DOC_SCHEMA` | `1` | Format in which workbooks are kept: `1` or `2`; any other value stops the server at startup. `2` allows [connected tables on a sheet](explore/sheets/objects.md); read [what changes](explore/sheets/objects.md#turn-on) first, because workbooks stay upgraded. |
+| `doc_schema` | `EGRET_SHEETS__DOC_SCHEMA` | `2` | Format in which workbooks are kept: `1` or `2`; any other value stops the server at startup. `2` puts [tables, pivots and charts on sheets](explore/sheets/objects.md), and a workbook of format 1 is stored in format 2 at its next save. `1` holds that back; a workbook already in format 2 stays so. See [Upgrades](deploy-operate/upgrade.md#sheets-format-2). |
 
 ## Variables outside the configuration file
 

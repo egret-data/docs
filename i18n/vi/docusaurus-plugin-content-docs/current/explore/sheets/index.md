@@ -12,7 +12,7 @@ và column mask của chính họ được áp dụng, không phải của ngư�
 Dùng workbook khi bạn muốn xem từng dòng như trong bảng tính. Để dựng chart hoặc một trang số liệu, dùng
 [Charts](explore/charts/index.md) và [Dashboards](explore/dashboards/index.md).
 
-![Một workbook trên bảng đơn hàng 1.000.000 dòng: thanh menu và thanh công cụ phía trên lưới, ô name box hiện A1 và thanh công thức, phía dưới là tab Orders và Customers, số dòng, Go to row và Data as of](/img/platform/sheets/sheets-workbook-light.png)
+![Một workbook có một sheet: bảng kết nối 4.821 đơn hàng, pivot Total theo region và status ở bên cạnh và biểu đồ cột Total theo region bên dưới pivot; phía trên lưới là thanh menu, thanh công cụ, ô name box và thanh công thức](/img/platform/sheets/sheets-workbook-light.png)
 
 Một workbook có một hoặc nhiều **data tab**. Mỗi data tab hiển thị một nguồn và **chỉ đọc**: bạn thay đổi cách dữ liệu được
 hiển thị (sắp xếp, lọc, cột), không bao giờ thay đổi chính dữ liệu. Bạn có thể thêm [cột tính toán](explore/sheets/formulas.md) vào data tab, và thêm **sheet tab**, lưới A1 tự do
@@ -186,7 +186,7 @@ nay nằm trong menu **Edit**, **Data** và **File**.
 | **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Export table as Excel (.xlsx)** và **Export table as CSV** (trên sheet có bảng kết nối), **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Zoom ▸** (xem [Zoom](explore/sheets/sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
-| **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
+| **Insert** | **Connected table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (đậm, nghiêng, gạch chân, gạch ngang, font, cỡ chữ), **Alignment ▸** (căn ngang, căn dọc, xuống dòng), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); xem [Định dạng ô](./sheet-tabs.md#format-cells) |
 | **Data** | **Refresh**, **Refresh settings…** (xem [Điểm refresh](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (xem [Bảng, pivot và chart trên sheet](explore/sheets/connected-tables.md)) |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
@@ -229,7 +229,7 @@ Cả workbook có **một thanh công thức**. Nội dung của nó tuỳ theo 
 - Trên **sheet tab**, nội dung đã gõ của ô đang chọn, sửa như trong ô (xem [Sheet tab](explore/sheets/sheet-tabs.md)).
 - Trên **data tab**, công thức của [cột tính toán](explore/sheets/formulas.md#edit-rename-delete-move-and-format) đang chọn;
   cột khác hiện *Select a calculated column to see and edit its formula.*
-- Trên tab **pivot** hoặc **chart**, loại tab (*Pivot table* hoặc *Chart*).
+- Trên một ô của **pivot**, *Pivot table (read-only)*; trong **bảng kết nối**, *Table cells are read-only.*
 
 ### Side panel {#side-panel}
 
@@ -237,10 +237,8 @@ Cả workbook có **một thanh công thức**. Nội dung của nó tuỳ theo 
 Mỗi lúc chỉ mở một panel: mở panel khác sẽ thay nó. Kéo mép trái để đổi độ rộng; **×** (*Close panel*) hoặc Esc đóng panel
 và trả focus về chỗ cũ.
 
-Tab pivot hoặc chart tự mở trình soạn của nó trong panel. Đóng trình soạn giữ nguyên pivot hoặc chart.
-Để mở lại, nhấn **Edit** ở hàng phía trên kết quả, nhấp đúp vào hàng đó, hoặc chọn **View → Pivot or chart editor**.
-Không có `sheet:write` thì hàng đó chỉ hiện tên: nút **Edit** bị ẩn và nhấp đúp không làm gì, vì người chỉ xem không sửa
-được pivot hay chart. Xem
+Chọn một pivot sẽ mở trình soạn của nó trong panel, và rời đi sẽ đóng lại. Trình soạn của chart mở bằng nhấp đúp hoặc Enter. Đóng trình
+soạn giữ nguyên pivot hoặc chart; **View → Pivot or chart editor** mở lại. Không có `sheet:write` thì không có trình soạn. Xem
 [Pivot table](explore/sheets/pivots.md) và [Chart](explore/sheets/charts.md).
 
 Khi màn hình hẹp hơn 769 px (768 px trở xuống), panel thành **bottom sheet**: rộng hết màn hình, nằm sát mép dưới và cao

@@ -192,20 +192,24 @@ link, never the text of the comment or a cell address.
 
 ## Objects on a sheet {#sheet-objects}
 
-A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell, on
-a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
+A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell. A workbook document (`doc`) has a `schema`: `2`
+when its tabs are all sheets with objects on them, `1` when data tabs, pivots and charts are tabs of their own, as in earlier releases.
 
-:::note
-The workbook screen inserts and changes connected tables, pivots ([Objects on a sheet](./objects.md)) and charts
-([Charts on a sheet](./connected-tables.md#charts)). With `doc_schema` `2` a workbook is upgraded when it is read or saved: its data,
-pivot and chart tabs become objects on sheet tabs.
-:::
+By default the server answers schema 2 for every workbook, also for one that is still stored as schema 1, and stores schema 2 at the next
+save. A client written for schema 1:
 
-| `doc_schema` | What happens |
+- finds no tab of `kind` `data`, `pivot` or `chart` any more. The **key of the old tab is the `id` of the object**, so
+  `/tabs/{id}/open`, `/window`, `/count`, `/export` and `/viz/run` go on with it, and dashboard cards too. The key of the sheet around it is
+  new, and `/count` on it answers `501 not_implemented`.
+- may still send a schema 1 body. It is saved, and the answer is schema 2. As always a `PUT` replaces the whole document: objects that
+  the body does not have are removed. The version history keeps the document from before.
+
+An administrator can set [`doc_schema`](../../reference/configuration-keys.md#sheets) to `1`. Then:
+
+| Workbook stored as | What happens |
 |---|---|
-| `1` (default) | Workbooks stay as they are. An object op on them, or creating a workbook in the new format, answers `409 doc_schema` |
-| `2` | Workbooks are upgraded when they are read or saved |
-| Back from `2` to `1` | Upgraded workbooks stay upgraded and can still be edited. A save that would drop their objects answers `409 doc_schema` |
+| Schema 1 | It stays so. An object op on it, or a schema 2 body, answers `409 doc_schema`, and nothing is stored |
+| Schema 2 | It stays so and can still be edited, objects included. A schema 1 body answers `409 doc_schema`: it would drop the objects |
 
 `POST /{id}/tabs/{tab}/cells` takes the ops `object_insert`, `object_move`, `object_order`, `object_resize`, `object_update` and
 `object_delete`. Opening the tab returns the `objects` on it. An object may not cover filled cells, merged cells or another table or

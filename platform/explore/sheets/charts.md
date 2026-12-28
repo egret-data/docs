@@ -4,7 +4,7 @@ sidebar_position: 7
 
 # Charts
 
-A **chart tab** draws a data tab, a pivot or a range of a sheet tab with the same chart types and the same editor as
+A **chart** stands on a sheet and draws a connected table, a pivot or a range of cells with the same chart types and the same editor as
 [Explore charts](../charts/index.md). It stays linked to its source: **Reload** redraws it with the new data. A chart can
 also become a tile on a [dashboard](../dashboards/cards.md#sheet-chart-cards), where it still runs as the person looking
 at it.
@@ -16,25 +16,23 @@ sheet's values and needs no engine.
 
 ## Insert a chart
 
-Choose **Insert → Chart** in the menu bar, or press **Insert chart** on the toolbar. The chart tab opens with its editor in
-the [side panel](./index.md#side-panel); close it with **×** to see the chart at full width. To reopen it, press
-**Edit** in the row above the chart (shown only if you can change the workbook), double-click that row, or choose
-**View → Pivot or chart editor**. Where the chart reads from depends on where you are:
+Select what the chart should read, then choose **Insert → Chart** in the menu bar, or press **Insert chart** on the toolbar. The chart
+appears beside it with its editor in the [side panel](./index.md#side-panel). To open the editor again, double-click the chart, press Enter
+on it, or choose **View → Pivot or chart editor**. **Move to own sheet** in the chart's menu gives it a whole sheet.
+[Charts on a sheet](./connected-tables.md#charts) says how to move, resize and stack charts.
 
-| You are on | The chart reads |
+| Selected | The chart reads |
 |---|---|
-| A data tab | That tab's rows |
-| A pivot tab | The pivot: you can pick only its row and column fields and its values, and the pivot's filters and date grouping apply |
-| A sheet tab with cells selected | The selected range (**Chart (range)**). With no selection the item is greyed out |
+| A connected table, or a sheet that one fills | The rows of that table |
+| A cell of a pivot | The pivot: you can pick only its row and column fields and its values, and the pivot's filters and date grouping apply |
+| At least two cells | The selected range; its first row holds the names |
 
-The **Source** picker at the top of the editor can switch between a data tab, a pivot and a range afterwards.
-
-![Chart 1 with the editor closed: the bar chart fills the tab, with Save to dashboard and Edit in the row above it](/img/platform/sheets/sheets-chart-result-header-light.png)
+The **Source** picker at the top of the editor can switch to another table, pivot or range afterwards.
 
 ## Chart types
 
 Bar, row, line, area, scatter, combo, pie, number, trend, progress, gauge, funnel, waterfall, box plot and Sankey. The
-gallery does not offer **Table**, **Pivot Table**, **Object detail** or **Map**: use a pivot tab for a pivot, and
+gallery does not offer **Table**, **Pivot Table**, **Object detail** or **Map**: use a [pivot](./pivots.md) for that, and
 [Explore](../charts/index.md) for the rest. Pick the type, then fill the editor (X-axis, y-axes, series, settings) as in
 [The chart editor](../charts/the-chart-editor.md).
 
@@ -75,17 +73,17 @@ because an empty value has no place on a time or number axis. Charts in [Explore
 
 ## Save to dashboard
 
-1. Open the chart tab and press **Save to dashboard**.
+1. Choose **Save to dashboard** in the chart's menu (**⋮**).
 2. Pick a dashboard from the list. It shows only dashboards you can manage. (You also need read access to the workbook.)
 3. Press **Save**. The dialog links to the new tile.
 
 ![The Save to dashboard dialog listing the dashboards the person may manage](/img/platform/sheets/sheets-s3-save-to-dashboard-light.png)
 
-The tile is added below the last card, 6 columns wide and 4 rows high; move and resize it like any card. Only a **chart
-tab** can be saved, not a pivot. The tile always runs the **current** version of the workbook: change the chart and the
+The tile is added below the last card, 6 columns wide and 4 rows high; move and resize it like any card. Only a **chart** can be saved, not a
+pivot. The tile always runs the **current** version of the workbook: change the chart and the
 tile follows. **Open in Sheets** on the tile opens the workbook on that chart. See [Sheet chart cards](../dashboards/cards.md#sheet-chart-cards) for what people who look at the dashboard see.
 
-Before you move a workbook to the Trash or delete a chart tab, Egret tells you on which dashboards the chart is used
+Before you move a workbook to the Trash or delete a chart, Egret tells you on which dashboards the chart is used
 (*Revenue chart is on 2 dashboards: Sales and Ops*). Deleting it anyway leaves the tile saying the chart was deleted.
 
 ## Running and errors
@@ -93,7 +91,7 @@ Before you move a workbook to the Trash or delete a chart tab, Egret tells you o
 A chart runs and fails like a pivot: the same **Cancel** after a second, 60-second limit, 10,000 rows, and the same plain
 messages for a missing field, a deleted source or no access. See [Pivot tables](./pivots.md#running-warnings-and-errors).
 
-If the engine runs out of memory, the chart tab says *This chart needs more memory than the engine allows. Remove a count
+If the engine runs out of memory, the chart says *This chart needs more memory than the engine allows. Remove a count
 distinct or add a filter.* (the API answers `422 viz_too_heavy`).
 
 ## Further reading
