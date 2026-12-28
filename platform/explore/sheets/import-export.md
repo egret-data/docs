@@ -32,9 +32,9 @@ You can also right-click a tab in the tab strip and choose **Download as CSV** o
 chart tab the items read **Download data as CSV** and **Download data as Excel (.xlsx)**: the file holds the chart's
 result table.
 
-When connected tables stand on the sheet, both menus say under each format what the file holds of them:
+When connected tables stand on the sheet, both menus say under each format what the file holds of them. The Excel hint names the workspace's export row limit: a sheet and its tables past it are cut there, and the Downloads box says so.
 
-![The File menu on a sheet with connected tables. Under Export tab as Excel: All rows of its tables, on their own sheets when they are long. Under Export tab as CSV: Tables in place; a long one may have only its first rows](/img/platform/sheets/sheets-export-tables-menu-light.png)
+![The File menu on a sheet with connected tables. Under Export tab as Excel: Its tables' rows up to the 1,000,000-row export limit, on their own sheets when long. Under Export tab as CSV: Tables in place; a long one may have only its first rows](/img/platform/sheets/sheets-export-tables-menu-light.png)
 
 ### Export a connected table {#export-a-table}
 
