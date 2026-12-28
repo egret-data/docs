@@ -88,7 +88,7 @@ With an engine that uses OPA:
 
 - Do not rename protected tables or columns while egret is being upgraded. Processes of the older version do not report their rules, so a rename does not wait for them.
 - A process that crashed holds renames back for up to 5 minutes: they are refused until its last report runs out.
-- A process that has not been able to report its rules for 4 minutes denies every OPA request, and answers again once it can.
+- A process that has not been able to report its rules for 4 minutes denies every OPA request, and answers again once it can. If it then cannot build the current rules of an enforcement point, it keeps denying that point's requests until it can.
 
 So the renamed table is protected from its first read under its new name, on both engines. The client waits meanwhile: about two StarRocks policy polls when a StarRocks engine is bound (36 to 56 seconds measured with the 30-second poll), and never more than 90 seconds. With no engine bound to the catalog there is nothing to wait for ([KI-310](../../known-limitations.md)).
 
