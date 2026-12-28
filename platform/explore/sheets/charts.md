@@ -83,10 +83,10 @@ because an empty value has no place on a time or number axis. Charts in [Explore
 
 The tile is added below the last card, 6 columns wide and 4 rows high; move and resize it like any card. Only a **chart
 tab** can be saved, not a pivot. The tile always runs the **current** version of the workbook: change the chart and the
-tile follows. See [Sheet chart cards](../dashboards/cards.md#sheet-chart-cards) for what people who look at the dashboard see.
+tile follows. **Open in Sheets** on the tile opens the workbook on that chart. See [Sheet chart cards](../dashboards/cards.md#sheet-chart-cards) for what people who look at the dashboard see.
 
 Before you move a workbook to the Trash or delete a chart tab, Egret tells you on which dashboards the chart is used
-(*Revenue chart is on 2 dashboards*). Deleting it anyway leaves the tile saying the chart was deleted.
+(*Revenue chart is on 2 dashboards: Sales and Ops*). Deleting it anyway leaves the tile saying the chart was deleted.
 
 ## Running and errors
 

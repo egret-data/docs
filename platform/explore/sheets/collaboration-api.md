@@ -195,10 +195,10 @@ link, never the text of the comment or a cell address.
 A sheet tab can hold **objects**: connected tables, pivots and charts, each at a cell, on
 a server with [`doc_schema`](../../reference/configuration-keys.md#sheets) set to `2`.
 
-:::warning Charts are not ready in the browser
-The workbook screen inserts and changes connected tables and pivots ([Objects on a sheet](./objects.md)), but cannot add charts
-in this format and does not show them. With `doc_schema` `2` a workbook is upgraded when it is read or saved: its data, pivot and
-chart tabs become objects on sheet tabs.
+:::note
+The workbook screen inserts and changes connected tables, pivots ([Objects on a sheet](./objects.md)) and charts
+([Charts on a sheet](./connected-tables.md#charts)). With `doc_schema` `2` a workbook is upgraded when it is read or saved: its data,
+pivot and chart tabs become objects on sheet tabs.
 :::
 
 | `doc_schema` | What happens |
@@ -251,7 +251,7 @@ its name and its cell. To set another `home`, send it with `object_move`; a char
 
 ### On the workbook screen {#tables-on-the-screen}
 
-What people see and can do with tables and pivots is in [Tables and pivots on a sheet](./connected-tables.md).
+What people see and can do with tables and pivots is in [Tables, pivots and charts on a sheet](./connected-tables.md).
 
 ## Conditional formatting and alternating colours {#conditional-formatting}
 

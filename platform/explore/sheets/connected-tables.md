@@ -2,9 +2,9 @@
 sidebar_position: 4.3
 ---
 
-# Tables and pivots on a sheet
+# Tables, pivots and charts on a sheet
 
-A sheet tab can hold **connected tables** and **pivots** beside the cells you type. A connected table shows live rows of its
+A sheet tab can hold **connected tables**, **pivots** and **charts** beside the cells you type. A connected table shows live rows of its
 source in a window on the sheet: put your notes and formulas next to it, move it, or copy its rows into cells.
 
 :::info Needs `doc_schema` 2
@@ -133,9 +133,48 @@ A pivot on a sheet shows its result as cells. Formulas can read them like any ot
 To add a pivot, change its fields or open the rows behind a value, see [Put a pivot on a sheet](./objects.md#pivots). How results are calculated, and the limits, are under
 [Pivot output in cells](./collaboration-api.md#pivot-cells). For a pivot on a tab of its own, see [Pivot tables](./pivots.md).
 
-## What this release does not show {#not-shown}
+## Charts on a sheet {#charts}
 
-A chart on a sheet is kept in the workbook but is not drawn.
+A chart floats over the cells, next to the numbers it shows. It never covers up a value for good: move it, and the cells are
+there.
+
+**Add one.** Select a table, a cell of a pivot, or a range of at least two cells whose first row holds the names. Choose
+**Insert → Chart**. The chart appears beside the selection with its editor open. On a sheet that one table fills, it gets a new sheet.
+
+![The chart Open orders by region beside the Orders table it reads, with its editor: Title, Source, Chart type, X-axis and Y-axis](/img/platform/sheets/sheets-connected-chart-light.png)
+
+- **Edit:** double-click the chart, press Enter on it, or choose **Edit chart** in its menu (**⋮**). Each change shows at once and is
+  saved when you pause; Ctrl+Z takes it back. Selecting a cell closes the editor.
+- **Find one:** type its name in the **Name box**, or pick it under **Charts** in the list beside the box. The sheet scrolls to the chart and
+  selects it, on any sheet of the workbook.
+- **Another source:** the chart keeps the fields that the new source has too. The editor names the ones it took out.
+- **Move and resize:** drag the chart to move it from cell to cell. Drag a side or a corner to resize it. Rows and columns that you
+  insert, delete or resize under it change its place and size with them.
+- **More:** its menu has **Bring to front**, **Send to back**, **Duplicate**, **Delete** and, with `dashboard:manage`, **Save to dashboard**.
+- **New numbers:** a chart over cells draws again half a second after the last edit in its range. **Data → Refresh** draws the charts of
+  the sheet's tables again.
+
+You need write access to the workbook to add or change a chart, and a screen at least 640 px wide. On a smaller screen charts can only be read. Everyone sees a chart with their own
+row filters and masks. If you may not read its source, the chart says so and shows no old numbers. A sheet holds at most 50 tables, pivots
+and charts together, and a chart reads at most 10,000 cells.
+
+### Give a chart its own sheet {#own-sheet}
+
+Choose **Move to own sheet** in the chart's menu (**⋮**). The chart moves to a new sheet named after it, fills the area and follows the
+size of the window. Ctrl+Z takes the move back.
+
+![The chart Open orders by region on a sheet of its own, with its menu open: Edit chart, Move back to Plan, Save to dashboard, Delete](/img/platform/sheets/sheets-chart-own-sheet-light.png)
+
+To put it back, choose **Move back to** *(sheet)*. The chart returns to its old cell and size, and its own sheet is removed. If the old
+sheet was deleted or is full, Egret asks which sheet to use and puts the chart at B2.
+
+### Charts on dashboards {#dashboards}
+
+A [dashboard tile](../dashboards/cards.md#sheet-chart-cards) follows the chart wherever it moves in the workbook. **Open in Sheets** on the
+tile opens the sheet with the chart and selects it.
+
+Before you delete a chart that a dashboard shows, or the sheet or table it needs, Egret names the dashboards: *Revenue is on 2 dashboards:
+Sales weekly and Board pack*. It names only dashboards you can open. A chart on no dashboard is deleted at once; Ctrl+Z brings it back.
 
 ## Further reading
 

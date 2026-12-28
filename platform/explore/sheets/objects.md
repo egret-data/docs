@@ -126,7 +126,7 @@ calculated columns.
 1. Open the menu at the right end of the caption, or right-click the caption.
 2. Choose **Fill the sheet**.
 
-![The menu of the table Orders with Extract to cells, Explode table, Move or resize, Table options, Pivot table, Fill the sheet and Delete table](/img/platform/sheets/sheets-object-actions-light.png)
+![The menu of the table Orders with Extract to cells, Explode table, Move or resize, Table options, Download as CSV, Download as Excel, Pivot table, Fill the sheet and Delete table](/img/platform/sheets/sheets-object-actions-light.png)
 
 The sheet must hold nothing else. If it does, the message above the grid says what is in the way.
 
@@ -189,9 +189,8 @@ One **Undo** brings all of it back.
   again.
 - Going back to `1` does not undo the upgrade.
 
-:::warning Charts are not ready in format 2
-In this release you cannot add a chart to a workbook in format 2, and charts it had are not shown. Do not turn it on where people use
-them.
+:::note
+A chart of a chart tab becomes a [chart on a sheet](./connected-tables.md#charts). Dashboards that show it keep working.
 :::
 
 ## Limits and known issues

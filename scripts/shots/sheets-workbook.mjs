@@ -89,6 +89,12 @@ const pivoted = () => book('pivoted', 'Weekly orders', {schema: 2, active_tab: '
   {type: 'pivot', id: 'p1', name: 'Pivot 1', anchor: {r: 2, c: 0}, styles: [{part: 'header', style: {b: true}}, {part: 'grand_total', style: {b: true}}, {part: 'values', style: {num_fmt: '#,##0'}}], viz: {source: {tab: 'o1'}, viz_type: 'pivot_table', filters: [], params: {version: 2, settings: {'pivot.rows': ['region'], 'pivot.cols': ['status'], 'pivot.metrics': ['sum:total']}, spec: {...spec(['region', 'status']), metrics: ['sum:total'], rollup_groups: [['region'], ['status']]}}}},
 ]}, {key: 's2', name: 'Data', kind: 'sheet', objects: [{...TABLE, anchor: {r: 0, c: 0}, source: from('open_orders')}]}]}, ['s1', [...put(0, 0, [['Open orders by region']]), look(0, 0, 0, 0, {b: true}), ...put(2, 6, [['Share of North'], ['=E5/E8']]), look(2, 6, 2, 6, {b: true}), look(3, 6, 3, 6, {num_fmt: '0.0%'}), {op: 'resize', cols: {0: 110, 1: 110, 2: 110, 3: 110, 4: 110, 5: 60, 6: 120}, rows: {}}]]);
 
+/** A chart beside the table it reads. */
+const charted = () => book('charted', 'Weekly orders', {schema: 2, active_tab: 's1', tabs: [{key: 's1', name: 'Plan', kind: 'sheet', objects: [
+  {...TABLE, anchor: {r: 2, c: 0}, source: from('open_orders')},
+  {type: 'chart', id: 'c1', name: 'Open orders by region', anchor: {r: 2, c: 4}, px: {w: 400, h: 280}, viz: {source: {tab: 'o1'}, viz_type: 'bar', filters: [], params: {version: 2, spec: {...spec(['region']), metrics: ['sum:total']}, settings: {'cartesian.yMetrics': ['sum:total'], 'cartesian.xAxis': 'region'}}}},
+]}]}, ['s1', [...put(0, 0, [['Orders to check this week']]), look(0, 0, 0, 0, {b: true}), {op: 'resize', cols: {0: 90, 1: 90, 2: 90, 3: 90}, rows: {}}]]);
+
 const nameBox = (page) => page.getByRole('textbox', {name: 'Name box'});
 const title = (page) => page.getByRole('textbox', {name: 'Workbook name'});
 const table = (page) => page.locator('[data-object-id="o1"]');
@@ -262,5 +268,30 @@ export const shots = [
     await page.waitForTimeout(4000);
     await select(page, 'B6');
     await shoot(page, file, page.locator('[data-name="sheet-formula-bar"]'), 330);
+  }),
+  shot('sheets-connected-chart-light', {width: 1440, height: 900}, charted, async (page, file) => {
+    const chart = page.locator('[data-object-id="c1"]');
+    await chart.getByRole('img', {name: /chart of/i}).first().waitFor();
+    await chart.locator('[data-name="chart-bar"]').dblclick({position: {x: 60, y: 12}});
+    await page.getByRole('complementary', {name: 'Chart'}).getByRole('textbox', {name: 'Title'}).waitFor();
+    await page.waitForTimeout(1200);
+    await shoot(page, file, page.locator('[data-name="sheet-formula-bar"]'), 480, 1152);
+  }),
+  shot('sheets-chart-own-sheet-light', {width: 1440, height: 900}, charted, async (page, file) => {
+    const menu = page.getByRole('button', {name: 'Actions for Open orders by region'});
+    await page.locator('[data-object-id="c1"]').getByRole('img', {name: /chart of/i}).first().waitFor();
+    await menu.click();
+    await page.getByRole('menuitem', {name: 'Move to own sheet'}).click();
+    await page.locator('[data-name="chart-sheet"]').getByRole('img', {name: /chart of/i}).first().waitFor();
+    await menu.click();
+    await page.waitForTimeout(1200);
+    await page.locator('[data-name="workbook-grid-area"]').scrollIntoViewIfNeeded();
+    const area = await page.locator('[data-name="workbook-grid-area"]').boundingBox();
+    const bar = await page.locator('[data-name="bottom-bar"]').boundingBox();
+    await page.screenshot({path: file, clip: {x: area.x - 8, y: area.y - 8, width: area.width + 16, height: bar.y + bar.height - area.y + 8}});
+    await page.keyboard.press('Escape');
+    await menu.click();
+    await page.getByRole('menuitem', {name: 'Move back to Plan'}).click();
+    await page.locator('[data-name="sheet-tab-grid"]').waitFor();
   }),
 ];

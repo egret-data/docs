@@ -312,7 +312,8 @@ Fill lên trên hoặc sang trái nối tiếp các giá trị theo chiều ngư
 
 Ctrl+Z hoàn tác, Ctrl+Y (hoặc Ctrl+Shift+Z) làm lại, tối đa 100 bước. Một lần dán hoặc fill là một bước. Chỉnh sửa ô và
 thay đổi workbook (thêm, đổi tên, di chuyển hoặc xoá tab, cột tính toán) dùng chung một danh sách, nên Ctrl+Z hoàn tác theo
-đúng thứ tự bạn đã làm. Hoàn tác được lưu như mọi chỉnh sửa, thành một phiên bản mới trong **Version history**.
+đúng thứ tự bạn đã làm. Mở một tab khác không tính là một bước. Bạn nhấn được Ctrl+Z ngay sau một thay đổi, kể cả khi thay đổi đó còn
+đang được lưu. Hoàn tác được lưu như mọi chỉnh sửa, thành một phiên bản mới trong **Version history**.
 
 Mỗi chỉnh sửa được lưu ngay. Nếu không lưu được, một thanh phía trên lưới báo lý do và các chỉnh sửa tiếp theo chờ tới khi
 bạn xử lý:
@@ -416,7 +417,7 @@ không thêm được ô mới vượt mức.
 
 ## Đọc thêm {#further-reading}
 
-- [Bảng và pivot trên sheet](explore/sheets/connected-tables.md)
+- [Bảng, pivot và chart trên sheet](explore/sheets/connected-tables.md)
 - [Import và export](explore/sheets/import-export.md)
 - [Công thức và cột tính toán](explore/sheets/formulas.md)
 - [Danh sách hàm](explore/sheets/functions.md)
