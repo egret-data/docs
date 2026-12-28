@@ -45,6 +45,8 @@ Each time `nightly-heartbeat` ended `SUCCESS`, this flow started once. The new e
 A Flow trigger with no `dependsOn` and no `when` fires on every execution that ends in the workspace, including its own. Two such flows can trigger each other without end. Name the upstream flow in `dependsOn`.
 :::
 
+A trigger on `states: [FAILED]` starts once for each failed attempt when the source task has a `retry:`: the execution is `FAILED` before it is `RETRYING`.
+
 Upstream flows that live in the same workspace are resolved when you save. A flow trigger that names a flow that does not exist saves without a warning and never fires. The **Triggers** drawer shows the **Flow trigger** section: the states heard, whether it is **Listening**, the mode, the window, and each condition as *Met* or *Not met* in the window that is open now. A condition that is met fires the trigger and the window closes, so on the demo stack `docs.demo.nightly-heartbeat` showed *Not met* and *No window is open* again after the heartbeat had run three times and started `after-heartbeat` each time.
 
 ![The details drawer of a flow trigger: states heard, listening, mode, window and the dependsOn condition](/img/platform/workflows/trigger-flow-details.png) The **Dependencies** tab of a namespace draws the link as a dashed arrow ([Namespaces](../namespaces/index.md)).

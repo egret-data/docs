@@ -33,7 +33,8 @@ The Docker demo stack (`just demo-up`) sets `EGRET_WORKFLOW__WORKER_ENABLED=true
 | Webhook triggers | Not reachable on the demo stack: webhooks are off (the routes answer 404), and the Helm chart's opt-in `/workflows/v1/` proxy does not apply to the compose stack. |
 | Script tasks (`scripts.shell.*`, `scripts.python.*`) and `WorkingDirectory` with them | Refused before they start: no container runner is configured. Egret reaches Docker only through a socket proxy that is used to start engines. |
 | Kestra plugin tasks (JDBC MySQL, PostgreSQL, Trino) | Refused: they need the container runner and the plugin host. The Trino engine `trino-demo` cannot be queried from a flow. |
-| `egret.sql`, `egret.dataapi.call`, `egret.dataset.refresh`, `egret.report.send`, `core.http`, `core.slack` | Refused on every deployment: *this egret deployment has no handler for …*. |
+| `egret.sql` | Runs on a connection of the workspace, as the flow's creator. |
+| `egret.dataapi.call`, `egret.dataset.refresh`, `egret.report.send`, `core.http`, `core.slack` | Refused on every deployment: *this egret deployment has no handler for …*. |
 | Notifications by mail | There is no mail task. The workspace SMTP setting that sends alerts and reports to Mailpit is not used by workflows. |
 
 ## Tuning
