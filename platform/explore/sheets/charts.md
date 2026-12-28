@@ -53,6 +53,19 @@ error are left out, with a warning that counts them.
 A range chart has **no date grouping**: use a text or number column for the X-axis, or build the chart on a data tab if you
 need months or weeks.
 
+On a chart that stands on a sheet, or has a sheet of its own, the range follows your edits as a formula does:
+
+- Rows or columns inserted **before** the range move it; inserted **inside** it, they become part of it. Rows added right
+  below the range are not part of it.
+- Deleted rows and columns leave the range. Cells you cut and paste elsewhere take the range with them when you move all of
+  it.
+- When **all** its cells are deleted, or other cells are pasted over all of them with cut and paste, the chart says *The
+  cells this chart uses were deleted. Pick another source.* Its tile on a dashboard says the same. Undo brings the cells and
+  the chart back.
+- An insert that would make the range larger than 10,000 cells is refused, with the name of the chart. Give the chart a
+  smaller range first.
+- The copy of a sheet has charts over its own cells.
+
 ## Empty categories
 
 On a chart built on a data tab or a pivot, rows whose X-axis value is empty are not lost. When the X-axis is a **text**
