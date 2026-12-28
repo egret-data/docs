@@ -97,6 +97,20 @@ An Iceberg table keeps older versions (snapshots), and each is read with the col
 
 **To remove a kept name on purpose**, remove the classification from the old column name, or delete the rule or deny grant written on it. The API then answers `older_versions`: the columns that kept snapshots still have under that name, how many snapshots, when the newest was written, and the column's name today. While the list is not empty, wait until those snapshots have expired, or expire them (`ALTER TABLE … EXECUTE expire_snapshots(retention_threshold => '7d')` in Trino), before you remove the name. The same list is available beforehand: on the table's classifications (`older_version`), on a rule's effect (`olderVersions`), and in the answer of a rule preview. `checked: false` means that egret does not hold the catalog and cannot tell.
 
+The screens say the same:
+
+- **Where used** marks a kept name **Kept for older versions** beside **Renamed to**, and says why.
+- **Before you remove** a classification from a column, or delete a mask rule, the confirmation lists the older versions that still have the column: how many snapshots, when the newest was written, and the column's name today. **Browse**, which otherwise removes a classification at once, asks first in that case. When there is nothing to list, the dialog is unchanged. When egret cannot tell, the dialog says so. The preview of a new or edited rule or deny grant shows the same list.
+- **After the change**, a warning repeats the list from the server's answer and stays until you close it. Deleting a deny grant shows the list only here, because nothing reads it beforehand.
+
+A warning is stronger when the column still has the same name today, or when nothing on today's table shows that this name still protects the older versions.
+
+![Where used: the column email, renamed to mail, marked Kept for older versions](/img/platform/governance/older-versions-where-used.png)
+
+![Removing a classification: the dialog lists the column that three kept snapshots still have](/img/platform/governance/older-versions-remove-classification.png)
+
+![Deleting a mask rule: the same list above the field that asks for the rule's name](/img/platform/governance/older-versions-delete-rule.png)
+
 The same applies when you drop a column: its restrictions stay on the name, and the list tells whether an older version still has the column.
 
 **Row filters and custom masks** are different: their expression is SQL that egret does not rewrite. After you rename or swap a column, or a field inside a struct, change the expression. If a name it uses belonged to another column or field in an older version, the API says so with the reason `named_in_expression`: for those versions the expression decides by other values. Expire them if that matters.
