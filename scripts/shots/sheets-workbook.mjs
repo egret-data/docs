@@ -294,4 +294,14 @@ export const shots = [
     await page.getByRole('menuitem', {name: 'Move back to Plan'}).click();
     await page.locator('[data-name="sheet-tab-grid"]').waitFor();
   }),
+  shot('sheets-chart-data-light', {width: 1440, height: 900}, charted, async (page, file) => {
+    await page.locator('[data-object-id="c1"]').getByRole('img', {name: /chart of/i}).first().waitFor();
+    await page.getByRole('button', {name: 'Actions for Open orders by region'}).click();
+    await page.getByRole('menuitem', {name: 'Show data'}).click();
+    const dialog = page.getByRole('dialog', {name: 'Data of Open orders by region'});
+    await dialog.getByRole('table').waitFor();
+    await page.waitForTimeout(600);
+    await dialog.screenshot({path: file});
+    await page.keyboard.press('Escape');
+  }),
 ];

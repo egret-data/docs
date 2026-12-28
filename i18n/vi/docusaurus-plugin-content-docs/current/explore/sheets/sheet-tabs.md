@@ -128,6 +128,7 @@ Menu **Format** trên thanh menu tác động lên vùng chọn. Các mục đư
 | **Merge cells ▸** | **Merge all**, **Merge horizontally**, **Merge vertically**, **Unmerge** (xem [Gộp ô](#merge-cells)) |
 | **Borders ▸** | Các kiểu viền có sẵn (xem [Viền](#borders)) |
 | **Text colour ▸**, **Fill colour ▸** | Bảng màu (xem [Màu](#colours)) |
+| **Conditional formatting**, **Alternating colours…** | Màu theo giá trị, và các dòng luân phiên hai màu (xem [Định dạng có điều kiện và màu xen kẽ](explore/sheets/conditional-formatting.md)) |
 | **Paint format** | Chép định dạng của vùng chọn sang các ô bạn chọn tiếp theo |
 | **Clear formatting** (Ctrl+\\) | Bỏ mọi định dạng của vùng chọn (định dạng số, font, màu, căn lề, viền), giữ nội dung |
 
@@ -394,6 +395,8 @@ Ctrl+PgUp không kèm Shift vẫn thuộc về trình duyệt, để chuyển ta
 | Alt+Shift+H | ⌃⌥H | Mở menu **Help** |
 | Shift+F10 hoặc phím Menu | ⇧F10 | Mở menu dòng và cột của ô đang chọn |
 | Ctrl+/ | ⌘/ | Mở **Keyboard shortcuts**, danh sách này ngay trong workbook |
+
+Chart đang được chọn có phím riêng; xem [Dùng chart bằng bàn phím](./connected-tables.md#chart-keyboard).
 
 Khi một hộp thoại, menu hoặc bảng màu đang mở, phím tắt không tác động tới các ô phía sau.
 

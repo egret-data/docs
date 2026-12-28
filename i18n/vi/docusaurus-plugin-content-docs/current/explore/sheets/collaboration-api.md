@@ -255,8 +255,8 @@ Người dùng thấy gì và làm được gì với bảng và pivot: xem [B�
 ## Định dạng có điều kiện và màu xen kẽ {#conditional-formatting}
 
 Một **quy tắc** (rule) đặt chữ đậm, nghiêng, gạch chân, gạch ngang, màu chữ hoặc màu nền cho các ô có giá trị khớp. **Màu xen kẽ**
-tô luân phiên hai màu nền cho các dòng của một vùng, kèm màu riêng cho dòng tiêu đề nếu muốn. Cả hai chỉ có qua API; màn hình
-workbook chưa hiện chúng.
+tô luân phiên hai màu nền cho các dòng của một vùng, kèm màu riêng cho dòng tiêu đề nếu muốn. Cách dùng trên màn hình
+workbook: xem [Định dạng có điều kiện và màu xen kẽ](explore/sheets/conditional-formatting.md).
 
 | Quy tắc | Trên ô | Trên bảng kết nối |
 |---|---|---|

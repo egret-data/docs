@@ -256,8 +256,8 @@ What people see and can do with tables and pivots is in [Tables, pivots and char
 ## Conditional formatting and alternating colours {#conditional-formatting}
 
 A **rule** sets bold, italic, underline, strikethrough, a text colour or a fill on the cells whose value matches. **Alternating
-colours** give the rows of a range two fills in turn, with an optional header colour. Both are in the API only; the workbook screen
-does not show them yet.
+colours** give the rows of a range two fills in turn, with an optional header colour. For the workbook screen, see
+[Conditional formatting and alternating colours](./conditional-formatting.md).
 
 | Rule | On cells | On a connected table |
 |---|---|---|
