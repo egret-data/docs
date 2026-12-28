@@ -1858,7 +1858,6 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | 413 | `extract_too_large` (`details \{cells, limit\}`, or `details \{max_bytes\}` when its texts are over 16 MB together); `sheet_too_large` with `details.kind`, `limit` and `would`: `kind: filled` (over the workbook's filled-cell limit... |
 | 428 | `precondition_required`: If-Match is missing |
 | 429 | `too_many_large_edits`: a body over about 1 MB while the caller's last one is not finished, or while the server has 2 going. It is read only after the permission, the lease and the rev are checked |
-| 501 | `not_implemented`, nothing is stored: `object_order`, `index` of `object_move`, and object ops on a chart that fills its sheet (save the document instead) |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); calculation took too long (`sheet_eval_timeout`) |
 
 | Status | Response header | Description |
