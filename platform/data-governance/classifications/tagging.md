@@ -100,7 +100,7 @@ An Iceberg table keeps older versions (snapshots), and each is read with the col
 The screens say the same:
 
 - **Where used** marks a kept name **Kept for older versions** beside **Renamed to**, and says why.
-- **Before you remove** a classification from a column, or delete a mask rule, the confirmation lists the older versions that still have the column: how many snapshots, when the newest was written, and the column's name today. **Browse**, which otherwise removes a classification at once, asks first in that case. When there is nothing to list, the dialog is unchanged. When egret cannot tell, the dialog says so. The preview of a new or edited rule or deny grant shows the same list.
+- **Before you remove** a classification from a column, or delete a mask rule, the confirmation lists the older versions that still have the column: how many snapshots, when the newest was written, and the column's name today. **Browse**, which otherwise removes a classification at once, asks first in that case. When there is nothing to list, the dialog is unchanged. When egret cannot tell, for example on an external catalog, the confirmation for a mask rule says so. For a classification, nothing is shown before the removal, and a notice after it says that older versions could not be checked. The preview of a new or edited rule or deny grant shows the same list.
 - **After the change**, a warning repeats the list from the server's answer and stays until you close it. Deleting a deny grant shows the list only here, because nothing reads it beforehand.
 
 A warning is stronger when the column still has the same name today, or when nothing on today's table shows that this name still protects the older versions.
