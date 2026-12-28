@@ -66,7 +66,7 @@ số. Chart trong [Explore](explore/charts/index.md) không đổi.
 ![Hộp thoại Save to dashboard liệt kê các dashboard người dùng quản lý được](/img/platform/sheets/sheets-s3-save-to-dashboard-light.png)
 
 Ô được thêm bên dưới thẻ cuối, rộng 6 cột và cao 4 hàng; di chuyển và đổi cỡ như mọi thẻ. Chỉ **chart tab** lưu được, pivot
-thì không. Ô luôn chạy phiên bản **hiện tại** của workbook: sửa chart thì ô theo. Xem
+thì không. Ô luôn chạy phiên bản **hiện tại** của workbook: sửa chart thì ô theo. **Open in Sheets** trên ô mở workbook ở đúng chart đó. Xem
 [Sheet chart card](explore/dashboards/cards.md#sheet-chart-cards) để biết người xem dashboard thấy gì.
 
 Trước khi chuyển workbook vào Trash hoặc xoá chart tab, Egret cho biết chart được dùng trên dashboard nào (*Revenue chart is

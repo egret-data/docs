@@ -164,9 +164,10 @@ export const shots = [
   shot('sheets-object-actions-light', async (file) => {
     const page = await workbook([orders()]);
     await rows(page, '15,000 rows');
+    await box(page).locator('canvas [role="gridcell"]').filter({hasText: /\d/}).first().waitFor({state: 'attached'});
     await box(page).getByRole('button', {name: 'Actions for Orders'}).click();
     await page.getByRole('menuitem', {name: 'Fill the sheet'}).waitFor();
-    await shoot(page, file, 560);
+    await shoot(page, file, 680);
   }),
   shot('sheets-object-options-light', async (file) => {
     const page = await workbook([orders()]);
