@@ -91,6 +91,7 @@ So the renamed table is protected from its first read under its new name, on bot
 An Iceberg table keeps older versions (snapshots), and each is read with the column names it had when it was written. So egret keeps restrictions on both names of a renamed column: its classifications, its deny grants and its mask rules.
 
 - **A new column that takes the old name is restricted too.** If you add a column `email` after the rename, the classifications kept on `email` apply to it. Remove them from `email` if the new column does not need them and no older version does.
+- **A restriction you add after the rename covers only the name you put it on.** It is not copied to the older name. If older versions of the table must be covered too, expire them.
 - **Both names count** toward the limits on compiled rules of a StarRocks profile (500 columns for one rule, 1,000 policies for a profile). A rename that would exceed a limit is refused and nothing is renamed.
 - **Columns renamed before this version of egret** get their classifications on the older names once, when the server first starts, for names that kept snapshots have and today's table does not use. What you remove afterwards stays removed.
 
