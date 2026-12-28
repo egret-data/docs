@@ -75,16 +75,33 @@ Classifications are stored on the table's name. egret keeps them with the table 
 
 ### Rename a table or a column
 
-When you rename a classified table, for example `ALTER TABLE sales.orders RENAME TO sales.orders_v2`, its classifications move to the new name, on the table and on its columns. When you rename a classified column, for example `ALTER TABLE sales.orders_v2 RENAME COLUMN email TO mail`, the column's classifications move to the new column name. egret pairs columns by their Iceberg field id, so swapping two column names in one change works too. A rename into another schema of the same catalog works the same way.
+When you rename a classified table, for example `ALTER TABLE sales.orders RENAME TO sales.orders_v2`, its classifications move to the new name, on the table and on its columns. When you rename a classified column, for example `ALTER TABLE sales.orders_v2 RENAME COLUMN email TO mail`, the new column name gets the column's classifications and the old name keeps them: see [Column names of older versions](#column-names-of-older-versions). egret pairs columns by their Iceberg field id, so swapping two column names in one change works too; each name then carries the classifications of both. If their masks differ, the swap is refused, as two different masks cannot apply to one column. A rename into another schema of the same catalog works the same way.
 
 egret holds the rename before the catalog commits it:
 
 1. It copies the classifications to the new name, while the old name keeps them, and recompiles the Trino and StarRocks enforcement points of the catalog.
 2. It waits until every Trino plugin bound to the catalog serves the new tag version and every StarRocks plugin the new policy version.
 3. It lets the catalog rename the table.
-4. It removes the classifications from the old name, recompiles, and records the move in **Recent changes** on the [Governance overview](../overview.md#recent-changes).
+4. It removes the classifications from a table's old name (a column's old name keeps them), recompiles, and records the move in **Recent changes** on the [Governance overview](../overview.md#recent-changes).
 
 So the renamed table is protected from its first read under its new name, on both engines. The client waits meanwhile: about two StarRocks policy polls when a StarRocks engine is bound (36 to 56 seconds measured with the 30-second poll), and never more than 90 seconds. With no engine bound to the catalog there is nothing to wait for ([KI-310](../../known-limitations.md)).
+
+### Column names of older versions
+
+An Iceberg table keeps older versions (snapshots), and each is read with the column names it had when it was written. So egret keeps restrictions on both names of a renamed column: its classifications, its deny grants and its mask rules.
+
+- **A new column that takes the old name is restricted too.** If you add a column `email` after the rename, the classifications kept on `email` apply to it. Remove them from `email` if the new column does not need them and no older version does.
+- **A restriction you add after the rename covers only the name you put it on.** It is not copied to the older name. If older versions of the table must be covered too, expire them.
+- **Both names count** toward the limits on compiled rules of a StarRocks profile (500 columns for one rule, 1,000 policies for a profile). A rename that would exceed a limit is refused and nothing is renamed.
+- **Columns renamed before this version of egret** get their classifications on the older names once, when the server first starts, for names that kept snapshots have and today's table does not use. What you remove afterwards stays removed.
+
+**To remove a kept name on purpose**, remove the classification from the old column name, or delete the rule or deny grant written on it. The API then answers `older_versions`: the columns that kept snapshots still have under that name, how many snapshots, when the newest was written, and the column's name today. While the list is not empty, wait until those snapshots have expired, or expire them (`ALTER TABLE … EXECUTE expire_snapshots(retention_threshold => '7d')` in Trino), before you remove the name. The same list is available beforehand: on the table's classifications (`older_version`), on a rule's effect (`olderVersions`), and in the answer of a rule preview. `checked: false` means that egret does not hold the catalog and cannot tell.
+
+The same applies when you drop a column: its restrictions stay on the name, and the list tells whether an older version still has the column.
+
+**Row filters and custom masks** are different: their expression is SQL that egret does not rewrite. After you rename or swap a column, or a field inside a struct, change the expression. If a name it uses belonged to another column or field in an older version, the API says so with the reason `named_in_expression`: for those versions the expression decides by other values. Expire them if that matters.
+
+A table replaced with `CREATE OR REPLACE TABLE` gets new columns, so nothing follows a column whose name changes in the replacement. Classify the new names.
 
 egret holds only renames that need it:
 
