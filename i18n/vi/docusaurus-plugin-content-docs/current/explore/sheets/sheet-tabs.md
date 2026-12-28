@@ -396,6 +396,8 @@ Ctrl+PgUp không kèm Shift vẫn thuộc về trình duyệt, để chuyển ta
 | Shift+F10 hoặc phím Menu | ⇧F10 | Mở menu dòng và cột của ô đang chọn |
 | Ctrl+/ | ⌘/ | Mở **Keyboard shortcuts**, danh sách này ngay trong workbook |
 
+Chart đang được chọn có phím riêng; xem [Dùng chart bằng bàn phím](./connected-tables.md#chart-keyboard).
+
 Khi một hộp thoại, menu hoặc bảng màu đang mở, phím tắt không tác động tới các ô phía sau.
 
 ## Giới hạn {#limits}

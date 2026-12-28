@@ -150,20 +150,46 @@ there.
 - **Another source:** the chart keeps the fields that the new source has too. The editor names the ones it took out.
 - **Move and resize:** drag the chart to move it from cell to cell. Drag a side or a corner to resize it. Rows and columns that you
   insert, delete or resize under it change its place and size with them.
-- **More:** its menu has **Bring to front**, **Send to back**, **Duplicate**, **Delete** and, with `dashboard:manage`, **Save to dashboard**.
+- **More:** its menu has **Bring to front**, **Send to back**, **Show data**, **Duplicate**, **Delete** and, with `dashboard:manage`, **Save to dashboard**.
 - **New numbers:** a chart over cells draws again half a second after the last edit in its range. **Data → Refresh** draws the charts of
-  the sheet's tables again.
+  the sheet's tables again. When someone else edits the cells, the chart follows on your screen, also when their sheet is not open.
 
-You need write access to the workbook to add or change a chart, and a screen at least 640 px wide. On a smaller screen charts can only be read. Everyone sees a chart with their own
+You need write access to the workbook to add or change a chart, and a screen at least 640 px wide. On a smaller screen charts
+can only be read: none is wider than the screen, and a tap opens one over all of it. Everyone sees a chart with their own
 row filters and masks. If you may not read its source, the chart says so and shows no old numbers. A sheet holds at most 50 tables, pivots
 and charts together, and a chart reads at most 10,000 cells.
+
+### Use a chart from the keyboard {#chart-keyboard}
+
+Type the chart's name in the **Name box** to select it. Then:
+
+| Keys on a selected chart | Action |
+|---|---|
+| Arrow keys | Move by one cell |
+| Shift+Arrow keys | Resize to the next row or column line |
+| Tab / Shift+Tab | Next / previous chart; after the last one, back to the cells |
+| Enter | Open the editor |
+| Esc | Back to the cell under the chart's corner |
+| Ctrl+D (⌘D on macOS) | Duplicate |
+| Delete | Delete |
+| Shift+F10 or the context-menu key | Open the menu |
+
+You can hold an arrow key: the chart is saved once, when you let go, and one Ctrl+Z takes the whole move back. A screen reader hears the
+chart's name, type, cell and place among the charts, and where it went after each move.
+
+### See the numbers of a chart {#show-data}
+
+Choose **Show data** in the chart's menu. The rows it is drawn from open as a table, up to the first 1,000. They are your rows: your row
+filters and masks apply, and a masked column says so. You do not need write access.
+
+![The data of the chart Open orders by region: a table with the columns region and Sum of total](/img/platform/sheets/sheets-chart-data-light.png)
 
 ### Give a chart its own sheet {#own-sheet}
 
 Choose **Move to own sheet** in the chart's menu (**⋮**). The chart moves to a new sheet named after it, fills the area and follows the
 size of the window. Ctrl+Z takes the move back.
 
-![The chart Open orders by region on a sheet of its own, with its menu open: Edit chart, Move back to Plan, Save to dashboard, Delete](/img/platform/sheets/sheets-chart-own-sheet-light.png)
+![The chart Open orders by region on a sheet of its own, with its menu open: Edit chart, Move back to Plan, Show data, Save to dashboard, Delete](/img/platform/sheets/sheets-chart-own-sheet-light.png)
 
 To put it back, choose **Move back to** *(sheet)*. The chart returns to its old cell and size, and its own sheet is removed. If the old
 sheet was deleted or is full, Egret asks which sheet to use and puts the chart at B2.

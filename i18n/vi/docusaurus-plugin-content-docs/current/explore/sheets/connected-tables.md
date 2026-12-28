@@ -147,20 +147,46 @@ hiện cạnh vùng chọn và trình sửa mở sẵn. Trên sheet do một b�
 - **Đổi nguồn:** chart giữ các trường mà nguồn mới cũng có. Trình sửa nêu tên những trường đã bỏ.
 - **Di chuyển và đổi kích thước:** kéo chart để dời từng ô. Kéo một cạnh hoặc một góc để đổi kích thước. Khi bạn chèn, xoá hay đổi
   kích thước dòng, cột bên dưới, vị trí và kích thước của chart đổi theo.
-- **Khác:** menu của chart có **Bring to front**, **Send to back**, **Duplicate**, **Delete** và, với `dashboard:manage`, **Save to dashboard**.
+- **Khác:** menu của chart có **Bring to front**, **Send to back**, **Show data**, **Duplicate**, **Delete** và, với `dashboard:manage`, **Save to dashboard**.
 - **Số mới:** chart đọc các ô được vẽ lại nửa giây sau lần sửa cuối trong vùng của nó. **Data → Refresh** vẽ lại các chart của những
-  bảng trên sheet.
+  bảng trên sheet. Khi người khác sửa các ô đó, chart trên màn hình của bạn đổi theo, kể cả khi sheet của họ không mở.
 
-Bạn cần quyền sửa workbook để thêm hoặc sửa chart, và màn hình rộng ít nhất 640 px. Trên màn hình nhỏ hơn, chart chỉ để xem. Mỗi người thấy chart với bộ lọc dòng và mask của
+Bạn cần quyền sửa workbook để thêm hoặc sửa chart, và màn hình rộng ít nhất 640 px. Trên màn hình nhỏ hơn, chart
+chỉ để xem: không chart nào rộng hơn màn hình, và chạm vào chart thì nó mở ra toàn màn hình. Mỗi người thấy chart với bộ lọc dòng và mask của
 riêng mình. Nếu bạn không được đọc nguồn, chart nói rõ và không hiện số cũ. Một sheet chứa tối đa 50 bảng, pivot và chart cộng lại, và một
 chart đọc tối đa 10,000 ô.
+
+### Dùng chart bằng bàn phím {#chart-keyboard}
+
+Gõ tên chart vào **Name box** để chọn nó. Sau đó:
+
+| Phím khi chart đang được chọn | Tác dụng |
+|---|---|
+| Các phím mũi tên | Dời một ô |
+| Shift+mũi tên | Đổi kích thước tới đường kẻ dòng hoặc cột kế tiếp |
+| Tab / Shift+Tab | Chart sau / trước; sau chart cuối thì về lại các ô |
+| Enter | Mở trình sửa |
+| Esc | Về ô nằm dưới góc của chart |
+| Ctrl+D (⌘D trên macOS) | Nhân bản |
+| Delete | Xoá |
+| Shift+F10 hoặc phím menu ngữ cảnh | Mở menu |
+
+Bạn có thể giữ phím mũi tên: chart được lưu một lần khi bạn thả phím, và một lần Ctrl+Z hoàn tác cả quãng dời. Trình đọc màn hình đọc tên,
+loại, ô và thứ tự của chart, rồi đọc vị trí mới sau mỗi lần dời.
+
+### Xem số liệu của chart {#show-data}
+
+Chọn **Show data** trong menu của chart. Các dòng dùng để vẽ chart mở ra thành bảng, tối đa 1,000 dòng đầu. Đó là các dòng của bạn: bộ lọc
+dòng và mask của bạn vẫn áp dụng, và cột bị mask được ghi rõ. Bạn không cần quyền sửa.
+
+![Số liệu của chart Open orders by region: bảng có các cột region và Sum of total](/img/platform/sheets/sheets-chart-data-light.png)
 
 ### Cho chart một sheet riêng {#own-sheet}
 
 Chọn **Move to own sheet** trong menu của chart (**⋮**). Chart chuyển sang một sheet mới mang tên nó, phủ kín vùng làm việc và co giãn
 theo cửa sổ. Ctrl+Z hoàn tác.
 
-![Chart Open orders by region trên sheet riêng, menu đang mở: Edit chart, Move back to Plan, Save to dashboard, Delete](/img/platform/sheets/sheets-chart-own-sheet-light.png)
+![Chart Open orders by region trên sheet riêng, menu đang mở: Edit chart, Move back to Plan, Show data, Save to dashboard, Delete](/img/platform/sheets/sheets-chart-own-sheet-light.png)
 
 Để đưa chart về, chọn **Move back to** *(tên sheet)*. Chart trở lại ô và kích thước cũ, và sheet riêng của nó bị xoá. Nếu sheet cũ đã
 bị xoá hoặc đã đầy, Egret hỏi bạn chọn sheet nào và đặt chart tại B2.
