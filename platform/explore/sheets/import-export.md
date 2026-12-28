@@ -32,13 +32,21 @@ You can also right-click a tab in the tab strip and choose **Download as CSV** o
 chart tab the items read **Download data as CSV** and **Download data as Excel (.xlsx)**: the file holds the chart's
 result table.
 
+When connected tables stand on the sheet, both menus say under each format what the file holds of them:
+
+![The File menu on a sheet with connected tables. Under Export tab as Excel: All rows of its tables, on their own sheets when they are long. Under Export tab as CSV: Tables in place; a long one may have only its first rows](/img/platform/sheets/sheets-export-tables-menu-light.png)
+
 ### Export a connected table {#export-a-table}
 
-A [connected table](./objects.md) over the cells of a sheet is not part of the sheet's file. Export it by itself:
+The file of a sheet has its [connected tables](./objects.md) too, but in a CSV a long table may have only its first rows. To get all
+rows of one table in a file of its own:
 
-- Click the table, open **File** and choose **Export table “Orders” as Excel (.xlsx)** or **as CSV**. When the sheet has one table you do
+- Open the menu at the right end of the table's caption, or right-click the caption, and choose **Download as CSV** or **Download as
+  Excel (.xlsx)**. You need `sheet:export`, not the right to edit: a reader's menu has only these two items.
+- Or click the table, open **File** and choose **Export table “Orders” as Excel (.xlsx)** or **as CSV**. When the sheet has one table you do
   not have to click it first; with several, the items are greyed out with *Select a table first*.
-- If you can edit the workbook, the table's own menu has **Download as CSV** and **Download as Excel (.xlsx)** too.
+
+![The menu of the table Orders for a reader: Download as CSV and Download as Excel (.xlsx)](/img/platform/sheets/sheets-export-table-reader-light.png)
 
 The file holds every row of the table, with its filters, sort and visible columns, as you see it.
 
@@ -87,7 +95,10 @@ A CSV file has only one grid:
 - **Columns that do not fit the table's place** are in the file when nothing stands to the right of it. Otherwise the message names
   how many columns the file has.
 
-The Downloads box also tells you about:
+![The Downloads box after a CSV of a sheet with three tables. Missing: the rows of Payroll, no access to its source. Missing: only the first 8 rows of Orders. Note: Customers has the latest data](/img/platform/sheets/sheets-export-tables-notes-light.png)
+
+*Missing* marks rows that are not in the file; *Note* marks data that is only newer than on your screen. With more than three notes, press
+**Show … more notes**. The Downloads box also tells you about:
 
 - **A table that is not in the file:** *The rows of "Orders" are not in this file: you do not have access to its source.* The file has
   the table's name, which anyone who opens the workbook sees, but no column names, no rows and no number of rows.

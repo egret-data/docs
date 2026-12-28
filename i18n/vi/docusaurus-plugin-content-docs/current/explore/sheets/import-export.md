@@ -32,13 +32,21 @@ Bạn cũng có thể nhấp chuột phải vào một tab trên dải tab và c
 Trên chart tab, hai mục này là **Download data as CSV** và **Download data as Excel (.xlsx)**: file chứa bảng kết quả
 của biểu đồ.
 
+Khi trên sheet có bảng kết nối, cả hai menu ghi dưới mỗi định dạng file sẽ chứa gì của các bảng đó:
+
+![Menu File trên một sheet có bảng kết nối. Dưới Export tab as Excel: All rows of its tables, on their own sheets when they are long. Dưới Export tab as CSV: Tables in place; a long one may have only its first rows](/img/platform/sheets/sheets-export-tables-menu-light.png)
+
 ### Xuất một bảng kết nối {#export-a-table}
 
-[Bảng kết nối](./objects.md) nằm trên các ô của sheet không thuộc file của sheet đó. Hãy xuất riêng bảng:
+File của một sheet có cả các [bảng kết nối](./objects.md) của nó, nhưng trong CSV một bảng dài có thể chỉ có các dòng đầu. Để lấy mọi
+dòng của một bảng trong một file riêng:
 
-- Nhấp vào bảng, mở **File** và chọn **Export table “Orders” as Excel (.xlsx)** hoặc **as CSV**. Nếu sheet chỉ có một bảng, bạn không cần
+- Mở menu ở đầu bên phải dòng tên bảng, hoặc nhấp chuột phải vào dòng đó, rồi chọn **Download as CSV** hoặc **Download as Excel
+  (.xlsx)**. Bạn cần `sheet:export`, không cần quyền sửa: menu của người chỉ đọc chỉ có hai mục này.
+- Hoặc nhấp vào bảng, mở **File** và chọn **Export table “Orders” as Excel (.xlsx)** hoặc **as CSV**. Nếu sheet chỉ có một bảng, bạn không cần
   nhấp vào bảng trước; nếu có nhiều bảng, hai mục này bị mờ với dòng *Select a table first*.
-- Nếu bạn sửa được workbook, menu riêng của bảng cũng có **Download as CSV** và **Download as Excel (.xlsx)**.
+
+![Menu của bảng Orders với người chỉ đọc: Download as CSV và Download as Excel (.xlsx)](/img/platform/sheets/sheets-export-table-reader-light.png)
 
 File chứa mọi dòng của bảng, với bộ lọc, thứ tự sắp xếp và các cột đang hiện, đúng như bạn thấy.
 
@@ -85,7 +93,10 @@ File CSV chỉ có một lưới:
   "Orders". For all rows, export the sheet as Excel or download the table by itself.*
 - **Các cột không vừa chỗ của bảng** có trong file khi bên phải bảng không có gì. Nếu không, thông báo cho biết file có bao nhiêu cột.
 
-Hộp Downloads còn báo khi:
+![Hộp Downloads sau khi xuất CSV của một sheet có ba bảng. Missing: các dòng của Payroll, không có quyền đọc nguồn. Missing: chỉ có 8 dòng đầu của Orders. Note: Customers có dữ liệu mới nhất](/img/platform/sheets/sheets-export-tables-notes-light.png)
+
+*Missing* là các dòng không có trong file; *Note* là dữ liệu chỉ mới hơn trên màn hình của bạn. Khi có hơn ba ghi chú, nhấn **Show … more
+notes**. Hộp Downloads còn báo khi:
 
 - **Một bảng không có trong file:** *The rows of "Orders" are not in this file: you do not have access to its source.* File có tên bảng,
   thứ mà ai mở workbook cũng thấy, nhưng không có tên cột, không có dòng nào và không có số dòng.
