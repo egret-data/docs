@@ -322,7 +322,9 @@ Quy tắc bị từ chối với `400 invalid_input` khi công thức:
 | Chữ hoặc công thức của một quy tắc | 255 ký tự |
 | Màu xen kẽ trên một sheet | 20 vùng không chồng nhau (`409 object_overlap`) |
 
-File export không có quy tắc và màu xen kẽ. Job export cho biết đã bỏ lại bao nhiêu (`rules_not_exported`).
+File Excel của một sheet tab chứa các quy tắc của tab, và màu xen kẽ dưới dạng màu nền; import Excel giữ những quy tắc Egret có. Xem
+[Quy tắc trong file Excel](explore/sheets/import-export.md#rules-in-an-excel-file). Job export đếm những gì đã bỏ lại (`rules_not_exported`),
+import cũng vậy (`rules_dropped`).
 
 ## Kết quả pivot trong ô {#pivot-cells}
 
