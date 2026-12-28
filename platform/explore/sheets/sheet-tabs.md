@@ -408,6 +408,8 @@ the focus. Ctrl+PgDn and Ctrl+PgUp without Shift stay with the browser, which us
 | Shift+F10 or the Menu key | ⇧F10 | Open the row and column menu of the active cell |
 | Ctrl+/ | ⌘/ | Open **Keyboard shortcuts**, this list in the workbook |
 
+A selected chart has keys of its own; see [Use a chart from the keyboard](./connected-tables.md#chart-keyboard).
+
 While a dialog, a menu or a colour palette is open, the shortcuts do nothing to the cells behind it.
 
 ## Limits
