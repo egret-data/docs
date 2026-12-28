@@ -12,7 +12,7 @@ và column mask của chính họ được áp dụng, không phải của ngư�
 Dùng workbook khi bạn muốn xem từng dòng như trong bảng tính. Để dựng chart hoặc một trang số liệu, dùng
 [Charts](explore/charts/index.md) và [Dashboards](explore/dashboards/index.md).
 
-![Một workbook trên bảng đơn hàng 1.000.000 dòng: thanh menu và thanh công cụ phía trên lưới, ô name box hiện A1 và thanh công thức, phía dưới là tab Orders và Customers, số dòng, Go to row và Data as of](/img/platform/sheets/sheets-workbook-light.png)
+![Một workbook có một sheet: bảng kết nối 4.821 đơn hàng, pivot Total theo region và status ở bên cạnh và biểu đồ cột Total theo region bên dưới pivot; phía trên lưới là thanh menu, thanh công cụ, ô name box và thanh công thức](/img/platform/sheets/sheets-workbook-light.png)
 
 Một workbook có một hoặc nhiều **data tab**. Mỗi data tab hiển thị một nguồn và **chỉ đọc**: bạn thay đổi cách dữ liệu được
 hiển thị (sắp xếp, lọc, cột), không bao giờ thay đổi chính dữ liệu. Bạn có thể thêm [cột tính toán](explore/sheets/formulas.md) vào data tab, và thêm **sheet tab**, lưới A1 tự do

@@ -145,18 +145,18 @@ như mọi chỉnh sửa khác.
 
 ## Điện thoại và màn hình hẹp {#phone-and-narrow-screens}
 
-Ở 768 px trở xuống, side panel là bottom sheet: trình soạn chiếm phần dưới màn hình (tối đa 45% chiều cao) và kết quả vẫn hiện phía trên. Ở 390 px pivot **đọc được**: bạn cuộn kết quả và mở các dòng của một ô. Danh sách field và các vùng được bố trí cho màn hình rộng hơn, nhưng ở độ rộng này không có gì tắt việc sửa: pivot là view only với bạn thường khi bạn không có `sheet:write` (xem [Roles](./roles.md)), hoặc khi server từ chối một lần lưu.
+Ở 768 px trở xuống, side panel là bottom sheet: trình soạn chiếm phần dưới màn hình (tối đa 45% chiều cao) và kết quả vẫn hiện phía trên.
 
-![Pivot ở 768 px: bảng với hàng tiêu đề và dải tab ở trên, trình soạn pivot với Fields và Rows trong bottom sheet bên dưới](/img/platform/sheets/sheets-s3-pivot-768.png)
+![Pivot ở 768 px: sheet có pivot ở trên, trình soạn pivot với danh sách Fields trong bottom sheet bên dưới](/img/platform/sheets/sheets-s3-pivot-768.png)
 
-Ở 390 px, hàng tiêu đề kết quả và vài dòng đầu hiện phía trên sheet; đóng nó bằng **×**, hoặc cuộn, để đọc thêm. Bảng cuộn
-ngang trong khung của nó; bản thân trang không cuộn ngang.
+Trên màn hình cỡ điện thoại (hẹp hơn 640 px), pivot **chỉ đọc**: bạn cuộn pivot và mở được các dòng của một ô, nhưng trình
+soạn không mở. **View → Pivot or chart editor** báo *Open this workbook on a wider screen to do this*.
 
-![Tab pivot ở 390 px: Pivot 1 và các dòng đầu ở trên, trình soạn pivot trong bottom sheet bên dưới](/img/platform/sheets/sheets-s3-pivot-result-390.png)
+![Sheet có pivot ở 390 px: các cột đầu của pivot xuống đến dòng Grand totals, không có trình soạn](/img/platform/sheets/sheets-s3-pivot-result-390.png)
 
-Trình soạn chart cũng là bottom sheet như vậy, biểu đồ nằm phía trên, và thẻ trên dashboard vừa với cột hẹp:
+Biểu đồ cũng được đọc như vậy, và thẻ trên dashboard vừa với cột hẹp:
 
-![Biểu đồ Sheets ở 390 px: Chart 1 với Save to dashboard và phần trên của các cột ở trên, trình soạn chart trong bottom sheet bên dưới](/img/platform/sheets/sheets-s3-chart-390.png)
+![Biểu đồ trên sheet ở 390 px: Chart 1 với các cột theo region, không có trình soạn](/img/platform/sheets/sheets-s3-chart-390.png)
 ![Thẻ biểu đồ Sheets trên dashboard ở 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
 
 ## Giới hạn {#limits}

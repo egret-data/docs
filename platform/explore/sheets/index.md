@@ -12,7 +12,7 @@ and column masks apply, not the author's.
 Use a workbook when you want to look through rows the way you would in a spreadsheet. To build charts or a page of
 figures, use [Charts](../charts/index.md) and [Dashboards](../dashboards/index.md) instead.
 
-![A workbook on a 1,000,000-row orders table: the menu bar and toolbar above the grid, the name box showing A1 and the formula bar, and at the bottom the Orders and Customers tabs, the row count, Go to row and Data as of](/img/platform/sheets/sheets-workbook-light.png)
+![A workbook with one sheet: a connected table of 4,821 orders, a pivot of Total by region and status beside it and a bar chart of Total by region under the pivot, with the menu bar, toolbar, name box and formula bar above the grid](/img/platform/sheets/sheets-workbook-light.png)
 
 A workbook holds one or more **data tabs**. Each data tab shows one source and is **read-only**: you change how the data is
 shown (sort, filters, columns), never the data itself. You can add [calculated columns](./formulas.md) to a data tab, and

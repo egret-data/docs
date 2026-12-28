@@ -156,18 +156,18 @@ any other edit.
 
 ## Phone and narrow screens
 
-At 768 px and narrower the side panel is a bottom sheet: the editor takes the lower part of the screen (at most 45% of its height) and the result stays visible above it. At 390 px a pivot is **readable**: you can scroll the result and open a cell's rows. The field list and the zones are laid out for a wider screen, but nothing at this width turns editing off: a pivot is view only for you usually when you lack `sheet:write` (see [Roles](./roles.md)), or when the server refuses a save.
+At 768 px and narrower the side panel is a bottom sheet: the editor takes the lower part of the screen (at most 45% of its height) and the result stays visible above it.
 
-![The pivot at 768 px: the table with its header row and the tab strip on top, the pivot editor with Fields and Rows in a bottom sheet below](/img/platform/sheets/sheets-s3-pivot-768.png)
+![The pivot at 768 px: the sheet with the pivot on top, the pivot editor with its Fields list in a bottom sheet below](/img/platform/sheets/sheets-s3-pivot-768.png)
 
-At 390 px the result header and the first rows show above the sheet; close it with **×**, or scroll, to read more. The
-table scrolls sideways inside its own box; the page itself does not.
+On a phone-size screen (narrower than 640 px) a pivot is **read-only**: you can scroll it and open a cell's rows, but the
+editor does not open. **View → Pivot or chart editor** says *Open this workbook on a wider screen to do this*.
 
-![The pivot tab at 390 px: Pivot 1 and its first rows above, the pivot editor in a bottom sheet below](/img/platform/sheets/sheets-s3-pivot-result-390.png)
+![A sheet with a pivot at 390 px: the first columns of the pivot down to its Grand totals row, without an editor](/img/platform/sheets/sheets-s3-pivot-result-390.png)
 
-The chart editor is a bottom sheet in the same way, with the chart above it, and a dashboard tile fits the narrow column:
+A chart is read the same way, and a dashboard tile fits the narrow column:
 
-![A Sheets chart at 390 px: Chart 1 with Save to dashboard and the top of the bars above, the chart editor in a bottom sheet below](/img/platform/sheets/sheets-s3-chart-390.png)
+![A chart on a sheet at 390 px: Chart 1 with its bars by region, without an editor](/img/platform/sheets/sheets-s3-chart-390.png)
 ![A Sheets chart tile on a dashboard at 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
 
 ## Limits

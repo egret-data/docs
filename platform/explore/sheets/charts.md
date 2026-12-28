@@ -79,8 +79,8 @@ because an empty value has no place on a time or number axis. Charts in [Explore
 
 ![The Save to dashboard dialog listing the dashboards the person may manage](/img/platform/sheets/sheets-s3-save-to-dashboard-light.png)
 
-The tile is added below the last card, 6 columns wide and 4 rows high; move and resize it like any card. Only a **chart
-tab** can be saved, not a pivot. The tile always runs the **current** version of the workbook: change the chart and the
+The tile is added below the last card, 6 columns wide and 4 rows high; move and resize it like any card. Only a **chart** can be saved, not a
+pivot. The tile always runs the **current** version of the workbook: change the chart and the
 tile follows. **Open in Sheets** on the tile opens the workbook on that chart. See [Sheet chart cards](../dashboards/cards.md#sheet-chart-cards) for what people who look at the dashboard see.
 
 Before you move a workbook to the Trash or delete a chart, Egret tells you on which dashboards the chart is used
