@@ -72,6 +72,9 @@ Excel. Some rules are left out:
 - **Rules that read what is not in the file:** another sheet, or, when you export a selection or the row limit cuts the file,
   filled cells outside it. A colour scale is left out as well when some of its numbers are outside, unless all its ends are fixed
   numbers.
+- **Rules the file cannot show the same,** which is rare: a text rule on cells that hold numbers of more than 15 digits, a text
+  of more than 255 characters once `*`, `?` and `~` are written the way Excel wants them, or an *is empty* or custom formula
+  rule that connected tables cut into more than 20 ranges.
 - **Rules that only say *not bold*, *not italic*, *not underlined* or *not struck through*.** The file cannot hold these. A rule
   that also sets something else is kept without that part.
 
@@ -79,12 +82,20 @@ The download says how many were left out, without naming columns: *2 conditional
 colours were left out of the file; its colours are not exported.* CSV files and the files of data tabs hold no rules, and count
 them all.
 
-Two things look different in Excel:
+Some things look different in Excel:
 
 - **Stop on a colour scale** does not exist there. The scale is kept, but later rules also apply to its cells.
-- **Some number and text rules appear as formulas**, such as `=AND(ISNUMBER(A1),A1>100)`. On its own, Excel counts text as more
-  than any number and a blank cell as 0, and would colour cells that Egret leaves alone. When you import the file again, Egret
-  reads them back as the rules they were.
+- **Some rules appear as formulas**, such as `=AND(ISNUMBER(A1),A1>100)` or `=LEN(A1)=0`. On its own, Excel counts text as more
+  than any number, a blank cell as 0 and a cell with only spaces as empty, and would colour cells that Egret leaves alone. When
+  you import the file again, Egret reads them back as the rules they were.
+- **One rule on several separate ranges can be several rules**, one for each range.
+- **Errors are text in the file, and a formula that shows nothing is a blank cell.** Your number, text and empty cell rules allow
+  for that. A custom formula does not: `=A1<100` colours a cell that looks blank, and `=ISTEXT(A1)` one with an error. Write
+  `=AND(ISNUMBER(A1),A1<100)` to avoid it.
+- **A *does not contain* rule** leaves cells that show nothing without a colour when there are also blank cells, numbers or errors
+  in its range.
+
+Rules stay off the cells of a connected table, as on the sheet.
 
 Alternating colours do not move with new or sorted rows in Excel, and come back from an import as plain fills.
 

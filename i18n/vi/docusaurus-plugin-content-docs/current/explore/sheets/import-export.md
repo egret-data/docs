@@ -71,17 +71,27 @@ trong Excel. Một số quy tắc bị bỏ lại:
 - **Quy tắc mà bạn không được thấy màu:** quy tắc đọc một cột bị mask với bạn, hoặc một nguồn bạn không được đọc.
 - **Quy tắc đọc thứ không có trong file:** một sheet khác, hoặc các ô có dữ liệu nằm ngoài file khi bạn export một vùng chọn hay khi giới
   hạn số dòng cắt file. Thang màu cũng bị bỏ khi một phần các số của nó nằm ngoài file, trừ khi mọi đầu của thang là số cố định.
+- **Quy tắc mà file không thể hiện giống được,** hiếm gặp: quy tắc chữ trên ô chứa số dài hơn 15 chữ số, chữ dài hơn 255 ký tự sau
+  khi `*`, `?` và `~` được viết theo cách của Excel, hoặc quy tắc *is empty* hay công thức tự viết bị các bảng đã kết nối cắt thành
+  hơn 20 vùng.
 - **Quy tắc chỉ nói *không đậm*, *không nghiêng*, *không gạch chân* hoặc *không gạch ngang*.** File không chứa được điều này. Quy
   tắc còn đặt thêm thứ khác thì được giữ, chỉ mất phần đó.
 
 Mục tải về cho biết đã bỏ bao nhiêu, không nêu tên cột: *2 conditional formatting rules and ranges of alternating colours were
 left out of the file; its colours are not exported.* File CSV và file của data tab không chứa quy tắc nào, và đếm tất cả.
 
-Có hai điểm khác khi xem trong Excel:
+Có vài điểm khác khi xem trong Excel:
 
 - **Stop trên thang màu** không tồn tại trong Excel. Thang màu vẫn được giữ, nhưng các quy tắc sau cũng áp dụng cho các ô đó.
-- **Một số quy tắc số và chữ hiện thành công thức**, như `=AND(ISNUMBER(A1),A1>100)`. Nếu để nguyên, Excel coi chữ lớn hơn mọi số
-  và ô trống bằng 0, nên sẽ tô cả những ô Egret không tô. Khi bạn import lại file, Egret đọc chúng về đúng quy tắc ban đầu.
+- **Một số quy tắc hiện thành công thức**, như `=AND(ISNUMBER(A1),A1>100)` hoặc `=LEN(A1)=0`. Nếu để nguyên, Excel coi chữ lớn hơn
+  mọi số, ô trống bằng 0 và ô chỉ có dấu cách là ô trống, nên sẽ tô cả những ô Egret không tô. Khi bạn import lại file, Egret đọc
+  chúng về đúng quy tắc ban đầu.
+- **Một quy tắc trên nhiều vùng rời nhau có thể thành nhiều quy tắc**, mỗi vùng một quy tắc.
+- **Lỗi là chữ trong file, và công thức không hiện gì là ô trống.** Quy tắc số, chữ và ô trống đã tính đến điều này. Công thức tự
+  viết thì không: `=A1<100` tô cả ô trông như trống, và `=ISTEXT(A1)` tô cả ô có lỗi. Hãy viết `=AND(ISNUMBER(A1),A1<100)` để tránh.
+- **Quy tắc *does not contain*** không tô các ô không hiện gì khi trong vùng còn có ô trống, số hoặc lỗi.
+
+Quy tắc không tô các ô của bảng đã kết nối, giống như trên sheet.
 
 Màu xen kẽ không đi theo dòng mới hoặc dòng được sắp xếp lại trong Excel, và khi import lại chỉ còn là màu nền thường.
 
