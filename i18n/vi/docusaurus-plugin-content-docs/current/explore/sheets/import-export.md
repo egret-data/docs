@@ -165,6 +165,7 @@ số tab tối đa.
 | **Date order** | Cách đọc ngày như *03/04/2026*: *Day/Month/Year*, *Month/Day/Year* hoặc *Year/Month/Day* |
 | **Decimal separator** | *Point (1,234.5)* hoặc *Comma (1.234,5)* |
 | **First row is column names** | Bật: dòng đầu là tên cột. Tắt: dòng đầu được import như dữ liệu, và các cột được đặt tên A, B, C… |
+| **Keep formatting** (Excel) | Bật: giữ font, màu, định dạng số, ô gộp, độ rộng cột và định dạng có điều kiện; dòng chữ bên cạnh đếm chúng. Tắt: chỉ lấy giá trị |
 | Kiểu, cho từng cột | *Text*, *Number*, *Percent*, *Date*, *Date and time* hoặc *True/false*. Kiểu Egret nhận ra đứng đầu danh sách |
 | **Tab name** | Tên của tab mới, kiểm tra theo cùng [quy tắc](explore/sheets/sheet-tabs.md#tab-names) như mọi tab |
 
@@ -180,6 +181,11 @@ text*. Giá trị có số 0 ở đầu, như số điện thoại hay mã số 
 Dưới bảng có ghi chú về những gì Egret đã đổi, ví dụ công thức được import thành giá trị tính lần cuối, một số định dạng
 bị bỏ, hay chữ dài hơn 32.767 ký tự bị cắt. Giá trị bắt đầu bằng `=` được import dạng chữ, không
 bao giờ thành công thức.
+
+**Thông báo sau khi import.** Khi server phải bỏ nhiều hơn bản xem trước đã báo, một thẻ ở góc dưới bên phải cho biết điều đó sau khi tab được
+thêm. Thẻ nằm đó đến khi bạn đóng bằng **×**.
+
+![Thẻ Imported Sales.xlsx. More changed than the preview said: 1 conditional formatting rule was left out: custom formulas.](/img/platform/sheets/sheets-import-late-light.png)
 
 Nếu sheet làm workbook vượt giới hạn ô có dữ liệu (`max_cells`, mặc định 200.000), bản xem trước báo đỏ (*This sheet has
 … filled cells; a workbook holds 200,000. Import fewer rows or columns.*) và **Import** bị mờ. Bản tải lên được giữ một
@@ -215,8 +221,8 @@ là *Text*, nhưng các số vẫn được import thành số. Nếu bạn tự
 không có định dạng, và mọi file CSV, có dòng đầu in đậm và luôn hiện khi cuộn.
 
 Nếu bạn bỏ bớt cột qua API, độ rộng, ô gộp, quy tắc và cột cố định đi theo các cột bạn giữ. Quy tắc đọc một cột bạn đã bỏ sẽ
-bị bỏ theo, và mọi công thức riêng cũng vậy khi bạn đổi thứ tự cột; câu trả lời của commit đếm chúng. Muốn chỉ import giá trị, hãy gửi
-`keep_formats: false` trong yêu cầu [commit](reference/rest-api/sheets.md).
+bị bỏ theo, và mọi công thức riêng cũng vậy khi bạn đổi thứ tự cột; câu trả lời của commit đếm chúng. Muốn chỉ import giá trị, hãy tắt
+**Keep formatting**, hoặc gửi `keep_formats: false` trong yêu cầu [commit](reference/rest-api/sheets.md).
 
 ### Giờ {#times}
 

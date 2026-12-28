@@ -620,6 +620,7 @@ These keys work on data tabs. **Help → Keyboard shortcuts** (Ctrl+/, ⌘/ on m
 - [Formulas and calculated columns](./formulas.md)
 - [Functions reference](./functions.md)
 - [Sheet tabs](./sheet-tabs.md)
+- [Conditional formatting and alternating colours](./conditional-formatting.md)
 - [Tables, pivots and charts on a sheet](./connected-tables.md)
 - [Import and export](./import-export.md)
 - [Settings and limits](./settings.md)

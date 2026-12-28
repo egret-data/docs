@@ -172,6 +172,7 @@ workbook already has the most tabs allowed.
 | **Date order** | How dates such as *03/04/2026* are read: *Day/Month/Year*, *Month/Day/Year* or *Year/Month/Day* |
 | **Decimal separator** | *Point (1,234.5)* or *Comma (1.234,5)* |
 | **First row is column names** | On: the first row names the columns. Off: it is imported as data, and the columns are named A, B, C… |
+| **Keep formatting** (Excel) | On: fonts, colours, number formats, merged cells, column widths and conditional formatting come along, and the text beside it counts them. Off: values only |
 | Type, per column | *Text*, *Number*, *Percent*, *Date*, *Date and time* or *True/false*. The type Egret detected is listed first |
 | **Tab name** | The new tab's name, checked by the same [rules](./sheet-tabs.md#tab-names) as any tab |
 
@@ -189,6 +190,11 @@ says *Cells that do not fit import as text*. A value with a leading zero, such a
 Below the table, notes say what else Egret changed, for example that formulas were imported as their last calculated
 values, that some formats were left out, or that text longer than 32,767 characters was cut. A value that starts with
 `=` is imported as text, never as a formula.
+
+**Notices after the import.** When the server leaves out more than the preview said, a card at the bottom right says so once the tab is added.
+It stays until you close it with **×**.
+
+![The card Imported Sales.xlsx. More changed than the preview said: 1 conditional formatting rule was left out: custom formulas.](/img/platform/sheets/sheets-import-late-light.png)
 
 If the sheet would take the workbook over its filled-cell limit (`max_cells`, 200,000 by default), the preview says so
 in red (*This sheet has … filled cells; a workbook holds 200,000. Import fewer rows or columns.*) and **Import** is
@@ -225,7 +231,7 @@ every cell. A plain file, and every CSV file, gets a bold first row that stays i
 
 If you leave out columns through the API, widths, merged cells, rules and frozen columns follow the columns you keep. A rule
 that reads a column you left out is dropped, and so is every custom formula when you change the order of the columns; the answer to
-the commit counts them. To import values only, send `keep_formats: false` with the [commit](../../reference/rest-api/sheets.md).
+the commit counts them. To import values only, turn off **Keep formatting**, or send `keep_formats: false` with the [commit](../../reference/rest-api/sheets.md).
 
 ### Times
 

@@ -196,7 +196,8 @@ Chart ở tab chart trở thành [chart trên sheet](explore/sheets/connected-ta
 - Bảng rộng hơn màn hình có nút menu nằm ngoài mép phải. Hãy nhấp chuột phải vào dòng tên bảng.
 - Trên màn hình cỡ điện thoại (hẹp hơn 640 px), dòng tên bảng không có menu; bạn đọc được pivot và mở được các dòng của nó, nhưng
   không chèn hay sửa được.
-- Số hoặc ngày rộng hơn cột sẽ hiện là `###`. Giá trị vẫn nguyên vẹn: thanh công thức và bản copy có đầy đủ. Hãy kéo mép của tiêu đề cột,
+- Số chưa có định dạng số sẽ bớt chữ số thập phân cho vừa cột: 411522.630333333 có thể hiện là 411522.63. Số có định dạng, ngày, và số có
+  phần nguyên không vừa cột sẽ hiện là `###`. Giá trị vẫn nguyên vẹn: thanh công thức và bản copy có đầy đủ. Hãy kéo mép của tiêu đề cột,
   hoặc nhấp đúp vào mép đó để cột vừa với nội dung.
 - Pivot có từ trước khi nâng cấp lên định dạng 2 dùng mã ngắn làm tiêu đề giá trị, như `sum:amount`, cho tới khi bạn sửa nó một lần
   trong khung.
