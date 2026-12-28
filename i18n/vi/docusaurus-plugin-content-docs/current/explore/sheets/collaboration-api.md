@@ -26,7 +26,7 @@ cần `If-Match` và không thêm header nào.
 5. Gọi `POST /{id}/edit/release` khi làm xong.
 
 Các lần ghi sau có kiểm tra lease: lưu workbook (`PUT /{id}`), sửa ô (`/tabs/{tab}/cells`), khôi phục một version và commit một
-lần import. Comment, export, refresh và chuyển vào thùng rác thì không.
+lần import. Comment, export, refresh, dời thư mục và chuyển vào thùng rác thì không.
 
 | Lần ghi của bạn | Kết quả khi có người giữ lease |
 |---|---|
@@ -473,6 +473,29 @@ tắc sau áp dụng:
 
 Một ô được nhiều op trong một request ghi chỉ tính một lần vào mức 100.000 ô mỗi thay đổi, miễn là tất cả op cộng lại ghi không quá
 500.000 ô.
+
+## Thư mục và dấu trang {#folders-and-bookmarks}
+
+Một workbook được xếp vào **thư mục Sheets** qua `folder_id`. Đây là cùng loại thư mục chung mà các danh sách Explore khác
+dùng, tại `/api/ws/{ws}/folders/sheets`; cần `sheet:read` để liệt kê và `sheet:write` để tạo, đổi tên hoặc xoá. Xoá thư mục
+không xoá workbook bên trong: chúng trở về Uncategorized (`folder_id: null`), và share hay block đặt trên thư mục đó không
+còn áp dụng cho chúng nữa.
+
+Dời một workbook bằng `PATCH /{id}/folder` với `{"folder_id": "<uuid thư mục>"}` (hoặc `null` để về Uncategorized). Chỉ
+người tạo workbook hoặc người có `sheet:manage` trên nó mới dời được, và người gọi cũng phải được ghi trên workbook
+(`sheet:write`). Thư mục đích phải là thư mục **sheet** của cùng workspace; mọi trường hợp khác (thư mục loại khác, thư mục
+của workspace khác hoặc id không tồn tại) trả `404`. Thao tác dời không đổi tài liệu, số version lịch sử, `rev` (`ETag`) hay
+edit lease, nên người đang sửa vẫn ghi tiếp được, trừ người có quyền ghi đến từ thư mục cũ. Server ghi một sự kiện audit
+`sheet.folder` kèm version workbook, thư mục cũ (`old_folder_id`) và `folder_id` mới.
+
+Share trên một thư mục áp dụng cho mọi workbook trong đó: workbook dời vào thư mục đã share thì người được share đọc được;
+share quyền Editor còn cho họ ghi. Dời ra thì lại mất các quyền đó, và việc này có thể kết thúc phiên sửa của người có quyền
+ghi đến từ thư mục cũ. Bản sao tạo bằng `POST /{id}/duplicate` chỉ giữ thư mục của bản gốc khi người gọi được ghi vào thư
+mục đó; nếu không, bản sao được tạo ở Uncategorized. Người Editor đã tạo workbook vẫn có thể dời nó vào một thư mục được
+share cho họ quyền Editor, giống Charts.
+
+**Dấu trang** là riêng của từng người. `POST /{id}/bookmark` thêm cho người gọi và `DELETE /{id}/bookmark` gỡ đi; cả hai cần
+quyền đọc workbook và gọi lại nhiều lần vẫn được. Mỗi dòng trong danh sách có cờ `bookmarked` của người gọi.
 
 ## Đọc thêm
 

@@ -34,7 +34,9 @@ workbooks, otherwise the creator's display name the list sends with each workboo
 *—* when the name is not known (for example a deleted account). The page needs no access to the member list for this.
 
 Each row's actions menu has **Open**; with `sheet:write` also **Duplicate** (makes *Copy of …*, owned by you, without the
-original's shares); and **Move to Trash** when you own the workbook or hold `sheet:manage`.
+original's shares) and **Move to "Folder name"**, **Remove from folder** or **Move to new folder…** when you may move that
+workbook; and **Move to Trash** when you own the workbook or hold `sheet:manage`. The toolbar holds **Bookmarks**,
+**Bulk select**, **Trash** and **New folder** beside **+ Workbook** (see [Folders, bookmarks and bulk select](#folders-bookmarks-and-bulk-select)).
 
 The **Trash** button is shown to holders of `sheet:manage`, and to anyone whose Trash holds a workbook they created
 (see [Trash](#trash)). Someone with neither does not see it.
@@ -43,6 +45,75 @@ If the module is off the page says *Egret Sheets is not turned on for this works
 same instead of opening.
 
 ![The Sheets list with three workbooks, the Name, Owner and Updated columns, the Trash button and + Workbook](/img/platform/sheets/sheets-list-light.png)
+
+## Folders, bookmarks and bulk select {#folders-bookmarks-and-bulk-select}
+
+### Bookmarks
+
+Each row has a star at the start of the **Name** cell. Click it to bookmark the workbook; the star turns solid. Bookmarks
+are **personal**: they belong to your account, and nobody else sees them. To list only your bookmarked workbooks, press
+**Bookmarks** in the toolbar; with none, the page says *No bookmarked workbooks.* Press the button again to see
+everything. Bookmarking needs only `sheet:read`.
+
+### Folders
+
+Folders group workbooks into a flat, one-level list. They are shared: everyone who can see the Sheets list sees the same
+sheet folders, which are separate from folders for charts, dashboards or datasets.
+
+Press **New folder** in the toolbar, type a name in the dialog and press **Create** (a toast says *Folder created*).
+Folder names are trimmed and must be unique among the workspace's sheet folders, ignoring case. Creating, renaming and
+deleting folders needs `sheet:write`.
+
+Once the workspace has at least one sheet folder, the list is grouped under collapsible headings — the folders in
+alphabetical order, then **Uncategorized** — each with the number of workbooks in it. Click a heading to collapse or
+expand it; Egret remembers this in your browser. The summary line counts the workbooks and the folders
+(*2 workbooks · 2 folders*). With no folders the list is flat again. The **Trash** view is always flat: it gives no
+folder headings and counts no folders.
+
+A workbook moves between folders in any of these ways:
+
+- **Row menu.** Open **…** on the workbook and choose **Move to "Folder name"**. **Remove from folder** puts it back in
+  *Uncategorized*. **Move to new folder…** asks for a name, creates the folder and moves the workbook into it in one
+  step (toast *Moved*).
+- **Drag and drop.** Drag a row onto a folder heading, or onto *Uncategorized*.
+- **Bulk select.** Press **Bulk select**, tick workbooks, then press **Move n to folder…** and pick a folder,
+  **Uncategorized** or **New folder…**.
+
+Moving a workbook needs `sheet:write` and either owning the workbook or holding `sheet:manage` on it. A person without
+that right is offered no move commands on the row and cannot drag it; the row menu keeps **Open** (and **Duplicate** with
+`sheet:write`). A row they may not trash or move gets no checkbox in bulk select. A refused move shows the reason as a
+toast, in the same words the other Explore lists use, and the workbook stays where it was. Moving changes no document,
+history version or edit lease.
+
+A folder heading's **⋯** menu has:
+
+| Item | What it does | Needs |
+|---|---|---|
+| **Share…** | Gives users or groups access to the folder and the workbooks in it | `sheet:manage` |
+| **Rename** | Renames the folder | `sheet:write` |
+| **Delete** | Deletes the folder; its workbooks move to *Uncategorized* | `sheet:write` |
+
+**Delete** asks first (*Delete folder?*); the dialog names the folder and says what happens to what is in it ("The 2
+workbooks in it move to Uncategorized; none is deleted.", or "It is empty."). Deleting a folder never deletes its
+workbooks. A folder share reaches the workbooks inside it while they are in it, and moving a workbook out takes that
+share away again.
+
+While **Search workbooks…** or the **Bookmarks** filter is active, the matching workbooks stay under their headings and
+folders with no match are hidden. A workbook whose folder was deleted by someone else while the list is open shows
+under *Uncategorized*.
+
+From a workbook that sits in a folder, **File → New workbook** opens the **New workbook** dialog with that folder, so
+the new workbook is created there; **File → Import file…** adds the imported tab to that workbook (already in the same
+folder), and **Make a copy** keeps the workbook's folder when you may write there.
+
+![The Sheets list grouped into the folders Finance and Ops, then Uncategorized, with a starred workbook and the Bookmarks, Bulk select, Trash, New folder and + Workbook buttons](/img/platform/sheets/sheets-list-folders-light.png)
+
+### Bulk select
+
+The checklist toolbar button turns on a checkbox column for the workbooks you may move or trash (the header checkbox
+selects every visible row). Tick several, then use **Move n to folder…** or **Move n to Trash** next to the search box.
+Collapsed folders are not included in **select all**. **Move n to Trash** asks first (*2 workbooks move to the Trash.
+You can restore them from there.*).
 
 ## Create a workbook
 
@@ -61,7 +132,8 @@ You need `sheet:write`, and read access to the source.
    | **SQL** | A **Database** and a **SQL query**. It must be a read-only statement, checked the same way as in SQL Lab, and it runs as the person viewing the workbook under the engine's policy. Needs `query:run` as well |
 
 3. Edit **Workbook name** if you like. It follows the source until you change it; a SQL source is called *SQL query*.
-4. Press **Create**. The workbook opens with one data tab on that source.
+4. Press **Create**. The workbook opens with one data tab on that source. When the dialog was opened from a workbook that
+   sits in a folder (**File → New workbook**), the new workbook is created in that folder.
 
 ![The New workbook dialog on the Table source type, with iceberg, sales, orders and the workbook name Revenue 2026 filled in](/img/platform/sheets/sheets-new-workbook-light.png)
 

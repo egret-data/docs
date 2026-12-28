@@ -24,7 +24,7 @@ before, with `If-Match` and no other header.
 5. `POST /{id}/edit/release` when you are done.
 
 These writes check the lease: saving the workbook (`PUT /{id}`), cell edits (`/tabs/{tab}/cells`), restoring a version and
-committing an import. Comments, exports, refreshes and moving to the Trash do not.
+committing an import. Comments, exports, refreshes, moving between folders and moving to the Trash do not.
 
 | Your write | Answer while someone holds the lease |
 |---|---|
@@ -477,6 +477,30 @@ apply:
 
 A cell that several ops of a request write counts once towards the 100,000 cells one change can touch, as long as all ops together
 write at most 500,000.
+
+## Folders and bookmarks {#folders-and-bookmarks}
+
+A workbook is listed in a **sheet folder** through its `folder_id`. Folders are the same generic folders the other
+Explore lists use, at `/api/ws/{ws}/folders/sheets`; they need `sheet:read` to list and `sheet:write` to create, rename or
+delete. Deleting a folder does not delete its workbooks: they move back to Uncategorized (`folder_id: null`), and the
+shares and blocks that were on that folder no longer apply to them.
+
+Move a workbook with `PATCH /{id}/folder` and `{"folder_id": "<folder uuid>"}` (or `null` for Uncategorized). Only the
+workbook's creator or a caller with `sheet:manage` on it may move it, and the caller must also be allowed to write to the
+workbook (`sheet:write`). The folder must be a **sheet** folder of the same workspace; anything else (another kind of
+folder, another workspace's folder or a missing id) answers `404`. Moving changes no document, history version, `rev`
+(`ETag`) or edit lease, so an open editor keeps writing, except a person whose write right came from the old folder. The
+server records a `sheet.folder` audit event with the workbook's version, the old folder (`old_folder_id`) and the new
+`folder_id`.
+
+A folder share reaches every workbook inside it: a workbook moved into a shared folder is readable by that share's people;
+a share as Editor also lets them write. Moving it out takes those rights away again, which can end an editing session for
+someone whose write right came from the old folder. A copy made with `POST /{id}/duplicate` keeps the source's folder
+only when the caller may write in that folder; otherwise the copy is created in Uncategorized. An Editor who created a
+workbook may still move it into a folder shared to them as Editor, as Charts does.
+
+**Bookmarks** are personal. `POST /{id}/bookmark` adds one for the caller and `DELETE /{id}/bookmark` removes it; both need
+read access to the workbook and are idempotent. Each list row carries the caller's `bookmarked` flag.
 
 ## Further reading
 
