@@ -388,7 +388,9 @@ pivot hiện tại.
 
 **Xuất file.** Pivot bị chặn, bị lỗi hoặc chưa tính kịp để lại mã lỗi của nó trong file, và `#N/A` trong các công thức đọc nó. Job vẫn
 `done`, kèm một cảnh báo `pivot_without_result` cho mỗi pivot như vậy; thông báo tải xuống trên màn hình workbook hiện cảnh báo này.
-Các dòng của bảng kết nối trên sheet không nằm trong file: job có một cảnh báo `table_not_exported` cho mỗi bảng trong vùng được xuất.
+[Bảng kết nối](explore/sheets/import-export.md#connected-tables-in-the-file) trên sheet được đọc bằng quyền của người gọi và nằm trong file.
+Có ba cảnh báo về chúng, mỗi bảng một cảnh báo: `table_not_exported` (người gọi, hoặc không ai, đọc được bảng), `table_rows_not_exported`
+(CSV chỉ có các dòng hoặc cột đầu; `count` là số dòng trong file) và `table_latest_data` (đọc dữ liệu mới hơn dữ liệu của session).
 `POST …/tabs/{id bảng}/export` xuất chính bảng đó.
 Trong file Excel, ngày của pivot là ngày thật kể từ tháng 3 năm 1900; ngày trước đó và nhóm theo giờ là chữ.
 

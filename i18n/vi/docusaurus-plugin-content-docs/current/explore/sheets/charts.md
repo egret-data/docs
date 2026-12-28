@@ -50,6 +50,16 @@ vùng chứa tối đa **10.000 ô**. Ô công thức lỗi bị bỏ ra, kèm c
 
 Chart vùng **không nhóm theo ngày**: dùng cột chữ hoặc số cho X-axis, hoặc dựng chart trên data tab nếu cần tháng hay tuần.
 
+Với chart nằm trên sheet, hoặc có sheet riêng, vùng đi theo chỉnh sửa của bạn như công thức:
+
+- Dòng hoặc cột chèn **trước** vùng sẽ dời vùng đi; chèn **bên trong** thì trở thành một phần của vùng. Dòng thêm ngay dưới
+  vùng không thuộc vùng.
+- Dòng và cột bị xóa rời khỏi vùng. Khi bạn cắt và dán toàn bộ vùng sang chỗ khác, chart đi theo.
+- Khi **mọi** ô của vùng bị xóa, hoặc bị ô khác cắt dán đè lên toàn bộ, chart báo *The cells this chart uses were deleted.
+  Pick another source.* Thẻ trên dashboard cũng báo như vậy. Hoàn tác sẽ đưa các ô và chart trở lại.
+- Thao tác chèn làm vùng vượt quá 10.000 ô bị từ chối, kèm tên chart. Hãy chọn vùng nhỏ hơn cho chart trước.
+- Bản sao của một sheet có chart đọc các ô của chính nó.
+
 ## Danh mục trống {#empty-categories}
 
 Trên chart dựng từ data tab hoặc pivot, các dòng có giá trị X-axis trống không bị mất. Khi X-axis là field **chữ**, nhóm trống
