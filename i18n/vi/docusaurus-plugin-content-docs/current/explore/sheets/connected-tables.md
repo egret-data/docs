@@ -2,9 +2,9 @@
 sidebar_position: 4.3
 ---
 
-# Bảng và pivot trên sheet {#tables-and-pivots-on-a-sheet}
+# Bảng, pivot và chart trên sheet {#tables-and-pivots-on-a-sheet}
 
-Một sheet tab có thể chứa **bảng kết nối** và **pivot** bên cạnh các ô bạn gõ. Bảng kết nối hiện dữ liệu trực tiếp của nguồn trong
+Một sheet tab có thể chứa **bảng kết nối**, **pivot** và **chart** bên cạnh các ô bạn gõ. Bảng kết nối hiện dữ liệu trực tiếp của nguồn trong
 một khung trên sheet: bạn ghi chú và viết công thức ngay cạnh nó, di chuyển nó, hoặc copy các dòng của nó thành ô.
 
 :::info Cần `doc_schema` là 2
@@ -131,9 +131,48 @@ Pivot trên sheet hiện kết quả thành các ô. Công thức đọc đượ
 Để thêm pivot, đổi trường hoặc mở các dòng tạo nên một giá trị, xem [Đặt pivot lên sheet](explore/sheets/objects.md#pivots). Cách tính kết quả và các giới hạn nằm ở
 [Kết quả pivot trong ô](explore/sheets/collaboration-api.md#pivot-cells). Với pivot có tab riêng, xem [Pivot](explore/sheets/pivots.md).
 
-## Những gì bản này chưa hiện {#not-shown}
+## Chart trên sheet {#charts}
 
-Chart trên sheet vẫn được giữ trong workbook nhưng chưa được vẽ.
+Chart nổi trên các ô, ngay cạnh những con số nó thể hiện. Nó không xoá ô nào bên dưới: dời chart đi là thấy lại các ô.
+
+**Thêm chart.** Chọn một bảng, một ô của pivot, hoặc một vùng ít nhất hai ô có dòng đầu là tên cột. Chọn **Insert → Chart**. Chart
+hiện cạnh vùng chọn và trình sửa mở sẵn. Trên sheet do một bảng phủ kín, chart được đặt lên một sheet mới.
+
+![Chart Open orders by region bên cạnh bảng Orders mà nó đọc, cùng trình sửa: Title, Source, Chart type, X-axis và Y-axis](/img/platform/sheets/sheets-connected-chart-light.png)
+
+- **Sửa:** nhấp đúp vào chart, nhấn Enter khi chart đang được chọn, hoặc chọn **Edit chart** trong menu của nó (**⋮**). Mỗi thay đổi
+  hiện ngay và được lưu khi bạn ngừng tay; Ctrl+Z hoàn tác. Chọn một ô thì trình sửa đóng lại.
+- **Tìm chart:** gõ tên chart vào **Name box**, hoặc chọn dưới mục **Charts** trong danh sách cạnh ô đó. Sheet cuộn tới chart và chọn sẵn
+  nó, dù chart nằm ở sheet nào trong workbook.
+- **Đổi nguồn:** chart giữ các trường mà nguồn mới cũng có. Trình sửa nêu tên những trường đã bỏ.
+- **Di chuyển và đổi kích thước:** kéo chart để dời từng ô. Kéo một cạnh hoặc một góc để đổi kích thước. Khi bạn chèn, xoá hay đổi
+  kích thước dòng, cột bên dưới, vị trí và kích thước của chart đổi theo.
+- **Khác:** menu của chart có **Bring to front**, **Send to back**, **Duplicate**, **Delete** và, với `dashboard:manage`, **Save to dashboard**.
+- **Số mới:** chart đọc các ô được vẽ lại nửa giây sau lần sửa cuối trong vùng của nó. **Data → Refresh** vẽ lại các chart của những
+  bảng trên sheet.
+
+Bạn cần quyền sửa workbook để thêm hoặc sửa chart, và màn hình rộng ít nhất 640 px. Trên màn hình nhỏ hơn, chart chỉ để xem. Mỗi người thấy chart với bộ lọc dòng và mask của
+riêng mình. Nếu bạn không được đọc nguồn, chart nói rõ và không hiện số cũ. Một sheet chứa tối đa 50 bảng, pivot và chart cộng lại, và một
+chart đọc tối đa 10,000 ô.
+
+### Cho chart một sheet riêng {#own-sheet}
+
+Chọn **Move to own sheet** trong menu của chart (**⋮**). Chart chuyển sang một sheet mới mang tên nó, phủ kín vùng làm việc và co giãn
+theo cửa sổ. Ctrl+Z hoàn tác.
+
+![Chart Open orders by region trên sheet riêng, menu đang mở: Edit chart, Move back to Plan, Save to dashboard, Delete](/img/platform/sheets/sheets-chart-own-sheet-light.png)
+
+Để đưa chart về, chọn **Move back to** *(tên sheet)*. Chart trở lại ô và kích thước cũ, và sheet riêng của nó bị xoá. Nếu sheet cũ đã
+bị xoá hoặc đã đầy, Egret hỏi bạn chọn sheet nào và đặt chart tại B2.
+
+### Chart trên dashboard {#dashboards}
+
+[Ô trên dashboard](explore/dashboards/cards.md#sheet-chart-cards) đi theo chart dù nó nằm ở sheet nào trong workbook. **Open in Sheets** trên
+ô đó mở đúng sheet có chart và chọn sẵn chart.
+
+Trước khi bạn xoá một chart đang có trên dashboard, hoặc xoá sheet hay bảng mà nó cần, Egret nêu tên các dashboard: *Revenue is on 2
+dashboards: Sales weekly and Board pack*. Chỉ những dashboard bạn mở được mới được nêu tên. Chart không nằm trên dashboard nào thì bị xoá
+ngay; Ctrl+Z đưa nó trở lại.
 
 ## Đọc thêm {#further-reading}
 

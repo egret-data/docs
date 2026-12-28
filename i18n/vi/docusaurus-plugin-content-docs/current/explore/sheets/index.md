@@ -111,12 +111,12 @@ nay nằm trong menu **Edit**, **Data** và **File**.
 
 | Menu | Mục |
 |---|---|
-| **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Version history**, **Move to trash** |
+| **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Export table as Excel (.xlsx)** và **Export table as CSV** (trên sheet có bảng kết nối), **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Zoom ▸** (xem [Zoom](explore/sheets/sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
 | **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (đậm, nghiêng, gạch chân, gạch ngang, font, cỡ chữ), **Alignment ▸** (căn ngang, căn dọc, xuống dòng), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); xem [Định dạng ô](./sheet-tabs.md#format-cells) |
-| **Data** | **Refresh**, **Refresh settings…** (xem [Điểm refresh](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (xem [Bảng và pivot trên sheet](explore/sheets/connected-tables.md)) |
+| **Data** | **Refresh**, **Refresh settings…** (xem [Điểm refresh](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (xem [Bảng, pivot và chart trên sheet](explore/sheets/connected-tables.md)) |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
 
 Mục nào không chạy được thì bị mờ, rê chuột lên sẽ thấy lý do: ví dụ *Select a cell on a sheet tab to format it* cho các
@@ -618,7 +618,7 @@ Các phím này dùng trên data tab. **Help → Keyboard shortcuts** (Ctrl+/, �
 - [Công thức và cột tính toán](explore/sheets/formulas.md)
 - [Danh sách hàm](explore/sheets/functions.md)
 - [Sheet tab](explore/sheets/sheet-tabs.md)
-- [Bảng và pivot trên sheet](explore/sheets/connected-tables.md)
+- [Bảng, pivot và chart trên sheet](explore/sheets/connected-tables.md)
 - [Import và export](explore/sheets/import-export.md)
 - [Cài đặt và giới hạn](explore/sheets/settings.md)
 - [API chỉnh sửa và comment](explore/sheets/collaboration-api.md)

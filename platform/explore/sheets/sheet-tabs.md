@@ -325,7 +325,8 @@ Filling up or left continues the values backwards.
 
 Ctrl+Z undoes and Ctrl+Y (or Ctrl+Shift+Z) redoes, up to 100 steps. A paste or a fill is one step. Cell edits and
 workbook changes (adding, renaming, moving or deleting a tab, calculated columns) share one list, so Ctrl+Z undoes them
-in the order you made them. An undo is saved like any edit, as a new version in **Version history**.
+in the order you made them. Opening another tab is not a step. You can press Ctrl+Z right after a change, also while it is still being
+saved. An undo is saved like any edit, as a new version in **Version history**.
 
 Every edit is saved at once. If it cannot be saved, a bar above the grid says why and further edits wait until you deal
 with it:
@@ -429,7 +430,7 @@ but no new cell can be added past the limit.
 
 ## Further reading
 
-- [Tables and pivots on a sheet](./connected-tables.md)
+- [Tables, pivots and charts on a sheet](./connected-tables.md)
 - [Import and export](./import-export.md)
 - [Formulas and calculated columns](./formulas.md)
 - [Functions reference](./functions.md)

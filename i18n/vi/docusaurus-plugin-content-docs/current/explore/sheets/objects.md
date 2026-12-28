@@ -125,7 +125,7 @@ Một bảng có thể chiếm cả sheet và hoạt động như một [data ta
 1. Mở menu ở cuối dòng tên bảng, hoặc nhấp chuột phải vào dòng đó.
 2. Chọn **Fill the sheet**.
 
-![Menu của bảng Orders với Extract to cells, Explode table, Move or resize, Table options, Pivot table, Fill the sheet và Delete table](/img/platform/sheets/sheets-object-actions-light.png)
+![Menu của bảng Orders với Extract to cells, Explode table, Move or resize, Table options, Download as CSV, Download as Excel, Pivot table, Fill the sheet và Delete table](/img/platform/sheets/sheets-object-actions-light.png)
 
 Sheet không được chứa gì khác. Nếu có, thông báo phía trên lưới cho biết vướng gì.
 
@@ -186,9 +186,8 @@ Một lần **Undo** đưa tất cả trở lại.
 - Thay đổi trên bảng không lưu được sẽ bị huỷ kèm thông báo. Data tab ở định dạng 1 giữ lại thay đổi chưa lưu và tự thử lại.
 - Quay về `1` không hoàn tác việc nâng cấp.
 
-:::warning Chart chưa sẵn sàng ở định dạng 2
-Trong bản này bạn không thêm được chart vào workbook ở định dạng 2, và các chart đã có không hiện ra. Đừng bật ở nơi mọi người đang
-dùng chart.
+:::note
+Chart ở tab chart trở thành [chart trên sheet](explore/sheets/connected-tables.md#charts). Các dashboard đang hiện nó vẫn chạy bình thường.
 :::
 
 ## Giới hạn và vấn đề đã biết

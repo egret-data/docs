@@ -32,6 +32,18 @@ You can also right-click a tab in the tab strip and choose **Download as CSV** o
 chart tab the items read **Download data as CSV** and **Download data as Excel (.xlsx)**: the file holds the chart's
 result table.
 
+### Export a connected table {#export-a-table}
+
+A [connected table](./objects.md) over the cells of a sheet is not part of the sheet's file. Export it by itself:
+
+- Click the table, open **File** and choose **Export table “Orders” as Excel (.xlsx)** or **as CSV**. When the sheet has one table you do
+  not have to click it first; with several, the items are greyed out with *Select a table first*.
+- If you can edit the workbook, the table's own menu has **Download as CSV** and **Download as Excel (.xlsx)** too.
+
+The file holds every row of the table, with its filters, sort and visible columns, as you see it.
+
+### What the file holds {#what-the-file-holds}
+
 The file holds the tab as **you** see it:
 
 | Tab | What the file holds |
