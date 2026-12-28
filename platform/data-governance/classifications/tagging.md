@@ -84,6 +84,12 @@ egret holds the rename before the catalog commits it:
 3. It lets the catalog rename the table.
 4. It removes the classifications from a table's old name (a column's old name keeps them), recompiles, and records the move in **Recent changes** on the [Governance overview](../overview.md#recent-changes).
 
+With an engine that uses OPA:
+
+- Do not rename protected tables or columns while egret is being upgraded. Processes of the older version do not report their rules, so a rename does not wait for them.
+- A process that crashed holds renames back for up to 5 minutes: they are refused until its last report runs out.
+- A process that has not been able to report its rules for 4 minutes denies every OPA request, and answers again once it can.
+
 So the renamed table is protected from its first read under its new name, on both engines. The client waits meanwhile: about two StarRocks policy polls when a StarRocks engine is bound (36 to 56 seconds measured with the 30-second poll), and never more than 90 seconds. With no engine bound to the catalog there is nothing to wait for ([KI-310](../../known-limitations.md)).
 
 ### Column names of older versions
