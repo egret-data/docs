@@ -58,9 +58,42 @@ File Excel của một sheet tab, hoặc của vùng chọn trên đó, trông g
 | Font, cỡ chữ, đậm, nghiêng, gạch chân, gạch ngang, màu chữ, màu nền và viền | Chữ đặt là *clip*: Excel không có tuỳ chọn này, nên chữ dài tràn sang ô trống bên cạnh |
 | Căn lề và xuống dòng trong ô | Vùng gộp bị mép vùng chọn hoặc giới hạn số dòng cắt ngang, và các vùng vượt tổng 200.000 ô gộp |
 | Ô gộp, độ rộng cột, chiều cao dòng, dòng và cột ẩn | Kích thước vượt giới hạn của Excel: cột dừng ở 1.790 pixel, dòng ở 546 |
-| Dòng và cột được cố định | [Quy tắc định dạng có điều kiện và màu xen kẽ](explore/sheets/collaboration-api.md#conditional-formatting) |
+| Dòng và cột được cố định | [Quy tắc định dạng có điều kiện](#rules-in-an-excel-file) sẽ cho màu khác khi nằm trong file |
+| [Quy tắc định dạng có điều kiện](explore/sheets/collaboration-api.md#conditional-formatting), kèm thứ tự và *stop*; màu xen kẽ dưới dạng màu nền thường | Màu xen kẽ khi tổng cộng vượt 200.000 ô |
 
 File CSV chỉ chứa giá trị. Data tab, tab pivot và tab chart được export thành bảng thường trong cả hai loại file.
+
+### Quy tắc trong file Excel {#rules-in-an-excel-file}
+
+File Excel của một sheet tab chứa các quy tắc định dạng có điều kiện của tab, nên màu vẫn đổi theo khi ai đó sửa một con số
+trong Excel. Một số quy tắc bị bỏ lại:
+
+- **Quy tắc mà bạn không được thấy màu:** quy tắc đọc một cột bị mask với bạn, hoặc một nguồn bạn không được đọc.
+- **Quy tắc đọc thứ không có trong file:** một sheet khác, hoặc các ô có dữ liệu nằm ngoài file khi bạn export một vùng chọn hay khi giới
+  hạn số dòng cắt file. Thang màu cũng bị bỏ khi một phần các số của nó nằm ngoài file, trừ khi mọi đầu của thang là số cố định.
+- **Quy tắc mà file không thể hiện giống được,** hiếm gặp: quy tắc chữ trên ô chứa số dài hơn 15 chữ số, chữ dài hơn 255 ký tự sau
+  khi `*`, `?` và `~` được viết theo cách của Excel, hoặc quy tắc *is empty* hay công thức tự viết bị các bảng đã kết nối cắt thành
+  hơn 20 vùng.
+- **Quy tắc chỉ nói *không đậm*, *không nghiêng*, *không gạch chân* hoặc *không gạch ngang*.** File không chứa được điều này. Quy
+  tắc còn đặt thêm thứ khác thì được giữ, chỉ mất phần đó.
+
+Mục tải về cho biết đã bỏ bao nhiêu, không nêu tên cột: *2 conditional formatting rules and ranges of alternating colours were
+left out of the file; its colours are not exported.* File CSV và file của data tab không chứa quy tắc nào, và đếm tất cả.
+
+Có vài điểm khác khi xem trong Excel:
+
+- **Stop trên thang màu** không tồn tại trong Excel. Thang màu vẫn được giữ, nhưng các quy tắc sau cũng áp dụng cho các ô đó.
+- **Một số quy tắc hiện thành công thức**, như `=AND(ISNUMBER(A1),A1>100)` hoặc `=LEN(A1)=0`. Nếu để nguyên, Excel coi chữ lớn hơn
+  mọi số, ô trống bằng 0 và ô chỉ có dấu cách là ô trống, nên sẽ tô cả những ô Egret không tô. Khi bạn import lại file, Egret đọc
+  chúng về đúng quy tắc ban đầu.
+- **Một quy tắc trên nhiều vùng rời nhau có thể thành nhiều quy tắc**, mỗi vùng một quy tắc.
+- **Lỗi là chữ trong file, và công thức không hiện gì là ô trống.** Quy tắc số, chữ và ô trống đã tính đến điều này. Công thức tự
+  viết thì không: `=A1<100` tô cả ô trông như trống, và `=ISTEXT(A1)` tô cả ô có lỗi. Hãy viết `=AND(ISNUMBER(A1),A1<100)` để tránh.
+- **Quy tắc *does not contain*** không tô các ô không hiện gì khi trong vùng còn có ô trống, số hoặc lỗi.
+
+Quy tắc không tô các ô của bảng đã kết nối, giống như trên sheet.
+
+Màu xen kẽ không đi theo dòng mới hoặc dòng được sắp xếp lại trong Excel, và khi import lại chỉ còn là màu nền thường.
 
 ### Tiến trình và huỷ {#progress-and-cancel}
 
@@ -156,10 +189,12 @@ File Excel mang theo hình thức của nó:
 | Căn trái, giữa, phải; trên, giữa, dưới; xuống dòng trong ô | Chữ xoay, thụt lề, thu nhỏ cho vừa ô và các kiểu căn lề khác |
 | Ô gộp: 10.000 vùng và 200.000 ô gộp mỗi sheet | Các vùng gộp vượt mức đó; các ô của chúng giữ giá trị |
 | Độ rộng cột, chiều cao dòng, dòng và cột ẩn, dòng và cột cố định | Định dạng của ô trống nằm ngoài phần đã dùng của sheet |
-| | Định dạng có điều kiện, data bar và icon set, biểu đồ và hình ảnh |
+| [Định dạng có điều kiện](explore/sheets/collaboration-api.md#conditional-formatting) gồm quy tắc số, chữ, ô trống, công thức riêng và thang màu, đúng thứ tự và kèm *stop* | Data bar, icon set, giá trị cao nhất hoặc thấp nhất, giá trị trùng, quy tắc ngày, trên hoặc dưới trung bình |
+| Tối đa 100 quy tắc trên một sheet, trong đó 10 quy tắc công thức riêng | Quy tắc vượt mức đó, có hơn 20 vùng hoặc dài hơn 255 ký tự; công thức đọc sheet khác hoặc dùng hàm Egret không có |
+| | *Stop* trên thang màu, biểu đồ và hình ảnh |
 
 Bản xem trước đếm những gì bị đổi hoặc bị bỏ, ví dụ *2 cells lost all or part of their format.* hoặc *3 conditional
-formatting rules are not kept yet: number rules, data bars.* Biểu đồ và hình ảnh bị bỏ mà không có ghi chú. Nếu không đọc
+formatting rules were left out: custom formulas, data bars.* Biểu đồ và hình ảnh bị bỏ mà không có ghi chú. Nếu không đọc
 được định dạng trong file, giá trị vẫn được import, kèm *The formats in this file could not be read; only the values are
 imported.*
 
@@ -167,7 +202,8 @@ Trong file có định dạng, mỗi ô còn giữ đúng loại giá trị củ
 là *Text*, nhưng các số vẫn được import thành số. Nếu bạn tự chọn kiểu khác cho cột thì kiểu đó áp dụng cho mọi ô. File
 không có định dạng, và mọi file CSV, có dòng đầu in đậm và luôn hiện khi cuộn.
 
-Nếu bạn bỏ bớt cột qua API, độ rộng, ô gộp và cột cố định đi theo các cột bạn giữ. Muốn chỉ import giá trị, hãy gửi
+Nếu bạn bỏ bớt cột qua API, độ rộng, ô gộp, quy tắc và cột cố định đi theo các cột bạn giữ. Quy tắc đọc một cột bạn đã bỏ sẽ
+bị bỏ theo, và mọi công thức riêng cũng vậy khi bạn đổi thứ tự cột; câu trả lời của commit đếm chúng. Muốn chỉ import giá trị, hãy gửi
 `keep_formats: false` trong yêu cầu [commit](reference/rest-api/sheets.md).
 
 ### Giờ {#times}
