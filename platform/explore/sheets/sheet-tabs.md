@@ -135,6 +135,7 @@ The **Format** menu in the menu bar acts on the selection. Its items are grouped
 | **Merge cells ▸** | **Merge all**, **Merge horizontally**, **Merge vertically**, **Unmerge** (see [Merge cells](#merge-cells)) |
 | **Borders ▸** | Border presets (see [Borders](#borders)) |
 | **Text colour ▸**, **Fill colour ▸** | The colour palette (see [Colours](#colours)) |
+| **Conditional formatting**, **Alternating colours…** | Colours by value, and rows in two colours in turn (see [Conditional formatting and alternating colours](./conditional-formatting.md)) |
 | **Paint format** | Copies the formats of the selection to the next cells you select |
 | **Clear formatting** (Ctrl+\\) | Removes all formats from the selection (number format, font, colours, alignment, borders) and keeps the contents |
 

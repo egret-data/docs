@@ -32,13 +32,21 @@ Bạn cũng có thể nhấp chuột phải vào một tab trên dải tab và c
 Trên chart tab, hai mục này là **Download data as CSV** và **Download data as Excel (.xlsx)**: file chứa bảng kết quả
 của biểu đồ.
 
+Khi trên sheet có bảng kết nối, cả hai menu ghi dưới mỗi định dạng file sẽ chứa gì của các bảng đó:
+
+![Menu File trên một sheet có bảng kết nối. Dưới Export tab as Excel: All rows of its tables, on their own sheets when they are long. Dưới Export tab as CSV: Tables in place; a long one may have only its first rows](/img/platform/sheets/sheets-export-tables-menu-light.png)
+
 ### Xuất một bảng kết nối {#export-a-table}
 
-[Bảng kết nối](./objects.md) nằm trên các ô của sheet không thuộc file của sheet đó. Hãy xuất riêng bảng:
+File của một sheet có cả các [bảng kết nối](./objects.md) của nó, nhưng trong CSV một bảng dài có thể chỉ có các dòng đầu. Để lấy mọi
+dòng của một bảng trong một file riêng:
 
-- Nhấp vào bảng, mở **File** và chọn **Export table “Orders” as Excel (.xlsx)** hoặc **as CSV**. Nếu sheet chỉ có một bảng, bạn không cần
+- Mở menu ở đầu bên phải dòng tên bảng, hoặc nhấp chuột phải vào dòng đó, rồi chọn **Download as CSV** hoặc **Download as Excel
+  (.xlsx)**. Bạn cần `sheet:export`, không cần quyền sửa: menu của người chỉ đọc chỉ có hai mục này.
+- Hoặc nhấp vào bảng, mở **File** và chọn **Export table “Orders” as Excel (.xlsx)** hoặc **as CSV**. Nếu sheet chỉ có một bảng, bạn không cần
   nhấp vào bảng trước; nếu có nhiều bảng, hai mục này bị mờ với dòng *Select a table first*.
-- Nếu bạn sửa được workbook, menu riêng của bảng cũng có **Download as CSV** và **Download as Excel (.xlsx)**.
+
+![Menu của bảng Orders với người chỉ đọc: Download as CSV và Download as Excel (.xlsx)](/img/platform/sheets/sheets-export-table-reader-light.png)
 
 File chứa mọi dòng của bảng, với bộ lọc, thứ tự sắp xếp và các cột đang hiện, đúng như bạn thấy.
 
@@ -85,7 +93,10 @@ File CSV chỉ có một lưới:
   "Orders". For all rows, export the sheet as Excel or download the table by itself.*
 - **Các cột không vừa chỗ của bảng** có trong file khi bên phải bảng không có gì. Nếu không, thông báo cho biết file có bao nhiêu cột.
 
-Hộp Downloads còn báo khi:
+![Hộp Downloads sau khi xuất CSV của một sheet có ba bảng. Missing: các dòng của Payroll, không có quyền đọc nguồn. Missing: chỉ có 8 dòng đầu của Orders. Note: Customers có dữ liệu mới nhất](/img/platform/sheets/sheets-export-tables-notes-light.png)
+
+*Missing* là các dòng không có trong file; *Note* đánh dấu dữ liệu chỉ mới hơn so với trên màn hình của bạn. Khi có hơn ba ghi chú, nhấn **Show … more
+notes**. Hộp Downloads còn báo khi:
 
 - **Một bảng không có trong file:** *The rows of "Orders" are not in this file: you do not have access to its source.* File có tên bảng,
   thứ mà ai mở workbook cũng thấy, nhưng không có tên cột, không có dòng nào và không có số dòng.
@@ -202,6 +213,7 @@ số tab tối đa.
 | **Date order** | Cách đọc ngày như *03/04/2026*: *Day/Month/Year*, *Month/Day/Year* hoặc *Year/Month/Day* |
 | **Decimal separator** | *Point (1,234.5)* hoặc *Comma (1.234,5)* |
 | **First row is column names** | Bật: dòng đầu là tên cột. Tắt: dòng đầu được import như dữ liệu, và các cột được đặt tên A, B, C… |
+| **Keep formatting** (Excel) | Bật: giữ font, màu, định dạng số, ô gộp, độ rộng cột và định dạng có điều kiện; dòng chữ bên cạnh đếm chúng. Tắt: chỉ lấy giá trị |
 | Kiểu, cho từng cột | *Text*, *Number*, *Percent*, *Date*, *Date and time* hoặc *True/false*. Kiểu Egret nhận ra đứng đầu danh sách |
 | **Tab name** | Tên của tab mới, kiểm tra theo cùng [quy tắc](explore/sheets/sheet-tabs.md#tab-names) như mọi tab |
 
@@ -217,6 +229,11 @@ text*. Giá trị có số 0 ở đầu, như số điện thoại hay mã số 
 Dưới bảng có ghi chú về những gì Egret đã đổi, ví dụ công thức được import thành giá trị tính lần cuối, một số định dạng
 bị bỏ, hay chữ dài hơn 32.767 ký tự bị cắt. Giá trị bắt đầu bằng `=` được import dạng chữ, không
 bao giờ thành công thức.
+
+**Thông báo sau khi import.** Khi server phải bỏ nhiều hơn bản xem trước đã báo, một thẻ ở góc dưới bên phải cho biết điều đó sau khi tab được
+thêm. Thẻ nằm đó đến khi bạn đóng bằng **×**.
+
+![Thẻ Imported Sales.xlsx. More changed than the preview said: 1 conditional formatting rule was left out: custom formulas.](/img/platform/sheets/sheets-import-late-light.png)
 
 Nếu sheet làm workbook vượt giới hạn ô có dữ liệu (`max_cells`, mặc định 200.000), bản xem trước báo đỏ (*This sheet has
 … filled cells; a workbook holds 200,000. Import fewer rows or columns.*) và **Import** bị mờ. Bản tải lên được giữ một
@@ -252,8 +269,8 @@ là *Text*, nhưng các số vẫn được import thành số. Nếu bạn tự
 không có định dạng, và mọi file CSV, có dòng đầu in đậm và luôn hiện khi cuộn.
 
 Nếu bạn bỏ bớt cột qua API, độ rộng, ô gộp, quy tắc và cột cố định đi theo các cột bạn giữ. Quy tắc đọc một cột bạn đã bỏ sẽ
-bị bỏ theo, và mọi công thức riêng cũng vậy khi bạn đổi thứ tự cột; câu trả lời của commit đếm chúng. Muốn chỉ import giá trị, hãy gửi
-`keep_formats: false` trong yêu cầu [commit](reference/rest-api/sheets.md).
+bị bỏ theo, và mọi công thức riêng cũng vậy khi bạn đổi thứ tự cột; câu trả lời của commit đếm chúng. Muốn chỉ import giá trị, hãy tắt
+**Keep formatting**, hoặc gửi `keep_formats: false` trong yêu cầu [commit](reference/rest-api/sheets.md).
 
 ### Giờ {#times}
 
