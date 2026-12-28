@@ -32,9 +32,9 @@ Bạn cũng có thể nhấp chuột phải vào một tab trên dải tab và c
 Trên chart tab, hai mục này là **Download data as CSV** và **Download data as Excel (.xlsx)**: file chứa bảng kết quả
 của biểu đồ.
 
-Khi trên sheet có bảng kết nối, cả hai menu ghi dưới mỗi định dạng file sẽ chứa gì của các bảng đó:
+Khi trên sheet có bảng kết nối, cả hai menu ghi dưới mỗi định dạng file sẽ chứa gì của các bảng đó. Gợi ý của Excel nêu giới hạn số dòng export của workspace: sheet và các bảng vượt mức đó bị cắt tại đó, và hộp Downloads báo như vậy.
 
-![Menu File trên một sheet có bảng kết nối. Dưới Export tab as Excel: All rows of its tables, on their own sheets when they are long. Dưới Export tab as CSV: Tables in place; a long one may have only its first rows](/img/platform/sheets/sheets-export-tables-menu-light.png)
+![Menu File trên một sheet có bảng kết nối. Dưới Export tab as Excel: Its tables' rows up to the 1,000,000-row export limit, on their own sheets when long. Dưới Export tab as CSV: Tables in place; a long one may have only its first rows](/img/platform/sheets/sheets-export-tables-menu-light.png)
 
 ### Xuất một bảng kết nối {#export-a-table}
 
@@ -95,7 +95,7 @@ File CSV chỉ có một lưới:
 
 ![Hộp Downloads sau khi xuất CSV của một sheet có ba bảng. Missing: các dòng của Payroll, không có quyền đọc nguồn. Missing: chỉ có 8 dòng đầu của Orders. Note: Customers có dữ liệu mới nhất](/img/platform/sheets/sheets-export-tables-notes-light.png)
 
-*Missing* là các dòng không có trong file; *Note* là dữ liệu chỉ mới hơn trên màn hình của bạn. Khi có hơn ba ghi chú, nhấn **Show … more
+*Missing* là các dòng không có trong file; *Note* là dữ liệu chỉ mới hơn so với trên màn hình của bạn. Khi có hơn ba ghi chú, nhấn **Show … more
 notes**. Hộp Downloads còn báo khi:
 
 - **Một bảng không có trong file:** *The rows of "Orders" are not in this file: you do not have access to its source.* File có tên bảng,
