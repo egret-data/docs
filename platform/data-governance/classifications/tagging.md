@@ -80,7 +80,7 @@ When you rename a classified table, for example `ALTER TABLE sales.orders RENAME
 egret holds the rename before the catalog commits it:
 
 1. It copies the classifications to the new name, while the old name keeps them, and recompiles the Trino and StarRocks enforcement points of the catalog.
-2. It waits until every Trino plugin bound to the catalog serves the new tag version and every StarRocks plugin the new policy version.
+2. It waits until every Trino plugin bound to the catalog serves the new tag version and every StarRocks plugin the new policy version. An engine that uses [OPA](../engines-and-policy/index.md) asks egret for each decision, so egret waits until each of its own processes answers from the new rules, usually a few seconds.
 3. It lets the catalog rename the table.
 4. It removes the classifications from a table's old name (a column's old name keeps them), recompiles, and records the move in **Recent changes** on the [Governance overview](../overview.md#recent-changes).
 
@@ -128,7 +128,7 @@ A refused rename answers the Iceberg client with a 409 (`CommitFailedException`)
 | Cause | The message continues |
 |---|---|
 | The classifications cannot be compiled on the new name, for example a ceiling or a mask that conflicts with a path rule on the new name | *the table's classifications cannot move to sales.orders_v3: \<the compiler's reason\>. Nothing was renamed.* |
-| A bound engine did not confirm within 90 seconds, for example it is stopped | *engines did not confirm the moved classifications within 90 s: \<plugin ids\>; check that the engines are running and polling egret's Ranger endpoint, then retry. Nothing was renamed.* egret removes the copied classifications. When no plugin has polled lately, the list reads `<no plugin has polled>`. |
+| A bound engine did not confirm within 90 seconds, for example it is stopped | *engines did not confirm the moved classifications within 90 s: \<plugin ids\>; check that the engines are running and that egret serves them their rules, then retry. Nothing was renamed.* egret removes the copied classifications. When no plugin has polled lately, the list reads `<no plugin has polled>`. For an engine on OPA it names the egret process that is behind, or reads `<no egret process answers this profile's OPA requests>`. After an engine is switched between Ranger and OPA, or an egret process is restarted, a rename can take up to 90 seconds once. |
 | The new name belongs to a table in the catalog's **Recycle bin** | *the new name sales.tmp1 belongs to a dropped table in the recycle bin, and the catalog does not rename onto it; undrop that table, purge it, or choose another name. Nothing was renamed.* |
 | The new schema has more than one level | *the table carries classifications and its new namespace has more than one level, where egret cannot keep them; use a single-level schema* |
 | Another rename of the same name is being held | *another change to this table or its new name is being held; retry when it has finished (at most 90 s)* |
