@@ -318,6 +318,28 @@ const rerun = async (page) => {
   await page.getByRole('button', {name: /Run the current release again in prod/}).click();
   await page.getByRole('dialog').getByText(/Run r1 again\?/).waitFor();
 };
+const scheduleState = (state = {}) => (f) => {
+  const s = deploy({env: ON, deployment: PASSED})(f);
+  s.redeployLastBuildSeconds = 252;
+  s.redeploySchedules.env1 = {
+    environment_id: 'env1', enabled: true, cadence: 'daily', hour: 2, minute: 30, weekday: null,
+    timezone: 'Asia/Ho_Chi_Minh', next_run_at: null, state: 'waiting_approval', last_run_at: null,
+    last_status: null, last_message: null, last_deployment_id: null, consecutive_failures: 0,
+    owner: 'u1', owner_name: 'Alex', paused_reason: null, needs_approval: true, required_approvals: 1,
+    approvals: 0, approved_release_id: null, approval_lapsed: true, ...state,
+  };
+  return s;
+};
+const scheduleOpen = async (page) => {
+  await page.getByRole('button', {name: /Schedule running the current release again in prod/}).click();
+  await page.getByTestId('redeploy-schedule-dialog').waitFor();
+};
+const failedSchedule = scheduleState({
+  state: 'failed', last_status: 'failed', last_message: 'The audit failed; readers kept the previous data.',
+  last_run_at: '2026-12-10T09:42:00Z', consecutive_failures: 3, needs_approval: false,
+  required_approvals: 0, approval_lapsed: false, approved_release_id: 'rel1',
+  next_run_at: '2026-12-11T01:30:00Z',
+});
 const stoppedJob = (f) => {
   const s = deploy({env: ON})(f);
   s.environments[0] = prod({...ON, release_id: 'rel1', job_count: 1});
@@ -329,6 +351,9 @@ const safePublish = [
   shot('safe-publish-toggle-narrow', ENVS, deploy({env: NEW}), seen('wap-state-prod'), {width: WIDTH.narrow}),
   ...three('safe-publish-adopt', 'deploy', deploy({env: NEW}), adopt),
   ...three('safe-publish-rerun', 'deploy', deploy({env: ON, deployment: PASSED}), rerun),
+  ...both('safe-publish-schedule', 'deploy', scheduleState(), scheduleOpen),
+  shot('safe-publish-schedule-390', 'deploy', scheduleState(), scheduleOpen, {width: 390, height: 844}),
+  shot('safe-publish-schedule-failed-light', 'deploy', failedSchedule, scheduleOpen),
   shot('safe-publish-job-stopped', `${PROJECT}?tab=jobs`, stoppedJob, seen('job-wap-stopped-nightly'), {width: WIDTH.wide}),
   ...three('safe-publish-steps', `deploy/${PROJECT}/deployments/dep1`, deploy({env: ON, deployment: PASSED}), seen('phase-stepper')),
   ...three('safe-publish-audit-failed', `deploy/${PROJECT}/deployments/dep1`, deploy({env: ON, deployment: FAILED}), seen('phase-failed')),
