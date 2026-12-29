@@ -51,10 +51,12 @@ The rerun is a deployment like any other: it needs `dbt:deploy`, the environment
 
 What a rerun does:
 
-- It builds **every model** into a fresh schema `<schema>__r<n>_<k>`, where `<n>` is the release number and `<k>` a unique build number. It does **not** write into the tables readers see (`<schema>__r<n>`).
+- It builds into a fresh schema `<schema>__r<n>_<k>`, where `<n>` is the release number and `<k>` a unique build number. It does **not** write into the tables readers see (`<schema>__r<n>`).
 - It audits every test against the fresh schema. Readers keep seeing the previous data until the audit passes; a failed audit leaves the views and the running tables untouched, and the fresh schema is cleaned up like any failed deployment's.
-- On success the published views switch to the fresh schema, the environment stays on the same release, and the previous build schema is removed by cleanup once no view uses it.
-- Incremental models and snapshots keep their history: their tables are carried into the fresh schema before the build (partitioning, sort order and properties kept), so only what is new is added — an incremental model starts from its rows and a snapshot continues its versions. Other models are built again from scratch; the schema live before the run is kept until the next successful deployment, and a table that cannot be copied faithfully fails the run by name.
+- On success the published views switch to the fresh schema, the environment stays on the same release. The schema that was live before is kept until the next successful deployment; after that, cleanup removes it, and never while a view still reads it.
+- Incremental models and snapshots keep their history: their tables are carried into the fresh schema before the build (partitioning, sort order and properties kept), so only what is new is added — an incremental model starts from its rows and a snapshot continues its versions. Views and tables are built again, so a rerun costs less than a full rebuild. A table that cannot be copied faithfully fails the run by name before anything is built. A model set to `full_refresh` starts again from empty, and the deployment page warns about it before approval. An ordinary deployment that builds again carries these tables over the same way, and dbt's own `on_schema_change` and full-refresh rules apply.
+
+**Taking a rerun back.** While a rerun is the latest deployment of the environment, `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/deployments` with a `rollback` to the running release points the views back where they were before it. This is available in the API only.
 
 API: `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy` with `{"note": "..."}` (both optional; send `confirm_adopt: true` when the environment has not adopted its tables yet, as for the first deployment). The response is the deployment (`kind: redeploy`, `release_id` of the release it reran). It answers `409 wap_not_enabled` when the environment does not use safe publish and `409 wap_no_current_release` when it has no release pinned. The deploy gate answers the same rules for `kind=redeploy`.
 
@@ -161,6 +163,7 @@ A rerun uses the same five steps and failure messages; its **Writing** step buil
 | `wap_no_current_release` (409) | Run again | The environment has no current release to run again; deploy a release first |
 | `wap_adoption_required` (409) | The first deployment or rerun of an environment not adopted yet | Send `confirm_adopt: true`; the UI asks in the dialog |
 | `wap_build_refused` (409) | Creating or enabling a job, Run now, a pipeline Run now / rerun / backfill, at the claim | "This environment audits dbt data before publishing it, so a run that builds models or runs a macro is stopped here; use Run the current release again or its schedule to refresh its data." Jobs and pipeline steps that build nothing (`test`, `compile`, `docs`, `source freshness`) stay allowed |
+| `wap_build_running` (409) | Turning safe publish on | A run that builds models is still running in this environment. Wait for it to end, then turn the switch on |
 | `schedule_not_owner` (403) | Changing the scheduled rerun | Only the person who set the schedule may change it; take it over first |
 | `schedule_not_waiting_approval` (409) | Approving the scheduled rerun | The schedule is not waiting for approval (none is needed, or it is already approved) |
 
