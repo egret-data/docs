@@ -25,6 +25,8 @@ Trước mỗi lần thử, server kiểm tra owner còn hoạt động, module 
 - **Owner bị xoá hoặc vô hiệu hoá:** lịch tạm dừng với mã `owner_inactive`, không chạy truy vấn, không gửi email.
 - **Owner mất quyền ghi:** lịch tạm dừng với mã `owner_no_access`, không chạy truy vấn, không gửi email. Audit log ghi `sheet.refresh_paused` với `code: "owner_no_access"`.
 
+Workbook trong workspace **đã lưu trữ** không bị tạm dừng: lịch vẫn bật, không có lần chạy nào khi workspace còn lưu trữ, và lần chạy tới hạn chờ tới khi workspace hoạt động lại (lần chạy trễ quá 30 phút sau đó theo quy tắc bắt đầu muộn ở trên).
+
 Cả hai trường hợp tạm dừng, banner trên workbook hiện: *Paused: the owner can no longer update this workbook. Restore their access, or duplicate the workbook and schedule the copy.* Hãy khôi phục quyền cho owner trước, rồi owner bật lại **Run this schedule** trong cài đặt làm mới. Chỉ owner làm được việc đó. Admin workspace chỉ tạm dừng được lịch; người có quyền ghi trên workbook có thể nhân bản workbook và đặt lịch cho bản sao (người đó trở thành owner của bản sao).
 
 ## Cấu hình và nâng cấp

@@ -25,6 +25,8 @@ Before every attempt the server checks that the owner is still active, that the 
 - **Owner removed or deactivated:** the schedule pauses with reason `owner_inactive`, no query runs and no email is sent.
 - **Owner lost write access:** the schedule pauses with reason `owner_no_access`, no query runs and no email is sent. The audit log records `sheet.refresh_paused` with `code: "owner_no_access"`.
 
+A workbook in an **archived** workspace is not paused: its schedule stays on, no run happens while the workspace is archived, and the due firing waits for the workspace to become active again (a firing more than 30 minutes late then follows the late-start rule above).
+
 In both pause cases the banner on the workbook reads: *Paused: the owner can no longer update this workbook. Restore their access, or duplicate the workbook and schedule the copy.* Restore the owner's access first, then the owner turns **Run this schedule** back on in the refresh settings. Only the owner can do that. A workspace admin can pause a schedule, and anyone who can write the workbook can duplicate it and schedule the copy (the caller becomes the owner of the copy).
 
 ## Configuration and upgrades
