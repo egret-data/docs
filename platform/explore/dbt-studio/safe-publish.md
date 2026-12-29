@@ -66,7 +66,7 @@ API: `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy` wi
 
 ## Run again on a schedule
 
-Beside **Run again**, an environment with safe publish on has **Schedule**. It opens a compact section for that environment: daily, weekly or hourly at a local time in a time zone, **On** or off, next run, last result, and the cost of a run before it is saved. The screen's states are **No schedule**, **Waiting for approval** (or **Needs approval again**), **Paused**, **Running** and **Failed**; all controls are keyboard-reachable, the section fits a 390 px screen, and it follows light and dark.
+Beside **Run again**, an environment with safe publish on has **Schedule**; the button stays on an environment that already has a schedule after safe publish is switched off, so it can still be turned off. It opens a compact section for that environment: daily, weekly or hourly at a local time in a time zone, **On** or off, next run, last result, and the cost of a run before it is saved. The screen's states are **No schedule**, **Waiting for approval** (or **Needs approval again**), **Paused**, **Running** and **Failed**; all controls are keyboard-reachable, the section fits a 390 px screen, and it follows light and dark.
 
 What a scheduled run does:
 
@@ -84,9 +84,9 @@ API:
 | Call | What it does |
 | --- | --- |
 | `GET .../environments/{env}/redeploy-schedule` | The schedule (or `null`) and `last_build_seconds`; needs `dbt:release:read` |
-| `PUT .../environments/{env}/redeploy-schedule` | Create or change it (`cadence`, `hour`, `minute`, `weekday`, `timezone`, `enabled`); needs `dbt:deploy` and deploy access. Only the owner may change it (`403 schedule_not_owner`); editing the form lapses the approval |
-| `POST .../environments/{env}/redeploy-schedule/approve` | Approve for the current release and form; needs `dbt:deploy` and **Can approve** access; `403 self_approval` for the owner or a commit author; `409 schedule_not_waiting_approval` when none is needed or it is already approved |
-| `POST .../environments/{env}/redeploy-schedule/take-over` | Become the owner, clear a pause and recompute the next run; needs `dbt:deploy` and deploy access |
+| `PUT .../environments/{env}/redeploy-schedule` | Create or change it (`cadence`, `hour`, `minute`, `weekday`, `timezone`, `enabled`); needs `dbt:deploy` and deploy access. Only the owner may change it (`403 schedule_not_owner`); editing the timing lapses the approval; switching it off works even without safe publish or a current release |
+| `POST .../environments/{env}/redeploy-schedule/approve` | Approve the release and timing you were shown (`release_id`, `cadence`, `hour`, `minute`, `weekday`, `timezone`; `409 schedule_changed` when they moved); needs `dbt:deploy` and **Can approve** access; `403 self_approval` for the owner or a commit author; `409 schedule_not_waiting_approval` when none is needed or it is already approved |
+| `POST .../environments/{env}/redeploy-schedule/take-over` | Become the owner of a paused schedule or one whose owner can no longer deploy (`409 schedule_not_paused` otherwise), clear the pause and recompute the next run; needs `dbt:deploy` and deploy access |
 
 The table is `dbt.redeploy_schedules` (migration 0321). It is an internal job of Egret: one table and one small loop, using the same local-calendar next-run calculation as workbook refresh schedules. It is not a second scheduler and has no job types; when Airflow comes, it may move.
 
@@ -166,6 +166,8 @@ A rerun uses the same five steps and failure messages; its **Writing** step buil
 | `wap_build_running` (409) | Turning safe publish on | A run that builds models is still running in this environment. Wait for it to end, then turn the switch on |
 | `schedule_not_owner` (403) | Changing the scheduled rerun | Only the person who set the schedule may change it; take it over first |
 | `schedule_not_waiting_approval` (409) | Approving the scheduled rerun | The schedule is not waiting for approval (none is needed, or it is already approved) |
+| `schedule_changed` (409) | Approving the scheduled rerun | The release or the timing changed since you opened the section; check them and approve again |
+| `schedule_not_paused` (409) | Taking over the scheduled rerun | The schedule is not paused and its owner can still deploy |
 
 ## Permissions
 

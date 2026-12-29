@@ -352,7 +352,7 @@ const safePublish = [
   ...three('safe-publish-adopt', 'deploy', deploy({env: NEW}), adopt),
   ...three('safe-publish-rerun', 'deploy', deploy({env: ON, deployment: PASSED}), rerun),
   ...both('safe-publish-schedule', 'deploy', scheduleState(), scheduleOpen),
-  shot('safe-publish-schedule-390', 'deploy', scheduleState(), scheduleOpen, {width: 390, height: 844}),
+  shot('safe-publish-schedule-390', 'deploy', scheduleState(), scheduleOpen, {width: 390, height: 940}),
   shot('safe-publish-schedule-failed-light', 'deploy', failedSchedule, scheduleOpen),
   shot('safe-publish-job-stopped', `${PROJECT}?tab=jobs`, stoppedJob, seen('job-wap-stopped-nightly'), {width: WIDTH.wide}),
   ...three('safe-publish-steps', `deploy/${PROJECT}/deployments/dep1`, deploy({env: ON, deployment: PASSED}), seen('phase-stepper')),
