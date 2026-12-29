@@ -116,7 +116,7 @@ A later task reads a value as `{{ outputs.<pause>.onResume.<input> }}`.
 - **If several `Pause` tasks wait,** the first one in run order gets the inputs. The others end successfully with an empty `onResume`.
 - **The values are not logged.** The audit event records the resume and whether inputs were given (yes or no), never the inputs.
 
-On a flow that has an `egret.sql` task, which runs as the flow's creator, only its creator can resume a `Pause` that declares `onResume` (`400`).
+On a flow that has an `egret.sql` task, which runs as the flow's creator, only its creator can resume a `Pause` that declares `onResume` (`400`). If the creator is disabled or no longer a member of the workspace, the `egret.sql` task itself fails with *egret.sql: the flow's creator is disabled or is no longer a member of this workspace* and no statement is sent.
 
 ### The API
 

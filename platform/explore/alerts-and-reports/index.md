@@ -48,7 +48,11 @@ The **⋯** menu on a row:
 
 Creating, editing and deleting alerts and reports needs the `alert:manage` permission, which the built-in **ws_editor** and **ws_admin** roles hold. Viewing the list needs only workspace membership. A single permission covers alerts, Data API alerts and reports.
 
-An alert **runs as its owner**. The query is executed with the owner's permissions, so row filters and column masks that apply to the owner apply to the alert. Leave **Owners** empty and you become the owner; naming several owners keeps the alert running when one person leaves.
+An alert **runs as its owner**. The query is executed with the owner's permissions, so row filters and column masks that apply to the owner apply to the alert. Leave **Owners** empty and you become the owner. When an item has several owners, it runs as **one** of them: the first by email address.
+
+An owner who is disabled, or who is no longer a member of the workspace, runs nothing, on any connection: no query, no rendering and no delivery (a platform administrator needs no membership). The run ends in **Error** with *schedule has no owner to run as*. The schedule is kept, and it runs again once that owner is back or you change the owners. Naming several owners does not by itself keep it running: if the first by email is disabled or removed from the workspace, remove that owner. Alerts and reports of an archived workspace do not run either.
+
+On a connection that impersonates users without per-user delegation, the engine is given the owner's email address, as in SQL Lab and dashboards.
 
 ## What the pages cover
 

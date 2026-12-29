@@ -51,7 +51,7 @@ The title is `[<environment>] <summary>`. While incidents are open the summary i
 
 Creating or editing a dbt alert needs `alert:manage`, `dbt:read` and `dbt:run:read`. Without the dbt permissions the API answers 403, and the list hides the last state of dbt alerts from you.
 
-The permissions of the alert's owner are checked again on **every run**. If the owner can no longer read the project, the run ends in `error` with *owner can no longer read this project* and nothing is sent. A deactivated owner counts as having lost access, so the alert stops sending until someone with access takes it over.
+The permissions of the alert's owner are checked again on **every run**. If the owner can no longer read the project, the run ends in `error` with *owner can no longer read this project* and nothing is sent. An owner who is disabled, or no longer a member of the workspace, ends the run in `error` with *schedule has no owner to run as*; the alert stops sending until that owner is back or someone else takes it over.
 
 ## Errors
 

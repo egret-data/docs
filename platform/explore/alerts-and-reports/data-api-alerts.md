@@ -62,7 +62,7 @@ Both emailed `api-owners@example.com` (the demo stack's Mailpit received `[egret
 
 ## Permissions
 
-A Data API alert runs as its owner. If the owner loses read access to the endpoint, the run is recorded as **Error**, not **Not triggered**, so a lost permission is not mistaken for a healthy endpoint.
+A Data API alert runs as its owner; a disabled owner, or one who left the workspace, [runs nothing](./index.md#permissions). If the owner loses read access to the endpoint, the run is recorded as **Error**, not **Not triggered**, so a lost permission is not mistaken for a healthy endpoint.
 
 ## Limits and known issues
 
