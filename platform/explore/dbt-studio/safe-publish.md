@@ -54,7 +54,7 @@ What a rerun does:
 - It builds **every model** into a fresh schema `<schema>__r<n>_<k>`, where `<n>` is the release number and `<k>` a unique build number. It does **not** write into the tables readers see (`<schema>__r<n>`).
 - It audits every test against the fresh schema. Readers keep seeing the previous data until the audit passes; a failed audit leaves the views and the running tables untouched, and the fresh schema is cleaned up like any failed deployment's.
 - On success the published views switch to the fresh schema, the environment stays on the same release, and the previous build schema is removed by cleanup once no view uses it.
-- Incremental models and snapshots keep their history: their tables are copied from the schema the views point at now into the fresh schema before the full build, so an incremental model starts from its rows and a snapshot continues adding versions. Other models are rebuilt from scratch, and the previous schema is collected once no view points at it.
+- Incremental models and snapshots keep their history: their tables are carried into the fresh schema before the build (partitioning, sort order and properties kept), so only what is new is added — an incremental model starts from its rows and a snapshot continues its versions. Other models are built again from scratch; the schema live before the run is kept until the next successful deployment, and a table that cannot be copied faithfully fails the run by name.
 
 API: `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy` with `{"note": "..."}` (both optional; send `confirm_adopt: true` when the environment has not adopted its tables yet, as for the first deployment). The response is the deployment (`kind: redeploy`, `release_id` of the release it reran). It answers `409 wap_not_enabled` when the environment does not use safe publish and `409 wap_no_current_release` when it has no release pinned. The deploy gate answers the same rules for `kind=redeploy`.
 
@@ -73,8 +73,8 @@ What a scheduled run does:
 - **Every other gate rule is checked at each run** as for a deployment by hand: environment access and the owner's deploy right, freeze windows, safe publish still on with an adopted environment, one open deployment, no late run. A refused run is recorded with its plain reason and does not switch the schedule off.
 - **Whose right.** The person who set the schedule is checked at each run: active, a member of the workspace, and may deploy to the environment. If not, the schedule is **Paused** with a plain reason. Somebody who may deploy can **Take over**, which makes them the owner and clears the pause.
 - **One open deployment** per environment stays: when a run is due while another deployment is open, the run is skipped and says so; there is no queue. A run more than **30 minutes** late after downtime is skipped. Two replicas claim a due run once (`FOR UPDATE SKIP LOCKED`).
-- **Failures.** A failed audit or build leaves readers on the old data, sends one email to the owner of the schedule, and the next run still comes at its time. After **3 failures in a row** the section says so; it is not switched off.
-- **Cost.** Before saving, the section says **Every run builds all models from the start**, with how long the last build took.
+- **Failures.** A failed audit or build leaves readers on the old data, sends one email to the owner of the schedule, and the next run still comes at its time. After **3 failures in a row** the section says so; it is not switched off. A build may take hours: the loop never treats a long build as lost; the run stays **Running** and the next due runs are skipped while it is open.
+- **Cost.** Before saving, the section says **Views and tables are built again; snapshots and incremental models add what is new**, with how long the last build took.
 - Audit records are written for **create**, **change**, **approve**, **lapse**, **pause** and **take over**.
 
 API:
