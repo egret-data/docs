@@ -488,10 +488,12 @@ A workbook is listed in a **sheet folder** through its `folder_id`. Folders are 
 Explore lists use, at `/api/ws/{ws}/folders/sheets`; they need `sheet:read` to list and `sheet:write` to create. Renaming
 or deleting a folder also needs write access to that folder (`sheet:write` checked on the folder), and creating or moving
 a workbook into it needs write access to the target folder; a refused folder write answers `403 folder_write_required`.
-Deleting a folder does not delete its workbooks: they move back to Uncategorized (`folder_id: null`), and the shares and
-blocks that were on that folder no longer apply to them. A folder that still has an active deny (Blocked) grant cannot be
-deleted: `DELETE` answers `409 folder_has_blocks` until those grants are removed, so deleting a folder never lifts a
-block. An expired deny does not block the delete, and allow shares do not either.
+Deleting a folder does not delete its workbooks: they move back to Uncategorized (`folder_id: null`). Deleting a folder
+removes the allow shares on that folder, so they no longer apply to those workbooks; it never lifts a Block. A folder
+that still has an active deny (Blocked) grant cannot be deleted: `DELETE` answers `409 folder_has_blocks` until those
+grants are removed. A workbook whose folder was already deleted before this upgrade also keeps its Block: the upgrade
+carries each deny on that gone folder to the workbook before clearing its `folder_id`. An expired deny does not block
+the delete, and allow shares do not either; allow shares of a gone folder are not carried to its workbooks.
 
 Move a workbook with `PATCH /{id}/folder` and `{"folder_id": "<folder uuid>"}` (or `null` for Uncategorized). Only the
 workbook's creator or a caller with `sheet:manage` on it may move it, and the caller must also be allowed to write to the

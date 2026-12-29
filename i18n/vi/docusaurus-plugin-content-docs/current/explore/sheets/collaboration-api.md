@@ -484,10 +484,12 @@ Một workbook được xếp vào **thư mục Sheets** qua `folder_id`. Đây 
 dùng, tại `/api/ws/{ws}/folders/sheets`; cần `sheet:read` để liệt kê và `sheet:write` để tạo. Đổi tên hoặc xoá thư mục
 còn cần quyền ghi trên chính thư mục đó (`sheet:write` kiểm tra trên thư mục), và tạo hay dời workbook vào thư mục cần
 quyền ghi trên thư mục đích; quyền ghi trên thư mục bị từ chối trả `403 folder_write_required`. Xoá thư mục không xoá
-workbook bên trong: chúng trở về Uncategorized (`folder_id: null`), và share hay block đặt trên thư mục đó không còn áp
-dụng cho chúng nữa. Thư mục còn grant deny (Blocked) đang hiệu lực thì không xoá được: `DELETE` trả
-`409 folder_has_blocks` cho tới khi gỡ các grant đó, nên xoá thư mục không bao giờ nâng quyền truy cập. Deny đã hết hạn
-không chặn việc xoá, và share allow cũng vậy.
+workbook bên trong: chúng trở về Uncategorized (`folder_id: null`). Xoá thư mục sẽ gỡ các share allow đặt trên thư mục
+đó, nên chúng không còn áp dụng cho các workbook ấy; nhưng không bao giờ gỡ một Block. Thư mục còn grant deny (Blocked)
+đang hiệu lực thì không xoá được: `DELETE` trả `409 folder_has_blocks` cho tới khi gỡ các grant đó. Workbook mà thư mục
+của nó đã bị xoá trước bản nâng cấp này cũng giữ Block: khi nâng cấp, mỗi deny trên thư mục đã mất được mang sang
+workbook trước khi xoá `folder_id` của nó. Deny đã hết hạn không chặn việc xoá, và share allow cũng vậy; share allow của
+thư mục đã mất không được mang sang workbook.
 
 Dời một workbook bằng `PATCH /{id}/folder` với `{"folder_id": "<uuid thư mục>"}` (hoặc `null` để về Uncategorized). Chỉ
 người tạo workbook hoặc người có `sheet:manage` trên nó mới dời được, và người gọi cũng phải được ghi trên workbook
