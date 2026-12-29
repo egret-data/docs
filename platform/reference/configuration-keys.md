@@ -212,12 +212,12 @@ How **Add engine** provisions a query engine. Everything under `docker` applies 
 
 ## automation
 
-Alerts and reports: the scheduler and the screenshot renderer.
+Alerts, reports and Egret Sheets refresh schedules: the scheduler and the screenshot renderer.
 
 | Key | Environment variable | Default | Meaning |
 |---|---|---|---|
-| `enabled` | `EGRET_AUTOMATION__ENABLED` | `true` | Run the schedule ticker. Turn it off on a replica dedicated to serving. |
-| `tick_interval_secs` | `EGRET_AUTOMATION__TICK_INTERVAL_SECS` | `30` | Seconds between ticks. |
+| `enabled` | `EGRET_AUTOMATION__ENABLED` | `true` | Run the schedule ticker: alerts, reports and Egret Sheets refresh schedules. Turn it off on a replica dedicated to serving. The workflow worker and scheduler settings do not affect Sheets refreshes; the Sheets schedule table is still kept equal to its policies. |
+| `tick_interval_secs` | `EGRET_AUTOMATION__TICK_INTERVAL_SECS` | `30` | Seconds between ticks (alerts, reports and Sheets refreshes). |
 | `webhook_allow_hosts` | `EGRET_AUTOMATION__WEBHOOK_ALLOW_HOSTS` | `[]` | Hosts a webhook may reach even though they resolve into private address space. |
 | `renderer_url` | `EGRET_AUTOMATION__RENDERER_URL` | `http://egret-renderer:8080` | Base URL of the `egret-renderer` service, reachable from this server. |
 | `public_url` | `EGRET_AUTOMATION__PUBLIC_URL` | `http://egret:8080` | Base URL the renderer uses to reach this server (in a cluster, its own Service name). |
