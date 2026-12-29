@@ -129,7 +129,7 @@ khoá, ví dụ *copy_max_cells must be between 1 and 1000000 (got 0)* hoặc *p
 
 ## Màn hình cài đặt {#settings-screen}
 
-Admin workspace có quyền `sheet:manage` đặt giới hạn nhập, xuất và lịch trên một màn hình: vào
+Admin workspace có quyền `sheet:manage` đặt giới hạn nhập, xuất, lịch và edit-together trên một màn hình: vào
 **Manage → Workspace settings → Egret Sheets**. Mục này chỉ hiện khi module Egret Sheets đang bật cho workspace.
 Người không có `sheet:manage` mở trang sẽ chỉ thấy dòng *Only a workspace admin can change the Egret Sheets settings.*
 
@@ -144,9 +144,15 @@ Người không có `sheet:manage` mở trang sẽ chỉ thấy dòng *Only a wo
 | **Largest import (MB)** | Tệp `.xlsx`, `.csv` hoặc `.tsv` lớn nhất một người được tải lên workbook. Tệp lớn hơn bị từ chối trước khi đọc | Số nguyên từ 1 đến 100. Chỉ hạ thấp được từ mặc định 100 |
 | **Most rows in one export** | Một lần xuất dừng ở số dòng này và báo là đã bị cắt. Bộ lọc dòng và mask vẫn áp dụng cho mọi dòng được ghi | Số nguyên từ 1 đến 1.000.000. Chỉ hạ thấp được từ mặc định 1.000.000 |
 | **Refresh schedules** | **Allowed** cho phép owner hẹn lịch làm mới workbook. **Blocked** từ chối lịch mới; lịch đã có vẫn chạy | **Allowed** (mặc định) hoặc **Blocked** |
+| **Edit together** | **Off**: mỗi lúc một người sửa workbook. **On**: tối đa 20 người sửa cùng lúc, và mọi thay đổi được gửi ngay khi nhập. Xem [Edit together](explore/sheets/edit-together.md) | **Off** (mặc định) hoặc **On** |
 
 Giá trị có dấu thập phân, dấu trừ hoặc nằm ngoài khoảng sẽ hiện *Enter a whole number from … to …* dưới trường và không
 lưu được. Owner vẫn tạm dừng hoặc xóa được lịch của mình khi lịch bị chặn.
+
+Lưu **Edit together** cần `workspace:manage_members`. Server từ chối **On** khi còn giữ tài liệu workbook ở format 1
+(`sheets.doc_schema = 1`): trang báo *Editing together needs document schema 2 (sheets.doc_schema)* và giữ lựa chọn của
+bạn. Giữ **Off** đến khi mọi API server chạy phiên bản biết cài đặt này, rồi đặt **On**; xem
+[thứ tự khi nâng cấp](explore/sheets/edit-together.md#upgrade-order).
 
 :::note
 Lưu ba trường này cần phần server đi kèm bản Egret Sheets 4. Chúng được phát hành cùng bản đó.
