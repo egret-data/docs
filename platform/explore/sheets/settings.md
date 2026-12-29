@@ -164,9 +164,9 @@ schedule and its time zone, the next run and the result of the last run.
 
 - Press **Pause** on a row to stop that schedule. The row then shows **Paused**. Admins can only pause: the schedule keeps
   its settings, and the owner turns it on again from the workbook's refresh settings.
-- A schedule that paused itself because the owner lost access also shows **Paused**, with the reason:
-  `owner_inactive` (the owner was removed or deactivated) or `owner_no_access` (the owner was demoted to viewer, or
-  denied the workbook or its folder). Restore the owner's access, then the owner turns the schedule back on; anyone
+- A schedule that paused itself because the owner lost access also shows **Paused**. The list does not say why; the
+  banner in the workbook does: the owner was removed or deactivated, was demoted to viewer, or was denied the workbook
+  or its folder. Restore the owner's access, then the owner turns the schedule back on; anyone
   who can write the workbook can duplicate the workbook and schedule the copy.
 - With no schedules the list says *No schedules yet*.
 - A person who may open the page but cannot read the list (the server answers `403`) sees *Only a workspace admin can see

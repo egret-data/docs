@@ -159,8 +159,8 @@ tới và kết quả lần chạy gần nhất.
 
 - Bấm **Pause** ở một dòng để dừng lịch đó; dòng chuyển sang **Paused**. Admin chỉ tạm dừng được: lịch giữ nguyên cài đặt,
   owner bật lại từ phần cài đặt làm mới của workbook.
-- Lịch tự tạm dừng vì owner mất quyền cũng hiện **Paused**, kèm lý do: `owner_inactive` (owner bị xoá hoặc vô hiệu hoá)
-  hoặc `owner_no_access` (owner bị hạ xuống viewer, hoặc bị cấm trên workbook hay thư mục chứa nó). Khôi phục quyền cho
+- Lịch tự tạm dừng vì owner mất quyền cũng hiện **Paused**. Danh sách không nói lý do; banner trong workbook có nói: owner
+  bị xoá hoặc vô hiệu hoá, bị hạ xuống viewer, hoặc bị cấm trên workbook hay thư mục chứa nó. Khôi phục quyền cho
   owner, rồi owner bật lại lịch; người có quyền ghi trên workbook có thể nhân bản workbook và đặt lịch cho bản sao.
 - Khi chưa có lịch nào, danh sách hiện *No schedules yet*.
 - Người mở được trang nhưng không đọc được danh sách (server trả `403`) thấy *Only a workspace admin can see the
