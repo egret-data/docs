@@ -481,14 +481,18 @@ Một ô được nhiều op trong một request ghi chỉ tính một lần và
 ## Thư mục và dấu trang {#folders-and-bookmarks}
 
 Một workbook được xếp vào **thư mục Sheets** qua `folder_id`. Đây là cùng loại thư mục chung mà các danh sách Explore khác
-dùng, tại `/api/ws/{ws}/folders/sheets`; cần `sheet:read` để liệt kê và `sheet:write` để tạo, đổi tên hoặc xoá. Xoá thư mục
-không xoá workbook bên trong: chúng trở về Uncategorized (`folder_id: null`), và share hay block đặt trên thư mục đó không
-còn áp dụng cho chúng nữa.
+dùng, tại `/api/ws/{ws}/folders/sheets`; cần `sheet:read` để liệt kê và `sheet:write` để tạo. Đổi tên hoặc xoá thư mục
+còn cần quyền ghi trên chính thư mục đó (`sheet:write` kiểm tra trên thư mục), và tạo hay dời workbook vào thư mục cần
+quyền ghi trên thư mục đích; quyền ghi trên thư mục bị từ chối trả `403 folder_write_required`. Xoá thư mục không xoá
+workbook bên trong: chúng trở về Uncategorized (`folder_id: null`), và share hay block đặt trên thư mục đó không còn áp
+dụng cho chúng nữa. Thư mục còn grant deny (Blocked) đang hiệu lực thì không xoá được: `DELETE` trả
+`409 folder_has_blocks` cho tới khi gỡ các grant đó, nên xoá thư mục không bao giờ nâng quyền truy cập. Deny đã hết hạn
+không chặn việc xoá, và share allow cũng vậy.
 
 Dời một workbook bằng `PATCH /{id}/folder` với `{"folder_id": "<uuid thư mục>"}` (hoặc `null` để về Uncategorized). Chỉ
 người tạo workbook hoặc người có `sheet:manage` trên nó mới dời được, và người gọi cũng phải được ghi trên workbook
-(`sheet:write`). Thư mục đích phải là thư mục **sheet** của cùng workspace; mọi trường hợp khác (thư mục loại khác, thư mục
-của workspace khác hoặc id không tồn tại) trả `404`. Thao tác dời không đổi tài liệu, số version lịch sử, `rev` (`ETag`) hay
+(`sheet:write`), và quyền ghi trên thư mục đích. Thư mục đích phải là thư mục **sheet** của cùng workspace; mọi trường hợp
+khác (thư mục loại khác, thư mục của workspace khác hoặc id không tồn tại) trả `404`. Thao tác dời không đổi tài liệu, số version lịch sử, `rev` (`ETag`) hay
 edit lease, nên người đang sửa vẫn ghi tiếp được, trừ người có quyền ghi đến từ thư mục cũ. Server ghi một sự kiện audit
 `sheet.folder` kèm version workbook, thư mục cũ (`old_folder_id`) và `folder_id` mới.
 

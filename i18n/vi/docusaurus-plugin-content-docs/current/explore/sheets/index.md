@@ -63,7 +63,7 @@ cùng các thư mục workbook, và chúng tách biệt với thư mục của c
 
 Nhấn **New folder** trên thanh công cụ, nhập tên trong hộp thoại rồi nhấn **Create** (toast báo *Folder created*). Tên
 thư mục được cắt khoảng trắng hai đầu và phải không trùng trong các thư mục workbook của workspace, không phân biệt hoa
-thường. Tạo, đổi tên và xoá thư mục cần `sheet:write`.
+thường. Tạo thư mục cần `sheet:write`; đổi tên hoặc xoá thư mục còn cần quyền ghi trên chính thư mục đó.
 
 Khi workspace có ít nhất một thư mục workbook, danh sách được gom dưới các tiêu đề có thể thu gọn — các thư mục theo thứ
 tự chữ cái, rồi đến **Uncategorized** — kèm số workbook trong mỗi thư mục. Nhấn vào tiêu đề để thu gọn hoặc mở ra; Egret
@@ -79,9 +79,10 @@ Workbook chuyển giữa các thư mục theo một trong các cách sau:
 - **Chọn nhiều.** Nhấn **Bulk select**, đánh dấu các workbook, rồi nhấn **Move n to folder…** và chọn một thư mục,
   **Uncategorized** hoặc **New folder…**.
 
-Di chuyển workbook cần `sheet:write` và thuộc một trong hai: bạn sở hữu workbook hoặc có `sheet:manage` trên nó. Người
-không có quyền đó không được hiện lệnh di chuyển trên hàng và không kéo được hàng đó; menu hàng vẫn có **Open** (và
-**Duplicate** khi có `sheet:write`). Hàng mà họ không được chuyển vào thùng rác hay di chuyển thì không có ô chọn trong
+Di chuyển workbook cần `sheet:write` trên workbook và thuộc một trong hai: bạn sở hữu nó hoặc có `sheet:manage` trên nó,
+cùng quyền ghi trên thư mục đích. Người không có quyền đó không được hiện lệnh di chuyển trên hàng và không kéo được
+hàng đó; menu hàng vẫn có **Open** (và **Duplicate** khi có `sheet:write`). Người tạo bị **Blocked** trên thư mục hoặc
+bị giáng xuống **Viewer** không dời được workbook, và không ai dời được workbook vào thư mục **Blocked** với họ. Hàng mà họ không được chuyển vào thùng rác hay di chuyển thì không có ô chọn trong
 chọn nhiều. Di chuyển bị từ chối thì hiện lý do bằng toast, cùng câu chữ các danh sách Explore khác dùng, và workbook vẫn
 nằm chỗ cũ. Di chuyển không đổi tài liệu, phiên bản lịch sử hay lease chỉnh sửa.
 
@@ -89,14 +90,18 @@ Menu **⋯** của tiêu đề thư mục có:
 
 | Mục | Tác dụng | Cần |
 |---|---|---|
-| **Share…** | Cấp quyền cho người dùng hoặc nhóm trên thư mục và các workbook trong đó | `sheet:manage` |
-| **Rename** | Đổi tên thư mục | `sheet:write` |
-| **Delete** | Xoá thư mục; các workbook trong đó chuyển về *Uncategorized* | `sheet:write` |
+| **Share…** | Cấp quyền cho người dùng hoặc nhóm trên thư mục và các workbook trong đó; share Editor còn cho họ ghi | `sheet:manage` |
+| **Rename** | Đổi tên thư mục | `sheet:write` trên thư mục |
+| **Delete** | Xoá thư mục; các workbook trong đó chuyển về *Uncategorized* | `sheet:write` trên thư mục |
 
 **Delete** hỏi trước (*Delete folder?*); hộp thoại nêu tên thư mục và cho biết điều gì xảy ra với những gì bên trong
 ("The 2 workbooks in it move to Uncategorized; none is deleted.", hoặc "It is empty."). Xoá thư mục không bao giờ xoá
 workbook. Share trên thư mục có hiệu lực với các workbook bên trong khi chúng còn ở đó, và chuyển workbook ra ngoài sẽ
-lấy lại share đó.
+lấy lại share đó. Xoá thư mục gỡ các share đã đặt trên nó, nên chúng không còn áp dụng cho các workbook chuyển về
+*Uncategorized*. Đổi tên hoặc xoá thư mục cần `sheet:write` trên thư mục đó, và tạo hay dời workbook vào thư mục cần
+quyền ghi trên thư mục đích; người bị chặn trên thư mục nhận `403` (`folder_write_required`). Thư mục còn grant
+**Blocked** đang hiệu lực thì không xoá được: yêu cầu xoá trả `409` (`folder_has_blocks`) và đề nghị gỡ các grant
+Blocked trước, nên xoá thư mục không bao giờ gỡ chặn. Thư mục là danh sách phẳng và không dời chỗ.
 
 Khi **Search workbooks…** hoặc bộ lọc **Bookmarks** đang bật, các workbook khớp vẫn nằm dưới tiêu đề của mình và thư mục
 không có kết quả khớp bị ẩn đi. Workbook mà thư mục của nó bị người khác xoá trong lúc danh sách đang mở hiện dưới

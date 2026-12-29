@@ -49,7 +49,7 @@ The checks on every dataset action use the dataset itself, so a share, a folder 
 | **Refresh**, column settings, **+ Calculated column**, **+ Metric**, metric edit and delete | `dataset:manage` on the dataset |
 | **Create chart** (dataset header, **Usage**) | `chart:manage` |
 | **Move to Trash**, **Restore**, **Delete permanently**, header **Delete** | `dataset:manage` on the dataset |
-| **New folder**, **Rename**, folder **Delete**, moving datasets | `dataset:manage` |
+| **New folder**, **Rename**, folder **Delete**, moving datasets | `dataset:manage`; renaming or deleting a folder and moving into it also need write access to the folder, and a folder with an active Blocked grant cannot be deleted (`409 folder_has_blocks`) |
 | **Share…** | `dataset:manage` on the dataset |
 | **Tags…** | Depends on the tag permissions of Data Governance; see [Classifications](../../data-governance/classifications). Not verified here. |
 | Certification of a dataset or a metric | `dataset:certify` (platform) |

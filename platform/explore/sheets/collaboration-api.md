@@ -485,14 +485,18 @@ write at most 500,000.
 ## Folders and bookmarks {#folders-and-bookmarks}
 
 A workbook is listed in a **sheet folder** through its `folder_id`. Folders are the same generic folders the other
-Explore lists use, at `/api/ws/{ws}/folders/sheets`; they need `sheet:read` to list and `sheet:write` to create, rename or
-delete. Deleting a folder does not delete its workbooks: they move back to Uncategorized (`folder_id: null`), and the
-shares and blocks that were on that folder no longer apply to them.
+Explore lists use, at `/api/ws/{ws}/folders/sheets`; they need `sheet:read` to list and `sheet:write` to create. Renaming
+or deleting a folder also needs write access to that folder (`sheet:write` checked on the folder), and creating or moving
+a workbook into it needs write access to the target folder; a refused folder write answers `403 folder_write_required`.
+Deleting a folder does not delete its workbooks: they move back to Uncategorized (`folder_id: null`), and the shares and
+blocks that were on that folder no longer apply to them. A folder that still has an active deny (Blocked) grant cannot be
+deleted: `DELETE` answers `409 folder_has_blocks` until those grants are removed, so deleting a folder never lifts a
+block. An expired deny does not block the delete, and allow shares do not either.
 
 Move a workbook with `PATCH /{id}/folder` and `{"folder_id": "<folder uuid>"}` (or `null` for Uncategorized). Only the
 workbook's creator or a caller with `sheet:manage` on it may move it, and the caller must also be allowed to write to the
-workbook (`sheet:write`). The folder must be a **sheet** folder of the same workspace; anything else (another kind of
-folder, another workspace's folder or a missing id) answers `404`. Moving changes no document, history version, `rev`
+workbook (`sheet:write`), and write access to the target folder. The folder must be a **sheet** folder of the same
+workspace; anything else (another kind of folder, another workspace's folder or a missing id) answers `404`. Moving changes no document, history version, `rev`
 (`ETag`) or edit lease, so an open editor keeps writing, except a person whose write right came from the old folder. The
 server records a `sheet.folder` audit event with the workbook's version, the old folder (`old_folder_id`) and the new
 `folder_id`.

@@ -26,7 +26,7 @@ Columns are sortable. A null expiry sorts last.
 
 ## What a block covers
 
-A **Deny** share (a blocked share) removes the principal's access to that one object, and to the objects inside it when the object is a folder. It wins over any role the person holds in the workspace, and over any other share.
+A **Deny** share (a blocked share) removes the principal's access to that one object, and to the objects inside it when the object is a folder. It wins over any role the person holds in the workspace, and over any other share. Deleting a folder that still has an active Blocked grant is refused with `409` (`folder_has_blocks`) until its Blocked grants are removed, so deleting a folder never lifts a block. Renaming or deleting a folder, and moving an object into a folder, also needs write access to that folder (`403 folder_write_required`).
 
 | Where | What a blocked person sees |
 |---|---|
