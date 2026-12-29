@@ -134,6 +134,10 @@ Chart nổi trên các ô, ngay cạnh những con số nó thể hiện. Nó kh
 **Thêm chart.** Chọn một bảng, một ô của pivot, hoặc một vùng ít nhất hai ô có dòng đầu là tên cột. Chọn **Insert → Chart**. Chart
 hiện cạnh vùng chọn và trình sửa mở sẵn. Trên sheet do một bảng phủ kín, chart được đặt lên một sheet mới.
 
+Chart đọc các ô bạn gõ bắt đầu với cột chữ hoặc ngày đầu tiên làm X-axis và tổng của cột số đầu tiên làm Y-axis. Các nhóm giữ
+đúng thứ tự của ô (*January, February, March*). Chart đọc ô được lưu trước bản này có thể
+vẫn xếp theo tên trên dashboard cho tới khi bạn sửa nó.
+
 ![Chart Open orders by region bên cạnh bảng Orders mà nó đọc, cùng trình sửa: Title, Source, Chart type, X-axis và Y-axis](/img/platform/sheets/sheets-connected-chart-light.png)
 
 - **Sửa:** nhấp đúp vào chart, nhấn Enter khi chart đang được chọn, hoặc chọn **Edit chart** trong menu của nó (**⋮**). Mỗi thay đổi
@@ -147,8 +151,8 @@ hiện cạnh vùng chọn và trình sửa mở sẵn. Trên sheet do một b�
 - **Số mới:** chart đọc các ô được vẽ lại nửa giây sau lần sửa cuối trong vùng của nó. **Data → Refresh** vẽ lại các chart của những
   bảng trên sheet. Khi người khác sửa các ô đó, chart trên màn hình của bạn đổi theo, kể cả khi sheet của họ không mở.
 
-Bạn cần quyền sửa workbook để thêm hoặc sửa chart, và màn hình rộng ít nhất 640 px. Trên màn hình nhỏ hơn, chart
-chỉ để xem: không chart nào rộng hơn màn hình, và chạm vào chart thì nó mở ra toàn màn hình. Mỗi người thấy chart với bộ lọc dòng và mask của
+Bạn cần quyền sửa workbook để thêm hoặc sửa chart. Trên màn hình cỡ điện thoại, không chart nào rộng hơn màn hình, chạm vào
+chart thì nó mở ra toàn màn hình, và **Edit chart** trong menu mở trình sửa ở phía dưới. Mỗi người thấy chart với bộ lọc dòng và mask của
 riêng mình. Nếu bạn không được đọc nguồn, chart nói rõ và không hiện số cũ. Một sheet chứa tối đa 50 bảng, pivot và chart cộng lại, và một
 chart đọc tối đa 10,000 ô.
 
