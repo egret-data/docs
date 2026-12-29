@@ -200,8 +200,7 @@ and what the way back is.
 
 - A table shows at most 500 rows and 500 columns at a time; scroll inside it for the rest.
 - A table wider than the screen has its menu button off the right edge. Right-click the caption instead.
-- On a phone-size screen (narrower than 640 px) the caption has no menu, and a pivot can be read and its rows opened, but not inserted or
-  changed.
+- On a phone-size screen (narrower than 640 px) a table's caption has no menu.
 - A number without a number format drops decimals until it fits its column: 411522.630333333 can show as 411522.63. A number with a format,
   a date, and a number whose whole part does not fit show as `###`. The value itself is unchanged: the formula bar and a copy have all of it. Drag the
   edge of the column header, or double-click it to fit the column.

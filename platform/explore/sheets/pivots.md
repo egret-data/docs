@@ -81,7 +81,8 @@ available in Explore's own [Pivot Table](../charts/pivot-table.md#show-values-as
 ### Group dates
 
 A date or timestamp field in Rows or Columns has a menu next to its name: **Day**, **Week**, **Month** (the default),
-**Quarter** or **Year**. Buckets are named as a person would say them (*January 2026*, *Q1 2026*). A week starts on
+**Quarter** or **Year**. Buckets are named as a person would say them (*January 2026*, *Q1 2026*), and fields head the pivot
+with their names, on a sheet as in Explore. A week starts on
 Monday and quarters start in January, April, July and October. Buckets are cut in **UTC** (see
 [known limitations](../../known-limitations.md#egret-sheets-pivots-and-charts)).
 
@@ -160,13 +161,18 @@ At 768 px and narrower the side panel is a bottom sheet: the editor takes the lo
 
 ![The pivot at 768 px: the sheet with the pivot on top, the pivot editor with its Fields list in a bottom sheet below](/img/platform/sheets/sheets-s3-pivot-768.png)
 
-On a phone-size screen (narrower than 640 px) a pivot is **read-only**: you can scroll it and open a cell's rows, but the
-editor does not open. **View → Pivot or chart editor** says *Open this workbook on a wider screen to do this*.
+You can insert and edit pivots on a phone too. Tap a pivot to open its editor, a full-width sheet at the bottom of the
+screen. While it is open it covers what is below: close it with **×** to reach those cells, for example to open the rows of
+a value there.
+
+![The pivot editor on a 390 px wide phone screen: a sheet over the lower half with the Fields list, the sheet above it](/img/platform/sheets/sheets-phone-pivot-editor-390.png)
 
 ![A sheet with a pivot at 390 px: the first columns of the pivot down to its Grand totals row, without an editor](/img/platform/sheets/sheets-s3-pivot-result-390.png)
 
-A chart is read the same way, and a dashboard tile fits the narrow column:
+A chart is never wider than the screen, and a tap opens it over all of it. **Edit chart** in its menu (**⋮**) opens the same
+kind of sheet. A dashboard tile fits the narrow column:
 
+![The chart editor on a 390 px wide phone screen: a sheet with Title, Source, Chart type, X-axis and Y-axis](/img/platform/sheets/sheets-phone-chart-editor-390.png)
 ![A chart on a sheet at 390 px: Chart 1 with its bars by region, without an editor](/img/platform/sheets/sheets-s3-chart-390.png)
 ![A Sheets chart tile on a dashboard at 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
 
