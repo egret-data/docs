@@ -42,7 +42,7 @@ The **⋯** menu next to a folder heading offers:
 | **Rename** | Opens **Rename folder**. |
 | **Delete** | Asks *Delete folder?* first. The dialog names the folder and says how many dashboards move to **Uncategorized** ("The 3 dashboards in it move to Uncategorized; none is deleted.") or that it is empty. Press **Delete folder** to confirm. The toast says "Folder deleted". |
 
-These items, and moving and dragging, appear only if you can manage dashboards.
+These items, and moving and dragging, appear only if you can manage dashboards. Renaming or deleting a folder needs write access to that folder (`dashboard:manage`), and moving a dashboard into a folder needs write access to the target folder; a person blocked on the folder gets `403` (`folder_write_required`). A folder that still has an active **Blocked** grant cannot be deleted: the delete answers `409` (`folder_has_blocks`) and asks you to remove the Blocked grants first. Folders are flat and do not move.
 
 The info sidebar of a dashboard shows its folder under **Saved in**, as a link that opens the list with that folder expanded.
 

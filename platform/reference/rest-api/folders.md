@@ -83,7 +83,7 @@ Create a folder
 
 ## PATCH `/api/ws/{workspace}/folders/{kind}/{id}`
 
-Operation id: `folders_rename`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing the entity kind's manage permission.
+Operation id: `folders_rename`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing the entity kind's manage permission, or write access to the folder (`code: folder_write_required`).
 
 Rename a folder
 
@@ -111,7 +111,7 @@ Rename a folder
 |---|---|
 | 200 | Folder renamed |
 | 401 | Not authenticated |
-| 403 | Missing the entity kind's manage permission |
+| 403 | Missing the entity kind's manage permission, or write access to the folder (`code: folder_write_required`) |
 | 404 | Unknown entity kind, or no such folder in this workspace |
 | 409 | Another folder with this name (ignoring case) exists in the workspace (`code: folder_name_taken`) |
 | 422 | The name is blank after trimming or over 255 characters (`code: folder_name_blank` / `folder_name_too_long`) |
@@ -119,7 +119,7 @@ Rename a folder
 
 ## DELETE `/api/ws/{workspace}/folders/{kind}/{id}`
 
-Operation id: `folders_delete`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing the entity kind's manage permission.
+Operation id: `folders_delete`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing the entity kind's manage permission, or write access to the folder (`code: folder_write_required`).
 
 Delete a folder
 
@@ -140,7 +140,8 @@ Delete a folder
 |---|---|
 | 200 | Folder deleted |
 | 401 | Not authenticated |
-| 403 | Missing the entity kind's manage permission |
+| 403 | Missing the entity kind's manage permission, or write access to the folder (`code: folder_write_required`) |
 | 404 | Unknown entity kind, or no such folder in this workspace |
+| 409 | The folder still has active Blocked grants (`code: folder_has_blocks`); remove them before deleting it |
 | 500 | Internal error |
 

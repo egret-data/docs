@@ -45,7 +45,7 @@ A grant with a date shows "expires *yyyy-mm-dd*" and stops working at the end of
 
 ### Access inherited from a folder
 
-If the dashboard is in a folder, the dialog also shows **Inherited from folder**: the grants that apply through the folder, read-only. Grants on a folder apply to every dashboard in it ([Organize dashboards](./organize#folders)). Change them in the folder's own **Share…** dialog, opened from the **⋯** next to the folder heading in the list.
+If the dashboard is in a folder, the dialog also shows **Inherited from folder**: the grants that apply through the folder, read-only. Grants on a folder apply to every dashboard in it ([Organize dashboards](./organize#folders)). Change them in the folder's own **Share…** dialog, opened from the **⋯** next to the folder heading in the list. Renaming or deleting a folder, and moving a dashboard into a folder, needs write access to that folder; a folder with an active **Blocked** grant cannot be deleted until the block is removed (`409 folder_has_blocks`).
 
 ![The Share dialog of a dashboard in a shared folder: a blocked user and a group that inherits Viewer](/img/platform/dashboards/share-inherited.png)
 

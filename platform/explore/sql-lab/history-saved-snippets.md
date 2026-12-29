@@ -95,7 +95,7 @@ Hover over a row to reveal its actions.
 
 A header line at the top of the tab counts the saved queries (*12 saved queries*) and holds **New folder**. Press it, type a name in **New folder** and press **Create**: an empty folder appears in the list (a toast says *Folder created*), ready for queries to be dragged or moved into it. A row's **Move to new folder…** does the same and moves that query in at once.
 
-Once the workspace has at least one folder for saved queries, the tab groups the list under folder headings with the number of queries in each, plus **Uncategorized**. Click a heading to collapse it. A folder's **…** menu offers **Share…**, **Rename** and **Delete** (deleting a folder does not delete its queries). You can also drag a row onto a folder heading to move it.
+Once the workspace has at least one folder for saved queries, the tab groups the list under folder headings with the number of queries in each, plus **Uncategorized**. Click a heading to collapse it. A folder's **…** menu offers **Share…**, **Rename** and **Delete** (deleting a folder does not delete its queries). Renaming or deleting a folder needs write access to that folder (`saved_query:manage`), and moving a saved query into a folder needs write access to the target folder; a person blocked on the folder gets `403` (`folder_write_required`). A folder that still has an active **Blocked** grant cannot be deleted until those grants are removed (`409 folder_has_blocks`). You can also drag a row onto a folder heading to move it.
 
 :::note Changing a saved query's SQL
 There is no way to overwrite the SQL of an existing saved query. To change it, open it, edit the SQL, press **Save** to store the new version, and delete the old one.

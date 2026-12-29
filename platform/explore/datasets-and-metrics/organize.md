@@ -44,6 +44,8 @@ A folder heading's **…** menu has:
 | **Rename** | Renames the folder. |
 | **Delete** | Deletes the folder; the datasets in it move to *Uncategorized*. |
 
+Renaming or deleting a folder, and moving a dataset into a folder, needs write access to that folder (`dataset:manage`); a blocked person gets `403` (`folder_write_required`). A folder that still has an active **Blocked** grant cannot be deleted until the Blocked grants are removed (`409 folder_has_blocks`).
+
 ## Trash
 
 **Move to Trash** (row menu, or **Move n to Trash** after bulk select) hides a dataset from the main list without deleting it.

@@ -61,8 +61,8 @@ Folders group workbooks into a flat, one-level list. They are shared: everyone w
 sheet folders, which are separate from folders for charts, dashboards or datasets.
 
 Press **New folder** in the toolbar, type a name in the dialog and press **Create** (a toast says *Folder created*).
-Folder names are trimmed and must be unique among the workspace's sheet folders, ignoring case. Creating, renaming and
-deleting folders needs `sheet:write`.
+Folder names are trimmed and must be unique among the workspace's sheet folders, ignoring case. Creating a folder needs
+`sheet:write`; renaming or deleting one also needs write access to that folder.
 
 Once the workspace has at least one sheet folder, the list is grouped under collapsible headings — the folders in
 alphabetical order, then **Uncategorized** — each with the number of workbooks in it. Click a heading to collapse or
@@ -79,9 +79,10 @@ A workbook moves between folders in any of these ways:
 - **Bulk select.** Press **Bulk select**, tick workbooks, then press **Move n to folder…** and pick a folder,
   **Uncategorized** or **New folder…**.
 
-Moving a workbook needs `sheet:write` and either owning the workbook or holding `sheet:manage` on it. A person without
-that right is offered no move commands on the row and cannot drag it; the row menu keeps **Open** (and **Duplicate** with
-`sheet:write`). A row they may not trash or move gets no checkbox in bulk select. A refused move shows the reason as a
+Moving a workbook needs `sheet:write` on the workbook and either owning it or holding `sheet:manage` on it, plus write
+access to the target folder. A person without that right is offered no move commands on the row and cannot drag it; the
+row menu keeps **Open** (and **Duplicate** with `sheet:write`). A creator who is **Blocked** on the folder or was demoted
+to **Viewer** cannot move the workbook, and nobody can move a workbook into a folder that is **Blocked** for them. A row they may not trash or move gets no checkbox in bulk select. A refused move shows the reason as a
 toast, in the same words the other Explore lists use, and the workbook stays where it was. Moving changes no document,
 history version or edit lease.
 
@@ -89,14 +90,19 @@ A folder heading's **⋯** menu has:
 
 | Item | What it does | Needs |
 |---|---|---|
-| **Share…** | Gives users or groups access to the folder and the workbooks in it | `sheet:manage` |
-| **Rename** | Renames the folder | `sheet:write` |
-| **Delete** | Deletes the folder; its workbooks move to *Uncategorized* | `sheet:write` |
+| **Share…** | Gives users or groups access to the folder and the workbooks in it; an Editor share also lets them write | `sheet:manage` |
+| **Rename** | Renames the folder | `sheet:write` on the folder |
+| **Delete** | Deletes the folder; its workbooks move to *Uncategorized* | `sheet:write` on the folder |
 
 **Delete** asks first (*Delete folder?*); the dialog names the folder and says what happens to what is in it ("The 2
 workbooks in it move to Uncategorized; none is deleted.", or "It is empty."). Deleting a folder never deletes its
 workbooks. A folder share reaches the workbooks inside it while they are in it, and moving a workbook out takes that
-share away again.
+share away again. Deleting a folder removes the shares that were on it, so they no longer apply to the workbooks that
+move back to *Uncategorized*. Renaming or deleting a folder needs `sheet:write` on that folder, and creating or moving a
+workbook into a folder needs write access to that folder; a person blocked on the folder gets `403`
+(`folder_write_required`). A folder that still has an active **Blocked** grant cannot be deleted: the delete answers
+`409` (`folder_has_blocks`), asking you to remove the Blocked grants first, so a delete never lifts a block. Folders are
+flat and do not move.
 
 While **Search workbooks…** or the **Bookmarks** filter is active, the matching workbooks stay under their headings and
 folders with no match are hidden. A workbook whose folder was deleted by someone else while the list is open shows
