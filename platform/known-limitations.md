@@ -39,7 +39,7 @@ Defects that are still open are on [Known issues and roadmap](./known-issues.md)
 
 ## Egret Sheets pivots and charts
 
-Behaviours of pivot tabs, chart tabs and sheet chart cards that were decided or are known gaps in this release. Where a defect is tracked, it is on [Known issues and roadmap](./known-issues.md#egret-sheets).
+Behaviours of pivots, charts and sheet chart cards that were decided or are known gaps in this release. Where a defect is tracked, it is on [Known issues and roadmap](./known-issues.md#egret-sheets).
 
 | Area | Limitation | What to do |
 |---|---|---|
@@ -47,13 +47,13 @@ Behaviours of pivot tabs, chart tabs and sheet chart cards that were decided or 
 | Errors | Rows where a calculated column has an error are **left out** of the aggregates, with a warning that counts them. A pivot never shows `#VALUE!` in a cell | Fix the formula; the warning names the field |
 | Errors | A blank bucket of a calculated column in Rows or Columns counts the error rows too, as it counts empty values | Fix the formula so no row errors |
 | Dashboards | A **sheet chart card ignores dashboard filters** and date-grouping overrides; its menu says *Not linked to dashboard filters* | Put the filter in the chart's own Filters, or use an Explore chart |
-| Dashboards | Only a **chart** tab can be saved to a dashboard, not a pivot | Put a chart on the pivot and save that |
+| Dashboards | Only a **chart** can be saved to a dashboard, not a pivot | Put a chart on the pivot and save that |
 | Range charts | A chart over a sheet-tab range has **no date grouping** (`400 invalid_input`, *Date grouping works on data tabs*) and holds up to 10,000 cells | Build the chart on a data tab |
-| Range charts | A chart on a tab of its own from before charts stand on sheets (document schema 1) does **not** follow inserted, deleted or moved rows and columns | Check the range after such an edit, or switch the server to `sheets.doc_schema = 2` |
+| Range charts | On a server set to `sheets.doc_schema = 1`, a chart tab over cells does **not** follow inserted, deleted or moved rows and columns | Check the range after such an edit, or leave `doc_schema` at its default, `2` |
 | Dates | Date grouping (day, week, month, quarter, year) cuts at **UTC** midnight, not the browser's or the workspace's time zone | Group in a calculated column, or accept the UTC boundary |
 | Freshness | Results are cached per viewer for **60 seconds**. Egret's own checks run on every run, cache hits included: the viewer's right to read the source (a revoked right answers `403 source_forbidden` at once) and Egret column masks. A grant revoked at the engine (Ranger or Trino) or a schema change can take up to the 60 seconds to show on a re-run of the same pivot or chart | After revoking an engine-level grant or changing a schema, wait a minute and re-run |
 | Cancel | **Cancel** stops waiting for the result and frees the browser; the query is **not** cancelled on the engine and runs until it ends or hits the 60-second limit | Add a filter to make slow pivots shorter |
 | Engines | Pivots and charts on data tabs and pivots need **Trino**; another engine answers `400 unsupported_engine` | Use Explore on that engine |
-| Pivot scope | A pivot reads one data tab. Not in this release: a pivot of a sheet-tab range or of another pivot, median or percentile aggregates, running totals, fiscal years and numeric bins, formulas inside a pivot, copying pivot cells, a pivot on a dashboard | Add a calculated column to the data tab |
-| Pivot scope | A chart tab is a tab, not an object floating over a sheet tab | Use Save to dashboard to place it next to other figures |
+| Pivot scope | A pivot reads one connected table or data tab. Not in this release: a pivot of a sheet-tab range or of another pivot, median or percentile aggregates, running totals, fiscal years and numeric bins, formulas inside a pivot, copying pivot cells, a pivot on a dashboard | Add a calculated column to the source |
+| Phones | On a screen narrower than 640 px a pivot or chart on a sheet can be read, but its editor does not open | Use a wider screen to change it |
 

@@ -736,6 +736,45 @@ A provisioned StarRocks engine gets a [Query log](../control-plane/query-engines
 - **Orphan IMPERSONATE grants** on users dropped before the upgrade stay. See the manual cleanup under [StarRocks users for impersonation](./engines-and-ranger.md#starrocks-users-for-impersonation) (KI-358).
 - **Creating a StarRocks engine whose name left a metadata claim** answers 409 `engine_metadata_left_over` with the `kubectl` command that removes it.
 
+### Tables, pivots and charts stand on sheets {#sheets-format-2}
+
+The default of [`sheets.doc_schema`](../reference/configuration-keys#sheets) is now `2`. In [Egret Sheets](../explore/sheets/objects),
+tables, pivots and charts stand on sheets instead of having a tab each. There is no migration, and nothing has to be done.
+
+**When is a workbook changed, and by whom?**
+
+- Opening, exporting, a scheduled refresh and a dashboard tile read a workbook of format 1 as format 2 and store nothing.
+- It is stored in format 2 at its **first save**: by the first person with write access who changes something, or by an API client that saves.
+- Version history keeps the last versions as they were. A version of format 1 that is restored is shown in format 2.
+- API clients that look for tabs of kind `data`, `pivot` or `chart` have to be changed; see
+  [Objects on a sheet](../explore/sheets/collaboration-api#sheet-objects) in the API guide.
+
+**Hold it back.** Set `EGRET_SHEETS__DOC_SCHEMA=1` (Helm: `sheets.docSchema: "1"`) before the upgrade. A server where `1` was already set
+stays at `1`.
+
+**Several servers, or a rolling update.** For the short time in which old and new servers answer together:
+
+- Workbooks already saved in format 2 can be read and edited on both, when the old servers run a release that knows format 2.
+- A change made on a new screen can reach an old server while the workbook is still stored in format 1. The old server refuses it and
+  stores nothing. The person sees that it was not saved, keeps what they typed, and goes on after a reload.
+- Browser tabs that were open before go on working. Ask people to reload when the update is done.
+
+**The way back.** Set `doc_schema` to `1` and restart.
+
+| Workbook | After going back to `1` |
+|---|---|
+| Never saved while the server was at `2` | Format 1 again, exactly as it was |
+| Saved at `2` | **Stays in format 2.** It opens, draws its charts, refreshes, exports and saves, and its objects can be edited |
+| New | Format 1 |
+
+There is no command that turns format 2 into format 1. For one workbook, restore a version from before the upgrade in its **Version
+history** while the server is at `1`: the workbook is format 1 again. What was changed since is not in it, and stays in the history.
+
+:::warning Do not go back to a release that does not know format 2
+Releases from before platform #1347 refuse every save of a workbook in format 2 and show no objects. If you may have to go back that far,
+stay at `1` until you are sure, or keep the database backup from before the upgrade.
+:::
+
 ## Further reading
 
 - [Backup and restore](./backup-restore)

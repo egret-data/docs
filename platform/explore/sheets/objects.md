@@ -10,11 +10,8 @@ The rows stay read-only, and everyone who opens the workbook sees them under the
 
 ![A sheet with the title Orders to check and a note in rows 1 and 2, and the connected table Orders from A4: a caption with the filter Status is O, its source and 7,333 rows, then the columns Order, Status, Total sorted from the highest, Date and Priority](/img/platform/sheets/sheets-object-table-light.png)
 
-:::note An administrator has to turn this on
-Tables on a sheet need workbooks in format 2: the server setting
-[`doc_schema`](../../reference/configuration-keys.md#sheets) (`EGRET_SHEETS__DOC_SCHEMA=2`). The default is `1`, and **Insert**
-then has **Data table…**, which adds a data tab. Read [what changes](#turn-on) before you turn it on.
-:::
+Workbooks from before this release get tables, pivots and charts on sheets by themselves; see
+[what changes](#turn-on). An administrator can hold that back with [`doc_schema`](../../reference/configuration-keys.md#sheets).
 
 ## Insert a connected table {#insert}
 
@@ -144,8 +141,7 @@ the totals of the rows they may read.
 1. Go to **Insert → Pivot table**, or choose **Pivot table…** in the table's own menu.
 2. Pick the **Table**.
 3. Choose **New sheet**, or **Selected cell** to put it among your own cells.
-4. Press **Insert**, then add fields in the panel **Pivot table**. The [fields and zones](./pivots.md#fields-and-zones) are those of a
-   pivot tab.
+4. Press **Insert**, then add fields in the panel **Pivot table**. The [fields and zones](./pivots.md#fields-and-zones) are on their own page.
 
 ![The dialog Insert a pivot table: the table Orders, and the choice between New sheet and Selected cell (G4)](/img/platform/sheets/sheets-object-pivot-insert-light.png)
 
@@ -179,19 +175,26 @@ While a pivot is calculated, wait until its values are back.
 
 One **Undo** brings all of it back.
 
-## What changes when format 2 is turned on {#turn-on}
+## Workbooks from before this release {#turn-on}
 
-- A workbook is upgraded when it is next read or saved. Each data, pivot and chart tab becomes a sheet with that object on it. A
-  data tab becomes a filled sheet and works as before.
+In earlier releases a table, a pivot or a chart had a tab of its own. Now they stand on sheets. Nothing has to be converted by hand:
+
+- **Opening** such a workbook shows it in the new form and stores nothing. The first **save** by someone who may edit it stores it so.
+  People who only read never change it.
+- Each data, pivot and chart tab is a sheet with that table, pivot or chart on it. Its settings, comments, formulas and refresh
+  schedule stay, and dashboards go on showing its charts. A data tab is a [filled sheet](#fill) and works as before.
+- An upgraded chart is 640 × 360 pixels, at cell B2. **Move to own sheet** in its menu makes it fill the screen again.
+- A name that a sheet cannot have is changed: *Hours/region* becomes *Hours_region*, and of two tabs called *Orders* the second is
+  *Orders (2)*.
 - **New data tab…** adds a filled sheet. Undoing it takes two steps: the table, then the sheet.
 - Deleting a data tab also deletes the pivots and charts that read it, as before. The sheets they stood on stay, empty.
-- A change to a table that cannot be saved is taken back with a message. A data tab in format 1 keeps it as unsaved and tries
-  again.
-- Going back to `1` does not undo the upgrade.
+- A change to a table that cannot be saved is taken back with a message.
 
-:::note
-A chart of a chart tab becomes a [chart on a sheet](./connected-tables.md#charts). Dashboards that show it keep working.
-:::
+If the workbook was open in your browser during the upgrade, go on working. Reload the page when it suits you, to get the new screen.
+If a save is refused in that moment, Egret says so and keeps what you typed, for you to copy or enter again.
+
+For administrators: [Upgrades](../../deploy-operate/upgrade.md#sheets-format-2) says how to hold this back
+and what the way back is.
 
 ## Limits and known issues
 
@@ -202,7 +205,7 @@ A chart of a chart tab becomes a [chart on a sheet](./connected-tables.md#charts
 - A number without a number format drops decimals until it fits its column: 411522.630333333 can show as 411522.63. A number with a format,
   a date, and a number whose whole part does not fit show as `###`. The value itself is unchanged: the formula bar and a copy have all of it. Drag the
   edge of the column header, or double-click it to fit the column.
-- A pivot made before the upgrade to format 2 heads its values with a short code, such as `sum:amount`, until you change it once in the
+- A pivot from before this release heads its values with a short code, such as `sum:amount`, until you change it once in the
   panel.
 
 ## Further reading

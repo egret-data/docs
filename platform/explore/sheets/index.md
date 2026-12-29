@@ -12,7 +12,7 @@ and column masks apply, not the author's.
 Use a workbook when you want to look through rows the way you would in a spreadsheet. To build charts or a page of
 figures, use [Charts](../charts/index.md) and [Dashboards](../dashboards/index.md) instead.
 
-![A workbook on a 1,000,000-row orders table: the menu bar and toolbar above the grid, the name box showing A1 and the formula bar, and at the bottom the Orders and Customers tabs, the row count, Go to row and Data as of](/img/platform/sheets/sheets-workbook-light.png)
+![A workbook with one sheet: a connected table of 4,821 orders, a pivot of Total by region and status beside it and a bar chart of Total by region under the pivot, with the menu bar, toolbar, name box and formula bar above the grid](/img/platform/sheets/sheets-workbook-light.png)
 
 A workbook holds one or more **data tabs**. Each data tab shows one source and is **read-only**: you change how the data is
 shown (sort, filters, columns), never the data itself. You can add [calculated columns](./formulas.md) to a data tab, and
@@ -34,7 +34,9 @@ workbooks, otherwise the creator's display name the list sends with each workboo
 *—* when the name is not known (for example a deleted account). The page needs no access to the member list for this.
 
 Each row's actions menu has **Open**; with `sheet:write` also **Duplicate** (makes *Copy of …*, owned by you, without the
-original's shares); and **Move to Trash** when you own the workbook or hold `sheet:manage`.
+original's shares) and **Move to "Folder name"**, **Remove from folder** or **Move to new folder…** when you may move that
+workbook; and **Move to Trash** when you own the workbook or hold `sheet:manage`. The toolbar holds **Bookmarks**,
+**Bulk select**, **Trash** and **New folder** beside **+ Workbook** (see [Folders, bookmarks and bulk select](#folders-bookmarks-and-bulk-select)).
 
 The **Trash** button is shown to holders of `sheet:manage`, and to anyone whose Trash holds a workbook they created
 (see [Trash](#trash)). Someone with neither does not see it.
@@ -43,6 +45,82 @@ If the module is off the page says *Egret Sheets is not turned on for this works
 same instead of opening.
 
 ![The Sheets list with three workbooks, the Name, Owner and Updated columns, the Trash button and + Workbook](/img/platform/sheets/sheets-list-light.png)
+
+## Folders, bookmarks and bulk select {#folders-bookmarks-and-bulk-select}
+
+### Bookmarks
+
+Each row has a star at the start of the **Name** cell. Click it to bookmark the workbook; the star turns solid. Bookmarks
+are **personal**: they belong to your account, and nobody else sees them. To list only your bookmarked workbooks, press
+**Bookmarks** in the toolbar; with none, the page says *No bookmarked workbooks.* Press the button again to see
+everything. Bookmarking needs only `sheet:read`.
+
+### Folders
+
+Folders group workbooks into a flat, one-level list. They are shared: everyone who can see the Sheets list sees the same
+sheet folders, which are separate from folders for charts, dashboards or datasets.
+
+Press **New folder** in the toolbar, type a name in the dialog and press **Create** (a toast says *Folder created*).
+Folder names are trimmed and must be unique among the workspace's sheet folders, ignoring case. Creating a folder needs
+`sheet:write`; renaming or deleting one also needs write access to that folder.
+
+Once the workspace has at least one sheet folder, the list is grouped under collapsible headings — the folders in
+alphabetical order, then **Uncategorized** — each with the number of workbooks in it. Click a heading to collapse or
+expand it; Egret remembers this in your browser. The summary line counts the workbooks and the folders
+(*2 workbooks · 2 folders*). With no folders the list is flat again. The **Trash** view is always flat: it gives no
+folder headings and counts no folders.
+
+A workbook moves between folders in any of these ways:
+
+- **Row menu.** Open **…** on the workbook and choose **Move to "Folder name"**. **Remove from folder** puts it back in
+  *Uncategorized*. **Move to new folder…** asks for a name, creates the folder and moves the workbook into it in one
+  step (toast *Moved*).
+- **Drag and drop.** Drag a row onto a folder heading, or onto *Uncategorized*.
+- **Bulk select.** Press **Bulk select**, tick workbooks, then press **Move n to folder…** and pick a folder,
+  **Uncategorized** or **New folder…**.
+
+Moving a workbook needs `sheet:write` on the workbook and either owning it or holding `sheet:manage` on it, plus write
+access to the target folder. A person without that right is offered no move commands on the row and cannot drag it; the
+row menu keeps **Open** (and **Duplicate** with `sheet:write`). A creator who is **Blocked** on the folder or was demoted
+to **Viewer** cannot move the workbook, and nobody can move a workbook into a folder that is **Blocked** for them. A row they may not trash or move gets no checkbox in bulk select. A refused move shows the reason as a
+toast, in the same words the other Explore lists use, and the workbook stays where it was. Moving changes no document,
+history version or edit lease.
+
+A folder heading's **⋯** menu has:
+
+| Item | What it does | Needs |
+|---|---|---|
+| **Share…** | Gives users or groups access to the folder and the workbooks in it; an Editor share also lets them write | `sheet:manage` |
+| **Rename** | Renames the folder | `sheet:write` on the folder |
+| **Delete** | Deletes the folder; its workbooks move to *Uncategorized* | `sheet:write` on the folder |
+
+**Delete** asks first (*Delete folder?*); the dialog names the folder and says what happens to what is in it ("The 2
+workbooks in it move to Uncategorized; none is deleted.", or "It is empty."). Deleting a folder never deletes its
+workbooks. A folder share reaches the workbooks inside it while they are in it, and moving a workbook out takes that
+share away again. Deleting a folder removes the shares that were on it, so they no longer apply to the workbooks that
+move back to *Uncategorized*; it never lifts a Block. Renaming or deleting a folder needs `sheet:write` on that folder,
+and creating or moving a workbook into a folder needs write access to that folder; a person blocked on the folder gets
+`403` (`folder_write_required`). A folder that still has an active **Blocked** grant cannot be deleted: the delete
+answers `409` (`folder_has_blocks`), asking you to remove the Blocked grants first. A workbook whose folder was already
+deleted before this version also keeps its Block: the upgrade carries each deny on that gone folder to the workbook
+before clearing the folder id, and does not carry allow shares. Folders are flat and do not move.
+
+While **Search workbooks…** or the **Bookmarks** filter is active, the matching workbooks stay under their headings and
+folders with no match are hidden. A workbook whose folder was deleted by someone else while the list is open shows
+under *Uncategorized*.
+
+From a workbook that sits in a folder, **File → New workbook** opens the **New workbook** dialog with that folder, so
+the new workbook is created there; **File → Import file…** adds the imported tab to that workbook (already in the same
+folder), and **Make a copy** keeps the workbook's folder when you may write there.
+
+![The Sheets list grouped into the folders Finance and Ops, then Uncategorized, with a starred workbook and the Bookmarks, Bulk select, Trash, New folder and + Workbook buttons](/img/platform/sheets/sheets-list-folders-light.png)
+
+### Bulk select
+
+The checklist toolbar button turns on a checkbox column for the workbooks you may move or trash (the header checkbox
+selects every visible row). Tick several, then use **Move n to folder…** or **Move n to Trash** next to the search box.
+Collapsed folders are not included in **select all**. **Move n to Trash** asks first (*2 workbooks move to the Trash.
+You can restore them from there.*).
 
 ## Create a workbook
 
@@ -61,7 +139,8 @@ You need `sheet:write`, and read access to the source.
    | **SQL** | A **Database** and a **SQL query**. It must be a read-only statement, checked the same way as in SQL Lab, and it runs as the person viewing the workbook under the engine's policy. Needs `query:run` as well |
 
 3. Edit **Workbook name** if you like. It follows the source until you change it; a SQL source is called *SQL query*.
-4. Press **Create**. The workbook opens with one data tab on that source.
+4. Press **Create**. The workbook opens with one data tab on that source. When the dialog was opened from a workbook that
+   sits in a folder (**File → New workbook**), the new workbook is created in that folder.
 
 ![The New workbook dialog on the Table source type, with iceberg, sales, orders and the workbook name Revenue 2026 filled in](/img/platform/sheets/sheets-new-workbook-light.png)
 
@@ -115,7 +194,7 @@ the screen: they are now in the **Edit**, **Data** and **File** menus.
 | **File** | **New workbook**, **Open…** (the Sheets list), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Export table as Excel (.xlsx)** and **Export table as CSV** (on a sheet with a connected table), **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Zoom ▸** (see [Zoom](./sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
-| **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
+| **Insert** | **Connected table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (bold, italic, underline, strikethrough, font, font size), **Alignment ▸** (horizontal, vertical, wrapping), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); see [Format cells](./sheet-tabs.md#format-cells) |
 | **Data** | **Refresh**, **Refresh settings…** (see [Refresh point](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (see [Tables, pivots and charts on a sheet](./connected-tables.md)) |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
@@ -159,7 +238,7 @@ There is **one formula bar** for the whole workbook. What it shows depends on th
 - On a **sheet tab**, the active cell's input, which you edit as in the cell (see [Sheet tabs](./sheet-tabs.md)).
 - On a **data tab**, the formula of the selected [calculated column](./formulas.md#edit-rename-delete-move-and-format);
   any other column shows *Select a calculated column to see and edit its formula.*
-- On a **pivot** or **chart** tab, the kind of tab (*Pivot table* or *Chart*).
+- On a cell of a **pivot**, *Pivot table (read-only)*; in a **connected table**, *Table cells are read-only.*
 
 ### Side panel
 
@@ -167,10 +246,9 @@ There is **one formula bar** for the whole workbook. What it shows depends on th
 the grid stays in view. Only one panel is open at a time: opening another replaces it. Drag its left edge to change its
 width; **×** (*Close panel*) or Esc closes it and puts focus back where it was.
 
-A pivot or chart tab opens its editor in the panel by itself. Closing the editor keeps the pivot or chart as it is.
-To open it again, press **Edit** in the row above the result, double-click that row, or choose **View → Pivot or chart
-editor**. Without `sheet:write` the row shows only the name: **Edit** is hidden and a double-click does nothing, because
-a viewer cannot change the pivot or chart. See [Pivot tables](./pivots.md) and [Charts](./charts.md).
+Selecting a pivot opens its editor in the panel, and leaving it closes it. A chart's editor opens with a double-click or Enter. Closing an
+editor keeps the pivot or chart as it is; **View → Pivot or chart editor** opens it again. Without `sheet:write` there is no editor.
+See [Pivot tables](./pivots.md) and [Charts](./charts.md).
 
 Below 769 px wide (768 px and narrower) the panel is a **bottom sheet** instead: it spans the full width, sits on the
 bottom edge and takes at most 45% of the screen height. It cannot be resized there. The result stays in view above it,

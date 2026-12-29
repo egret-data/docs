@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Pivot tables
 
-A **pivot tab** summarises a data tab without leaving the workbook: drag fields into **Rows**, **Columns** and **Values**,
+A **pivot** summarises a connected table without leaving the workbook: drag fields into **Rows**, **Columns** and **Values**,
 and Egret shows totals, subtotals and percentages. The numbers are computed by the query engine over **all the rows you
 may read**, not over the rows already loaded in the grid, and they run as **you**: two people who open the same workbook
 see the totals of their own rows, with their own column masks.
@@ -17,21 +17,16 @@ connection.*
 
 ## Insert a pivot
 
-1. Open a workbook and select the **data tab** you want to summarise.
-2. Choose **Insert → Pivot table** in the menu bar, or press **Insert pivot table** on the toolbar. A new tab, *Pivot 1*,
-   opens next to the data tab, with the pivot editor in the [side panel](./index.md#side-panel) on the right.
-3. Add fields to the zones (see below). The result redraws after every change.
+1. Open a workbook with a [connected table](./objects.md) or a data tab.
+2. Choose **Insert → Pivot table** in the menu bar, or press **Insert pivot table** on the toolbar.
+3. Pick the **Table**, then **New sheet**, or **Selected cell** to put the pivot among your own cells. Press **Insert**.
+4. Add fields to the zones (see below) in the editor, in the [side panel](./index.md#side-panel) on the right. The result redraws after
+   every change.
 
-**Insert** (or its toolbar buttons) is the one place that adds a pivot or a chart. The **+** at the start of the tab strip
-adds only a sheet tab or a data tab.
-
-The pivot table fills the tab; the editor sits beside it. Closing the panel (**×**) keeps the pivot as it is. A row
-above the result shows the pivot's name and, while the editor is closed, an **Edit** button: press it, or double-click
-the row, to open the editor again. **View → Pivot or chart editor** does the same. Opening a pivot tab opens its editor
-by itself. Without `sheet:write` (see [Roles](./roles.md)) the row shows only the name: **Edit** is hidden and a
-double-click does nothing, because a viewer cannot change the pivot.
-
-![Pivot 1 with the editor closed: the pivot fills the tab, with the tab name and an Edit button in the row above it](/img/platform/sheets/sheets-pivot-result-header-light.png)
+The pivot stands in the cells of its sheet. Formulas can read them, and nobody can type in them. The editor opens when you select a
+cell of the pivot and closes when you leave it; **View → Pivot or chart editor** opens it again. Without `sheet:write` (see
+[Roles](./roles.md)) you see the pivot and cannot change it. [Put a pivot on a sheet](./objects.md#pivots) has the rest: formats, the rows
+behind a value, and deleting one.
 
 ## Fields and zones
 
@@ -161,18 +156,18 @@ any other edit.
 
 ## Phone and narrow screens
 
-At 768 px and narrower the side panel is a bottom sheet: the editor takes the lower part of the screen (at most 45% of its height) and the result stays visible above it. At 390 px a pivot is **readable**: you can scroll the result and open a cell's rows. The field list and the zones are laid out for a wider screen, but nothing at this width turns editing off: a pivot is view only for you usually when you lack `sheet:write` (see [Roles](./roles.md)), or when the server refuses a save.
+At 768 px and narrower the side panel is a bottom sheet: the editor takes the lower part of the screen (at most 45% of its height) and the result stays visible above it.
 
-![The pivot at 768 px: the table with its header row and the tab strip on top, the pivot editor with Fields and Rows in a bottom sheet below](/img/platform/sheets/sheets-s3-pivot-768.png)
+![The pivot at 768 px: the sheet with the pivot on top, the pivot editor with its Fields list in a bottom sheet below](/img/platform/sheets/sheets-s3-pivot-768.png)
 
-At 390 px the result header and the first rows show above the sheet; close it with **×**, or scroll, to read more. The
-table scrolls sideways inside its own box; the page itself does not.
+On a phone-size screen (narrower than 640 px) a pivot is **read-only**: you can scroll it and open a cell's rows, but the
+editor does not open. **View → Pivot or chart editor** says *Open this workbook on a wider screen to do this*.
 
-![The pivot tab at 390 px: Pivot 1 and its first rows above, the pivot editor in a bottom sheet below](/img/platform/sheets/sheets-s3-pivot-result-390.png)
+![A sheet with a pivot at 390 px: the first columns of the pivot down to its Grand totals row, without an editor](/img/platform/sheets/sheets-s3-pivot-result-390.png)
 
-The chart editor is a bottom sheet in the same way, with the chart above it, and a dashboard tile fits the narrow column:
+A chart is read the same way, and a dashboard tile fits the narrow column:
 
-![A Sheets chart at 390 px: Chart 1 with Save to dashboard and the top of the bars above, the chart editor in a bottom sheet below](/img/platform/sheets/sheets-s3-chart-390.png)
+![A chart on a sheet at 390 px: Chart 1 with its bars by region, without an editor](/img/platform/sheets/sheets-s3-chart-390.png)
 ![A Sheets chart tile on a dashboard at 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
 
 ## Limits

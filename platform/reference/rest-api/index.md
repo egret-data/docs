@@ -136,7 +136,7 @@ described by their auth line here.
 | Explore (BI) | [Datasets](rest-api/datasets) | 23 |
 | Explore (BI) | [Charts](rest-api/charts) | 14 |
 | Explore (BI) | [Dashboards](rest-api/dashboards) | 16 |
-| Explore (BI) | [Egret Sheets](rest-api/sheets) | 65 |
+| Explore (BI) | [Egret Sheets](rest-api/sheets) | 69 |
 | Explore (BI) | [Folders](rest-api/folders) | 4 |
 | Explore (BI) | [Alerts and reports](rest-api/alerts) | 21 |
 | Explore (BI) | [Data Apps](rest-api/apps) | 19 |

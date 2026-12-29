@@ -26,7 +26,7 @@ cần `If-Match` và không thêm header nào.
 5. Gọi `POST /{id}/edit/release` khi làm xong.
 
 Các lần ghi sau có kiểm tra lease: lưu workbook (`PUT /{id}`), sửa ô (`/tabs/{tab}/cells`), khôi phục một version và commit một
-lần import. Comment, export, refresh và chuyển vào thùng rác thì không.
+lần import. Comment, export, refresh, dời thư mục và chuyển vào thùng rác thì không.
 
 | Lần ghi của bạn | Kết quả khi có người giữ lease |
 |---|---|
@@ -190,20 +190,24 @@ tác giả, tên workbook và một liên kết, không bao giờ có nội dung
 
 ## Đối tượng trên sheet {#sheet-objects}
 
-Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô, trên
-server đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `2`.
+Một sheet tab có thể chứa **đối tượng**: bảng kết nối, pivot và chart, mỗi cái đặt tại một ô. Tài liệu của workbook (`doc`) có trường
+`schema`: `2` khi mọi tab là sheet có đối tượng ở trên, `1` khi data tab, pivot và chart là các tab riêng, như ở các bản trước.
 
-:::note
-Màn hình workbook chèn và sửa được bảng kết nối, pivot ([Đối tượng trên sheet](explore/sheets/objects.md)) và chart
-([Chart trên sheet](explore/sheets/connected-tables.md#charts)). Với `doc_schema` là `2`, workbook được nâng
-cấp khi đọc hoặc lưu: các data tab, pivot tab và chart tab trở thành đối tượng trên sheet tab.
-:::
+Mặc định server trả schema 2 cho mọi workbook, kể cả workbook còn lưu ở schema 1, và lưu thành schema 2 ở lần lưu tiếp theo. Client viết
+cho schema 1:
 
-| `doc_schema` | Điều xảy ra |
+- không còn thấy tab có `kind` là `data`, `pivot` hay `chart`. **Key của tab cũ là `id` của đối tượng**, nên `/tabs/{id}/open`, `/window`,
+  `/count`, `/export` và `/viz/run` vẫn chạy với nó, thẻ dashboard cũng vậy. Sheet chứa nó có key mới, và `/count` trên key đó trả
+  `501 not_implemented`.
+- vẫn gửi được body schema 1. Body được lưu, và câu trả lời là schema 2. Như mọi khi, `PUT` thay cả tài liệu: đối tượng không có trong
+  body sẽ bị xoá. Lịch sử phiên bản vẫn giữ tài liệu trước đó.
+
+Quản trị viên có thể đặt [`doc_schema`](reference/configuration-keys.md#sheets) là `1`. Khi đó:
+
+| Workbook đang lưu ở | Điều xảy ra |
 |---|---|
-| `1` (mặc định) | Workbook giữ nguyên. Op đối tượng trên workbook đó, hoặc tạo workbook theo định dạng mới, nhận `409 doc_schema` |
-| `2` | Workbook được nâng cấp khi đọc hoặc lưu |
-| Quay từ `2` về `1` | Workbook đã nâng cấp vẫn giữ định dạng mới và vẫn sửa được. Lần lưu làm mất đối tượng nhận `409 doc_schema` |
+| Schema 1 | Giữ nguyên. Op đối tượng trên nó, hoặc body schema 2, nhận `409 doc_schema`, và không lưu gì |
+| Schema 2 | Giữ nguyên và vẫn sửa được, kể cả đối tượng. Body schema 1 nhận `409 doc_schema`, vì nó sẽ làm mất đối tượng |
 
 `POST /{id}/tabs/{tab}/cells` nhận các op `object_insert`, `object_move`, `object_order`, `object_resize`, `object_update` và
 `object_delete`.
@@ -473,6 +477,35 @@ tắc sau áp dụng:
 
 Một ô được nhiều op trong một request ghi chỉ tính một lần vào mức 100.000 ô mỗi thay đổi, miễn là tất cả op cộng lại ghi không quá
 500.000 ô.
+
+## Thư mục và dấu trang {#folders-and-bookmarks}
+
+Một workbook được xếp vào **thư mục Sheets** qua `folder_id`. Đây là cùng loại thư mục chung mà các danh sách Explore khác
+dùng, tại `/api/ws/{ws}/folders/sheets`; cần `sheet:read` để liệt kê và `sheet:write` để tạo. Đổi tên hoặc xoá thư mục
+còn cần quyền ghi trên chính thư mục đó (`sheet:write` kiểm tra trên thư mục), và tạo hay dời workbook vào thư mục cần
+quyền ghi trên thư mục đích; quyền ghi trên thư mục bị từ chối trả `403 folder_write_required`. Xoá thư mục không xoá
+workbook bên trong: chúng trở về Uncategorized (`folder_id: null`). Xoá thư mục sẽ gỡ các share allow đặt trên thư mục
+đó, nên chúng không còn áp dụng cho các workbook ấy; nhưng không bao giờ gỡ một Block. Thư mục còn grant deny (Blocked)
+đang hiệu lực thì không xoá được: `DELETE` trả `409 folder_has_blocks` cho tới khi gỡ các grant đó. Workbook mà thư mục
+của nó đã bị xoá trước bản nâng cấp này cũng giữ Block: khi nâng cấp, mỗi deny trên thư mục đã mất được mang sang
+workbook trước khi xoá `folder_id` của nó. Deny đã hết hạn không chặn việc xoá, và share allow cũng vậy; share allow của
+thư mục đã mất không được mang sang workbook.
+
+Dời một workbook bằng `PATCH /{id}/folder` với `{"folder_id": "<uuid thư mục>"}` (hoặc `null` để về Uncategorized). Chỉ
+người tạo workbook hoặc người có `sheet:manage` trên nó mới dời được, và người gọi cũng phải được ghi trên workbook
+(`sheet:write`), và quyền ghi trên thư mục đích. Thư mục đích phải là thư mục **sheet** của cùng workspace; mọi trường hợp
+khác (thư mục loại khác, thư mục của workspace khác hoặc id không tồn tại) trả `404`. Thao tác dời không đổi tài liệu, số version lịch sử, `rev` (`ETag`) hay
+edit lease, nên người đang sửa vẫn ghi tiếp được, trừ người có quyền ghi đến từ thư mục cũ. Server ghi một sự kiện audit
+`sheet.folder` kèm version workbook, thư mục cũ (`old_folder_id`) và `folder_id` mới.
+
+Share trên một thư mục áp dụng cho mọi workbook trong đó: workbook dời vào thư mục đã share thì người được share đọc được;
+share quyền Editor còn cho họ ghi. Dời ra thì lại mất các quyền đó, và việc này có thể kết thúc phiên sửa của người có quyền
+ghi đến từ thư mục cũ. Bản sao tạo bằng `POST /{id}/duplicate` chỉ giữ thư mục của bản gốc khi người gọi được ghi vào thư
+mục đó; nếu không, bản sao được tạo ở Uncategorized. Người Editor đã tạo workbook vẫn có thể dời nó vào một thư mục được
+share cho họ quyền Editor, giống Charts.
+
+**Dấu trang** là riêng của từng người. `POST /{id}/bookmark` thêm cho người gọi và `DELETE /{id}/bookmark` gỡ đi; cả hai cần
+quyền đọc workbook và gọi lại nhiều lần vẫn được. Mỗi dòng trong danh sách có cờ `bookmarked` của người gọi.
 
 ## Đọc thêm
 

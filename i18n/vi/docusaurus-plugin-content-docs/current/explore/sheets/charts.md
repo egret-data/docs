@@ -4,7 +4,7 @@ sidebar_position: 7
 
 # Chart {#charts}
 
-**Chart tab** vẽ một data tab, một pivot hoặc một vùng của sheet tab bằng cùng các loại chart và cùng trình chỉnh sửa như
+**Chart** nằm trên một sheet và vẽ một bảng kết nối, một pivot hoặc một vùng ô bằng cùng các loại chart và cùng trình chỉnh sửa như
 [chart Explore](explore/charts/index.md). Nó vẫn nối với nguồn: **Reload** vẽ lại với dữ liệu mới. Chart cũng có thể thành
 một ô trên [dashboard](explore/dashboards/cards.md#sheet-chart-cards), nơi nó vẫn chạy với tư cách người đang xem.
 
@@ -15,25 +15,23 @@ không cần engine.
 
 ## Chèn chart {#insert-a-chart}
 
-Chọn **Insert → Chart** trên thanh menu, hoặc nhấn **Insert chart** trên thanh công cụ. Chart tab mở cùng trình soạn trong
-[side panel](explore/sheets/index.md#side-panel); đóng nó bằng **×** để xem chart toàn chiều rộng. Để mở lại, nhấn
-**Edit** ở hàng phía trên chart (chỉ hiện khi bạn được sửa workbook), nhấp đúp vào hàng đó, hoặc chọn
-**View → Pivot or chart editor**. Chart đọc từ đâu tuỳ bạn đang ở đâu:
+Chọn thứ mà chart cần đọc, rồi chọn **Insert → Chart** trên thanh menu, hoặc nhấn **Insert chart** trên thanh công cụ. Chart hiện bên cạnh,
+với trình soạn trong [side panel](explore/sheets/index.md#side-panel). Để mở lại trình soạn, nhấp đúp vào chart, nhấn Enter trên nó, hoặc
+chọn **View → Pivot or chart editor**. **Move to own sheet** trong menu của chart cho nó cả một sheet.
+[Chart trên sheet](explore/sheets/connected-tables.md#charts) nói cách di chuyển, đổi cỡ và xếp lớp chart.
 
-| Bạn đang ở | Chart đọc |
+| Đang chọn | Chart đọc |
 |---|---|
-| Data tab | Các dòng của tab đó |
-| Pivot tab | Pivot: chỉ chọn được field Rows, Columns và giá trị của pivot, và bộ lọc cùng cách nhóm ngày của pivot được áp dụng |
-| Sheet tab đang chọn ô | Vùng đã chọn (**Chart (range)**). Không chọn gì thì mục bị mờ |
+| Bảng kết nối, hoặc sheet bị bảng phủ kín | Các dòng của bảng đó |
+| Một ô của pivot | Pivot: chỉ chọn được field Rows, Columns và giá trị của pivot, và bộ lọc cùng cách nhóm ngày của pivot được áp dụng |
+| Ít nhất hai ô | Vùng đã chọn; dòng đầu là tên |
 
-Ô chọn **Source** ở đầu trình soạn đổi được giữa data tab, pivot và vùng sau đó.
-
-![Chart 1 khi trình soạn đã đóng: biểu đồ cột chiếm cả tab, hàng phía trên có Save to dashboard và Edit](/img/platform/sheets/sheets-chart-result-header-light.png)
+Ô chọn **Source** ở đầu trình soạn đổi được sang bảng, pivot hoặc vùng khác sau đó.
 
 ## Loại chart {#chart-types}
 
 Bar, row, line, area, scatter, combo, pie, number, trend, progress, gauge, funnel, waterfall, box plot và Sankey. Thư viện
-không đưa ra **Table**, **Pivot Table**, **Object detail** hay **Map**: dùng pivot tab cho pivot, và
+không đưa ra **Table**, **Pivot Table**, **Object detail** hay **Map**: dùng [pivot](explore/sheets/pivots.md) cho việc đó, và
 [Explore](explore/charts/index.md) cho phần còn lại. Chọn loại rồi điền trình chỉnh sửa (X-axis, y-axis, series, cài đặt) như
 ở [Trình chỉnh sửa chart](explore/charts/the-chart-editor.md).
 
@@ -69,17 +67,17 @@ số. Chart trong [Explore](explore/charts/index.md) không đổi.
 
 ## Save to dashboard {#save-to-dashboard}
 
-1. Mở chart tab và nhấn **Save to dashboard**.
+1. Chọn **Save to dashboard** trong menu của chart (**⋮**).
 2. Chọn một dashboard trong danh sách. Danh sách chỉ có dashboard bạn quản lý được. (Bạn cũng cần quyền đọc workbook.)
 3. Nhấn **Save**. Hộp thoại có liên kết tới ô mới.
 
 ![Hộp thoại Save to dashboard liệt kê các dashboard người dùng quản lý được](/img/platform/sheets/sheets-s3-save-to-dashboard-light.png)
 
-Ô được thêm bên dưới thẻ cuối, rộng 6 cột và cao 4 hàng; di chuyển và đổi cỡ như mọi thẻ. Chỉ **chart tab** lưu được, pivot
+Ô được thêm bên dưới thẻ cuối, rộng 6 cột và cao 4 hàng; di chuyển và đổi cỡ như mọi thẻ. Chỉ **chart** lưu được, pivot
 thì không. Ô luôn chạy phiên bản **hiện tại** của workbook: sửa chart thì ô theo. **Open in Sheets** trên ô mở workbook ở đúng chart đó. Xem
 [Sheet chart card](explore/dashboards/cards.md#sheet-chart-cards) để biết người xem dashboard thấy gì.
 
-Trước khi chuyển workbook vào Trash hoặc xoá chart tab, Egret cho biết chart được dùng trên dashboard nào (*Revenue chart is
+Trước khi chuyển workbook vào Trash hoặc xoá chart, Egret cho biết chart được dùng trên dashboard nào (*Revenue chart is
 on 2 dashboards: Sales and Ops*). Vẫn xoá thì ô báo chart đã bị xoá.
 
 ## Chạy và lỗi {#running-and-errors}
@@ -87,7 +85,7 @@ on 2 dashboards: Sales and Ops*). Vẫn xoá thì ô báo chart đã bị xoá.
 Chart chạy và lỗi như pivot: cùng nút **Cancel** sau một giây, giới hạn 60 giây, 10.000 dòng và cùng các thông báo đơn giản
 cho field thiếu, nguồn bị xoá hay không có quyền. Xem [Pivot table](explore/sheets/pivots.md#running-warnings-and-errors).
 
-Nếu engine hết bộ nhớ, tab chart hiện *This chart needs more memory than the engine allows. Remove a count distinct or add a filter.* (API trả `422 viz_too_heavy`).
+Nếu engine hết bộ nhớ, chart hiện *This chart needs more memory than the engine allows. Remove a count distinct or add a filter.* (API trả `422 viz_too_heavy`).
 
 ## Đọc thêm {#further-reading}
 

@@ -12,7 +12,7 @@ và column mask của chính họ được áp dụng, không phải của ngư�
 Dùng workbook khi bạn muốn xem từng dòng như trong bảng tính. Để dựng chart hoặc một trang số liệu, dùng
 [Charts](explore/charts/index.md) và [Dashboards](explore/dashboards/index.md).
 
-![Một workbook trên bảng đơn hàng 1.000.000 dòng: thanh menu và thanh công cụ phía trên lưới, ô name box hiện A1 và thanh công thức, phía dưới là tab Orders và Customers, số dòng, Go to row và Data as of](/img/platform/sheets/sheets-workbook-light.png)
+![Một workbook có một sheet: bảng kết nối 4.821 đơn hàng, pivot Total theo region và status ở bên cạnh và biểu đồ cột Total theo region bên dưới pivot; phía trên lưới là thanh menu, thanh công cụ, ô name box và thanh công thức](/img/platform/sheets/sheets-workbook-light.png)
 
 Một workbook có một hoặc nhiều **data tab**. Mỗi data tab hiển thị một nguồn và **chỉ đọc**: bạn thay đổi cách dữ liệu được
 hiển thị (sắp xếp, lọc, cột), không bao giờ thay đổi chính dữ liệu. Bạn có thể thêm [cột tính toán](explore/sheets/formulas.md) vào data tab, và thêm **sheet tab**, lưới A1 tự do
@@ -34,7 +34,10 @@ còn lại là tên hiển thị của người tạo mà danh sách gửi kèm 
 biết tên (ví dụ tài khoản đã bị xoá). Trang không cần quyền xem danh sách thành viên để hiện cột này.
 
 Menu hành động của mỗi dòng có **Open**; khi có `sheet:write` thêm **Duplicate** (tạo *Copy of …*, do bạn sở hữu, không
-mang theo các share của bản gốc); và **Move to Trash** khi bạn sở hữu workbook hoặc có `sheet:manage`.
+mang theo các share của bản gốc) và **Move to "Tên thư mục"**, **Remove from folder** hoặc **Move to new folder…** khi bạn
+được di chuyển workbook đó; và **Move to Trash** khi bạn sở hữu workbook hoặc có `sheet:manage`. Thanh công cụ có
+**Bookmarks**, **Bulk select**, **Trash** và **New folder** bên cạnh **+ Workbook** (xem
+[Thư mục, bookmark và chọn nhiều](#folders-bookmarks-and-bulk-select)).
 
 Nút **Trash** hiện với người có `sheet:manage`, và với người có một workbook do mình tạo đang nằm trong thùng rác (xem
 [Thùng rác](#trash)). Người không thuộc hai nhóm này không thấy nút.
@@ -43,6 +46,81 @@ Nếu module đang tắt, trang báo *Egret Sheets is not turned on for this wor
 báo như vậy thay vì mở ra.
 
 ![Danh sách Sheets với ba workbook, các cột Name, Owner và Updated, nút Trash và + Workbook](/img/platform/sheets/sheets-list-light.png)
+
+## Thư mục, bookmark và chọn nhiều {#folders-bookmarks-and-bulk-select}
+
+### Bookmark
+
+Mỗi dòng có một ngôi sao ở đầu ô **Name**. Nhấn vào để bookmark workbook; ngôi sao tô đầy. Bookmark là **riêng tư**:
+chúng thuộc về tài khoản của bạn và người khác không thấy. Để chỉ hiện các workbook bạn đã bookmark, nhấn **Bookmarks**
+trên thanh công cụ; khi không có, trang báo *No bookmarked workbooks.* Nhấn lại để xem tất cả. Bookmark chỉ cần
+`sheet:read`.
+
+### Thư mục
+
+Thư mục gom workbook thành một danh sách phẳng một cấp. Chúng được chia sẻ: mọi người xem được danh sách Sheets đều thấy
+cùng các thư mục workbook, và chúng tách biệt với thư mục của charts, dashboards hay datasets.
+
+Nhấn **New folder** trên thanh công cụ, nhập tên trong hộp thoại rồi nhấn **Create** (toast báo *Folder created*). Tên
+thư mục được cắt khoảng trắng hai đầu và phải không trùng trong các thư mục workbook của workspace, không phân biệt hoa
+thường. Tạo thư mục cần `sheet:write`; đổi tên hoặc xoá thư mục còn cần quyền ghi trên chính thư mục đó.
+
+Khi workspace có ít nhất một thư mục workbook, danh sách được gom dưới các tiêu đề có thể thu gọn — các thư mục theo thứ
+tự chữ cái, rồi đến **Uncategorized** — kèm số workbook trong mỗi thư mục. Nhấn vào tiêu đề để thu gọn hoặc mở ra; Egret
+nhớ lựa chọn này trong trình duyệt. Dòng tóm tắt đếm số workbook và số thư mục (*2 workbooks · 2 folders*). Khi không
+có thư mục, danh sách lại phẳng. Màn hình **Trash** luôn phẳng: không có tiêu đề thư mục và không đếm thư mục.
+
+Workbook chuyển giữa các thư mục theo một trong các cách sau:
+
+- **Menu hàng.** Mở **…** trên workbook và chọn **Move to "Tên thư mục"**. **Remove from folder** đưa nó về
+  *Uncategorized*. **Move to new folder…** hỏi tên, tạo thư mục và chuyển workbook vào đó trong một bước (toast
+  *Moved*).
+- **Kéo và thả.** Kéo một hàng thả lên tiêu đề thư mục, hoặc lên *Uncategorized*.
+- **Chọn nhiều.** Nhấn **Bulk select**, đánh dấu các workbook, rồi nhấn **Move n to folder…** và chọn một thư mục,
+  **Uncategorized** hoặc **New folder…**.
+
+Di chuyển workbook cần `sheet:write` trên workbook và thuộc một trong hai: bạn sở hữu nó hoặc có `sheet:manage` trên nó,
+cùng quyền ghi trên thư mục đích. Người không có quyền đó không được hiện lệnh di chuyển trên hàng và không kéo được
+hàng đó; menu hàng vẫn có **Open** (và **Duplicate** khi có `sheet:write`). Người tạo bị **Blocked** trên thư mục hoặc
+bị giáng xuống **Viewer** không dời được workbook, và không ai dời được workbook vào thư mục **Blocked** với họ. Hàng mà họ không được chuyển vào thùng rác hay di chuyển thì không có ô chọn trong
+chọn nhiều. Di chuyển bị từ chối thì hiện lý do bằng toast, cùng câu chữ các danh sách Explore khác dùng, và workbook vẫn
+nằm chỗ cũ. Di chuyển không đổi tài liệu, phiên bản lịch sử hay lease chỉnh sửa.
+
+Menu **⋯** của tiêu đề thư mục có:
+
+| Mục | Tác dụng | Cần |
+|---|---|---|
+| **Share…** | Cấp quyền cho người dùng hoặc nhóm trên thư mục và các workbook trong đó; share Editor còn cho họ ghi | `sheet:manage` |
+| **Rename** | Đổi tên thư mục | `sheet:write` trên thư mục |
+| **Delete** | Xoá thư mục; các workbook trong đó chuyển về *Uncategorized* | `sheet:write` trên thư mục |
+
+**Delete** hỏi trước (*Delete folder?*); hộp thoại nêu tên thư mục và cho biết điều gì xảy ra với những gì bên trong
+("The 2 workbooks in it move to Uncategorized; none is deleted.", hoặc "It is empty."). Xoá thư mục không bao giờ xoá
+workbook. Share trên thư mục có hiệu lực với các workbook bên trong khi chúng còn ở đó, và chuyển workbook ra ngoài sẽ
+lấy lại share đó. Xoá thư mục gỡ các share đã đặt trên nó, nên chúng không còn áp dụng cho các workbook chuyển về
+*Uncategorized*; nhưng không bao giờ gỡ một Block. Đổi tên hoặc xoá thư mục cần `sheet:write` trên thư mục đó, và tạo
+hay dời workbook vào thư mục cần quyền ghi trên thư mục đích; người bị chặn trên thư mục nhận `403`
+(`folder_write_required`). Thư mục còn grant **Blocked** đang hiệu lực thì không xoá được: yêu cầu xoá trả `409`
+(`folder_has_blocks`) và đề nghị gỡ các grant Blocked trước. Workbook mà thư mục của nó đã bị xoá trước bản này cũng giữ
+Block: khi nâng cấp, mỗi deny trên thư mục đã mất được mang sang workbook trước khi xoá id thư mục, còn share allow thì
+không được mang sang. Thư mục là danh sách phẳng và không dời chỗ.
+
+Khi **Search workbooks…** hoặc bộ lọc **Bookmarks** đang bật, các workbook khớp vẫn nằm dưới tiêu đề của mình và thư mục
+không có kết quả khớp bị ẩn đi. Workbook mà thư mục của nó bị người khác xoá trong lúc danh sách đang mở hiện dưới
+*Uncategorized*.
+
+Từ workbook đang nằm trong một thư mục, **File → New workbook** mở hộp thoại **New workbook** với thư mục đó, nên
+workbook mới được tạo ở đó; **File → Import file…** thêm tab đã import vào chính workbook đó (vốn đã ở cùng thư mục), và
+**Make a copy** giữ thư mục của workbook khi bạn được ghi ở đó.
+
+![Danh sách Sheets gom theo các thư mục Finance và Ops, rồi Uncategorized, với một workbook được đánh dấu sao và các nút Bookmarks, Bulk select, Trash, New folder, + Workbook](/img/platform/sheets/sheets-list-folders-light.png)
+
+### Chọn nhiều
+
+Nút danh sách trên thanh công cụ bật cột ô chọn cho các workbook bạn được di chuyển hoặc chuyển vào thùng rác (ô chọn ở
+đầu bảng chọn mọi hàng đang hiện). Đánh dấu vài workbook, rồi dùng **Move n to folder…** hoặc **Move n to Trash** cạnh
+ô tìm kiếm. Các thư mục đang thu gọn không được **select all** tính vào. **Move n to Trash** hỏi trước (*2 workbooks move
+to the Trash. You can restore them from there.*).
 
 ## Tạo workbook
 
@@ -61,7 +139,8 @@ Bạn cần `sheet:write` và quyền đọc nguồn dữ liệu.
    | **SQL** | Một **Database** và một **SQL query**. Phải là câu lệnh chỉ đọc, kiểm tra giống như SQL Lab, và chạy dưới danh tính người đang xem workbook theo policy của engine. Cần thêm `query:run` |
 
 3. Sửa **Workbook name** nếu muốn. Tên đi theo nguồn cho tới khi bạn đổi; nguồn SQL có tên *SQL query*.
-4. Nhấn **Create**. Workbook mở ra với một data tab trên nguồn đó.
+4. Nhấn **Create**. Workbook mở ra với một data tab trên nguồn đó. Khi hộp thoại được mở từ một workbook nằm trong thư
+   mục (**File → New workbook**), workbook mới được tạo trong thư mục đó.
 
 ![Hộp thoại New workbook ở loại nguồn Table, đã điền iceberg, sales, orders và tên workbook Revenue 2026](/img/platform/sheets/sheets-new-workbook-light.png)
 
@@ -114,7 +193,7 @@ nay nằm trong menu **Edit**, **Data** và **File**.
 | **File** | **New workbook**, **Open…** (danh sách Sheets), **Make a copy**, **Import file…**, **Export tab as Excel (.xlsx)**, **Export tab as CSV**, **Export selection as Excel (.xlsx)**, **Export selection as CSV**, **Export table as Excel (.xlsx)** và **Export table as CSV** (trên sheet có bảng kết nối), **Version history**, **Move to trash** |
 | **Edit** | **Undo** (Ctrl+Z), **Redo** (Ctrl+Y), **Cut** (Ctrl+X), **Copy** (Ctrl+C), **Paste** (Ctrl+V), **Delete values** (Delete), **Go to row…** |
 | **View** | **Gridlines**, **Zoom ▸** (xem [Zoom](explore/sheets/sheet-tabs.md#zoom)), **Pivot or chart editor**, **Data connections panel** |
-| **Insert** | **Data table…**, **Pivot table**, **Chart**, **Sheet** |
+| **Insert** | **Connected table…**, **Pivot table**, **Chart**, **Sheet** |
 | **Format** | **Number ▸**, **Text ▸** (đậm, nghiêng, gạch chân, gạch ngang, font, cỡ chữ), **Alignment ▸** (căn ngang, căn dọc, xuống dòng), **Merge cells ▸**, **Borders ▸**, **Text colour ▸**, **Fill colour ▸**, **Paint format**, **Clear formatting** (Ctrl+\\); xem [Định dạng ô](./sheet-tabs.md#format-cells) |
 | **Data** | **Refresh**, **Refresh settings…** (xem [Điểm refresh](#refresh-point)), **Columns…**, **Extract to cells…**, **Update extract…**, **Explode table…**, **Move or resize table…** (xem [Bảng, pivot và chart trên sheet](explore/sheets/connected-tables.md)) |
 | **Help** | **Keyboard shortcuts**, **Egret Sheets docs** |
@@ -157,7 +236,7 @@ Cả workbook có **một thanh công thức**. Nội dung của nó tuỳ theo 
 - Trên **sheet tab**, nội dung đã gõ của ô đang chọn, sửa như trong ô (xem [Sheet tab](explore/sheets/sheet-tabs.md)).
 - Trên **data tab**, công thức của [cột tính toán](explore/sheets/formulas.md#edit-rename-delete-move-and-format) đang chọn;
   cột khác hiện *Select a calculated column to see and edit its formula.*
-- Trên tab **pivot** hoặc **chart**, loại tab (*Pivot table* hoặc *Chart*).
+- Trên một ô của **pivot**, *Pivot table (read-only)*; trong **bảng kết nối**, *Table cells are read-only.*
 
 ### Side panel {#side-panel}
 
@@ -165,10 +244,8 @@ Cả workbook có **một thanh công thức**. Nội dung của nó tuỳ theo 
 Mỗi lúc chỉ mở một panel: mở panel khác sẽ thay nó. Kéo mép trái để đổi độ rộng; **×** (*Close panel*) hoặc Esc đóng panel
 và trả focus về chỗ cũ.
 
-Tab pivot hoặc chart tự mở trình soạn của nó trong panel. Đóng trình soạn giữ nguyên pivot hoặc chart.
-Để mở lại, nhấn **Edit** ở hàng phía trên kết quả, nhấp đúp vào hàng đó, hoặc chọn **View → Pivot or chart editor**.
-Không có `sheet:write` thì hàng đó chỉ hiện tên: nút **Edit** bị ẩn và nhấp đúp không làm gì, vì người chỉ xem không sửa
-được pivot hay chart. Xem
+Chọn một pivot sẽ mở trình soạn của nó trong panel, và rời đi sẽ đóng lại. Trình soạn của chart mở bằng nhấp đúp hoặc Enter. Đóng trình
+soạn giữ nguyên pivot hoặc chart; **View → Pivot or chart editor** mở lại. Không có `sheet:write` thì không có trình soạn. Xem
 [Pivot table](explore/sheets/pivots.md) và [Chart](explore/sheets/charts.md).
 
 Khi màn hình hẹp hơn 769 px (768 px trở xuống), panel thành **bottom sheet**: rộng hết màn hình, nằm sát mép dưới và cao

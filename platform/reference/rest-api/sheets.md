@@ -8,7 +8,7 @@ description: REST endpoints in the sheets group.
 
 Egret Sheets: workbooks, data and sheet tabs, formulas, windows, summaries and version history; pivot and chart tabs; refresh points and schedules, exports and imports; one editor at a time, live changes, comments and mentions.
 
-This page lists 66 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 69 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -23,6 +23,8 @@ This page lists 66 endpoints (OpenAPI tag `sheets`). It is generated from `opena
 | GET | `/api/v1/ws/{ws}/sheets/{id}` | `get_workbook` | Get a workbook |
 | PUT | `/api/v1/ws/{ws}/sheets/{id}` | `update_workbook` | Update a workbook |
 | DELETE | `/api/v1/ws/{ws}/sheets/{id}` | `delete_workbook` | Delete a workbook permanently |
+| POST | `/api/v1/ws/{ws}/sheets/{id}/bookmark` | `bookmark_add` | Bookmark a workbook |
+| DELETE | `/api/v1/ws/{ws}/sheets/{id}/bookmark` | `bookmark_remove` | Remove a workbook bookmark |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/comments` | `list_comments` | List comment threads |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/comments` | `create_comment_thread` | Start a comment thread |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/comments/rows` | `list_row_comments` | Comment threads on rows of a connected table |
@@ -45,6 +47,7 @@ This page lists 66 endpoints (OpenAPI tag `sheets`). It is generated from `opena
 | GET | `/api/v1/ws/{ws}/sheets/{id}/exports/{job}` | `get_export` | Read an export job |
 | DELETE | `/api/v1/ws/{ws}/sheets/{id}/exports/{job}` | `cancel_export` | Cancel an export |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/exports/{job}/file` | `download_export` | Download an export's file |
+| PATCH | `/api/v1/ws/{ws}/sheets/{id}/folder` | `set_folder` | Move a workbook to a folder |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/formula/check` | `check_formula` | Check a formula without running it |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/imports` | `upload_import` | Upload a file to import |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/imports/{import}` | `get_import` | Preview an upload again |
@@ -461,6 +464,58 @@ Delete a workbook permanently
 | 403 | Not the owner, or missing sheet:manage |
 | 404 | No such workbook in this workspace |
 | 409 | Workbook is not in the trash |
+| 500 | Internal error |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+
+## POST `/api/v1/ws/{ws}/sheets/{id}/bookmark`
+
+Operation id: `bookmark_add`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to this workbook.
+
+Bookmark a workbook
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+
+**Response 200 (application/json)**: `Ack`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ok` | boolean | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Workbook bookmarked for the caller |
+| 401 | Not authenticated |
+| 403 | No read access to this workbook |
+| 404 | No such workbook in this workspace |
+| 500 | Internal error |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+
+## DELETE `/api/v1/ws/{ws}/sheets/{id}/bookmark`
+
+Operation id: `bookmark_remove`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to this workbook.
+
+Remove a workbook bookmark
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+
+**Response 200 (application/json)**: `Ack`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ok` | boolean | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Workbook bookmark removed for the caller |
+| 401 | Not authenticated |
+| 403 | No read access to this workbook |
+| 404 | No such workbook in this workspace |
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
@@ -1292,6 +1347,41 @@ Streams the file once, then deletes it. Only the job's creator may download it.
 | 404 | No such job for you |
 | 409 | The job is not `done` yet |
 | 410 | `export_gone`: this download has expired or was already used |
+| 500 | Internal error |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+
+## PATCH `/api/v1/ws/{ws}/sheets/{id}/folder`
+
+Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not the owner, or missing sheet:manage.
+
+Move a workbook to a folder
+
+Moves the workbook into a sheet folder of this workspace, or back to Uncategorized with `folder_id: null`. Changes no document, history version, rev or edit lease.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+
+**Request body (application/json)**: `WorkbookSetFolder`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `folder_id` | string (uuid), nullable | no |  |
+
+**Response 200 (application/json)**: `Ack`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ok` | boolean | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | Workbook moved to folder |
+| 400 | `invalid_input`: `folder_id` is not a UUID |
+| 401 | Not authenticated |
+| 403 | Not the owner, or missing sheet:manage |
+| 404 | No such workbook, or the folder is not a sheet folder of this workspace |
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
