@@ -70,7 +70,7 @@ List data apps
 
 ## POST `/api/ws/{workspace}/apps`
 
-Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write, or the apps feature is disabled.
+Operation id: `create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write, or the apps feature is disabled; a folder the caller may not write to: `code: folder_write_required`.
 
 Create a data app
 
@@ -111,7 +111,7 @@ Create a data app
 | 201 | App created with a revision-1 draft from the template |
 | 400 | Empty name |
 | 401 | Not authenticated |
-| 403 | Missing app:write, or the apps feature is disabled |
+| 403 | Missing app:write, or the apps feature is disabled; a folder the caller may not write to: `code: folder_write_required` |
 | 404 | The folder or database is not in this workspace |
 | 500 | Internal error |
 
@@ -394,7 +394,7 @@ Duplicate a data app
 
 ## PATCH `/api/ws/{workspace}/apps/{id}/folder`
 
-Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app.
+Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app; a folder the caller may not write to: `code: folder_write_required`.
 
 Move a data app to a folder
 
@@ -414,7 +414,7 @@ Move a data app to a folder
 |---|---|
 | 204 | App moved to the folder (or back to Uncategorized) |
 | 401 | Not authenticated |
-| 403 | Missing app:write on this app |
+| 403 | Missing app:write on this app; a folder the caller may not write to: `code: folder_write_required` |
 | 404 | No such app, or the folder is not an app folder of this workspace |
 | 409 | The app is in the trash |
 | 500 | Internal error |

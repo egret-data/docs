@@ -10,6 +10,8 @@ Egret Sheets: workbooks, data and sheet tabs, formulas, windows, summaries and v
 
 This page lists 69 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
+Refresh tab reason codes (`RefreshStatus.tabs[i].code`): `source_forbidden`, `source_missing`, `engine_timeout`, `engine_error`, `owner_inactive` (owner removed or deactivated) and `owner_no_access` (owner lost write access; the schedule pauses and `sheet.refresh_paused` is audited).
+
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
 | GET | `/api/v1/ws/{ws}/sheets` | `list_workbooks` | List workbooks |
@@ -111,7 +113,7 @@ List workbooks
 
 ## POST `/api/v1/ws/{ws}/sheets`
 
-Operation id: `create_workbook`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing sheet:write; `source_forbidden` (the document names a source the caller may not read; nothing is stored and no column name or count is sent), or SQL without `query:run`.
+Operation id: `create_workbook`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing sheet:write; `source_forbidden` (the document names a source the caller may not read; nothing is stored and no column name or count is sent), or SQL without `query:run`; a folder the caller may not write to: `code: folder_write_required`.
 
 Create a workbook
 
@@ -149,7 +151,7 @@ Create a workbook
 | 201 | Workbook created |
 | 400 | Invalid name or workbook document |
 | 401 | Not authenticated |
-| 403 | Missing sheet:write; `source_forbidden` (the document names a source the caller may not read; nothing is stored and no column name or count is sent), or SQL without `query:run` |
+| 403 | Missing sheet:write; `source_forbidden` (the document names a source the caller may not read; nothing is stored and no column name or count is sent), or SQL without `query:run`; a folder the caller may not write to: `code:... |
 | 404 | Folder not in this workspace |
 | 409 | `doc_schema`: a schema-2 document while the server keeps documents at schema 1 |
 | 500 | Internal error |
@@ -1352,7 +1354,7 @@ Streams the file once, then deletes it. Only the job's creator may download it.
 
 ## PATCH `/api/v1/ws/{ws}/sheets/{id}/folder`
 
-Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not the owner, or missing sheet:manage.
+Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Not the owner, or missing sheet:manage; a folder the caller may not write to: `code: folder_write_required`.
 
 Move a workbook to a folder
 
@@ -1380,7 +1382,7 @@ Moves the workbook into a sheet folder of this workspace, or back to Uncategoriz
 | 200 | Workbook moved to folder |
 | 400 | `invalid_input`: `folder_id` is not a UUID |
 | 401 | Not authenticated |
-| 403 | Not the owner, or missing sheet:manage |
+| 403 | Not the owner, or missing sheet:manage; a folder the caller may not write to: `code: folder_write_required` |
 | 404 | No such workbook, or the folder is not a sheet folder of this workspace |
 | 500 | Internal error |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
