@@ -490,8 +490,8 @@ Who can do what:
 - Changing the mode and **Refresh now** need edit access to the workbook. Viewers can open the dialog, but it is read-only.
 - Only the workbook's owner can set, change or remove a schedule. A workspace admin can
   [pause a schedule or block new ones](./settings.md#schedules).
-- With the Helm chart, schedules need services that are off by default; see the warning under
-  [Schedules](./settings.md#schedules).
+- Schedules run when `automation.enabled` is true (the default); daily and weekly schedules run once per local day
+  across clock changes and hourly schedules run every real hour; see [Scheduled refreshes](./refresh.md).
 
 The API has the same settings: `GET` and `PUT /api/v1/ws/{ws}/sheets/{id}/refresh`, and `POST …/refresh/run` for
 **Refresh now**.
