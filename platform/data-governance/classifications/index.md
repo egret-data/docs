@@ -119,6 +119,8 @@ Since platform #809 the tab lists these policies too, with **Wider than its patt
 
 If a mask or row-filter rule still selects the tag, the dialog says so (*1 rule selects it: the delete will be refused until they are deleted or retargeted.*) and the delete is refused. Delete or retarget those rules first; the **Rules** tab lists them.
 
+If older versions of a table keep a tagged column under another name, the dialog says they lose the protection too and names those columns. See [Column names of older versions](./tagging.md#column-names-of-older-versions).
+
 ## Where tags are applied
 
 Tags attach to:

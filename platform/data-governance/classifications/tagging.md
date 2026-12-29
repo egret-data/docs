@@ -98,7 +98,7 @@ An Iceberg table keeps older versions (snapshots), and each is read with the col
 
 - **A restriction you add later covers the older names as well.** When you classify a renamed column, or write a mask rule or a deny grant on it, egret puts the restriction on the names that kept snapshots have for that column too, and the answer says so. It leaves a name alone when another column uses it today, or when that name already has a different mask, and reports it: restrict that name yourself, or expire the older versions. Rules written with a pattern cover only the names they match.
 - **A change to a restriction reaches the older names.** When you change a mask rule or a deny grant on a renamed column, egret changes its copy on the older name in the same write, if the copy is still as the restriction was before the change. A copy that somebody has edited or removed by hand is left as it is, and so is a name that another column uses today. When what is there restricts less than the new restriction, the answer names that column (`older_names`): check it.
-- **Removing a restriction from the new name leaves it on the older names.** This holds for a deny grant, a mask rule and a classification. The answer lists what is still there (`older_names`, outcome `kept`, or `unknown` when older versions could not be read). Remove it there too if you mean to.
+- **Removing a restriction from the new name leaves it on the older names.** This holds for a deny grant, a mask rule and a classification. The answer lists what is still there (`older_names`, outcome `kept`, or `unknown` when older versions could not be read). Remove it there too if you mean to. When a column of the table has that name today (`column_in_use`), what stays there restricts that column: leave it unless you mean to unprotect that column.
 - **A new column that takes the old name is restricted too.** If you add a column `email` after the rename, the classifications kept on `email` apply to it. Remove them from `email` if the new column does not need them and no older version does.
 - **Both names count** toward the limits on compiled rules of a StarRocks profile (500 columns for one rule, 1,000 policies for a profile). A rename that would exceed a limit is refused and nothing is renamed. A rename of another column to a kept name is refused too when the two have different masks: remove the kept one first.
 - **Columns renamed before this version of egret** get their classifications on the older names once, when the server first starts, for names that kept snapshots have and today's table does not use. What you remove afterwards stays removed.
@@ -108,8 +108,21 @@ An Iceberg table keeps older versions (snapshots), and each is read with the col
 The screens say the same:
 
 - **Where used** marks a kept name **Kept for older versions** beside **Renamed to**, and says why.
-- **Before you remove** a classification from a column, or delete a mask rule, the confirmation lists the older versions that still have the column: how many snapshots, when the newest was written, and the column's name today. **Browse**, which otherwise removes a classification at once, asks first in that case. When there is nothing to list, the dialog is unchanged. When egret cannot tell, for example on an external catalog, the confirmation for a mask rule says so. For a classification, nothing is shown before the removal, and a notice after it says that older versions could not be checked. The preview of a new or edited rule or deny grant shows the same list.
+- **Before you remove** a classification from a column, or delete a mask rule, the confirmation lists the older versions that still have the column: how many snapshots, when the newest was written, and the column's name today. **Browse**, which otherwise removes a classification at once, asks first in that case. When there is nothing to list, the dialog is unchanged. When egret cannot tell, for example on an external catalog, the confirmation says that it is not known, for a mask rule and for a classification on a column; **Browse** asks first then too. The preview of a new or edited rule or deny grant shows the same list.
 - **After the change**, a warning repeats the list from the server's answer and stays until you close it. Deleting a deny grant shows the list only here, because nothing reads it beforehand.
+- **The older names are reported too**, after a grant or rule is created, changed or deleted, and after a classification is removed from a column, in the same notice. The preview of a new or edited rule or grant says it beforehand. One line covers all the columns with the same outcome, and links to the rule or grant on the older name where there is one (it opens in a new tab). A notice that only says a restriction followed closes by itself; one that asks you to check something stays until you close it.
+- **Deleting a whole classification** says that older versions lose its protection too, and names the old column names egret knows it is kept on for them. On a catalog egret cannot read, none are named.
+
+| The notice says | What happened | Stays open |
+| --- | --- | --- |
+| *Also restricted on …* | The restriction was put on the older name as well. | No |
+| *Also changed on …* | The copy on the older name followed the change. | No |
+| *Not changed on … Check what restricts it.* | The older name does not carry the restriction as it now stands. | Yes |
+| *Left as it is on …* | Another column has this name today, and what is on it is not as strict. | Yes |
+| *Another mask stays on …* | Older versions are read under that mask. | Yes |
+| *Still restricted on … Remove it there too if you mean to.* | Removing from the new name left this one, and no column has this name today. | Yes |
+| *Still restricted on … A column of the table has this name today, and the restriction protects that column. Leave it unless you mean to unprotect that column.* | Removing from the new name left this one, and another column has the name today. | Yes |
+| *egret cannot tell what other names older versions of the table have for …* | Older versions could not be read. | Yes |
 
 A warning is stronger when the column still has the same name today, or when nothing on today's table shows that this name still protects the older versions.
 
@@ -118,6 +131,10 @@ A warning is stronger when the column still has the same name today, or when not
 ![Removing a classification: the dialog lists the column that three kept snapshots still have](/img/platform/governance/older-versions-remove-classification.png)
 
 ![Deleting a mask rule: the same list above the field that asks for the rule's name](/img/platform/governance/older-versions-delete-rule.png)
+
+![After deleting a mask rule: the notice says which older names are still restricted, links to their rules, and names a column egret could not check](/img/platform/governance/older-names-notice.png)
+
+![Deleting a classification: the dialog names the column kept for older versions](/img/platform/governance/older-versions-delete-classification.png)
 
 The same applies when you drop a column: its restrictions stay on the name, and the list tells whether an older version still has the column.
 
