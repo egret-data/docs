@@ -83,6 +83,12 @@ Press the trash icon and type the environment's name. An environment that still 
 
 ## Jobs
 
+### Jobs in a safe-publish environment
+
+When safe publish is on for an environment, a job that builds models (`build`, `run`, `seed`, `snapshot`) is stopped there. Its row and edit form show the sentence: "This environment audits dbt data before publishing it, so a run that builds models is stopped here; use Run the current release again to refresh its data." Creating such a job, switching it on, moving it there, or running it (with or without a step override) answers `409 wap_build_refused` before anything is queued. Jobs that build nothing (`test`, `compile`, `docs`, `source freshness`) still run. Existing jobs are not deleted; turning safe publish on returns their names in `wap_stopped_jobs` (the same list the switch shows). A run that was queued before the switch ends in `error` with `wap_build_refused` at the claim, before any pod is created. To refresh data without a new commit, use **Run the current release again** on the Deploy page (see [Safe publish](./safe-publish)).
+
+Pipeline steps that build models (`dbt.build`, `dbt.run`, `dbt.seed`, `dbt.snapshot`) are refused the same way on Run now, rerun and backfill, and at the claim for queued runs; pipelines with only tests, freshness, waits or notifications still run.
+
 ![The Jobs tab, light](/img/platform/dbt-studio/jobs-light.png)
 ![The Jobs tab, dark](/img/platform/dbt-studio/jobs-dark.png)
 

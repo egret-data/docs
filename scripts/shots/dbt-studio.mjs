@@ -314,10 +314,22 @@ const refused = (id, schema, code) => {
     await page.getByText('The preview was refused').first().waitFor();
   }, {width, height: 1100, serve: {platform: ['policy:read', 'policy:update', 'tag:read'], extra}}));
 };
+const rerun = async (page) => {
+  await page.getByRole('button', {name: /Run the current release again in prod/}).click();
+  await page.getByRole('dialog').getByText(/Run r1 again\?/).waitFor();
+};
+const stoppedJob = (f) => {
+  const s = deploy({env: ON})(f);
+  s.environments[0] = prod({...ON, release_id: 'rel1', job_count: 1});
+  s.jobs.push({id: 'job1', project_id: PROJECT, environment_id: 'env1', name: 'nightly', enabled: true, steps: ['build', 'test'], generate_docs: false, defer_to: null, timeout_s: 3600, schedule: null, api_trigger: false, on_overlap: 'skip', notifications: {}, last_run: null, next_run_at: null, created_by: null, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z'});
+  return s;
+};
 const safePublish = [
   ...both('safe-publish-toggle', ENVS, deploy({env: NEW}), seen('wap-state-prod'), {width: WIDTH.wide}),
   shot('safe-publish-toggle-narrow', ENVS, deploy({env: NEW}), seen('wap-state-prod'), {width: WIDTH.narrow}),
   ...three('safe-publish-adopt', 'deploy', deploy({env: NEW}), adopt),
+  ...three('safe-publish-rerun', 'deploy', deploy({env: ON, deployment: PASSED}), rerun),
+  shot('safe-publish-job-stopped', `${PROJECT}?tab=jobs`, stoppedJob, seen('job-wap-stopped-nightly'), {width: WIDTH.wide}),
   ...three('safe-publish-steps', `deploy/${PROJECT}/deployments/dep1`, deploy({env: ON, deployment: PASSED}), seen('phase-stepper')),
   ...three('safe-publish-audit-failed', `deploy/${PROJECT}/deployments/dep1`, deploy({env: ON, deployment: FAILED}), seen('phase-failed')),
   ...refused('wap', 'marts__r2', 'wap_schema_rule_forbidden'),

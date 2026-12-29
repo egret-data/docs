@@ -22,6 +22,8 @@ Open the project, then **Environments**. Each row has a **Safe publish** column 
 
 The switch calls `PUT /environments/{env}/wap` and needs `dbt:policy:manage`. Without that permission you see the state but no switch.
 
+Turning it on does not delete jobs. The answer lists `wap_stopped_jobs`, the enabled jobs that build models and will be stopped while safe publish is on. A job that builds models cannot be created or switched on there (`409 wap_build_refused`); an existing job stays and can be edited, and its runs are refused until it is disabled or stops building models.
+
 On a **StarRocks** project the switch is disabled and the reason is shown under it: "Write-audit-publish (safe publish) is not available on StarRocks projects: StarRocks cannot move a table into another schema." The API still answers `422 wap_unsupported_engine` if the switch is called directly. See [StarRocks as the dbt engine](./starrocks-engine).
 
 ![Safe publish on the Environments tab, light](/img/platform/dbt-studio/safe-publish-toggle-light.png)
@@ -40,6 +42,23 @@ Confirming sends the deployment again with `confirm_adopt: true`. Cancel changes
 ![The adopt confirmation, light](/img/platform/dbt-studio/safe-publish-adopt-light.png)
 ![The adopt confirmation, dark](/img/platform/dbt-studio/safe-publish-adopt-dark.png)
 ![The adopt confirmation, narrow](/img/platform/dbt-studio/safe-publish-adopt-narrow.png)
+
+## Run the current release again
+
+Safe publish also lets you refresh an environment without a new commit or release. On the **Deploy** page, an environment with safe publish on has **Run again** beside **Roll back** (label **Run the current release again**). Pressing it asks for confirmation, then creates a `redeploy` deployment of the environment's current release; the deployment says **Rerun of rN**.
+
+The rerun is a deployment like any other: it needs `dbt:deploy`, the environment's deploy access, the promotion policy's approvals and wait, avoids a freeze window, and is refused with `409 deploy_in_progress` while another deployment is open in the environment.
+
+What a rerun does:
+
+- It builds **every model** into a fresh schema `<schema>__r<n>_<k>`, where `<n>` is the release number and `<k>` a unique build number. It does **not** write into the tables readers see (`<schema>__r<n>`).
+- It audits every test against the fresh schema. Readers keep seeing the previous data until the audit passes; a failed audit leaves the views and the running tables untouched, and the fresh schema is cleaned up like any failed deployment's.
+- On success the published views switch to the fresh schema, the environment stays on the same release, and the previous build schema is removed by cleanup once no view uses it.
+- Incremental models are built from their full query into the fresh schema (the same effect as a full refresh); the current data is not copied into it.
+
+API: `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy` with `{"note": "..."}` (both optional; send `confirm_adopt: true` when the environment has not adopted its tables yet, as for the first deployment). The response is the deployment (`kind: redeploy`, `release_id` of the release it reran). It answers `409 wap_not_enabled` when the environment does not use safe publish and `409 wap_no_current_release` when it has no release pinned. The deploy gate answers the same rules for `kind=redeploy`.
+
+Scheduling a rerun is not part of this release: the rerun is requested by a person or through the API. A timer would need a schedule on the environment or the rerun action with the same permission and approval path.
 
 ## Release schemas and who can read them
 
@@ -90,6 +109,8 @@ The failed step is red, with a sentence and the server's one-line detail (for an
 | Publishing | Switching the views stopped part-way | A few views may already show the new release: deploy again, or roll back |
 | Cleanup | The new release is live; old schemas are collected on the next run | New release is live |
 
+A rerun uses the same five steps and failure messages; its **Writing** step builds into `<schema>__r<n>_<k>`.
+
 ![A deployment that failed its audit, light](/img/platform/dbt-studio/safe-publish-audit-failed-light.png)
 ![A deployment that failed its audit, dark](/img/platform/dbt-studio/safe-publish-audit-failed-dark.png)
 ![A deployment that failed its audit, narrow](/img/platform/dbt-studio/safe-publish-audit-failed-narrow.png)
@@ -103,6 +124,10 @@ The failed step is red, with a sentence and the server's one-line detail (for an
 | `wap_unsupported_engine` (422) | Turning the switch on or deploying | Safe publish is not available on StarRocks projects: StarRocks cannot move a table into another schema. See [StarRocks as the dbt engine](./starrocks-engine.md) |
 | `grant_not_effective` | A deployment that failed in Granting | The engine has not loaded the access rules for the new release yet, so the build did not start. Try again in a minute |
 | `release_data_gone` (409) | Rolling back | The data of that release was already removed (only the active release and the 2 before it are kept). Deploy it again instead |
+| `wap_not_enabled` (409) | Run again | This environment does not use safe publish; there is nothing to audit |
+| `wap_no_current_release` (409) | Run again | The environment has no current release to run again; deploy a release first |
+| `wap_adoption_required` (409) | The first deployment or rerun of an environment not adopted yet | Send `confirm_adopt: true`; the UI asks in the dialog |
+| `wap_build_refused` (409) | Creating or enabling a job, Run now, a pipeline Run now / rerun / backfill, at the claim | "This environment audits dbt data before publishing it, so a run that builds models is stopped here; use Run the current release again to refresh its data." Jobs and pipeline steps that build nothing (`test`, `compile`, `docs`, `source freshness`) stay allowed |
 
 ## Permissions
 
