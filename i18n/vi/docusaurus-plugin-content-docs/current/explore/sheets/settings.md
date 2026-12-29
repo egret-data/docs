@@ -159,20 +159,23 @@ tới và kết quả lần chạy gần nhất.
 
 - Bấm **Pause** ở một dòng để dừng lịch đó; dòng chuyển sang **Paused**. Admin chỉ tạm dừng được: lịch giữ nguyên cài đặt,
   owner bật lại từ phần cài đặt làm mới của workbook.
+- Lịch tự tạm dừng vì owner mất quyền cũng hiện **Paused**, kèm lý do: `owner_inactive` (owner bị xoá hoặc vô hiệu hoá)
+  hoặc `owner_no_access` (owner bị hạ xuống viewer, hoặc bị cấm trên workbook hay thư mục chứa nó). Khôi phục quyền cho
+  owner, rồi owner bật lại lịch; người có quyền ghi trên workbook có thể nhân bản workbook và đặt lịch cho bản sao.
 - Khi chưa có lịch nào, danh sách hiện *No schedules yet*.
 - Người mở được trang nhưng không đọc được danh sách (server trả `403`) thấy *Only a workspace admin can see the
   schedules.* thay cho danh sách. Các giới hạn phía trên vẫn dùng được.
 
-:::warning Lịch cần workflow worker và scheduler
-Với Helm chart, cả hai mặc định tắt: lịch vẫn lưu được và vẫn hiện lần chạy tới, nhưng không bao giờ chạy. Đặt
-`workflow.workerEnabled: true` và `workflow.schedulerEnabled: true`. Bản demo đã bật sẵn cả hai.
+:::note Lịch chạy ở đâu
+Lịch làm mới chạy khi `automation.enabled` là true (mặc định). Thiết lập workflow worker và scheduler không ảnh hưởng tới chúng.
+Xem [Lịch làm mới theo hẹn](./refresh.md).
 :::
 
 ## Sự kiện audit {#audit-events}
 
 Egret Sheets ghi các sự kiện sau vào [audit log](control-plane/audit-log.md), mỗi sự kiện kèm id và version của
 workbook: `sheet.create`, `sheet.update`, `sheet.duplicate`, `sheet.trash`, `sheet.restore`, `sheet.delete`,
-`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.extract`, `sheet.extract_update`, `sheet.explode`, `sheet.drill` (drill-through của pivot: số field, không có giá trị) và `sheet.dashboard_add` (chart được lưu vào dashboard), cùng `sheet.settings_update` cho cài đặt. Không sự
+`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.extract`, `sheet.extract_update`, `sheet.explode`, `sheet.drill` (drill-through của pivot: số field, không có giá trị) và `sheet.dashboard_add` (chart được lưu vào dashboard), cùng `sheet.settings_update` cho cài đặt và `sheet.refresh_paused` khi lịch tạm dừng vì owner mất quyền (`code`: `owner_no_access`). Không sự
 kiện nào mang giá trị ô hay tài liệu:
 
 | Sự kiện | Chi tiết |
@@ -181,6 +184,7 @@ kiện nào mang giá trị ô hay tài liệu:
 | `sheet.update` khi sửa ô trên sheet tab | `tab`, `ops` (số thay đổi trong request) và `cells_touched` |
 | `sheet.paste` | `tab` (nơi nhận giá trị), `from_data_tab` và `cells` (số ô) |
 | `sheet.extract`, `sheet.extract_update`, `sheet.explode` | `tab`, `object` (bảng), `rows`, `columns` và `cells` đã ghi, `skipped` (số cột bỏ qua), `unknown` (số cột được ghi dù Egret không biết có mask hay không) và `linked` |
+| `sheet.refresh_paused` | `code`: `owner_no_access` (lịch làm mới tạm dừng vì owner mất quyền ghi) |
 
 [API chỉnh sửa và comment](explore/sheets/collaboration-api.md) còn ghi `sheet.edit_start`, `sheet.edit_take_over`, `sheet.comment_create`, `sheet.comment_update`, `sheet.comment_delete`,
 `sheet.comment_resolve` và `sheet.comment_reopen`. Các sự kiện

@@ -10,6 +10,8 @@ Egret Sheets: workbooks, data and sheet tabs, formulas, windows, summaries and v
 
 This page lists 69 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
+Refresh tab reason codes (`RefreshStatus.tabs[i].code`): `source_forbidden`, `source_missing`, `engine_timeout`, `engine_error`, `owner_inactive` (owner removed or deactivated) and `owner_no_access` (owner lost write access; the schedule pauses and `sheet.refresh_paused` is audited).
+
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
 | GET | `/api/v1/ws/{ws}/sheets` | `list_workbooks` | List workbooks |

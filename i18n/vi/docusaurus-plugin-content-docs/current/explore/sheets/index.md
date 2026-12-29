@@ -492,8 +492,8 @@ Ai làm được gì:
 - Đổi chế độ và **Refresh now** cần quyền sửa workbook. Người chỉ xem vẫn mở được hộp thoại, nhưng chỉ để đọc.
 - Chỉ owner của workbook được đặt, đổi hoặc bỏ lịch. Admin workspace có thể
   [tạm dừng một lịch hoặc chặn lịch mới](explore/sheets/settings.md#schedules).
-- Với Helm chart, lịch cần các dịch vụ mặc định đang tắt; xem cảnh báo ở mục
-  [Schedules](explore/sheets/settings.md#schedules).
+- Lịch chạy khi `automation.enabled` là true (mặc định), mỗi ngày địa phương một lần kể cả khi đồng hồ đổi giờ; xem
+  [Lịch làm mới theo hẹn](explore/sheets/refresh.md).
 
 API có cùng các cài đặt này: `GET` và `PUT /api/v1/ws/{ws}/sheets/{id}/refresh`, và `POST …/refresh/run` cho
 **Refresh now**.
