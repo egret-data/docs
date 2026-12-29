@@ -78,7 +78,7 @@ Phần trăm có một chữ số thập phân. Khi tổng dùng để chia bằ
 ### Nhóm theo ngày {#group-dates}
 
 Field ngày hoặc timestamp trong Rows hay Columns có menu cạnh tên: **Day**, **Week**, **Month** (mặc định), **Quarter**
-hoặc **Year**. Nhãn đọc như người ta nói (*January 2026*, *Q1 2026*). Tuần bắt đầu từ thứ Hai, quý bắt đầu vào tháng 1, 4, 7
+hoặc **Year**. Nhãn đọc như người ta nói (*January 2026*, *Q1 2026*), và tiêu đề pivot dùng tên của field, trên sheet cũng như trong Explore. Tuần bắt đầu từ thứ Hai, quý bắt đầu vào tháng 1, 4, 7
 và 10. Các nhóm được cắt theo **UTC** (xem [giới hạn đã biết](known-limitations.md#egret-sheets-pivots-and-charts)).
 
 ### Filters {#filters}
@@ -149,13 +149,17 @@ như mọi chỉnh sửa khác.
 
 ![Pivot ở 768 px: sheet có pivot ở trên, trình soạn pivot với danh sách Fields trong bottom sheet bên dưới](/img/platform/sheets/sheets-s3-pivot-768.png)
 
-Trên màn hình cỡ điện thoại (hẹp hơn 640 px), pivot **chỉ đọc**: bạn cuộn pivot và mở được các dòng của một ô, nhưng trình
-soạn không mở. **View → Pivot or chart editor** báo *Open this workbook on a wider screen to do this*.
+Trên điện thoại bạn vẫn chèn và sửa được pivot. Chạm vào pivot để mở trình soạn, một bảng rộng hết màn hình ở phía dưới.
+Khi đang mở, nó che phần bên dưới: đóng bằng **×** để tới được các ô đó, ví dụ để mở các dòng của một giá trị.
+
+![Trình soạn pivot trên điện thoại rộng 390 px: bảng ở nửa dưới với danh sách Fields, sheet ở phía trên](/img/platform/sheets/sheets-phone-pivot-editor-390.png)
 
 ![Sheet có pivot ở 390 px: các cột đầu của pivot xuống đến dòng Grand totals, không có trình soạn](/img/platform/sheets/sheets-s3-pivot-result-390.png)
 
-Biểu đồ cũng được đọc như vậy, và thẻ trên dashboard vừa với cột hẹp:
+Biểu đồ không bao giờ rộng hơn màn hình, và chạm vào thì nó mở ra toàn màn hình. **Edit chart** trong menu (**⋮**) mở trình
+soạn theo cùng cách. Thẻ trên dashboard vừa với cột hẹp:
 
+![Trình soạn chart trên điện thoại rộng 390 px: Title, Source, Chart type, X-axis và Y-axis](/img/platform/sheets/sheets-phone-chart-editor-390.png)
 ![Biểu đồ trên sheet ở 390 px: Chart 1 với các cột theo region, không có trình soạn](/img/platform/sheets/sheets-s3-chart-390.png)
 ![Thẻ biểu đồ Sheets trên dashboard ở 390 px](/img/platform/sheets/sheets-s3-dashboard-tile-390.png)
 

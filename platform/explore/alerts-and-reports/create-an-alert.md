@@ -29,7 +29,7 @@ The open tab is part of the page address, named after the tab: `?section=conditi
 |---|---|---|
 | **Name** | Shown in the list and used in the default email subject. Names are unique per type in a workspace. | Required |
 | **Description** | A sentence for whoever finds the alert later. Shown under the name in the list. | Empty |
-| **Owners** | The people whose permissions the query runs with. Leave empty and you become the owner. Naming several keeps it running when one person leaves. | You |
+| **Owners** | The people whose permissions the query runs with. Leave empty and you become the owner. With several, the query runs as the first by email address; see [who an alert runs as](./index.md#permissions). | You |
 | **Active** | Untick to stop it running without deleting it. Its history is kept. | On |
 
 Creating a second alert with a name already used by another alert is refused: `a schedule of this type already has that name in this workspace`.

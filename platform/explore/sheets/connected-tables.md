@@ -136,6 +136,10 @@ there.
 **Add one.** Select a table, a cell of a pivot, or a range of at least two cells whose first row holds the names. Choose
 **Insert → Chart**. The chart appears beside the selection with its editor open. On a sheet that one table fills, it gets a new sheet.
 
+A chart over typed cells starts with the first text or date column on the X-axis and the sum of the first number column on the
+Y-axis. Its categories keep the order of the cells (*January, February, March*). A chart over
+cells saved before this release can stay sorted by name on a dashboard until you edit it.
+
 ![The chart Open orders by region beside the Orders table it reads, with its editor: Title, Source, Chart type, X-axis and Y-axis](/img/platform/sheets/sheets-connected-chart-light.png)
 
 - **Edit:** double-click the chart, press Enter on it, or choose **Edit chart** in its menu (**⋮**). Each change shows at once and is
@@ -149,8 +153,8 @@ there.
 - **New numbers:** a chart over cells draws again half a second after the last edit in its range. **Data → Refresh** draws the charts of
   the sheet's tables again. When someone else edits the cells, the chart follows on your screen, also when their sheet is not open.
 
-You need write access to the workbook to add or change a chart, and a screen at least 640 px wide. On a smaller screen charts
-can only be read: none is wider than the screen, and a tap opens one over all of it. Everyone sees a chart with their own
+You need write access to the workbook to add or change a chart. On a phone-size screen no chart is wider than the screen, a tap
+opens one over all of it, and **Edit chart** in its menu opens the editor at the bottom. Everyone sees a chart with their own
 row filters and masks. If you may not read its source, the chart says so and shows no old numbers. A sheet holds at most 50 tables, pivots
 and charts together, and a chart reads at most 10,000 cells.
 

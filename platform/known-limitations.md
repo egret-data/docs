@@ -55,5 +55,4 @@ Behaviours of pivots, charts and sheet chart cards that were decided or are know
 | Cancel | **Cancel** stops waiting for the result and frees the browser; the query is **not** cancelled on the engine and runs until it ends or hits the 60-second limit | Add a filter to make slow pivots shorter |
 | Engines | Pivots and charts on data tabs and pivots need **Trino**; another engine answers `400 unsupported_engine` | Use Explore on that engine |
 | Pivot scope | A pivot reads one connected table or data tab. Not in this release: a pivot of a sheet-tab range or of another pivot, median or percentile aggregates, running totals, fiscal years and numeric bins, formulas inside a pivot, copying pivot cells, a pivot on a dashboard | Add a calculated column to the source |
-| Phones | On a screen narrower than 640 px a pivot or chart on a sheet can be read, but its editor does not open | Use a wider screen to change it |
 
