@@ -43,7 +43,7 @@ Confirming sends the deployment again with `confirm_adopt: true`. Cancel changes
 ![The adopt confirmation, dark](/img/platform/dbt-studio/safe-publish-adopt-dark.png)
 ![The adopt confirmation, narrow](/img/platform/dbt-studio/safe-publish-adopt-narrow.png)
 
-If the schema readers query does not exist yet, publishing creates it before the first view, so the environment's run-as account then needs the right to create schemas in the target catalog (or create the schema yourself first); without it the deployment fails in publishing and no view is switched.
+If the schema that readers query does not exist yet, publishing creates it before the first view, so the environment's run-as account then needs the right to create schemas in the target catalog (or create the schema yourself first); without it the deployment fails in publishing and no view is switched.
 
 ## Run the current release again
 
