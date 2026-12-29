@@ -43,6 +43,8 @@ Confirming sends the deployment again with `confirm_adopt: true`. Cancel changes
 ![The adopt confirmation, dark](/img/platform/dbt-studio/safe-publish-adopt-dark.png)
 ![The adopt confirmation, narrow](/img/platform/dbt-studio/safe-publish-adopt-narrow.png)
 
+If the schema readers query does not exist yet, publishing creates it before the first view, so the environment's run-as account then needs the right to create schemas in the target catalog (or create the schema yourself first); without it the deployment fails in publishing and no view is switched.
+
 ## Run the current release again
 
 Safe publish also lets you refresh an environment without a new commit or release. On the **Deploy** page, an environment with safe publish on has **Run again** beside **Roll back** (label **Run the current release again**). Pressing it asks for confirmation, then creates a `redeploy` deployment of the environment's current release; the deployment says **Rerun of rN**.
