@@ -187,7 +187,7 @@ List endpoints
 
 ## POST `/api/ws/{workspace}/data-api/endpoints`
 
-Operation id: `create_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission — :read does not imply authoring.
+Operation id: `create_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission — :read does not imply authoring; a folder the caller may not write to: `code: folder_write_required`.
 
 Create endpoint
 
@@ -247,7 +247,7 @@ Create endpoint
 | 201 | Draft created |
 | 400 | Empty name or path, or an unsupported method |
 | 401 | Not authenticated |
-| 403 | Missing data_api_endpoint:manage permission — :read does not imply authoring |
+| 403 | Missing data_api_endpoint:manage permission — :read does not imply authoring; a folder the caller may not write to: `code: folder_write_required` |
 | 404 | No such database in this workspace |
 | 409 | Another endpoint's draft already sits at that method and path |
 | 500 | Internal error |
@@ -302,7 +302,7 @@ Get endpoint
 
 ## PATCH `/api/ws/{workspace}/data-api/endpoints/{id}`
 
-Operation id: `update_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission.
+Operation id: `update_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage permission; a folder the caller may not write to: `code: folder_write_required`.
 
 Update endpoint
 
@@ -364,7 +364,7 @@ Update endpoint
 | 200 | Draft updated |
 | 400 | Empty name or path, or an unsupported method |
 | 401 | Not authenticated |
-| 403 | Missing data_api_endpoint:manage permission |
+| 403 | Missing data_api_endpoint:manage permission; a folder the caller may not write to: `code: folder_write_required` |
 | 404 | No such endpoint, or no such database, in this workspace |
 | 409 | Another endpoint's draft already sits at that method and path, another endpoint is serving it live (the same refusal publish gives), or the endpoint is in the trash — restore it before editing it. A new path or method on a live endpoint's... |
 | 500 | Internal error |

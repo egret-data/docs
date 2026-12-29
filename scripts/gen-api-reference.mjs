@@ -175,6 +175,11 @@ for (const [, tags] of sections) {
     md += `# ${title} API\n\n`;
     md += `${esc(tagDesc[tag] ?? '')}.\n\n`.replace('..', '.');
     md += `This page lists ${ops.length} endpoint${ops.length === 1 ? '' : 's'} (OpenAPI tag \`${tag}\`). It is generated from \`openapi.json\`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.\n\n`;
+    // Hand-written notes kept across regeneration.
+    const notes = {
+      sheets: 'Refresh tab reason codes (`RefreshStatus.tabs[i].code`): `source_forbidden`, `source_missing`, `engine_timeout`, `engine_error`, `owner_inactive` (owner removed or deactivated) and `owner_no_access` (owner lost write access; the schedule pauses and `sheet.refresh_paused` is audited).\n\n',
+    };
+    if (notes[tag]) md += notes[tag];
     md += '| Method | Path | Operation id | Notes |\n|---|---|---|---|\n';
     for (const {path, method, op} of ops) {
       md += `| ${method.toUpperCase()} | \`${path}\` | \`${op.operationId}\` | ${esc(short(op))} |\n`;

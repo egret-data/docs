@@ -164,20 +164,24 @@ schedule and its time zone, the next run and the result of the last run.
 
 - Press **Pause** on a row to stop that schedule. The row then shows **Paused**. Admins can only pause: the schedule keeps
   its settings, and the owner turns it on again from the workbook's refresh settings.
+- A schedule that paused itself because the owner lost access also shows **Paused**. The list does not say why; the
+  banner in the workbook does: the owner was removed or deactivated, was demoted to viewer, or was denied the workbook
+  or its folder. Restore the owner's access, then the owner turns the schedule back on; anyone
+  who can write the workbook can duplicate the workbook and schedule the copy.
 - With no schedules the list says *No schedules yet*.
 - A person who may open the page but cannot read the list (the server answers `403`) sees *Only a workspace admin can see
   the schedules.* in place of the list. The limits above still work.
 
-:::warning Schedules need the workflow worker and scheduler
-With the Helm chart both are off by default: a schedule can be saved and shows a next run, but it never runs. Set
-`workflow.workerEnabled: true` and `workflow.schedulerEnabled: true`. The demo stack already has both on.
+:::note Where schedules run
+Scheduled refreshes run when `automation.enabled` is true (the default). The workflow worker and scheduler settings do
+not affect them. See [Scheduled refreshes](./refresh.md).
 :::
 
 ## Audit events
 
 Egret Sheets writes these events to the [audit log](../../control-plane/audit-log.md), each with the workbook id and
 version: `sheet.create`, `sheet.update`, `sheet.duplicate`, `sheet.trash`, `sheet.restore`, `sheet.delete`,
-`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.extract`, `sheet.extract_update`, `sheet.explode`, `sheet.drill` (a pivot drill-through: the number of fields, no values) and `sheet.dashboard_add` (a chart saved to a dashboard), plus `sheet.settings_update` for the settings.
+`sheet.version_restore`, `sheet.open`, `sheet.refresh`, `sheet.paste`, `sheet.extract`, `sheet.extract_update`, `sheet.explode`, `sheet.drill` (a pivot drill-through: the number of fields, no values) and `sheet.dashboard_add` (a chart saved to a dashboard), plus `sheet.settings_update` for the settings and `sheet.refresh_paused` when a schedule pauses because its owner lost access (`code`: `owner_no_access`).
 None of them carries cell values or the document:
 
 | Event | Detail |
@@ -186,6 +190,7 @@ None of them carries cell values or the document:
 | `sheet.update` for cell edits on a sheet tab | `tab`, `ops` (the number of changes in the request) and `cells_touched` |
 | `sheet.paste` | `tab` (where the values went), `from_data_tab` and `cells` (how many) |
 | `sheet.extract`, `sheet.extract_update`, `sheet.explode` | `tab`, `object` (the table), `rows`, `columns` and `cells` written, `skipped` (number of columns left out), `unknown` (number of columns written although Egret cannot tell whether they are masked) and `linked` |
+| `sheet.refresh_paused` | `code`: `owner_no_access` (the scheduled refresh paused because the owner lost write access) |
 
 The [editing and comments API](./collaboration-api.md) also writes `sheet.edit_start`, `sheet.edit_take_over`, `sheet.comment_create`, `sheet.comment_update`, `sheet.comment_delete`,
 `sheet.comment_resolve` and `sheet.comment_reopen`. They carry

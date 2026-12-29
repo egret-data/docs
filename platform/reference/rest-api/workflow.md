@@ -2143,7 +2143,7 @@ List flows
 
 ## POST `/api/ws/{workspace}/workflows/flows`
 
-Operation id: `create_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
+Operation id: `create_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`); a folder the caller may not write to: `code: folder_write_required`.
 
 Create flow
 
@@ -2744,7 +2744,7 @@ Get flow
 
 ## PUT `/api/ws/{workspace}/workflows/flows/{id}`
 
-Operation id: `update_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`).
+Operation id: `update_flow`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing workflow:manage permission, or the workflows module is disabled for this workspace, or the flow calls secret() and the caller lacks workflow:use_secrets; the legacy workflow API is read-only (403 with code `legacy_workflows_read_only`); a folder the caller may not write to: `code: folder_write_required`.
 
 Update flow
 
