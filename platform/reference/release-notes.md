@@ -6,6 +6,12 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2026-12-29 — Alerts and reports: fixed times once per local day across clock changes
+
+- **One run per local day for fixed times.** A **Daily**, **Weekly** or **Monthly** schedule, or a custom expression with fixed hour and minute values (including lists and ranges), runs once per matching local day in its time zone. When clocks spring forward, a time that does not exist runs at the first local time after the gap (02:30 in `Europe/Berlin` runs at 03:00); when clocks fall back, a time that comes twice runs once, at the first one. Two listed times that fall in the same gap share one run. See [Schedules and limits](../explore/alerts-and-reports/schedules#timezone).
+- **Every N minutes, hourly and every N hours run in real time.** The repeated hour runs twice and the skipped hour does not run, so an hourly item runs 23 times on the spring day and 25 times on the fall-back day.
+- **The next run is the next matching whole minute after now.** At 09:22:38, **Every 5 minutes** next runs at 09:25 and **Every minute** at 09:23.
+
 ## 2026-12-29 — Egret Sheets scheduled refreshes without the workflow engine
 
 - **Schedules run from `[automation] enabled`.** The workflow worker and scheduler settings no longer affect Sheets schedules; that setting is true by default. **Schedules that never ran because the workflow scheduler was off now start to run after the upgrade.** See [Scheduled refreshes](../explore/sheets/refresh) and [Configuration keys](configuration-keys.md#automation).

@@ -55,6 +55,21 @@ The scheduler checks for due items on a fixed interval, 30 seconds by default (`
 
 Runs are scheduled in this zone, so "daily at 09:00" stays at 09:00 local time across daylight-saving changes. The timezone also renders the `{{date}}` and `{{time}}` placeholders in the email subject. New items default to the browser's zone. An unknown zone is refused: `unknown timezone: Mars/Base`.
 
+#### Clock-change days
+
+A fixed time — **Daily**, **Weekly** or **Monthly**, or a custom expression with fixed hour and minute values (including lists and ranges) — runs once per matching local day. If the clocks spring forward and the time does not exist that day, it runs at the first local time that does exist after the gap: 02:30 in `Europe/Berlin` runs at 03:00. If the clocks fall back and the time comes twice, it runs once, at the first one. If several listed times fall in the gap, they all move to that first valid time and run once.
+
+A repeating schedule — **Every N minutes**, **Hourly** (every 1, 2, 3, 4, 6, 8 or 12 hours), or a custom expression whose minute or hour is `*` or a step like `*/5` — follows the local clock in real time. The skipped hour has no run, and the repeated hour runs through both times: an hourly item runs 23 times on the spring day and 25 times on the fall-back day.
+
+The next run is the next matching whole minute strictly after now. At 09:22:38, **Every 5 minutes** next runs at 09:25 and **Every minute** at 09:23; a daily 09:00 time that has passed waits for its next day.
+
+| Schedule in `Europe/Berlin` | 28 March 2027 (02:00 → 03:00) | 31 October 2027 (02:00–03:00 comes twice) |
+|---|---|---|
+| **Daily** at 02:30 | Once, at 03:00 | Once, at the first 02:30 |
+| **Hourly** at minute 15 | 23 runs, every real hour (00:15, 01:15, 03:15 … 23:15) | 25 runs, every real hour (02:15 runs twice) |
+| **Every 2 hours** at minute 0 | 11 runs (00:00, 04:00 … 22:00; no 02:00) | 13 runs (00:00, 02:00, 02:00, 04:00 … 22:00) |
+| **Every 15 minutes** | 92 runs, every 15 real minutes | 100 runs, every 15 real minutes |
+
 ## Limits
 
 ### Grace period (seconds)
