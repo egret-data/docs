@@ -98,11 +98,12 @@ A folder heading's **⋯** menu has:
 workbooks in it move to Uncategorized; none is deleted.", or "It is empty."). Deleting a folder never deletes its
 workbooks. A folder share reaches the workbooks inside it while they are in it, and moving a workbook out takes that
 share away again. Deleting a folder removes the shares that were on it, so they no longer apply to the workbooks that
-move back to *Uncategorized*. Renaming or deleting a folder needs `sheet:write` on that folder, and creating or moving a
-workbook into a folder needs write access to that folder; a person blocked on the folder gets `403`
-(`folder_write_required`). A folder that still has an active **Blocked** grant cannot be deleted: the delete answers
-`409` (`folder_has_blocks`), asking you to remove the Blocked grants first, so a delete never lifts a block. Folders are
-flat and do not move.
+move back to *Uncategorized*; it never lifts a Block. Renaming or deleting a folder needs `sheet:write` on that folder,
+and creating or moving a workbook into a folder needs write access to that folder; a person blocked on the folder gets
+`403` (`folder_write_required`). A folder that still has an active **Blocked** grant cannot be deleted: the delete
+answers `409` (`folder_has_blocks`), asking you to remove the Blocked grants first. A workbook whose folder was already
+deleted before this version also keeps its Block: the upgrade carries each deny on that gone folder to the workbook
+before clearing the folder id, and does not carry allow shares. Folders are flat and do not move.
 
 While **Search workbooks…** or the **Bookmarks** filter is active, the matching workbooks stay under their headings and
 folders with no match are hidden. A workbook whose folder was deleted by someone else while the list is open shows

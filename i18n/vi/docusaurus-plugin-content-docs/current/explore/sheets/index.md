@@ -98,10 +98,12 @@ Menu **⋯** của tiêu đề thư mục có:
 ("The 2 workbooks in it move to Uncategorized; none is deleted.", hoặc "It is empty."). Xoá thư mục không bao giờ xoá
 workbook. Share trên thư mục có hiệu lực với các workbook bên trong khi chúng còn ở đó, và chuyển workbook ra ngoài sẽ
 lấy lại share đó. Xoá thư mục gỡ các share đã đặt trên nó, nên chúng không còn áp dụng cho các workbook chuyển về
-*Uncategorized*. Đổi tên hoặc xoá thư mục cần `sheet:write` trên thư mục đó, và tạo hay dời workbook vào thư mục cần
-quyền ghi trên thư mục đích; người bị chặn trên thư mục nhận `403` (`folder_write_required`). Thư mục còn grant
-**Blocked** đang hiệu lực thì không xoá được: yêu cầu xoá trả `409` (`folder_has_blocks`) và đề nghị gỡ các grant
-Blocked trước, nên xoá thư mục không bao giờ gỡ chặn. Thư mục là danh sách phẳng và không dời chỗ.
+*Uncategorized*; nhưng không bao giờ gỡ một Block. Đổi tên hoặc xoá thư mục cần `sheet:write` trên thư mục đó, và tạo
+hay dời workbook vào thư mục cần quyền ghi trên thư mục đích; người bị chặn trên thư mục nhận `403`
+(`folder_write_required`). Thư mục còn grant **Blocked** đang hiệu lực thì không xoá được: yêu cầu xoá trả `409`
+(`folder_has_blocks`) và đề nghị gỡ các grant Blocked trước. Workbook mà thư mục của nó đã bị xoá trước bản này cũng giữ
+Block: khi nâng cấp, mỗi deny trên thư mục đã mất được mang sang workbook trước khi xoá id thư mục, còn share allow thì
+không được mang sang. Thư mục là danh sách phẳng và không dời chỗ.
 
 Khi **Search workbooks…** hoặc bộ lọc **Bookmarks** đang bật, các workbook khớp vẫn nằm dưới tiêu đề của mình và thư mục
 không có kết quả khớp bị ẩn đi. Workbook mà thư mục của nó bị người khác xoá trong lúc danh sách đang mở hiện dưới
