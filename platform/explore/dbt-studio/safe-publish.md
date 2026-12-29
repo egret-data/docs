@@ -58,6 +58,10 @@ What a rerun does:
 
 API: `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy` with `{"note": "..."}` (both optional; send `confirm_adopt: true` when the environment has not adopted its tables yet, as for the first deployment). The response is the deployment (`kind: redeploy`, `release_id` of the release it reran). It answers `409 wap_not_enabled` when the environment does not use safe publish and `409 wap_no_current_release` when it has no release pinned. The deploy gate answers the same rules for `kind=redeploy`.
 
+![The confirmation to run the current release again, light](/img/platform/dbt-studio/safe-publish-rerun-light.png)
+![The confirmation to run the current release again, dark](/img/platform/dbt-studio/safe-publish-rerun-dark.png)
+![The confirmation to run the current release again, narrow](/img/platform/dbt-studio/safe-publish-rerun-narrow.png)
+
 Scheduling a rerun is not part of this release: the rerun is requested by a person or through the API. A timer would need a schedule on the environment or the rerun action with the same permission and approval path.
 
 ## Release schemas and who can read them

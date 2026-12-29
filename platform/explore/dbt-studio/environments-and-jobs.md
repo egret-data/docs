@@ -89,6 +89,8 @@ When safe publish is on for an environment, a job that builds models (`build`, `
 
 Pipeline steps that build models (`dbt.build`, `dbt.run`, `dbt.seed`, `dbt.snapshot`) are refused the same way on Run now, rerun and backfill, and at the claim for queued runs; pipelines with only tests, freshness, waits or notifications still run.
 
+![A job stopped by safe publish, with the sentence under its name](/img/platform/dbt-studio/safe-publish-job-stopped.png)
+
 ![The Jobs tab, light](/img/platform/dbt-studio/jobs-light.png)
 ![The Jobs tab, dark](/img/platform/dbt-studio/jobs-dark.png)
 
