@@ -457,7 +457,7 @@ Remove an alert bookmark
 
 ## PATCH `/api/ws/{workspace}/alerts/{id}/folder`
 
-Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Needs alert:manage.
+Operation id: `set_folder`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Needs alert:manage; a folder the caller may not write to: `code: folder_write_required`.
 
 Move an alert to a folder
 
@@ -483,7 +483,7 @@ Move an alert to a folder
 |---|---|
 | 200 | Moved |
 | 401 | Not authenticated |
-| 403 | Needs alert:manage |
+| 403 | Needs alert:manage; a folder the caller may not write to: `code: folder_write_required` |
 | 404 | No such schedule here |
 | 500 | Internal error |
 
