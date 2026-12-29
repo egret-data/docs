@@ -10,7 +10,7 @@ mention.
 
 :::note
 **Edit together** mặc định tắt, nên workbook được sửa như trang này: mỗi lúc một người. Khi admin workspace bật **Edit
-together**, tối đa 20 người sửa cùng lúc và không cần chuyển quyền sửa; xem
+together**, tối đa 20 người sửa cùng nhau và không cần chuyển quyền sửa; xem
 [Edit together](explore/sheets/edit-together.md).
 :::
 

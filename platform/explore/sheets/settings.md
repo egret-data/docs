@@ -155,12 +155,13 @@ A value with a decimal point, a minus sign or a number outside the range shows *
 field and cannot be saved. Owners can still pause or delete their own schedules while schedules are blocked.
 
 Saving **Edit together** needs `workspace:manage_members`. The server refuses **On** while it keeps workbook documents at
-format 1 (`sheets.doc_schema = 1`): the page says *Editing together needs document schema 2 (sheets.doc_schema)* and keeps
-your pick. Keep it **Off** until every API server runs the version that knows it, then set **On**; see the
-[order of an upgrade](./edit-together.md#upgrade-order).
+format 1 (`sheets.doc_schema = 1`): the page shows the server's message *invalid input: Editing together needs document
+schema 2 (sheets.doc_schema)* and keeps your pick. Keep it **Off** until every API server runs the version that knows it, then
+set **On**; see the [order of an upgrade](./edit-together.md#upgrade-order).
 
 :::note
-Saving the three fields needs the server side that ships with the Egret Sheets 4 release. They ship together with it.
+Saving these limits and **Edit together** needs the server side that ships with the Egret Sheets 4 release. They ship
+together with it.
 :::
 
 ### Schedules

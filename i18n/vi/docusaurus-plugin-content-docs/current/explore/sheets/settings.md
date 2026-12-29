@@ -150,12 +150,12 @@ Giá trị có dấu thập phân, dấu trừ hoặc nằm ngoài khoảng sẽ
 lưu được. Owner vẫn tạm dừng hoặc xóa được lịch của mình khi lịch bị chặn.
 
 Lưu **Edit together** cần `workspace:manage_members`. Server từ chối **On** khi còn giữ tài liệu workbook ở format 1
-(`sheets.doc_schema = 1`): trang báo *Editing together needs document schema 2 (sheets.doc_schema)* và giữ lựa chọn của
-bạn. Giữ **Off** đến khi mọi API server chạy phiên bản biết cài đặt này, rồi đặt **On**; xem
-[thứ tự khi nâng cấp](explore/sheets/edit-together.md#upgrade-order).
+(`sheets.doc_schema = 1`): trang hiện thông báo của server *invalid input: Editing together needs document schema 2
+(sheets.doc_schema)* và giữ lựa chọn của bạn. Giữ **Off** đến khi mọi API server chạy phiên bản biết cài đặt này, rồi đặt
+**On**; xem [thứ tự khi nâng cấp](explore/sheets/edit-together.md#upgrade-order).
 
 :::note
-Lưu ba trường này cần phần server đi kèm bản Egret Sheets 4. Chúng được phát hành cùng bản đó.
+Lưu các giới hạn này và **Edit together** cần phần server đi kèm bản Egret Sheets 4. Chúng được phát hành cùng bản đó.
 :::
 
 ### Schedules

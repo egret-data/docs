@@ -385,14 +385,15 @@ Nếu server từ chối lần lưu bằng `413` vì tài liệu workbook vượ
 Remove some content, then try again; your edits stay on this page until it saves.* Egret **không** tự thử lại, vì gửi lại cùng tài liệu thì không thể thành công;
 lần chỉnh sửa tiếp theo của bạn sẽ thử lưu lại. Rời trang vẫn được hỏi trước.
 
-Mỗi lần lưu là một **version** mới. Các lần lưu của cùng một người trong vòng 60 giây được gộp thành một version, và mỗi
-workbook giữ 200 version gần nhất.
+Mỗi lần lưu là một **version** mới. Các lần lưu trong vòng 60 giây được gộp thành một version: của cùng một người, hoặc của
+bất kỳ ai khi [Edit together](explore/sheets/edit-together.md) đang bật. Mỗi workbook giữ 200 version gần nhất.
 
 **File → Version history** mở mục **Version history** trong [side panel](#side-panel), nằm cạnh lưới chứ không đè lên,
 nên lưới vẫn hiện khi bạn xem lịch sử. **×** (*Close panel*) đóng panel. Mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*.
 **Preview** hiển thị version đó; **Restore** ghi nó lại thành một version **mới**, nên không có gì bị ghi đè.
 
-Mỗi lúc một người sửa workbook; xem [Làm việc chung trong workbook](explore/sheets/working-together.md).
+Mặc định mỗi lúc một người sửa workbook; xem [Làm việc chung trong workbook](explore/sheets/working-together.md). Khi admin
+workspace bật [Edit together](explore/sheets/edit-together.md), tối đa 20 người sửa cùng nhau.
 
 Mỗi lần lưu gửi lại `ETag` của workbook trong `If-Match`. Nếu người khác, ví dụ một client gọi API, đã lưu workbook kể từ lúc bạn mở, server trả về
 `409` và tiêu đề báo *This workbook changed elsewhere. Your edit is kept as an unsaved copy.* Nhấn **Reload** để tải

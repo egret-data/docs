@@ -4,7 +4,7 @@ sidebar_position: 10.5
 
 # Scheduled refreshes
 
-A workbook in the **On a schedule** refresh mode moves its shared refresh point at the times set in **Data → Refresh settings…**. The schedule belongs to the workbook's owner and runs as them: every query reads only what the owner may read.
+A workbook in the **On a schedule** refresh mode moves its shared refresh point at the times set in **Data → Refresh settings…**. The schedule belongs to the workbook's owner and runs as them: every query reads only what the owner may read. Refreshing works the same while people edit together; see [Edit together](./edit-together.md#refresh).
 
 ## When it runs
 
