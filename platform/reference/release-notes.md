@@ -14,7 +14,8 @@ Changes in the platform that clients, pipeline authors and operators may need to
 - **Pull requests close issues.** Link a pull request to an issue, or write `Closes EG-9` in its description. Merging it
   into the default branch closes the issue. **Changes** is now called **Pull requests** and moved from **Build** to
   **Plan**; the old address still works.
-- **Create a branch.** **Development** on an issue creates a branch on GitHub and opens a pull request for it. It needs
+- **Create a branch.** **Development** on an issue creates a branch on GitHub; you push to it and open the pull request
+  from the issue. A branch can be removed from the issue, which keeps it on GitHub. Both need
   `dbt:plan:write`, `dbt:cr:read` and `dbt:develop`.
 - **Permissions.** `dbt:plan:read` and `dbt:plan:write` are new. Roles that hold `dbt:read` get read, roles that hold
   `dbt:develop` get write, and workspace admins get both. Viewers read nothing until an administrator grants it.

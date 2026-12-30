@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 204 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 205 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -32,6 +32,7 @@ This page lists 204 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | PATCH | `/api/ws/{workspace}/dbt/plan/issues/{n}` | `update_issue` | Update an issue |
 | DELETE | `/api/ws/{workspace}/dbt/plan/issues/{n}` | `delete_issue` | Delete an issue |
 | POST | `/api/ws/{workspace}/dbt/plan/issues/{n}/branches` | `create_branch` | Create a branch for an issue |
+| DELETE | `/api/ws/{workspace}/dbt/plan/issues/{n}/branches` | `remove_branch` | Remove a branch from an issue |
 | POST | `/api/ws/{workspace}/dbt/plan/issues/{n}/comments` | `create_comment` | Comment on an issue |
 | PUT | `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}` | `link_pull_request` | Link a pull request to an issue |
 | DELETE | `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}` | `unlink_pull_request` | Unlink a pull request from an issue |
@@ -889,6 +890,37 @@ Creates a branch at the head of the project's default branch on GitHub and ties 
 | 500 | Internal error |
 | 502 | `git_host_error` or `git_host_unreachable`; no branch was created |
 | 503 | `git_host_unreachable`: GitHub did not say whether the branch was created |
+
+## DELETE `/api/ws/{workspace}/dbt/plan/issues/{n}/branches`
+
+Operation id: `remove_branch`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:plan:write, dbt:develop or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+Remove a branch from an issue
+
+Removes Egret's record that ties a listed branch to the issue, so a pull request opened from it is no longer linked. The branch on GitHub is not touched. Needs `dbt:plan:write`, `dbt:develop` and `dbt:cr:read`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPlanningRemoveBranch`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `project_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Removed from the issue |
+| 400 | Invalid body (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:plan:write, dbt:develop or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 404 | No such issue, or the issue lists no such branch |
+| 429 | More than 60 issue writes a minute by this person |
+| 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/plan/issues/{n}/comments`
 
@@ -2522,7 +2554,7 @@ Opens a pull request on the git host from a branch that is already on the remote
 | 403 | Missing dbt:read or dbt:cr:create, or the dbt module is disabled for this workspace |
 | 404 | Project not found |
 | 409 | `git_host_not_connected` or `change_request_exists` |
-| 422 | `branch_not_on_remote`, `base_equals_head` or `protected_branch` |
+| 422 | `branch_not_on_remote`, `base_equals_head`, `branch_without_commits` or `protected_branch` |
 | 500 | Internal error |
 | 502 | `git_host_error` or `git_host_unreachable` |
 
