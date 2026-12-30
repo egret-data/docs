@@ -12,24 +12,50 @@ A pull request can close issues through `Closes EG-9` in its description or thro
 
 ## Create a pull request
 
-In dbt Studio, on a branch other than the default one, press **New pull request** in the status bar. Give a title, optionally a description, a base branch (default: the project's default branch) and whether it is a draft.
+There are three ways, and all open the same dialog:
 
-The branch must exist on the remote. If it does not, the dialog says so and offers **Push branch and create**. Without a Studio session it tells you to push from the Git panel. A branch can have one open pull request, and the default branch cannot be the head.
+- **Plan → Pull requests → New pull request**. Pick the **Project** (shown when the workspace has several), the **Base branch** (filled in with the project's default branch) and the **Branch to merge**.
+- In dbt Studio, on a branch other than the default one, press **New pull request** in the status bar. The branch is filled in.
+- On an issue, press **Create pull request** next to its branch. The branch and `Closes EG-9` are filled in; see [Plan work with issues](./plan-work-with-issues#create-a-branch).
 
-Once a branch has an open pull request, the status bar shows a chip with its CI state instead of the button.
+Then give a **Title** (filled in from the branch name), optionally a **Description (optional)**, choose whether to **Open as a draft**, and press **Create pull request**.
+
+**Branch to merge** is a search box over the branches on GitHub. It matches the start of the name, and capital letters count. It lists at most 100 names, the default branch first; when not every branch is listed, it says so: type the start of the name. A person can ask for the list 60 times a minute.
+
+The branch must exist on the remote. In Studio, if it does not, the dialog says so and offers **Push branch and create**; without a Studio session it tells you to push from the Git panel. A branch can have one open pull request, and the default branch cannot be the head.
+
+Once a branch has an open pull request, the Studio status bar shows a chip with its CI state instead of the button.
 
 ## The Pull requests page
 
-**Plan → Pull requests** lists the requests of a project.
+**Plan → Pull requests** lists the pull requests of all dbt projects of the workspace, newest first.
 
-![Pull requests page, light](/img/platform/dbt-studio/changes-list-light.png)
-![Pull requests page, dark](/img/platform/dbt-studio/changes-list-dark.png)
-![Pull requests page, narrow screen](/img/platform/dbt-studio/changes-list-narrow.png)
+![The Pull requests page with the search box, the Open and Closed tabs, and rows with their review state, CI mark and issue keys](/img/platform/dbt-studio/changes-list-light.png)
 
-- The tabs **Open**, **Merged** and **Closed** show their counts, taken from the server.
-- **Mine** keeps the requests you opened. **Branch** filters by head branch. Both stay in the page address, so a link keeps them.
-- The sidebar shows the number of open requests next to **Pull requests**.
-- On a screen narrower than 900 px the **Author** and **Updated** columns fold into a line under each title, so the list fits without sideways scrolling.
+- The tabs **Open** and **Closed** show their counts. **Closed** includes merged requests; **Merged**, shown under that tab, keeps only those.
+- **Mine** keeps the requests you opened.
+- A row shows the state, the title, the number, the project (when there are several), the author, the time, the review state (**Review required**, **Approved** or **Changes requested**), the CI mark of an open request, and the keys of the linked issues. The keys need `dbt:plan:read`.
+- **Show more** loads the next page.
+- The sidebar shows the number of open pull requests of the workspace next to **Pull requests**.
+- `/` moves the cursor to the search box.
+
+### Search
+
+The search box is the page's `?q=`, one text of at most 500 characters with at most 20 different terms. The list opens with `is:open`. Every word without a qualifier must appear in the title; `#50` also finds pull request 50. `"two words"` is one value, and all terms must hold.
+
+| Qualifier | Values |
+| --- | --- |
+| `is:` | `open`, `closed` (merged too), `merged`, `draft` |
+| `review:` | `required`, `approved`, `changes-requested` |
+| `author:` | `@me`, a person's name, a person's id or a GitHub login |
+| `project:` | a dbt project name |
+| `head:` | a branch name, written exactly |
+
+The counts on the tabs follow the search, without its `is:` terms. Addresses saved before the search box, such as `?status=merged&mine=1` or `?branch=fix/orders`, open as the matching search.
+
+:::note
+The list decides the review state from what Egret already holds. For a request whose changed files Egret has not yet read for the newest commit, it can say **Review required** although the request's own page shows it as approved.
+:::
 
 ## The pull request page
 
@@ -58,6 +84,7 @@ Every error is shown as a sentence, for example that the branch is not on the re
 | Action | Permission |
 | --- | --- |
 | See requests, CI runs and the plan | `dbt:cr:read` |
+| Search the branches in the **New pull request** dialog | `dbt:cr:read` and `dbt:cr:create` |
 | Create a request; edit, close or reopen your own | `dbt:cr:create` |
 | Edit, close or reopen someone else's | `dbt:manage` |
 
