@@ -4,7 +4,7 @@ sidebar_position: 12
 
 # Preview
 
-Preview shows the first rows of a model as the change request builds it, so a reviewer can look at the result before merging. It is **off unless you are granted** `dbt:ci:preview`: by default only `ws_admin` has it, and the **Preview** tab is hidden for everyone else.
+Preview shows the first rows of a model as the pull request builds it, so a reviewer can look at the result before merging. It is **off unless you are granted** `dbt:ci:preview`: by default only `ws_admin` has it, and the **Preview** tab is hidden for everyone else.
 
 :::note
 Preview is **off by default**: the operator turns it on with `dbt.preview_enabled = true` (`EGRET_DBT__PREVIEW_ENABLED`). While it is off the route answers `404` and the **Preview** tab disappears, with no error shown.
@@ -12,7 +12,7 @@ Preview is **off by default**: the operator turns it on with `dbt.preview_enable
 
 ## Show rows
 
-Open the change request, choose **Preview**, select a model and press **Show first rows**. Egret reads the model from the [`ci_…` schema](./ci-checks) of the latest passed CI run. Limits:
+Open the pull request, choose **Preview**, select a model and press **Show first rows**. Egret reads the model from the [`ci_…` schema](./ci-checks) of the latest passed CI run. Limits:
 
 ![The Preview form with the Rows field, light](/img/platform/dbt-studio/preview-rows-light.png)
 ![The Preview form with the Rows field, dark](/img/platform/dbt-studio/preview-rows-dark.png)

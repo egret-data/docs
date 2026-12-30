@@ -1,5 +1,5 @@
 ---
-sidebar_position: 33
+sidebar_position: 34
 sidebar_label: Secrets
 description: REST endpoints in the control-plane-secrets group.
 ---

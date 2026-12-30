@@ -1,5 +1,5 @@
 ---
-sidebar_position: 21
+sidebar_position: 22
 sidebar_label: Data API serving
 description: REST endpoints in the data-api-serving group.
 ---

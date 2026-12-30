@@ -1,5 +1,5 @@
 ---
-sidebar_position: 30
+sidebar_position: 31
 sidebar_label: Catalog registry
 description: REST endpoints in the control-plane-catalog-registry group.
 ---

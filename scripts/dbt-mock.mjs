@@ -59,9 +59,11 @@ export async function serve(page, server, {now = NOW, platform = [], features = 
     if (own) return json(own.body, own.status);
     if (path === '/api/auth/me') return json({user_id: 'u1', email: 'alice@example.com', platform_roles: [], permissions: platform});
     if (path === '/api/auth/config') return json({local_login: true, oidc: false});
-    if (path === '/api/me/workspaces') return json([{id: 'w1', slug: WS, name: 'Acme', status: 'active', created_at: '2026-01-01T00:00:00Z', features, permissions: server.permissions}]);
+    if (path === '/api/me/workspaces') return json([{id: 'w1', slug: WS, name: 'Acme', status: 'active', created_at: '2026-01-01T00:00:00Z', features, permissions: [...new Set([...server.permissions, 'dbt:plan:read'])]}]);
     // The server has the Designs API and the fixtures do not: without an answer the app shows Designs as "Soon".
     if (req.method() === 'GET' && path.endsWith('/dbt/designs')) return json({items: [], next_cursor: null, counts: {draft: 0, in_review: 0, approved: 0, rejected: 0, needs_my_decision: 0}});
+    // The planning API answers an empty first page so the Plan menu shows its items (the fixtures do not seed issues).
+    if (req.method() === 'GET' && path.endsWith('/dbt/plan/issues')) return json({items: [], open: 0, closed: 0, next_cursor: null});
     if (path === `/api/ws/${WS}/databases`) return json(server.connections);
     if (path.startsWith(`/api/ws/${WS}/dbt/`) || path === `/api/ws/${WS}/alerts` || path === '/api/control-plane/secrets' || path === '/api/control-plane/storage') {
       const raw = req.postData();

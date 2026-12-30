@@ -4,11 +4,11 @@ sidebar_position: 10
 
 # CI checks
 
-When a change request is opened and on every new commit, Egret runs five checks on the head commit. CI reports. By default it does not block a merge; a check blocks only when an admin lists it in `required_checks` (or the project lists it in `checks.required`).
+When a pull request is opened and on every new commit, Egret runs five checks on the head commit. CI reports. By default it does not block a merge; a check blocks only when an admin lists it in `required_checks` (or the project lists it in `checks.required`).
 
-![Checks of a change request, light](/img/platform/dbt-studio/ci-checks-light.png)
-![Checks of a change request, dark](/img/platform/dbt-studio/ci-checks-dark.png)
-![Checks of a change request, narrow screen](/img/platform/dbt-studio/ci-checks-narrow.png)
+![Checks of a pull request, light](/img/platform/dbt-studio/ci-checks-light.png)
+![Checks of a pull request, dark](/img/platform/dbt-studio/ci-checks-dark.png)
+![Checks of a pull request, narrow screen](/img/platform/dbt-studio/ci-checks-narrow.png)
 
 ## The five checks
 
@@ -41,7 +41,7 @@ checks:
 - `name` is lowercase letters, digits, `_` and `-` (up to 40 characters, starting with a letter or digit) and cannot be one of the built-in names (`parse`, `lint`, `impact`, `slim-build`, `tests`, `data-diff`). `run` is a shell command, up to 1000 characters. `timeout_s` is required, from 1 to 900. At most 10 custom checks.
 - `checks.required` may list a custom check. It then blocks the merge like a built-in one until it passes. A custom check that was skipped is **not** a pass.
 - The command runs in the CI job, in the checkout of the request's head commit, **after** the built-in checks and only when they all passed or were skipped for a benign reason (for example no baseline). Otherwise the custom checks show **Skipped**. It starts from an **empty environment**: nothing of the Egret server's environment (secret keys, database URLs) is passed on. The command sees a fixed `PATH` (`/usr/local/bin:/usr/bin:/bin`), `HOME` and `TMPDIR` inside the run's own directory, `LANG=C.UTF-8`, `EGRET_CI=1`, `EGRET_PROJECT_DIR` (the checkout), the variables of the CI environment (they cannot replace `PATH`, `HOME` or `TMPDIR`; names that are lower case, reserved such as `LD_PRELOAD`, or secret-like are dropped). The command must exist in the dbt image. Requests from forks still do not run.
-- **`needs_engine`** (optional, default `false`). By default a custom check gets **no engine token**: nothing is minted and `DBT_ENV_SECRET_EGRET_ENGINE_TOKEN` is not set, because the script lives in the change request's own checkout and its author can read whatever it is given. A check that must query the engine sets `needs_engine: true` in `egret.yml` (the file on the target branch, so owners review it). It then gets `DBT_ENV_SECRET_EGRET_ENGINE_TOKEN`, the CI run-as service account's token, minted for that check alone and valid for its `timeout_s` or the time the run has left, whichever is shorter. The run keeps the value it was queued with, like the command. In the log, the token is masked in its plain form and also reversed, as base64 (standard and URL-safe), hex, percent-encoded, and each dot-separated part of it; a script can still leak it in a form not listed, so give `needs_engine` only to checks you trust. Changing `needs_engine` is a change to `egret.yml` like any other.
+- **`needs_engine`** (optional, default `false`). By default a custom check gets **no engine token**: nothing is minted and `DBT_ENV_SECRET_EGRET_ENGINE_TOKEN` is not set, because the script lives in the pull request's own checkout and its author can read whatever it is given. A check that must query the engine sets `needs_engine: true` in `egret.yml` (the file on the target branch, so owners review it). It then gets `DBT_ENV_SECRET_EGRET_ENGINE_TOKEN`, the CI run-as service account's token, minted for that check alone and valid for its `timeout_s` or the time the run has left, whichever is shorter. The run keeps the value it was queued with, like the command. In the log, the token is masked in its plain form and also reversed, as base64 (standard and URL-safe), hex, percent-encoded, and each dot-separated part of it; a script can still leak it in a form not listed, so give `needs_engine` only to checks you trust. Changing `needs_engine` is a change to `egret.yml` like any other.
 - **Executor support.** Custom checks run on the process executor only (development and tests). On the Kubernetes executor they are **not supported**: the check fails at once with `custom_checks_unsupported_on_executor` and nothing runs in the job pod, so it blocks a merge that requires it and never passes unrun. Reason: the job pod runs dbt behind a gate that keeps the engine token away from dbt's user id; a shell chosen by the project would need its own sandbox (separate user id, no token, no network egress) first. That is a later change. **Process executor limit:** the command runs as the same user id as the Egret server, so a script can read `/proc/<pid of the Egret server>/environ` and see the server's environment. "Starts from an empty environment" describes only what Egret passes in, not an isolation boundary. Use it for development only, with a project you trust; production runs the Kubernetes executor, which does not run custom checks, so it has no such exposure.
 - The policy is read from the base branch, so a request cannot add or change a custom check for itself. A run keeps the checks (and commands) it was queued with, even if `egret.yml` changes while it runs.
 - Custom checks appear in the checks list after the five built-in ones, with their own log, and in the gate as the requirement `checks:<name>`.
@@ -49,7 +49,7 @@ checks:
 
 ## Data diff (preview)
 
-Data diff compares the rows a change request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. By default it does not block the merge, unless an admin lists `data-diff` in `required_checks` (or the project lists it in `checks.required`). Its status is **Passed**, **Skipped** or **Errored**, never **Failed**: a difference is information, not a failure.
+Data diff compares the rows a pull request builds with the rows production has, model by model, and shows **counts only**. It stores and returns no row values. It is **off by default**; a project turns it on in `egret.yml`. When it is on, CI adds a **Data diff** check after the five above. By default it does not block the merge, unless an admin lists `data-diff` in `required_checks` (or the project lists it in `checks.required`). Its status is **Passed**, **Skipped** or **Errored**, never **Failed**: a difference is information, not a failure.
 
 ```yaml
 checks:
@@ -85,7 +85,7 @@ models:
 
 ## Data diff API
 
-`GET /api/ws/{workspace}/dbt/projects/{project_id}/change-requests/{n}/data-diff?run=<ci_run_id>` returns the stored diff of the latest CI run on the head commit, or of `run`, which must belong to this change request. It needs `dbt:cr:read`. A project or change request of another workspace answers `404`.
+`GET /api/ws/{workspace}/dbt/projects/{project_id}/change-requests/{n}/data-diff?run=<ci_run_id>` returns the stored diff of the latest CI run on the head commit, or of `run`, which must belong to this pull request. It needs `dbt:cr:read`. A project or pull request of another workspace answers `404`.
 
 | Answer | Meaning |
 | --- | --- |
@@ -127,7 +127,7 @@ When data diff is **off** (the default), the section is one line that says how t
 
 ## The `ci_…` schema
 
-CI writes into a schema named `ci_<first 8 characters of the project id>_<number>`, one per change request. The CI service account gets access to exactly that schema, never a wildcard.
+CI writes into a schema named `ci_<first 8 characters of the project id>_<number>`, one per pull request. The CI service account gets access to exactly that schema, never a wildcard.
 
 Tables in it do not carry the masks or row filters of the published schema, so the schema `ci_<project8>_<n>` is **denied to everyone** except the CI run-as service account and the `platform_admin` role. The deny is written for exactly that schema name, never a wildcard. You see the data only through [Preview](./preview), which checks your own rights first.
 
@@ -188,13 +188,13 @@ Open the project, then the **CI** tab (visible with `dbt:cr:read`). The tab hold
 | **When the defer environment has no release** | `skip` (default): skip the Slim build and say why. `full`: build everything, which can be slow and costly on a large project. |
 | **Build variables** | Passed to dbt as `--vars` on every CI run. Incremental models in an empty CI schema run as a first build, which can be slow for large tables: pass a variable that limits the data. |
 | **Concurrent runs** | CI runs at the same time per project, 1 to 10 (default 2). Others wait in the queue. |
-| **Idle days** | A change request idle this long loses its CI schema, 1 to 365 (default `dbt.ci_stale_days`, 14). |
+| **Idle days** | A pull request idle this long loses its CI schema, 1 to 365 (default `dbt.ci_stale_days`, 14). |
 
 ![The CI tab of a project, light](/img/platform/dbt-studio/ci-settings-light.png)
 ![The CI tab of a project, dark](/img/platform/dbt-studio/ci-settings-dark.png)
 ![The CI tab of a project, narrow screen](/img/platform/dbt-studio/ci-settings-narrow.png)
 
-A new project has **no CI environment** until someone chooses one. The tab says so. Until then CI does not run: a new commit starts nothing, and **Re-run checks** answers `409 ci_not_configured`. The Checks tab and the merge status of the change request then explain it and show an **Open CI settings** button that goes straight to the CI tab.
+A new project has **no CI environment** until someone chooses one. The tab says so. Until then CI does not run: a new commit starts nothing, and **Re-run checks** answers `409 ci_not_configured`. The Checks tab and the merge status of the pull request then explain it and show an **Open CI settings** button that goes straight to the CI tab.
 
 ![Re-run checks on a project without a CI environment](/img/platform/dbt-studio/ci-not-configured.png)
 
@@ -212,7 +212,7 @@ The same settings are available from the API: `GET` and `PUT /api/ws/{workspace}
 
 ## Further reading
 
-- [Change requests](./change-requests)
+- [Pull requests](./change-requests)
 - [Plan](./plan)
 
 ## Known issue: catalog masks and row filters also apply to the CI schema

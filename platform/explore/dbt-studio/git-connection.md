@@ -4,7 +4,7 @@ sidebar_position: 8
 
 # Git connection
 
-A change request is a pull request on your Git host, so Egret needs to talk to the host. The **Git connection** of a project holds the token Egret uses to open and read pull requests and post CI results, and the webhook the host calls when something changes. Only GitHub is supported.
+A pull request is a pull request on your Git host, so Egret needs to talk to the host. The **Git connection** of a project holds the token Egret uses to open and read pull requests and post CI results, and the webhook the host calls when something changes. Only GitHub is supported.
 
 ## Connect a project
 
@@ -47,10 +47,10 @@ Press **Rotate webhook secret**. Egret makes a new secret and shows it once. The
 
 | Key | Environment variable | Default | What it does |
 | --- | --- | --- | --- |
-| `dbt.webhooks_enabled` | `EGRET_DBT__WEBHOOKS_ENABLED` | `true` | Kill switch. `false` makes `/api/hooks/dbt/...` answer `404` to every request; change requests then catch up at the 5-minute reconcile. |
+| `dbt.webhooks_enabled` | `EGRET_DBT__WEBHOOKS_ENABLED` | `true` | Kill switch. `false` makes `/api/hooks/dbt/...` answer `404` to every request; pull requests then catch up at the 5-minute reconcile. |
 | `automation.browser_url` | `EGRET_AUTOMATION__BROWSER_URL` | `automation.public_url` | The address people and the Git host reach Egret on. It is the start of the webhook URL and of the links in commit statuses. Set it to the public address; `automation.public_url` is the renderer's in-cluster address and is only a fallback. |
 | `dbt.preview_enabled` | `EGRET_DBT__PREVIEW_ENABLED` | `false` | Turns [Preview](./preview) on. While `false` the preview route answers `404` and the **Preview** tab is hidden. |
-| `dbt.ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open change request loses its [CI schema](./ci-checks). Allowed range 1 to 365; a project can set its own value in its CI settings. |
+| `dbt.ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open pull request loses its [CI schema](./ci-checks). Allowed range 1 to 365; a project can set its own value in its CI settings. |
 
 ## Permissions
 
@@ -60,5 +60,5 @@ Press **Rotate webhook secret**. Egret makes a new secret and shows it once. The
 
 ## Further reading
 
-- [Change requests](./change-requests)
+- [Pull requests](./change-requests)
 - [CI checks](./ci-checks)

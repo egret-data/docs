@@ -1,0 +1,162 @@
+---
+sidebar_position: 11
+---
+
+# Plan work with issues
+
+Issues track the work of a workspace next to the dbt projects: bugs, features and tasks with a title, a description, a status, labels and a milestone. They live in the workspace rather than in one dbt project, and a pull request can close them.
+
+The **Plan** group sits first in the Pipelines sidebar:
+
+| Entry | Address | Page |
+| --- | --- | --- |
+| **Issues** | `/pipelines/{workspace}/issues` | The list; an issue is `/pipelines/{workspace}/issues/EG-9` |
+| **Pull requests** | `/pipelines/{workspace}/changes` | The [pull request](./change-requests) pages, with the same addresses as before |
+| **Projects** | `/pipelines/{workspace}/board` | The board |
+| **Milestones** | `/pipelines/{workspace}/milestones` | The list of milestones |
+
+![The Issues list with the Plan menu on the left](/img/platform/dbt-studio/plan-list-light.png)
+
+**Issues**, **Projects** and **Milestones** appear only for someone who holds `dbt:plan:read` (and `dbt:read`) and when the planning API answers. While the server answers `501`, `404` or `503` for planning, only **Pull requests** is left in the group, if the reader holds `dbt:cr:read`. **Pull requests** shows the number of open pull requests of the workspace. **Changes** is no longer an entry under **Build**; its old address still opens **Pull requests**.
+
+## Shortcuts
+
+On the Plan pages, `c` opens **New issue** and `/` moves the cursor to the search box. A single key does nothing while a field, a menu or a dialog has the cursor, with Ctrl, Cmd or Alt, during an input method composition or while a key repeats. The shortcuts can be switched off in the user menu (top right) under **Keyboard shortcuts**; the choice is kept in this browser. `Ctrl/Cmd + Enter` sends a comment or saves the description.
+
+## Issues and sub-issues
+
+An issue has a title, a key `EG-<number>`, a Markdown description, a type (**Bug**, **Feature** or **Task**), a status, up to 10 assignees, up to 20 labels and an optional milestone. Its status is **Todo**, **In progress**, **In review** or **Done**. **Closed** means **Done**: closing with **Close issue** closes it as completed, and **Close with a reason** records `completed`, `not planned` or `duplicate`. Setting any other status on a closed issue reopens it; **Reopen issue** sets it back to **Todo**.
+
+![An issue with a Markdown description, sub-issues, comments and the side column](/img/platform/dbt-studio/plan-issue-light.png)
+![The same issue in dark mode](/img/platform/dbt-studio/plan-issue-dark.png)
+
+- An issue can have one parent and up to 100 sub-issues, at most 8 levels deep. The list and the issue page show a ring such as **1 / 3** for the closed sub-issues. A sub-issue keeps its own type, labels, milestone, assignees and status.
+- Closing a parent does nothing to its sub-issues, and closing the last sub-issue does not close the parent. A closed parent can still take new sub-issues. **Add existing issue** moves an issue under the parent; **Create sub-issue** opens a new Task under it.
+- The description is Markdown: headings, lists, task lists, tables, code blocks, links, images as links and footnotes. Blocks are spaced as on GitHub (about 16 px between blocks, none before the first or after the last), and a task list has no bullet beside its box. Raw HTML is not rendered. Images are shown as links, so opening an issue makes no request to another site. Links open with `noopener noreferrer nofollow`. Large Markdown (for example a table over 1,000 cells or a long run of `*`, `_` or `~`) is shown as plain text.
+- `EG-9` in a description or comment becomes a link to that issue. `#9` stays text: it is GitHub's number 9, not Egret's key. `EG-9` in the title of a pull request or a comment does not link anything; a link needs a closing keyword, below.
+- The timeline records changes to the issue (label, assignee, type, milestone, status, parent, closing and reopening) and links to pull requests. Comments are Markdown too. Authors can edit their own comments; the author or someone with `dbt:manage` can delete a comment.
+- If two people edit the same description, the second save answers that the text changed and shows both texts: **Keep mine** saves the second text, **Use theirs** keeps the saved one, or the text can be edited and saved again. Nothing is overwritten silently. Moving a card never loses text.
+- The **…** menu on an issue deletes it. Delete is soft: its sub-issues become top issues, its links, branches and milestone are removed, and its number is never reused. There is no restore screen.
+
+## Search
+
+The search box is the page's `?q=` and the API's `q`, one text of at most 500 characters. The list opens with `is:open`. Without a qualifier every word must appear in the title or be the key (`EG-9`, any case); `"two words"` is one value, and all terms must hold.
+
+| Qualifier | Values |
+| --- | --- |
+| `is:` | `open`, `closed` |
+| `label:` | a label name; repeated, the issue has all of them; `label:a,b` means any of them |
+| `assignee:`, `author:` | `@me`, a person's name or a person's id; never an email |
+| `milestone:` | a milestone title |
+| `type:` | `bug`, `feature`, `task` |
+| `status:` | `todo`, `in-progress`, `in-review`, `done` |
+| `reason:` | `completed`, `"not planned"`, `duplicate` |
+| `parent:` | an issue key, such as `EG-1` |
+| `no:` | `label`, `assignee`, `milestone`, `type`, `parent` |
+| `sort:` | `created-desc` (default), `created-asc`, `updated-desc`, `updated-asc` |
+
+A name, label, title or key that does not exist finds nothing. A value outside a fixed list (`is:banana`) is refused with a message under the box while the last list stays on screen. An unknown qualifier (`foo:bar`) is an ordinary word, because titles contain colons. A single-value qualifier given twice keeps the last one. The **Author**, **Labels**, **Milestones**, **Assignees** and **Types** menus write the same text, and **Assigned to me** toggles `assignee:@me`.
+
+## Board (Projects)
+
+There is one board per workspace at `/pipelines/{workspace}/board`. Its name is the workspace's name until somebody changes it; editors rename it in place. Every issue is on the board, in one of four columns: **Todo**, **In progress**, **In review** and **Done**. Columns show the 50 issues changed most recently, with **Show all N** to the list filtered by that column's status.
+
+![The board with four columns, counts and cards](/img/platform/dbt-studio/plan-board-light.png)
+
+- Move a card by dragging it, or with **Move to** on the card, using mouse, keyboard or touch. Moving a card to **Done** closes it as completed; moving it out of **Done** reopens it. A failed move puts the card back and says why.
+- **Add item** at the foot of a column creates an issue in that column's status.
+- The board refreshes every 30 seconds while it is visible and when the window gets the focus. There is no live connection.
+
+## Milestones
+
+A milestone groups issues and can have a due date. The list has **Open** and **Closed** tabs with their counts and **New milestone**. Each row shows the title, **Due by January 31** or **Past due by 3 days**, its description, a bar and **40% complete · 3 open · 2 closed**. Progress counts closed issues of any reason divided by every issue in the milestone. Milestones without a due date come last.
+
+![The Milestones list with progress and due dates](/img/platform/dbt-studio/plan-milestones-light.png)
+
+The title opens the Issues list with `milestone:"2027-01"` in the search box. The row menu has **Edit**, **Close** or **Reopen**, and **Delete**. Deleting a milestone leaves its issues without one. A closed milestone is no longer offered in an issue's milestone picker and keeps its issues.
+
+## Labels
+
+Labels belong to the workspace (at most 200), with one of eight colours: gray, red, orange, yellow, green, teal, blue, purple. Up to 20 labels fit on an issue. Picking a name that does not exist yet creates the label; **Edit labels** in a Labels menu opens the small dialog to rename, recolour or delete a label. Deleting a label removes it from every issue.
+
+## `Closes EG-9`, and why `#9` is different
+
+A pull request description can name an issue. The keywords are `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves` and `resolved`, in any case, optionally followed by a colon and then the key:
+
+```
+Closes EG-9
+```
+
+This links the pull request to `EG-9`; merging it into the default branch closes the issue. `Closes EG-9, EG-10` links only `EG-9` because each key needs its own keyword. The keywords are read only while the pull request's base is the default branch, and the description is read again whenever it or the base changes until the pull request is merged. **Only text people can see counts.** Keywords inside inline code or a code block, an HTML comment, a footnote definition or image alt text do not link an issue. Text on the same line after a one-line HTML comment is visible and counts. Raw HTML is shown as text on the Egret page, so a keyword written inside an HTML tag is read here although GitHub hides the tag. An unclosed code block or comment runs to the end. Commit messages are not read.
+
+**`EG-9` is Egret's key and `#9` is GitHub's number 9.** `#9` in a title, description or comment is never read as an issue of the workspace, and Egret never writes `Closes #N`: linking and closing always use `EG-<number>`. A repository connected in two workspaces is the one exception: `Closes EG-9` closes `EG-9` in each of them.
+
+A link can also be made from both pages: **Development** on an issue picks a pull request, or **Linked issues** on a pull request picks an issue. Both sides show the link and write an event in both timelines. A link made by a description keyword is shown as linked by the description and can be removed only by editing that description. Up to 10 issues link to one pull request and 10 pull requests to one issue; text beyond the first ten links is ignored.
+
+## What does and does not close an issue
+
+**Merging a pull request into the default branch** closes each linked issue that is still open, as **completed**, also when the issue has open sub-issues. The other linked pull requests stay linked. Merging into another branch does nothing. An issue that was already closed keeps its own reason.
+
+The merge that closes an issue is one Egret sees happen: the merge route in Egret, or a signed webhook message that a pull request was merged. A pull request that Egret finds already merged in any other way (its description is edited, a review comes in, the repository is connected later) links nothing and closes nothing, whatever its text says. If the merge message arrives later, it closes the issue once.
+
+Other actions do not close an issue:
+
+- Merging a pull request that was linked only after it was merged does nothing; a person closes the issue.
+- The same merge message arriving again, or an older message arriving late, does nothing.
+- Reopening an issue after a merge keeps it open; only a new merge closes it again.
+- A later revert of the merge does nothing. The issue stays closed.
+- Opening a branch, opening a pull request, marking it ready, reviewing it or closing it without merging never changes an issue's status.
+
+The event in the issue timeline names the person who merged when the merge ran in Egret, such as **closed this as completed in #50**. A merge that happened on the host (through a webhook) has no name: its event is the full sentence **A pull request closed this issue as completed: #50**. A link made by a description keyword has no name either; it reads **A pull request that will close this issue was linked: #50**. Someone who only opened or edited the pull request is never shown as the closer.
+
+## Permissions
+
+All planning actions need the workspace feature `dbt` and `dbt:read` as well.
+
+| Action | Permission |
+| --- | --- |
+| See issues, the board, milestones, labels and comments | `dbt:plan:read` |
+| Create, edit, close, comment on, link and delete issues; manage labels, milestones and the board name | `dbt:plan:write` |
+| Link or unlink a pull request from either page | `dbt:plan:write` and `dbt:cr:read` |
+| See linked pull requests, their link events and the branches of an issue | `dbt:cr:read` |
+| See the linked issues of a pull request | `dbt:plan:read` |
+
+Editors and workspace admins hold `dbt:plan:read` and `dbt:plan:write` by default. **Viewers do not have `dbt:read` and cannot read plans until an administrator grants them the permission**, for example by adding `dbt:read` and `dbt:plan:read` to a role of their own.
+
+Links do not widen access: the server leaves the data out and the page does not hide it. Without `dbt:cr:read`, linked pull requests come as `null` and a count (*2 linked pull requests*), link events and branches are left out, and a merge-closed issue says *A pull request closed this issue as completed* without a number. Without `dbt:plan:read`, the linked issues block on a pull request and its timeline events are left out. A keyword written in a description is part of that description and visible to everyone who can read the pull request. Nothing in the merge gate reads an issue, label, status or link: planning data never approves a design, pull request or deployment.
+
+A comment can be edited by its author and deleted by its author or someone with `dbt:manage`. An issue can be deleted by its creator or someone with `dbt:manage`. Only people who can read plans can be assigned to an issue.
+
+## Limits
+
+| Thing | Limit |
+| --- | --- |
+| Issues per workspace (not deleted) | 20,000 |
+| Sub-issues per parent / levels in a tree | 100 / 8 |
+| Assignees / labels per issue | 10 / 20 |
+| Pull requests per issue / issues per pull request | 10 / 10 |
+| Labels / milestones per workspace | 200 / 200 |
+| Comment / description | 10,000 / 60,000 characters |
+| Comments per issue | 2,000 |
+| Issue writes / comments | 60 / 30 a minute per person |
+
+The write limits count per server: each API server process keeps its own minute counters, so two server processes can each allow the limit, and a restart starts the counters again. Title and description saves are protected by a version; if the version is old the save is refused and both texts are shown instead of overwriting. Every other field is last write wins. Control and bidirectional override characters are refused in titles, labels, milestones and branch names.
+
+## GitLab
+
+Pull requests in Egret need a GitHub or GitHub Enterprise connection; a GitLab repository can be cloned and edited in Studio and has no pull requests in Egret today. **Issues**, **Projects** and **Milestones** work fully in a workspace with a GitLab project. On a **Pull requests** page for such a project, the page says: "Pull requests need a GitHub connection. shop-gitlab is on another host." On an issue, **Development** offers no branch and no link when no dbt project in the workspace has a GitHub connection, and says why. GitLab merge requests need their own host implementation.
+
+## Not there yet
+
+The first version of planning does not include:
+
+- **Create a branch** from an issue. **Development** links an existing pull request from the branch you pushed yourself; it does not open a branch or pull request for you.
+- **Delivery stage** on an issue or a pull request (whether the change reached staging or production, or was reverted).
+- **Mentions** and notifications. Typing `@name` in a description or comment is plain text; no person is notified and there is no notice in the Home inbox or mail.
+
+## Related
+
+- [Pull requests](./change-requests)
+- [The Plan of a pull request](./plan): the manifest impact, not the issues.
+- [Pipelines app](./pipelines-app): the menu and addresses.
+- [Permissions reference](../../reference/permissions.md) and [dbt API](../../reference/rest-api/dbt.md).

@@ -42,7 +42,7 @@ The list is real on the server: see [Runs across the workspace](./runs#runs-acro
 - **Status.** A run that waits for a pool or an asset is **Waiting**, with the reason under its name (see [Runs across the workspace](./runs#runs-across-the-workspace)). A failed or timed-out run shows the model that failed and a short error.
 - **Backfills.** A backfill row says how many partitions are done and how many failed. Open the arrow to see its partitions.
 - **Filters.** Model, pipeline, project, environment, status, who started it and period. **Environment** shows only when one project is in view (you picked it, or the workspace has only one) and you have `dbt:environment:read`; without that permission the filter is not shown. They are kept in the address, so you can share the link. **Clear filters** resets them.
-- **CI runs** are hidden by default. Switch on **Include CI** to see them; the switch shows how many are hidden. It appears only if you have `dbt:cr:read`. A CI row opens its change request.
+- **CI runs** are hidden by default. Switch on **Include CI** to see them; the switch shows how many are hidden. It appears only if you have `dbt:cr:read`. A CI row opens its pull request.
 - **If the list cannot load,** the page says **Could not load runs.** and shows no rows. Inside an opened backfill, a partition list that cannot load says **Could not load the partitions.** with a **Retry** link.
 
 On a narrow screen the environment, release and trigger move under the run name.
@@ -138,7 +138,7 @@ On a run's page, a step of these kinds shows its kind next to its status, and **
 
 These screens are shot on a mock of the API in which the six types are enabled (or not, where the picture says so); no server runs them yet, so none of this has been tried against a running stack.
 
-Your edits are only on this page. Closing or reloading the tab asks you first; leaving through a link in Egret does not, so copy the YAML before you go. The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a change request as usual.
+Your edits are only on this page. Closing or reloading the tab asks you first; leaving through a link in Egret does not, so copy the YAML before you go. The editor does not save yet. Copy the YAML into `pipelines/<name>.yml` in Studio and open a pull request as usual.
 
 :::note
 Open, check and convert are real routes on the server. The model count of a selector (`selector-preview`) is real too: it counts in a stored manifest and answers `409 manifest_unavailable` while the release has none, and then the count is missing but everything else in the editor keeps working. The screenshots are shot on a mock of the API, with the count working, and the editor has not been tried against a running server.
@@ -205,7 +205,7 @@ Pools cap how many runs of several pipelines go at once, and a run that finds it
 ## Limits and known issues
 
 - The preview supports daily partitions only.
-- The editor does not save or open a change request yet; copy the YAML into Studio.
+- The editor does not save or open a pull request yet; copy the YAML into Studio.
 - The editor cannot change triggers, partition or pool: they are shown only, and changed in **Code**.
 - Selector counts are not part of validate: it does not count (see `selector_matches` above). Use [`selector-preview`](#selector-preview) to count the models of a selector.
 - A pool named in a pipeline file is not checked when the file is saved.
@@ -685,7 +685,7 @@ run_operations:
   - rebuild_branch_orders
 ```
 
-- `run_operations` is read from `egret.yml` at the project root. Only a reload of the project's default branch changes the allowlist; a change request's base commit never does, so opening or reopening an old request cannot bring back a macro that was removed. The reload is manual: after a change to `run_operations` is merged, an administrator with `dbt:policy:manage` must run `POST /api/ws/{workspace}/dbt/projects/{id}/policy/reload` before the new list takes effect. It is the only path that updates the allowlist (it does not run on a push or on a merge); until it runs the previous list stays in force, so a newly listed macro is still refused with `macro_not_allowed`. The file is a protected path, so adding a macro goes through a change request and the merge gate; a pipeline file cannot add to the list. An absent key is an empty list, and every `dbt.run_operation` is refused. An invalid entry makes the whole file invalid, and the last valid policy and its list stay in force.
+- `run_operations` is read from `egret.yml` at the project root. Only a reload of the project's default branch changes the allowlist; a pull request's base commit never does, so opening or reopening an old request cannot bring back a macro that was removed. The reload is manual: after a change to `run_operations` is merged, an administrator with `dbt:policy:manage` must run `POST /api/ws/{workspace}/dbt/projects/{id}/policy/reload` before the new list takes effect. It is the only path that updates the allowlist (it does not run on a push or on a merge); until it runs the previous list stays in force, so a newly listed macro is still refused with `macro_not_allowed`. The file is a protected path, so adding a macro goes through a pull request and the merge gate; a pipeline file cannot add to the list. An absent key is an empty list, and every `dbt.run_operation` is refused. An invalid entry makes the whole file invalid, and the last valid policy and its list stay in force.
 - The allowlist is checked **three times**: when a pipeline is validated or saved, when a run is planned (Run now, schedule, backfill), and again by the runner right before the pod step starts. A macro allowed in another project or workspace does not count. A macro removed from `egret.yml` after a run was planned fails that step with `macro_not_allowed` without starting the pod command.
 - A macro is listed by its bare name; a package prefix such as `pkg.macro` is not allowed, and neither is a wildcard.
 

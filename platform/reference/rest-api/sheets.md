@@ -8,7 +8,7 @@ description: REST endpoints in the sheets group.
 
 Egret Sheets: workbooks, data and sheet tabs, formulas, windows, summaries and version history; pivot and chart tabs; refresh points and schedules, exports and imports; one editor at a time, live changes, comments and mentions.
 
-This page lists 69 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 70 endpoints (OpenAPI tag `sheets`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 Refresh tab reason codes (`RefreshStatus.tabs[i].code`): `source_forbidden`, `source_missing`, `engine_timeout`, `engine_error`, `owner_inactive` (owner removed or deactivated) and `owner_no_access` (owner lost write access; the schedule pauses and `sheet.refresh_paused` is audited).
 
@@ -59,6 +59,7 @@ A version list entry (`VersionSummary`) keeps `author` as the first author's id 
 | POST | `/api/v1/ws/{ws}/sheets/{id}/imports/{import}/commit` | `commit_import` | Turn an upload into a new sheet tab |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/mention-candidates` | `list_mention_candidates` | People who can be mentioned |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/mention-candidates` | `list_row_mention_candidates` | People who can be mentioned on a row |
+| POST | `/api/v1/ws/{ws}/sheets/{id}/presence` | `send_presence` | Say where you are in a workbook |
 | GET | `/api/v1/ws/{ws}/sheets/{id}/refresh` | `get_refresh` | Get a workbook's refresh policy |
 | PUT | `/api/v1/ws/{ws}/sheets/{id}/refresh` | `put_refresh` | Change a workbook's refresh mode or schedule |
 | POST | `/api/v1/ws/{ws}/sheets/{id}/refresh/run` | `run_refresh` | Update the workbook's data for everyone |
@@ -292,6 +293,7 @@ The effective limits (defaults where the workspace set none). The grid reads `co
 | `import_max_mb` | integer (int32) | yes | Largest import file in MB (1–100, default 100). S4; absent in a pre-S4 body → default. |
 | `export_max_rows` | integer (int32) | yes | Rows one export may write (1–1,000,000, default 1,000,000); more rows are cut and the job is flagged `truncated`. S4; absent in a pre-S4 body → default. |
 | `refresh_schedules` | RefreshSchedulesMode | yes | Whether new refresh schedules may be set (default `allow`); `block` refuses them with `403 schedules_blocked` and pauses none. S4; absent in a pre-S4 body → default. |
+| `coedit` | CoeditSetting | no | Whether up to 20 people edit a workbook at the same time. Absent when `off`, the default. |
 
 | Status | Meaning |
 |---|---|
@@ -328,6 +330,7 @@ Workspace admin only. Absent fields are unchanged; one invalid field refuses the
 | `import_max_mb` | integer (int32) | no | Largest import file in MB (1–100). Omit to keep; `null` is refused. |
 | `export_max_rows` | integer (int32) | no | Rows one export may write (1–1,000,000). Omit to keep; `null` is refused. |
 | `refresh_schedules` | RefreshSchedulesMode | no | `allow` or `block` new refresh schedules. Omit to keep; `null` is refused. |
+| `coedit` | CoeditSetting | no | `off` or `on`. `on` is refused with 400 on `coedit` while the server cannot do it yet, or keeps documents at schema 1. Omit to keep; `null` is refused. |
 
 **Response 200 (application/json)**: `SheetsSettingsResponse`
 
@@ -344,6 +347,7 @@ Workspace admin only. Absent fields are unchanged; one invalid field refuses the
 | `import_max_mb` | integer (int32) | yes | Largest import file in MB (1–100, default 100). S4; absent in a pre-S4 body → default. |
 | `export_max_rows` | integer (int32) | yes | Rows one export may write (1–1,000,000, default 1,000,000); more rows are cut and the job is flagged `truncated`. S4; absent in a pre-S4 body → default. |
 | `refresh_schedules` | RefreshSchedulesMode | yes | Whether new refresh schedules may be set (default `allow`); `block` refuses them with `403 schedules_blocked` and pauses none. S4; absent in a pre-S4 body → default. |
+| `coedit` | CoeditSetting | no | Whether up to 20 people edit a workbook at the same time. Absent when `off`, the default. |
 
 | Status | Meaning |
 |---|---|
@@ -923,6 +927,7 @@ The lease as the caller sees it. Needs read. `lease_id` is never in it.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
+| `mode` | EditMode | no | Absent when `lease`. In `coedit` the lease is not used: `status` is `free`, `holder`, `idle_ms` and `handover` are null, `requests` is empty and `can.take_over` false. |
 | `status` | EditStatus | yes | Who holds the lease, as this receiver sees it. |
 | `holder` | EditHolder | yes |  |
 | `remaining_ms` | integer (int64), nullable | yes | Until takeable; `0` = takeable now. |
@@ -969,6 +974,7 @@ Moves the caller's own lease to this tab. Needs write; the holder must be the ca
 
 | Field | Type | Required | Description |
 |---|---|---|---|
+| `mode` | EditMode | no | Absent when `lease`. In `coedit` the lease is not used: `status` is `free`, `holder`, `idle_ms` and `handover` are null, `requests` is empty and `can.take_over` false. |
 | `status` | EditStatus | yes | Who holds the lease, as this receiver sees it. |
 | `holder` | EditHolder | yes |  |
 | `remaining_ms` | integer (int64), nullable | yes | Until takeable; `0` = takeable now. |
@@ -1047,6 +1053,7 @@ Renews the lease of this tab. Needs write.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
+| `mode` | EditMode | no | Absent when `lease`. In `coedit` the lease is not used: `status` is `free`, `holder`, `idle_ms` and `handover` are null, `requests` is empty and `can.take_over` false. |
 | `status` | EditStatus | yes | Who holds the lease, as this receiver sees it. |
 | `holder` | EditHolder | yes |  |
 | `remaining_ms` | integer (int64), nullable | yes | Until takeable; `0` = takeable now. |
@@ -1159,6 +1166,7 @@ The holder gives control to the asker or declines.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
+| `mode` | EditMode | no | Absent when `lease`. In `coedit` the lease is not used: `status` is `free`, `holder`, `idle_ms` and `handover` are null, `requests` is empty and `can.take_over` false. |
 | `status` | EditStatus | yes | Who holds the lease, as this receiver sees it. |
 | `holder` | EditHolder | yes |  |
 | `remaining_ms` | integer (int64), nullable | yes | Until takeable; `0` = takeable now. |
@@ -1244,6 +1252,7 @@ Moves control to the caller after the grace time. Needs write and owner or `shee
 
 | Field | Type | Required | Description |
 |---|---|---|---|
+| `mode` | EditMode | no | Absent when `lease`. In `coedit` the lease is not used: `status` is `free`, `holder`, `idle_ms` and `handover` are null, `requests` is empty and `can.take_over` false. |
 | `status` | EditStatus | yes | Who holds the lease, as this receiver sees it. |
 | `holder` | EditHolder | yes |  |
 | `remaining_ms` | integer (int64), nullable | yes | Until takeable; `0` = takeable now. |
@@ -1673,6 +1682,39 @@ As the GET, for a comment on a row of a connected table: only people who see tha
 | 500 | Internal error, or the table could not be read |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
 
+## POST `/api/v1/ws/{ws}/sheets/{id}/presence`
+
+Operation id: `send_presence`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No read access to the workbook.
+
+Say where you are in a workbook
+
+Only where the workbook is edited together (`EditState.mode` is `coedit`). The others get it as the stream event `presence`; it is not stored. A tab that sends nothing for 30 seconds is gone. Never retry it: the next one replaces it. Needs read.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `ws` | path | string | yes | Workspace id or slug |
+| `id` | path | string (uuid) | yes | Workbook id |
+
+**Request body (application/json)**: `PresenceRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `client` | string (uuid) | yes | The browser tab, as in `GET …/stream`. |
+| `tab` | string | yes |  |
+| `sel` | CellRange | yes |  |
+| `editing` | boolean | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Taken |
+| 400 | `invalid_input`: `details.field` names it, such as a `tab` that is not there or a `sel` outside the sheet |
+| 401 | Not authenticated |
+| 403 | No read access to the workbook |
+| 404 | No such workbook |
+| 409 | `coedit_off`: one person edits at a time here |
+| 500 | Internal error |
+| 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`) |
+
 ## GET `/api/v1/ws/{ws}/sheets/{id}/refresh`
 
 Operation id: `get_refresh`. Auth: Session cookie. Forbidden (403): No read access to the workbook.
@@ -1813,13 +1855,14 @@ Operation id: `open_stream`. Auth: Session cookie.
 
 Live changes of a workbook
 
-Server-sent events: `hello`, `state`, `rev`, `refresh`, `comments`, `trashed`, `revoked`, `bye`. They say what kind of thing changed, never a value; read through the usual routes. A client ignores unknown events. Needs read.
+Server-sent events: `hello`, `state`, `rev`, `refresh`, `comments`, `trashed`, `revoked`, `bye`; where the workbook is edited together also `edits` (an `EditsEvent`), `presence` (a `PresenceEvent`) and `resync` (a `ResyncEvent`). With `from`, the `edits` after that rev are sent first. They say what kind of thing changed, never a value; read through the usual routes. A client ignores unknown events. Needs read.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `ws` | path | string | yes | Workspace id or slug |
 | `id` | path | string (uuid) | yes | Workbook id |
 | `client` | query | string (uuid) | yes | The tab's client id. |
+| `from` | query | integer (int64) | no | Edited together: send the `edits` after this rev first, to go on after a lost connection. Ignored with one editor at a time, where `hello` says everything. |
 
 **Response 200 (text/event-stream)**: `string`
 
@@ -1911,9 +1954,9 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | `ws` | path | string | yes | Workspace id or slug |
 | `id` | path | string (uuid) | yes | Workbook id |
 | `tab` | path | string | yes | Tab key |
-| `If-Match` | header | string | yes | The workbook rev from the last ETag, quoted or bare |
+| `If-Match` | header | string | no | The workbook rev from the last ETag, quoted or bare. Required unless the body has `base_rev` |
 | `X-Egret-Sheet-Lease` | header | string (uuid) | no | the `lease_id` of this tab's edit lease, when it holds one. Malformed: `400 invalid_input` |
-| `X-Egret-Sheet-Write` | header | string (uuid) | no | an id the client makes up per write, to tell a repeated write from a new one. Malformed: `400 invalid_input` |
+| `X-Egret-Sheet-Write` | header | string (uuid) | no | an id the client makes up per write, to tell a repeated write from a new one. Required with `base_rev`. Malformed: `400 invalid_input` |
 
 **Request body (application/json)**: `ApplyOpsRequest`
 
@@ -1921,6 +1964,9 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 |---|---|---|---|
 | `session` | string, nullable | no |  |
 | `ops` | CellOp[] | yes |  |
+| `base_rev` | integer (int64) | no | The rev the ops were made on, instead of `If-Match`, where the workbook is edited together (`EditState.mode` is `coedit`): the server moves them past every later change. Needs `client` and `X-Egret-Sheet-Write`. |
+| `client` | string (uuid) | no | The browser tab, as in `GET …/stream`; required with `base_rev`. |
+| `undo` | boolean | no | The ops take back an own write, whose rev is `base_rev`: cells that others changed since are left as they are and listed in `dropped`. Needs `base_rev`. |
 
 **Response 200 (application/json)**: `ApplyOpsResponse`
 
@@ -1942,6 +1988,8 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | `pivots_pending` | boolean | no | A pivot this sheet shows, or one on another sheet its formulas read, is not calculated yet for this viewer: call `pivots/run` with `pivots: []`. Until then those formulas are `#N/A`. Absent when false. |
 | `extract` | ExtractReport | no |  |
 | `extracts` | LinkedBlock[] | no | Every extract link of the path's sheet after the ops; absent when it has none. |
+| `dropped` | Dropped[] | no | What was left out because of others' changes since `base_rev`; absent when nothing was. |
+| `rebased` | boolean | no | The ops were moved, so `changed` is not where they were sent to. Absent when false. |
 
 | Status | Meaning |
 |---|---|
@@ -1954,7 +2002,7 @@ Applies the ops in order and saves (coalescing like PUT). `changed` lists every 
 | 409 | `extract_review_changed`: what the extract's preview showed is no longer true; `extract_target_not_empty` (`details.range`); `extract_source_gone`: the linked table is no longer in the workbook. `version_conflict`: the workbook changed... |
 | 410 | Session expired (`session_expired`); open the tab again |
 | 413 | `extract_too_large` (`details \{cells, limit\}`, or `details \{max_bytes\}` when its texts are over 16 MB together); `sheet_too_large` with `details.kind`, `limit` and `would`: `kind: filled` (over the workbook's filled-cell limit... |
-| 428 | `precondition_required`: If-Match is missing |
+| 428 | `precondition_required`: If-Match is missing, and so is `base_rev` |
 | 429 | `too_many_large_edits`: a body over about 1 MB while the caller's last one is not finished, or while the server has 2 going. It is read only after the permission, the lease and the rev are checked |
 | 503 | Sheets are not enabled for this workspace (`sheets_not_enabled`); calculation took too long (`sheet_eval_timeout`) |
 
@@ -2022,16 +2070,19 @@ Cells in the range that hold an input or a style, computed for the viewer. At mo
 |---|---|---|---|
 | `session` | string, nullable | no |  |
 | `range` | CellRange | yes | Zero-based inclusive cell range. |
+| `layout` | boolean | no | Also send `rev` and `layout`, to follow a change that moved or restyled more than cells. |
 
 **Response 200 (application/json)**: `ReadCellsResponse`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `cells` | SheetCell[] | yes |  |
+| `rev` | integer (int64) | no | The rev the cells are from; only when `layout` was asked for. |
+| `layout` | SheetSnapshot | no | The sheet as `open` gives it, without its cells (`cells` is `[]`, `truncated` false); only when it was asked for. |
 
 | Status | Meaning |
 |---|---|
-| 200 | Cells in the range, computed for the viewer |
+| 200 | Cells in the range, computed for the viewer; with `layout`, also `rev` and the sheet's layout |
 | 400 | Invalid range (`invalid_input`), a data tab (`invalid_input`) or an invalid session (`invalid_session`) |
 | 401 | Not authenticated |
 | 403 | No read access to the workbook; `session_forbidden` (the session belongs to another user) |
@@ -2254,7 +2305,7 @@ Open a workbook tab
 | Status | Meaning |
 |---|---|
 | 200 | Data tab: session pin, column metadata and data timestamp. Sheet tab: session and the computed grid (`sheet`, first 50,000 cells by row) |
-| 400 | A pivot or chart tab whose source tab was deleted (`viz_source_missing`). `viz/run` answers the same for a chart whose cells were deleted: its `viz.source.range` then has `"gone": true` |
+| 400 | A pivot or chart tab whose source tab was deleted (`viz_source_missing`) |
 | 401 | Not authenticated |
 | 403 | No read access to the workbook or source (`source_forbidden`) |
 | 404 | No such workbook or tab |

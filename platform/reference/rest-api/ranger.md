@@ -1,5 +1,5 @@
 ---
-sidebar_position: 25
+sidebar_position: 26
 sidebar_label: Ranger-compatible policy service
 description: REST endpoints in the ranger group.
 ---

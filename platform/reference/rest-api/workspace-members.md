@@ -295,6 +295,8 @@ Remove a workspace member
 | 200 | Member removed |
 | 401 | Not authenticated |
 | 403 | Missing workspace permission |
+| 404 | No such member in this workspace |
+| 409 | The workspace must keep at least one admin |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/roles`

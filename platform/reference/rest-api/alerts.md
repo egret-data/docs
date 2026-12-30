@@ -1,5 +1,5 @@
 ---
-sidebar_position: 18
+sidebar_position: 19
 sidebar_label: Alerts and reports
 description: REST endpoints in the alerts group.
 ---
@@ -50,11 +50,12 @@ Deliberately token-only: there is no `WsContext` extractor here, so an ordinary 
 | `id` | string | yes |  |
 | `title` | string | yes |  |
 | `cards` | RenderCard[] | yes |  |
+| `tabs` | RenderTab[] | yes | The dashboard's tabs in `position` order. Empty for a chart report or a tabless dashboard. |
 | `parameters` | object | yes | The dashboard's parameter definitions, verbatim. The print page resolves them to filters with `applyParamsToChart` — the SAME module the interactive dashboard uses — and sends the result back to [`run_cards`]. |
 
 | Status | Meaning |
 |---|---|
-| 200 | What is being rendered: the object's title, each card's saved spec and param mappings, and the dashboard's parameters. No rows — see POST /render/data |
+| 200 | What is being rendered: the object's title, each card's saved spec, options and param mappings, the dashboard's tabs and parameters. No rows — see POST /render/data |
 | 401 | No render token |
 | 404 | Token unknown, expired, or already used |
 
@@ -669,6 +670,7 @@ Remove the Slack notification settings
 | Status | Meaning |
 |---|---|
 | 200 | Removed |
+| 404 | No Slack app configured for this workspace |
 
 ## GET `/api/ws/{workspace}/notifications/smtp`
 
@@ -750,6 +752,7 @@ Remove the email (SMTP) notification settings
 | Status | Meaning |
 |---|---|
 | 200 | Removed |
+| 404 | No SMTP settings configured for this workspace |
 
 ## POST `/api/ws/{workspace}/notifications/smtp/test`
 

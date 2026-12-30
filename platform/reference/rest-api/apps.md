@@ -1,5 +1,5 @@
 ---
-sidebar_position: 19
+sidebar_position: 20
 sidebar_label: Data Apps
 description: REST endpoints in the apps group.
 ---
@@ -314,6 +314,10 @@ Get a data app's draft
 | 404 | No such app in this workspace |
 | 500 | Internal error |
 
+| Status | Response header | Description |
+|---|---|---|
+| 200 | `ETag` | Quoted draft revision, e.g. "3" |
+
 ## PUT `/api/ws/{workspace}/apps/{id}/draft`
 
 Operation id: `draft_put`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing app:write on this app.
@@ -324,7 +328,7 @@ Save a data app's draft
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | App id |
-| `If-Match` | header | string | yes | The revision the edit is based on, quoted or bare |
+| `If-Match` | header | string | yes | The revision the edit is based on, quoted, bare or weak (W/"n") |
 | `workspace` | path | string | yes |  |
 
 **Request body (application/json)**: `AppSaveDraft`
@@ -351,6 +355,10 @@ Save a data app's draft
 | 413 | Source exceeds 1 MiB |
 | 428 | If-Match is missing |
 | 500 | Internal error |
+
+| Status | Response header | Description |
+|---|---|---|
+| 200 | `ETag` | Quoted new draft revision |
 
 ## POST `/api/ws/{workspace}/apps/{id}/duplicate`
 

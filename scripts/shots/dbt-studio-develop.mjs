@@ -266,7 +266,7 @@ const gate = (o, extra) => ({height: 1700, serve: {now: LATER, extra: first(...(
 const CR13 = `changes/${PROJECT}/13`;
 const mergeClick = steps(async (page) => testid(page, 'merge-open').click(), async (page) => testid(page, 'merge-confirm').click(), seen('merge-refused'));
 const reason = steps(async (page) => testid(page, 'merge-open').click(), async (page) => page.getByLabel('Why is this safe to merge?').fill('CI runner is down, verified by hand'));
-const back = (p) => p.locator('main').getByRole('link', {name: 'Changes'}).first();
+const back = (p) => p.locator('main').getByRole('link', {name: 'Pull requests'}).first();
 const barOnly = (o) => ({...gate(o), ...slice(back, (p) => testid(p, 'gate-bar'))});
 const whole = (o, extra) => ({...gate(o, extra), ...slice(back, (p) => p.getByRole('tabpanel'))});
 const revenue = 'file-models/marts/finance/revenue_by_region.sql';

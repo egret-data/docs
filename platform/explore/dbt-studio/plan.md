@@ -4,17 +4,17 @@ sidebar_position: 11
 
 # Plan
 
-The plan of a change request tells a reviewer what the change touches before it is merged: which models are added, modified or removed, which of those can break readers, what is downstream and which exposures are affected.
+The plan of a pull request tells a reviewer what the change touches before it is merged: which models are added, modified or removed, which of those can break readers, what is downstream and which exposures are affected.
 
 :::note
 The plan is produced by the CI **Impact** check.
 :::
 
-![Plan of a change request, light](/img/platform/dbt-studio/cr-plan-light.png)
-![Plan of a change request, dark](/img/platform/dbt-studio/cr-plan-dark.png)
-![Plan of a change request, narrow screen](/img/platform/dbt-studio/cr-plan-narrow.png)
+![Plan of a pull request, light](/img/platform/dbt-studio/cr-plan-light.png)
+![Plan of a pull request, dark](/img/platform/dbt-studio/cr-plan-dark.png)
+![Plan of a pull request, narrow screen](/img/platform/dbt-studio/cr-plan-narrow.png)
 
-Open the change request and choose **Plan**.
+Open the pull request and choose **Plan**.
 
 ## What it shows
 

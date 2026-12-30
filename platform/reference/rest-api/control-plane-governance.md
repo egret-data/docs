@@ -1,5 +1,5 @@
 ---
-sidebar_position: 26
+sidebar_position: 27
 sidebar_label: Governance data browser
 description: REST endpoints in the control-plane-governance group.
 ---

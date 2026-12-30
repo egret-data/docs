@@ -1,5 +1,5 @@
 ---
-sidebar_position: 34
+sidebar_position: 35
 sidebar_label: Audit log
 description: REST endpoints in the control-plane-audit group.
 ---
@@ -44,6 +44,7 @@ List audit log entries
 | Status | Meaning |
 |---|---|
 | 200 | Audit entries (newest first) |
+| 400 | Malformed `cursor`: expected `&lt;rfc3339>,&lt;id>` |
 | 401 | Not authenticated |
 | 403 | Requires platform_admin |
 
