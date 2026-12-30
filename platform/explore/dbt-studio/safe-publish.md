@@ -61,12 +61,12 @@ Cleanup keeps a release schema that holds a table with no view or table of the s
 
 | The message says | What to do |
 | --- | --- |
-| `rename the table … safe publish only takes names of a-z, 0-9 and _` | Rename the table (at most 63 characters) and deploy again. Nothing was moved |
-| `the published table … collides with the table …` | Two tables have the same name; the message lists every such name. Keep the data you need: rename or drop one of each pair, then deploy again |
+| `rename the table … safe publish only takes names of a-z, 0-9 and _` | Rename the table (at most 63 characters) and deploy again |
+| `the published table … collides with the table …` | Two tables have the same name. Keep the data you need: rename or drop one of each pair, after checking that no view reads the one you change, then deploy again. A later attempt may name further pairs |
 | `… sits in more than one release schema` | Rename or drop the duplicate table in one of the named schemas. Check first that no view reads it |
 | `another environment publishes to the same schema …` | Give each environment its own schema, then deploy again |
 | `could not read the tables of …` | The engine did not list the schema. Nothing was removed from the move; deploy again when the engine answers |
-| An error from the engine, for example a missing right | Fix the cause and deploy again. The message says whether any published name is still missing |
+| An error from the engine, for example a missing right | Fix the cause and deploy again. When a published name is missing, the message names it |
 
 A refusal can happen after an earlier attempt already moved some tables. Those keep their views where Egret could put them back.
 
