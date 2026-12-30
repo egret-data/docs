@@ -70,7 +70,7 @@ A co-editing write is `POST /{id}/tabs/{tab}/cells` with `base_rev` and `client`
 |---|---|
 | `base_rev` | The workbook `rev` the ops were made on. The server moves them past every later change |
 | `client` | The browser tab's UUID, as in the stream; required with `base_rev`. Not the nil UUID |
-| `undo` | `true` takes back your own write whose rev is `base_rev`; cells that others changed since are left as they are and listed in `dropped` |
+| `undo` | `true` takes back your own write whose rev is `base_rev`; nothing another person changed since is removed or replaced: cells and inserted lines they touched stay as they are and are listed in `dropped`, and a whole thing they touched answers `409 op_rejected` (`reason: changed`) |
 | `X-Egret-Sheet-Write` | A UUID for this write, required with `base_rev`. Sending the same one again retries the write instead of making another |
 
 The answer carries the new `rev`, `rebased: true` when the ops were moved, and `dropped` for the ops that could not be moved

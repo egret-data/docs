@@ -58,9 +58,15 @@ your own changes only: cell, sheet and object changes in the order you made them
 Other people's changes never enter your undo history.
 
 - An undo goes against the state its change was made on, and the server moves it past everything that happened since.
-- A cell another person changed after your change is kept as they made it. The status bar says *1 cell was kept because Lan
-  changed them.* (with the count and the person's name; for more than one, *2 cells were kept because Lan changed them.*),
-  and the rest of the undo applies.
+- An undo never removes or replaces what somebody else has touched since. That work stays as they left it: the text and
+  formatting of cells, merges, conditional formatting rules, bands, objects and a chart's own sheet, rows and columns of an
+  inserted block (their cells, styles, bands, rules, objects anchored on them and comment threads), and a whole sheet
+  (added, deleted, renamed or moved).
+  - A whole sheet, rule, band, merge, line size, frozen panes or object someone else changed is refused: the status bar
+    names who changed it, nothing is removed or replaced, and that step leaves your history.
+  - Cells or inserted lines someone else touched are kept, the rest of the undo applies, and the status bar says how many
+    were kept and names who changed them: *1 cell was kept because Lan changed them.* (for more than one, *2 cells were kept
+    because Lan changed them.*).
 
 ![The status bar after an undo: 1 cell was kept because Lan changed them.](/img/platform/sheets/undo-kept-light.png)
 
@@ -69,8 +75,8 @@ Other people's changes never enter your undo history.
   before it.
 - Undoing a sheet you deleted brings it back, with its objects, for 24 hours after the delete. It checks again that you can
   read every data source the sheet reads, and if its name was taken it comes back as *Name (2)*. Undoing a delete of rows or
-  columns puts the lines and their cells back; a cell someone else changed since stays as they left it and is counted in the
-  kept sentence.
+  columns puts the lines and their cells back, except lines or cells someone else changed since: those stay as they left
+  them and are counted in the kept sentence with the person's name.
 - Redo puts back what your undo took back, the same way: it is a new change and follows the same rules.
 - The history keeps 100 steps. Reloading the page or a resync empties it.
 

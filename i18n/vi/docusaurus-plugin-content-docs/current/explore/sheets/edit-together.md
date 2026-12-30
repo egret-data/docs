@@ -57,9 +57,14 @@ Khi **Edit together** bật:
 của người khác không bao giờ vào lịch sử undo của bạn.
 
 - Undo được gửi dựa trên trạng thái mà thay đổi đó được làm trên đó, và server chuyển nó qua mọi thứ đã xảy ra sau đó.
-- Ô mà người khác đã đổi sau thay đổi của bạn được giữ nguyên như họ để. Thanh trạng thái báo *1 cell was kept because Lan
-  changed them.* (kèm số ô và tên người; nhiều hơn một ô thì *2 cells were kept because Lan changed them.*), và phần còn
-  lại của undo vẫn được áp dụng.
+- Undo không bao giờ xoá hay thay thế thứ người khác đã đụng tới từ đó. Thứ đó được giữ nguyên như họ để: chữ và định dạng
+  của ô, merge, rule định dạng có điều kiện, band, object và sheet riêng của chart, các dòng và cột của khối được chèn (kể
+  cả ô, định dạng, band, rule, object neo trên chúng và comment), và cả một sheet (đã thêm, xoá, đổi tên hoặc dời).
+  - Một sheet, rule, band, merge, kích thước dòng hoặc cột, vùng đóng băng hoặc object cả khối mà người khác đã đổi thì bị
+    từ chối: thanh trạng thái nêu tên người đã đổi, không gì bị xoá hay thay thế, và bước đó rời khỏi lịch sử.
+  - Ô hoặc dòng chèn mà người khác đã đụng tới được giữ lại, phần còn lại của undo vẫn áp dụng, và thanh trạng thái cho
+    biết số ô được giữ và tên người đã đổi: *1 cell was kept because Lan changed them.* (nhiều hơn một thì *2 cells were
+    kept because Lan changed them.*).
 
 ![Thanh trạng thái sau một lần undo: 1 cell was kept because Lan changed them.](/img/platform/sheets/undo-kept-light.png)
 
@@ -67,7 +72,8 @@ của người khác không bao giờ vào lịch sử undo của bạn.
   nó bị từ chối kèm câu báo vì sao, và bước đó rời khỏi lịch sử; lần Undo kế tiếp làm bước trước đó.
 - Undo một sheet bạn đã xoá đưa sheet trở lại, kèm object của nó, trong 24 giờ sau khi xoá. Nó kiểm tra lại rằng bạn vẫn đọc
   được mọi nguồn dữ liệu sheet đọc, và nếu tên sheet đã bị lấy thì sheet trở lại thành *Name (2)*. Undo việc xoá dòng hoặc cột
-  đưa lại các dòng và ô của chúng; ô mà người khác đã đổi sau đó được giữ nguyên như họ để và được tính vào câu báo số ô giữ lại.
+  đưa lại các dòng và ô của chúng, trừ dòng hoặc ô mà người khác đã đổi từ đó: chúng được giữ nguyên như họ để và được tính
+  vào câu báo số ô giữ lại kèm tên người đó.
 - Redo đặt lại những gì undo đã lấy đi, theo cùng cách: đó là một thay đổi mới và theo cùng quy tắc.
 - Lịch sử giữ 100 bước. Tải lại trang hoặc resync sẽ xoá lịch sử.
 

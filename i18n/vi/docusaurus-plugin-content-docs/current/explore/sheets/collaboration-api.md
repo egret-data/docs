@@ -72,7 +72,7 @@ Một lần ghi sửa chung là `POST /{id}/tabs/{tab}/cells` với `base_rev` v
 |---|---|
 | `base_rev` | `rev` của workbook lúc tạo các op. Server dời chúng qua mọi thay đổi sau đó |
 | `client` | UUID của tab trình duyệt, như trong stream; bắt buộc với `base_rev`. Không được là UUID nil |
-| `undo` | `true` lấy lại lần ghi của chính bạn có rev là `base_rev`; ô mà người khác đã đổi từ đó được giữ nguyên và liệt kê trong `dropped` |
+| `undo` | `true` lấy lại lần ghi của chính bạn có rev là `base_rev`; không gì người khác đã đổi từ đó bị xoá hay thay thế: ô và dòng chèn họ đụng tới được giữ nguyên và liệt kê trong `dropped`, còn cả một thứ họ đụng tới trả `409 op_rejected` (`reason: changed`) |
 | `X-Egret-Sheet-Write` | Một UUID cho lần ghi này, bắt buộc với `base_rev`. Gửi lại đúng UUID đó là thử lại lần ghi, không tạo lần mới |
 
 Câu trả lời có `rev` mới, `rebased: true` khi các op đã được dời, và `dropped` cho các op không dời được (`reason` là

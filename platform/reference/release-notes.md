@@ -16,6 +16,11 @@ Changes in the platform that clients, pipeline authors and operators may need to
   `"mode": "coedit"`, and the single-editor lease calls answer `409 coedit_off`. See
   [Edit together](../explore/sheets/edit-together) and
   [Editing and comments API](../explore/sheets/collaboration-api#editing-together).
+- **Undo leaves other people's work alone.** Undo never removes or replaces what somebody else has touched since: the
+  text and formatting of cells, merges, conditional formatting rules, bands, objects and a chart's own sheet, the rows and
+  columns of an inserted block, and a whole sheet (added, deleted, renamed or moved). That work stays as they left it, and
+  the status bar names who changed it; a step that would remove or replace a whole thing someone else changed is refused and
+  leaves your history. See [Edit together](../explore/sheets/edit-together#undo).
 - **Limit of 20 editors.** At most 20 people may save a change in the same minute: the server counts the people who changed
   the workbook in the last 60 seconds, and reading never counts. When 20 others are already editing, a change waits and the
   page says *20 people are editing. You can read along; editing opens when someone stops.*; the page retries by itself (at
