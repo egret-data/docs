@@ -58,10 +58,49 @@ hoặc khi hết 10 giây (`handover.ready` là `true`). Sau đó lease được
 Gửi một UUID mới trong `X-Egret-Sheet-Write` cho mỗi lần ghi. Nếu mất kết quả trả về, hãy gọi lại với đúng UUID đó.
 `409 version_conflict` kèm `details.applied: true` nghĩa là lần ghi đã được lưu: hãy đọc lại workbook và đừng ghi lại.
 
+## Sửa chung {#editing-together}
+
+Trong workspace bật **Edit together** ([Edit together](explore/sheets/edit-together.md)), tối đa 20 người cùng ghi một
+workbook một lúc. Không client nào giữ lease. `GET /{id}/edit?client=<uuid>` khi đó có `"mode": "coedit"` (không có khi mỗi
+lúc một người sửa): `status` là `free`, `holder`, `idle_ms` và `handover` là null, `requests` rỗng và `can.take_over` là
+false. Các lời gọi lease ở trên trả `409 coedit_off`.
+
+Một lần ghi sửa chung là `POST /{id}/tabs/{tab}/cells` với `base_rev` và `client` trong body, và một UUID mới trong
+`X-Egret-Sheet-Write`, thay cho `If-Match`:
+
+| Trường | Ý nghĩa |
+|---|---|
+| `base_rev` | `rev` của workbook lúc tạo các op. Server dời chúng qua mọi thay đổi sau đó |
+| `client` | UUID của tab trình duyệt, như trong stream; bắt buộc với `base_rev`. Không được là UUID nil |
+| `undo` | `true` lấy lại lần ghi của chính bạn có rev là `base_rev`; không gì người khác đã đổi từ đó bị xoá hay thay thế: ô và dòng chèn họ đụng tới được giữ nguyên và liệt kê trong `dropped`, còn cả một thứ họ đụng tới trả `409 op_rejected` (`reason: changed`) |
+| `X-Egret-Sheet-Write` | Một UUID cho lần ghi này, bắt buộc với `base_rev`. Gửi lại đúng UUID đó là thử lại lần ghi, không tạo lần mới |
+
+Câu trả lời có `rev` mới, `rebased: true` khi các op đã được dời, và `dropped` cho các op không dời được (`reason` là
+`deleted`, `merged` hoặc `changed_by_other`, kèm `by` là người có thay đổi được giữ). Với `base_rev`, các câu trả lời là
+`409 op_rejected` (`details` là chỉ số op, lý do và người), `409 version_too_old` (`details.current_rev`), `409 coedit_full`
+(`details.limit: 20`) và `409 coedit_off` (hãy gửi `If-Match` thay thế). Gửi `If-Match` bên cạnh `base_rev` chỉ được khi
+hai giá trị bằng nhau. Ở chế độ này `PUT /{id}` chỉ đổi tên; mọi thay đổi tài liệu khác trả `409 coedit_active`.
+
+```bash
+curl -X POST "$BASE/api/v1/ws/sales/sheets/$ID/tabs/s1/cells" \
+  -H 'Content-Type: application/json' -H "X-Egret-CSRF: $CSRF" \
+  -H "X-Egret-Sheet-Write: 0b7e3c1d-52a4-4f0e-9d3b-6a1f2c8e7d90" -b cookies.txt \
+  -d '{"base_rev": 4182, "client": "77d1e0a4-3c52-4b8e-9f06-5a7b1c2d3e4f",
+       "ops": [{"op": "set", "r": 11, "c": 2, "input": "=SUM(A1:A9)"}]}'
+```
+
+### Vị trí con trỏ {#presence}
+
+`POST /{id}/presence` cho biết một tab trình duyệt đang ở đâu trong workbook sửa chung. Body gồm `client`, `tab`, `sel` (một vùng ô
+hoặc null) và `editing` (đang mở ô soạn thảo); câu trả lời là `204`. Vị trí chỉ giữ trong bộ nhớ, không bao giờ được lưu hay ghi
+log, và tab không gửi gì trong 30 giây thì biến mất. Đừng thử lại một lời gọi bị mất: lời gọi kế tiếp thay thế nó. Người khác
+nhận nó qua stream dưới sự kiện `presence`. Cần quyền đọc.
+
 ## Stream trực tiếp {#live-stream}
 
 `GET /{id}/stream?client=<uuid>` là một luồng server-sent events. Nó chỉ báo **có** thay đổi, không bao giờ kèm giá trị: hãy đọc
-thay đổi qua các endpoint thường dùng, nơi row filter và mask của chính bạn được áp dụng.
+thay đổi qua các endpoint thường dùng, nơi row filter và mask của chính bạn được áp dụng. Khi workbook được sửa chung, gửi kèm
+`from=<rev>` để các `edits` sau rev đó tới trước.
 
 | Sự kiện | Ý nghĩa |
 |---|---|
@@ -70,8 +109,26 @@ thay đổi qua các endpoint thường dùng, nơi row filter và mask của ch
 | `rev` | Workbook vừa được lưu. Chờ ít nhất `refresh_min_ms` giữa hai lần đọc. Khi `layout_rev` hoặc `doc_rev` tăng, hãy mở lại tab; nếu không thì đọc lại các ô. Bảng được sắp xếp hoặc lọc, hay pivot được sửa, làm tăng `doc_rev` |
 | `refresh` | Data tab vừa được làm mới cho mọi người |
 | `comments` | Có comment thay đổi |
+| `edits` | Sửa chung: có người vừa ghi. `rev` sau lần ghi, `author`, `client`, các `steps` theo thứ tự (`lines`, `moved`, `cells`, `sheet`, `doc`) và `refresh_min_ms`. Nó cho biết chỗ nào dời hay đổi, không bao giờ kèm giá trị: hãy đọc các ô qua các route thường dùng |
+| `presence` | Sửa chung: một tab trình duyệt đang ở đâu. `client`, `user`, `color` (0–7, cùng màu cho mọi tab của một người), `tab`, `sel`, `object` (bảng hoặc pivot, không nói vị trí bên trong), `editing` và `left`. Mọi trường trừ `client` là null khi `left` là true |
+| `resync` | Sửa chung: không có được các `edits` ở giữa; hãy đọc lại workbook. `reason` là `too_old` (`from` cũ hơn log, hoặc stream bị tụt lại), `restored` (một version được khôi phục) hoặc `mode` (Edit together vừa bật hoặc tắt) |
 | `trashed`, `revoked` | Workbook đã vào thùng rác hoặc bị xoá, hoặc bạn mất quyền đọc. Stream kết thúc |
 | `bye` | Stream kết thúc. Kết nối lại sau `retry_ms` |
+
+```text
+event: edits
+data: {"rev":4190,"author":{"id":"9a4c2f10-7b1e-4c7a-8f35-2d90b6e1a4c3","name":"Lan"},"client":"77d1e0a4-3c52-4b8e-9f06-5a7b1c2d3e4f","steps":[{"step":"lines","tab":"s1","axis":"rows","at":3,"count":2,"insert":true},{"step":"cells","tab":"s1","ranges":[{"r0":3,"c0":0,"r1":4,"c1":2}]}],"refresh_min_ms":250}
+```
+
+```text
+event: presence
+data: {"client":"77d1e0a4-3c52-4b8e-9f06-5a7b1c2d3e4f","user":{"id":"9a4c2f10-7b1e-4c7a-8f35-2d90b6e1a4c3","name":"Lan"},"color":3,"tab":"s1","sel":{"r0":6,"c0":1,"r1":6,"c1":1},"object":null,"editing":true,"left":false}
+```
+
+```text
+event: resync
+data: {"reason":"restored"}
+```
 
 Hãy bỏ qua sự kiện bạn không biết. Một stream kéo dài tối đa 30 phút, và quyền của bạn được kiểm tra lại mỗi 30 giây.
 

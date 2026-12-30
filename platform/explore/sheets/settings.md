@@ -132,12 +132,12 @@ key, for example *copy_max_cells must be between 1 and 1000000 (got 0)* or *past
 
 ## Settings screen {#settings-screen}
 
-Workspace admins with the `sheet:manage` permission can set the import, export and schedule limits on a screen: go to
+Workspace admins with the `sheet:manage` permission can set the import, export, schedule and edit-together settings on a screen: go to
 **Manage → Workspace settings → Egret Sheets**. The entry shows only while the Egret Sheets module is on for the workspace.
 A person without `sheet:manage` who opens the page sees *Only a workspace admin can change the Egret Sheets settings.*
 and nothing else.
 
-![Workspace settings → Egret Sheets with the three limits and the list of schedules](/img/platform/sheets/sheets-admin-settings-light.png)
+![Workspace settings → Egret Sheets with the import, export and schedule limits, Edit together set to Off, and the list of schedules (none yet)](/img/platform/sheets/sheets-admin-settings-light.png)
 
 ### Import, export and schedules
 
@@ -149,13 +149,15 @@ or a value is not valid.
 | **Largest import (MB)** | The biggest `.xlsx`, `.csv` or `.tsv` file a person may upload to a workbook. A larger file is refused before it is read | Whole numbers from 1 to 100. Can only be lowered from the default of 100 |
 | **Most rows in one export** | An export stops at this many rows and says it was cut. Row filters and masks still apply to every row written | Whole numbers from 1 to 1,000,000. Can only be lowered from the default of 1,000,000 |
 | **Refresh schedules** | **Allowed** lets owners schedule a workbook refresh. **Blocked** refuses new schedules; existing ones keep running | **Allowed** (default) or **Blocked** |
+| **Edit together** | **Off**: one person edits a workbook at a time. **On**: up to 20 people edit together, and every change is sent as it is typed. See [Edit together](./edit-together.md) | **Off** (default) or **On** |
 
 A value with a decimal point, a minus sign or a number outside the range shows *Enter a whole number from … to …* under the
 field and cannot be saved. Owners can still pause or delete their own schedules while schedules are blocked.
 
-:::note
-Saving the three fields needs the server side that ships with the Egret Sheets 4 release. They ship together with it.
-:::
+Saving **Edit together** needs `workspace:manage_members`. The server refuses **On** while it keeps workbook documents at
+format 1 (`sheets.doc_schema = 1`): the page shows the server's message *invalid input: Editing together needs document
+schema 2 (sheets.doc_schema)* and keeps your pick. Keep it **Off** until every API server runs the version that knows it, then
+set **On**; see the [order of an upgrade](./edit-together.md#upgrade-order).
 
 ### Schedules
 

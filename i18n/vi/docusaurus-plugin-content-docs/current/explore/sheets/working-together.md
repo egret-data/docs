@@ -8,6 +8,12 @@ Nhiều người có thể mở cùng một workbook. Mỗi lúc một người 
 lượt. Trang này nói về ai đang sửa, cách chuyển quyền sửa, điều gì xảy ra với những chỉnh sửa chưa lưu được, và về comment và
 mention.
 
+:::note
+**Edit together** mặc định tắt, nên workbook được sửa như trang này: mỗi lúc một người. Khi admin workspace bật **Edit
+together**, tối đa 20 người sửa cùng nhau và không cần chuyển quyền sửa; xem
+[Edit together](explore/sheets/edit-together.md).
+:::
+
 ## Ai đang sửa {#who-is-editing}
 
 Bạn không cần giữ chỗ trước. Khi chưa ai sửa, bạn cứ sửa: chỉnh sửa đầu tiên trao quyền sửa cho bạn, và dòng dưới thanh công cụ

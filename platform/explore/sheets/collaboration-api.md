@@ -56,10 +56,50 @@ may write comments in this workbook: you have `sheet:comment`, or you can edit t
 Send a new UUID in `X-Egret-Sheet-Write` with each write. If the answer gets lost, repeat the call with the same UUID. A
 `409 version_conflict` with `details.applied: true` means your write was saved: read the workbook again and do not repeat it.
 
+## Editing together {#editing-together}
+
+In a workspace with **Edit together** on ([Edit together](./edit-together.md)), up to 20 people write the same workbook at
+once. No client holds a lease. `GET /{id}/edit?client=<uuid>` then carries `"mode": "coedit"` (absent when one person edits
+at a time): `status` is `free`, `holder`, `idle_ms` and `handover` are null, `requests` is empty and `can.take_over` is
+false. The lease calls above answer `409 coedit_off`.
+
+A co-editing write is `POST /{id}/tabs/{tab}/cells` with `base_rev` and `client` in the body, and a new UUID in
+`X-Egret-Sheet-Write`, instead of `If-Match`:
+
+| Field | Meaning |
+|---|---|
+| `base_rev` | The workbook `rev` the ops were made on. The server moves them past every later change |
+| `client` | The browser tab's UUID, as in the stream; required with `base_rev`. Not the nil UUID |
+| `undo` | `true` takes back your own write whose rev is `base_rev`; nothing another person changed since is removed or replaced: cells and inserted lines they touched stay as they are and are listed in `dropped`, and a whole thing they touched answers `409 op_rejected` (`reason: changed`) |
+| `X-Egret-Sheet-Write` | A UUID for this write, required with `base_rev`. Sending the same one again retries the write instead of making another |
+
+The answer carries the new `rev`, `rebased: true` when the ops were moved, and `dropped` for the ops that could not be moved
+(`reason` is `deleted`, `merged` or `changed_by_other`, with `by` the person whose change was kept). With `base_rev` the
+answers are `409 op_rejected` (`details` is the op index, reason and person), `409 version_too_old` (`details.current_rev`),
+`409 coedit_full` (`details.limit: 20`) and `409 coedit_off` (send `If-Match` instead). Sending `If-Match` beside `base_rev`
+is allowed only when the two are equal. In this mode `PUT /{id}` changes only the name; any other document change answers
+`409 coedit_active`.
+
+```bash
+curl -X POST "$BASE/api/v1/ws/sales/sheets/$ID/tabs/s1/cells" \
+  -H 'Content-Type: application/json' -H "X-Egret-CSRF: $CSRF" \
+  -H "X-Egret-Sheet-Write: 0b7e3c1d-52a4-4f0e-9d3b-6a1f2c8e7d90" -b cookies.txt \
+  -d '{"base_rev": 4182, "client": "77d1e0a4-3c52-4b8e-9f06-5a7b1c2d3e4f",
+       "ops": [{"op": "set", "r": 11, "c": 2, "input": "=SUM(A1:A9)"}]}'
+```
+
+### Presence {#presence}
+
+`POST /{id}/presence` says where a browser tab is, in a workbook that is edited together. The body is `client`, `tab`, `sel`
+(a cell range or null) and `editing` (a cell editor is open); the answer is `204`. Presence is kept in memory only, never
+stored or logged, and a tab that sends nothing for 30 seconds is gone. Do not retry a lost call: the next one replaces it.
+Others receive it on their stream as `presence`. It needs read access.
+
 ## Live stream {#live-stream}
 
 `GET /{id}/stream?client=<uuid>` is a stream of server-sent events. It says **that** something changed, never a value: read
-the change through the usual endpoints, which apply your own row filters and masks.
+the change through the usual endpoints, which apply your own row filters and masks. Where the workbook is edited together,
+`from=<rev>` sends the `edits` after that rev first.
 
 | Event | Meaning |
 |---|---|
@@ -68,8 +108,26 @@ the change through the usual endpoints, which apply your own row filters and mas
 | `rev` | The workbook was saved. Wait at least `refresh_min_ms` between two reads. When `layout_rev` or `doc_rev` went up, open the tab again; otherwise read its cells. A table that was sorted or filtered, or a pivot that was changed, moves `doc_rev` |
 | `refresh` | The data tabs were refreshed for everyone |
 | `comments` | A comment changed |
+| `edits` | Edited together: someone wrote. `rev` after the write, `author`, `client`, the `steps` in order (`lines`, `moved`, `cells`, `sheet`, `doc`) and `refresh_min_ms`. It says where something moved or changed, never a value: read the cells through the usual routes |
+| `presence` | Edited together: where a browser tab is. `client`, `user`, `color` (0–7, the same for all tabs of a person), `tab`, `sel`, `object` (a table or pivot, whose place in there is not said), `editing` and `left`. All but `client` are null when `left` is true |
+| `resync` | Edited together: the `edits` in between cannot be had; read the workbook again. `reason` is `too_old` (`from` is older than the log, or the stream fell behind), `restored` (a version was restored) or `mode` (editing together was turned on or off) |
 | `trashed`, `revoked` | The workbook is in the Trash or deleted, or you lost access. The stream ends |
 | `bye` | The stream ends. Connect again after `retry_ms` |
+
+```text
+event: edits
+data: {"rev":4190,"author":{"id":"9a4c2f10-7b1e-4c7a-8f35-2d90b6e1a4c3","name":"Lan"},"client":"77d1e0a4-3c52-4b8e-9f06-5a7b1c2d3e4f","steps":[{"step":"lines","tab":"s1","axis":"rows","at":3,"count":2,"insert":true},{"step":"cells","tab":"s1","ranges":[{"r0":3,"c0":0,"r1":4,"c1":2}]}],"refresh_min_ms":250}
+```
+
+```text
+event: presence
+data: {"client":"77d1e0a4-3c52-4b8e-9f06-5a7b1c2d3e4f","user":{"id":"9a4c2f10-7b1e-4c7a-8f35-2d90b6e1a4c3","name":"Lan"},"color":3,"tab":"s1","sel":{"r0":6,"c0":1,"r1":6,"c1":1},"object":null,"editing":true,"left":false}
+```
+
+```text
+event: resync
+data: {"reason":"restored"}
+```
 
 Ignore events you do not know. A stream lasts at most 30 minutes, and your access is checked again every 30 seconds.
 

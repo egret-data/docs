@@ -8,6 +8,11 @@ Several people can have a workbook open at the same time. One of them edits; the
 for a turn. This page covers who is editing, how to hand editing over, what happens to edits that could not be saved, and
 comments and mentions.
 
+:::note
+**Edit together** is off by default, so this is how a workbook is edited: one person at a time. When a workspace admin turns
+**Edit together** on, up to 20 people edit it together and no hand-over is needed; see [Edit together](./edit-together.md).
+:::
+
 ## Who is editing {#who-is-editing}
 
 You do not have to reserve a workbook. When nobody is editing, make your change: your first edit gives you control, and the

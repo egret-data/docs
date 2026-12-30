@@ -4,7 +4,7 @@ sidebar_position: 10.5
 
 # Lịch làm mới theo hẹn
 
-Workbook ở chế độ làm mới **Theo lịch** di chuyển điểm làm mới dùng chung vào các thời điểm đặt trong **Dữ liệu → Cài đặt làm mới…**. Lịch thuộc về owner của workbook và chạy với danh tính của họ: mọi truy vấn chỉ đọc những gì owner được đọc.
+Workbook ở chế độ làm mới **Theo lịch** di chuyển điểm làm mới dùng chung vào các thời điểm đặt trong **Dữ liệu → Cài đặt làm mới…**. Lịch thuộc về owner của workbook và chạy với danh tính của họ: mọi truy vấn chỉ đọc những gì owner được đọc. Làm mới hoạt động như vậy khi mọi người sửa chung; xem [Edit together](explore/sheets/edit-together.md#refresh).
 
 ## Khi nào chạy
 
