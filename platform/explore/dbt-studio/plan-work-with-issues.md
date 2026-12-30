@@ -17,7 +17,7 @@ The **Plan** group sits first in the Pipelines sidebar:
 
 ![The Issues list with the Plan menu on the left](/img/platform/dbt-studio/plan-list-light.png)
 
-**Issues**, **Projects** and **Milestones** appear only for someone who holds `dbt:plan:read` (and `dbt:read`) and when the planning API answers. While the server answers `501`, `404` or `503` for planning, only **Pull requests** is left in the group, if the reader holds `dbt:cr:read`. **Pull requests** shows the number of open pull requests of the workspace. **Changes** is no longer an entry under **Build**; its old address still opens **Pull requests**.
+**Issues**, **Projects** and **Milestones** appear only for someone who holds `dbt:plan:read` (and `dbt:read`) and when the planning API answers. While the server answers `501`, `404` or `503` for planning, only **Pull requests** is left in the group, if the reader holds `dbt:cr:read`. **Pull requests** shows the number of open pull requests of the workspace's first project. **Changes** is no longer an entry under **Build**; its old address still opens **Pull requests**.
 
 ## Shortcuts
 
@@ -119,7 +119,7 @@ All planning actions need the workspace feature `dbt` and `dbt:read` as well.
 | Create, edit, close, comment on, link and delete issues; manage labels, milestones and the board name | `dbt:plan:write` |
 | Link or unlink a pull request from either page | `dbt:plan:write` and `dbt:cr:read` |
 | See linked pull requests, their link events and the branches of an issue | `dbt:cr:read` |
-| See the linked issues of a pull request | `dbt:plan:read` |
+| See the linked issues of a pull request | `dbt:plan:read` and `dbt:cr:read` |
 
 Editors and workspace admins hold `dbt:plan:read` and `dbt:plan:write` by default. **Viewers do not have `dbt:read` and cannot read plans until an administrator grants them the permission**, for example by adding `dbt:read` and `dbt:plan:read` to a role of their own.
 
