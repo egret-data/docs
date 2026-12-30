@@ -23,7 +23,8 @@ một giá trị sai:
 - **`TEXT` làm tròn nửa ra xa số 0.** `=TEXT(2.5, "0")` cho `3` và `=TEXT(-2.5, "0")` cho `-3`.
 - **Định dạng số kiểu phân số chưa hiện thành phân số.** Ô định dạng `# ?/?` hiện số thường (ví dụ `0.5`), trên lưới
   và khi sao chép. `TEXT` với định dạng phân số hiện `#VALUE!` kèm một câu gợi ý dùng định dạng thập phân như `0.00`;
-  `TEXT` với định dạng phân số lấy từ ô khác hiện `#VALUE!` kèm cùng câu đó.
+  `TEXT` với định dạng phân số lấy từ ô khác hiện `#VALUE!` kèm cùng câu đó khi lời gọi `TEXT` là toàn bộ công thức
+  hoặc nối với chuỗi bằng `&`, còn khi nằm trong một hàm khác như `IF` thì hiện `#VALUE!` không kèm câu đó.
 - **Ngày trước 1/3/1900 lệch Excel một ngày.** Excel tính cả ngày 29/2/1900 vốn không tồn tại, nên với ngày trước
   tháng 3/1900 cùng một số ngày sẽ hiện sớm hơn một ngày trong Egret. Các ngày sau đó giống nhau.
 - **Trên data tab, cột tính toán ghi số thành chuỗi với tối đa 10 chữ số thập phân.** Khi cột tính toán đổi số thành

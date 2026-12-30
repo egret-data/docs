@@ -24,7 +24,8 @@ Egret declines to calculate rather than show a wrong value:
 - **Fraction number formats are not shown as fractions yet.** A cell formatted as `# ?/?` shows the plain number (for
   example `0.5`), in the grid and when you copy it. `TEXT` with a fraction format shows `#VALUE!` and a sentence that
   suggests a decimal format such as `0.00`; `TEXT` with a fraction format taken from another cell shows `#VALUE!` with
-  the same sentence.
+  the same sentence when the `TEXT` call is the whole formula or joined with `&`, and without the sentence when it is
+  inside another function such as `IF`.
 - **Dates before 1 March 1900 are one day apart from Excel.** Excel counts a 29 February 1900 that never existed, so
   the same date number shows a date one day earlier in Egret for dates before March 1900. Later dates are the same.
 - **On a data tab, a calculated column writes numbers as text with at most 10 decimals.** When a calculated column
