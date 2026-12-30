@@ -254,8 +254,15 @@ const ci = (settings) => changes((s) => {
 }, CI_MANAGER);
 const planTab = {height: 1900, ...AT, ...slice((p) => p.getByRole('tablist').first(), (p) => p.getByRole('tabpanel'))};
 const firstRows = steps(button('Show first rows'), async (page) => page.getByText('10432.50').waitFor());
+// The list with what a row can carry: review states and linked issue keys.
+const changeList = changes((s) => {
+  s.permissions = [...s.permissions, 'dbt:plan:read'];
+  const pr = (n) => s.changeRequests.find((c) => c.number === n);
+  Object.assign(pr(12), {review: 'approved', issues: [{number: 9, key: 'EG-9', title: 'Daily rollup of orders'}]});
+  Object.assign(pr(11), {review: 'required', issues: [{number: 7, key: 'EG-7', title: 'Rename customer_id'}]});
+});
 const changeRequests = [
-  ...threeWays('changes-list', 'changes', changes(), seen('cr-row-12'), AT),
+  shot('changes-list-light', 'changes', changeList, seen('cr-row-12'), {...AT, height: 420, width: 1100}),
   ...threeWays('ci-checks', cr(11, 'checks'), changes(), openLog, LOG),
   shot('data-diff-masked', cr(12, 'checks'), diff('masked'), seen('data-diff-model-customers_pii'), DIFF),
   shot('cr-data-diff-off', cr(12, 'checks'), changes(), seen('data-diff-off'), DIFF),
