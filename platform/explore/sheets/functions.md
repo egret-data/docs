@@ -23,7 +23,8 @@ Egret declines to calculate rather than show a wrong value:
 - **`TEXT` rounds halves away from zero.** `=TEXT(2.5, "0")` gives `3` and `=TEXT(-2.5, "0")` gives `-3`.
 - **Fraction number formats are not shown as fractions yet.** A cell formatted as `# ?/?` shows the plain number (for
   example `0.5`), in the grid and when you copy it. `TEXT` with a fraction format shows `#VALUE!` and a sentence that
-  suggests a decimal format such as `0.00`; `TEXT` with a fraction format taken from another cell shows `#VALUE!`.
+  suggests a decimal format such as `0.00`; `TEXT` with a fraction format taken from another cell shows `#VALUE!` with
+  the same sentence.
 - **Dates before 1 March 1900 are one day apart from Excel.** Excel counts a 29 February 1900 that never existed, so
   the same date number shows a date one day earlier in Egret for dates before March 1900. Later dates are the same.
 - **On a data tab, a calculated column writes numbers as text with at most 10 decimals.** When a calculated column
@@ -35,8 +36,9 @@ Egret declines to calculate rather than show a wrong value:
   as `A1:A5` but not a single cell such as `A1`; `NPV` takes numbers, cells and ranges; `ROWS` and `COLUMNS`
   need a range rather than a typed value; `XLOOKUP` needs a range rather than a typed value or array.
 - **Inverse gamma and chi-squared with a huge shape show `#NUM!`.** `GAMMA.INV` and `GAMMAINV` with an alpha above
-  100,000,000, and `CHISQ.INV`, `CHISQ.INV.RT` and `CHIINV` with more than 200,000,000 degrees of freedom, show
-  `#NUM!` where Excel gives a number. `CHISQ.INV(0, df)` and `CHISQ.INV.RT(1, df)` still give 0.
+  1,000,000, and `CHISQ.INV`, `CHISQ.INV.RT` and `CHIINV` with more than 2,000,000 degrees of freedom, show `#NUM!`
+  where Excel gives a number; a typed shape over that cap also shows a sentence. `CHISQ.INV(0, df)` and
+  `CHISQ.INV.RT(1, df)` still give 0.
 - **Very large or open-ended ranges are refused.** A formula that covers more than 4,194,304 cells, or a range built
   by another formula, shows `#VALUE!` with a sentence. A calculation that would take too long shows `#NUM!` with a
   sentence.
