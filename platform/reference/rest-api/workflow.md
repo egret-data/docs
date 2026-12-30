@@ -1,5 +1,5 @@
 ---
-sidebar_position: 22
+sidebar_position: 23
 sidebar_label: Workflows
 description: REST endpoints in the workflow group.
 ---
@@ -1865,7 +1865,7 @@ Validate resume inputs
 | `id` | string | yes | The flow's `id:` (its key, not the draft's UUID). |
 | `namespace` | string | yes |  |
 | `inputs` | InputValidationDto[] | yes | Every declared input, in declared order (a repeated id keeps its first declaration), disabled ones included. |
-| `checks` | object[] | yes | The flow's `checks:`; always empty until they are supported. |
+| `checks` | object[] | yes | The flow's `checks:`; always empty here -- validate-inputs does not evaluate them (checks are enforced at execution start). |
 
 | Status | Meaning |
 |---|---|
@@ -2917,7 +2917,7 @@ Validate an execution's inputs
 | `id` | string | yes | The flow's `id:` (its key, not the draft's UUID). |
 | `namespace` | string | yes |  |
 | `inputs` | InputValidationDto[] | yes | Every declared input, in declared order (a repeated id keeps its first declaration), disabled ones included. |
-| `checks` | object[] | yes | The flow's `checks:`; always empty until they are supported. |
+| `checks` | object[] | yes | The flow's `checks:`; always empty here -- validate-inputs does not evaluate them (checks are enforced at execution start). |
 
 | Status | Meaning |
 |---|---|

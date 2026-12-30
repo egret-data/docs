@@ -12,9 +12,9 @@ The sample project `jaffle-shop` is served from a git host stub inside the demo 
 
 ## 1. Open the Pipelines app
 
-Press **Pipelines** in the top bar, next to **Explorer**. **Pipelines** is the app for everything dbt: projects, changes, deployments, runs and health. See [Pipelines app](../explore/dbt-studio/pipelines-app).
+Press **Pipelines** in the top bar, next to **Explorer**. **Pipelines** is the app for everything dbt: projects, pull requests, deployments, runs and health. See [Pipelines app](../explore/dbt-studio/pipelines-app).
 
-![The top bar with Pipelines selected and the Pipelines Home page (My work) with the Build, Operate and Setup menu](/img/platform/ops/get-started/first-dbt-run-home.png)
+![The top bar with Pipelines selected and the Pipelines Home page (My work) with the Plan, Pipelines, Build, Operate and Setup menu](/img/platform/ops/get-started/first-dbt-run-home.png)
 
 ## 2. Open the sample project
 

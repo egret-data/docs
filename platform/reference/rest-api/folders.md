@@ -1,5 +1,5 @@
 ---
-sidebar_position: 17
+sidebar_position: 18
 sidebar_label: Folders
 description: REST endpoints in the folders group.
 ---
@@ -7,8 +7,6 @@ description: REST endpoints in the folders group.
 # Folders API
 
 Generic per-kind folders (charts / dashboards / datasets).
-
-Folder names are trimmed, NFC-normalised, at most 255 characters, and must be unique within a workspace and kind, ignoring case and Unicode case-folding (precomposed and decomposed `é`, `Straße`/`STRASSE`, and `Đà Nẵng`/`đà nẵng` are each one name). The same rule applies to every kind that uses these folders. When you upgrade to a release with this rule, existing folders whose names differ only by case are renamed: the oldest keeps its name and the others get ` (2)`, ` (3)` and so on, skipping names already taken. Names that differ only by leading or trailing spaces are not merged.
 
 This page lists 4 endpoints (OpenAPI tag `folders`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 

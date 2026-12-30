@@ -1,5 +1,5 @@
 ---
-sidebar_position: 20
+sidebar_position: 21
 sidebar_label: Data API management
 description: REST endpoints in the data-api group.
 ---
@@ -103,7 +103,7 @@ Summarize Data API activity
 |---|---|---|---|
 | `total` | ActivityRow | yes | One line of the statistics table, or — with `endpoint_id: None` — either the grand total or the unmatched-request bucket, depending on which grouping set produced it. |
 | `endpoints` | ActivityRow[] | yes |  |
-| `retention_days` | integer (int64), nullable | no | `DataApiConfig::access_log_retention_days`, passed through so the UI can disable ranges that reach past it (spec §4.7). |
+| `retention_days` | integer (int64), nullable | no | `DataApiConfig::access_log_retention_days`, passed through so the UI can disable ranges that reach past it. |
 
 | Status | Meaning |
 |---|---|
@@ -862,7 +862,7 @@ Move a Data API endpoint to the trash
 
 ## POST `/api/ws/{workspace}/data-api/endpoints/{id}/try`
 
-Operation id: `try_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage — a trial runs a query as somebody else, so :read does not reach it.
+Operation id: `try_endpoint`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing data_api_endpoint:manage or service_account:manage — a trial runs a query as somebody else, so :read does not reach it, and the caller must hold a right over the workspace's service accounts.
 
 Try a Data API endpoint
 
@@ -891,7 +891,7 @@ Try a Data API endpoint
 |---|---|
 | 200 | The trial RAN. `status` and `body` are the serving path's own answer — a 403 or a 429 in there is a result, not a failure of this route |
 | 401 | Not authenticated |
-| 403 | Missing data_api_endpoint:manage — a trial runs a query as somebody else, so :read does not reach it |
+| 403 | Missing data_api_endpoint:manage or service_account:manage — a trial runs a query as somebody else, so :read does not reach it, and the caller must hold a right over the workspace's service accounts |
 | 404 | No such endpoint, or no such service account, in this workspace |
 | 413 | The trial RAN, but its result is larger than a console trial will read back; lower the endpoint's row limit or call it with a client |
 | 500 | Internal error |

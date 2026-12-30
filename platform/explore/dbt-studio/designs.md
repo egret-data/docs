@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Designs
 
-A **design** is a short written plan for a pipeline change: the goal, the sources, the target models and their grain. You write it before you build, ask a colleague to approve it, and link it to the change request that implements it. The merge gate can then refuse a change whose design is not approved.
+A **design** is a short written plan for a pipeline change: the goal, the sources, the target models and their grain. You write it before you build, ask a colleague to approve it, and link it to the pull request that implements it. The merge gate can then refuse a change whose design is not approved.
 
 Designs live in the **Pipelines** app, under **Build → Designs** at `/pipelines/{workspace}/designs`. The menu item shows only when the workspace has the dbt module on and the server offers designs; otherwise it stays disabled.
 
@@ -43,10 +43,10 @@ Buttons that you may not use are hidden; the server checks the same rules.
 | **Approve** | in review | approved | an approver; an optional comment |
 | **Request changes** | in review | changes requested | an approver; **a reason is required** (`design_reason_required`, 422) |
 | **Reopen** | approved | draft | an editor |
-| **Delete** | draft, changes requested | gone | an editor; refused with `design_in_use` while a change request links it |
+| **Delete** | draft, changes requested | gone | an editor; refused with `design_in_use` while a pull request links it |
 | **Export** | any | unchanged | anyone who can read designs |
 
-An **editor** is the author, an owner of the design or a holder of `dbt:manage`, who also has `dbt:design:write`. An **approver** has `dbt:design:approve` and is neither the author nor the person who submitted the current version: approving your own design answers `design_self_approval` (403). Reopening an approved design shows, before you confirm, the open change requests whose gate becomes unmet.
+An **editor** is the author, an owner of the design or a holder of `dbt:manage`, who also has `dbt:design:write`. An **approver** has `dbt:design:approve` and is neither the author nor the person who submitted the current version: approving your own design answers `design_self_approval` (403). Reopening an approved design shows, before you confirm, the open pull requests whose gate becomes unmet.
 
 Comments are open in every state with `dbt:design:write`. The **History** tab lists every event and version.
 
@@ -60,9 +60,9 @@ Comments are open in every state with `dbt:design:write`. The **History** tab li
 
 Saving sends the version you started from. If someone saved a newer one, the server answers `design_stale` (409). The page keeps your text and offers **Discard and reload**. Metadata-only edits (title, owners, deadline, pipelines) do not create a new version.
 
-## The Design card on a change request
+## The Design card on a pull request
 
-The Overview tab of a change request has a **Design** card.
+The Overview tab of a pull request has a **Design** card.
 
 ![The card with no design linked](/img/platform/dbt-studio/cr-design-empty.png)
 
@@ -76,7 +76,7 @@ Linking and unlinking appear in the timeline of the request and in the history o
 
 ## The merge gate
 
-With `design_gate.require: approved` in `egret.yml`, the `design_record` requirement is `met` only when the change request links a design that is **approved**. If it is not, the gate bar says why (no design linked, or the linked design is not approved) and offers:
+With `design_gate.require: approved` in `egret.yml`, the `design_record` requirement is `met` only when the pull request links a design that is **approved**. If it is not, the gate bar says why (no design linked, or the linked design is not approved) and offers:
 
 - **Link a design**, which opens the picker above, when nothing is linked;
 - **Open design**, which goes to the Design page, when the linked design still needs approval.

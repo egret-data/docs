@@ -1,5 +1,5 @@
 ---
-sidebar_position: 32
+sidebar_position: 33
 sidebar_label: Storage connections
 description: REST endpoints in the control-plane-storage group.
 ---

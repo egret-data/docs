@@ -44,8 +44,8 @@ dbt Studio needs two things: the workspace feature and the server configuration.
 | `dbt.policy_wait_secs` | `EGRET_DBT__POLICY_WAIT_SECS` | `90` | How long session start waits for the engine's Ranger plugin to apply your personal-schema grant. The plugin polls about every 30 seconds, so keep this above that. Must be greater than 0. |
 | `dbt.engine_token_ttl_s` | `EGRET_DBT__ENGINE_TOKEN_TTL_S` | `3600` | Lifetime of the engine token a dbt command runs with. dbt cannot refresh a token, so a command still running when it expires is stopped. From 1 to 14400 seconds. |
 | `dbt.job_executor` | `EGRET_DBT__JOB_EXECUTOR` | `none` | How [job runs](environments-and-jobs.md#run-jobs-on-kubernetes) execute: `none` (runs answer `503` `dbt_not_configured`), `kubernetes` (production: one ephemeral pod per run) or `process` (development only, a host process per run; needs `dbt.allow_dev_launcher = true`; runs dbt `1.10` only, refusing other job versions with `dbt_version_unavailable`). `kubernetes` needs `dbt.pod.image` and `dbt.instance_id`, and does not need `dbt.launcher`. |
-| `dbt.preview_enabled` | `EGRET_DBT__PREVIEW_ENABLED` | `false` | Turns [change request Preview](preview.md) on. While `false` the preview route answers `404` and the tab is hidden. |
-| `dbt.ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open change request loses its CI schema (1 to 365). |
+| `dbt.preview_enabled` | `EGRET_DBT__PREVIEW_ENABLED` | `false` | Turns [pull request Preview](preview.md) on. While `false` the preview route answers `404` and the tab is hidden. |
+| `dbt.ci_stale_days` | `EGRET_DBT__CI_STALE_DAYS` | `14` | Days without activity after which an open pull request loses its CI schema (1 to 365). |
 | `dbt.job_namespace` | `EGRET_DBT__JOB_NAMESPACE` | `egret-dbt-jobs` | `kubernetes` job executor: the namespace of the job pods. Must differ from `dbt.pod.namespace`; `pods/exec` is granted only here. |
 | `dbt.job_service_account` | `EGRET_DBT__JOB_SERVICE_ACCOUNT` | `egret-dbt-job` | `kubernetes` job executor: the account job pods run as. Give it no permissions; no token is mounted. |
 | `dbt.job_executor_dir` | `EGRET_DBT__JOB_EXECUTOR_DIR` | `data/dbt-jobs` | `process` only: parent directory of the per-run checkouts. |
@@ -210,7 +210,7 @@ Keep `ca-new.key` out of git and out of shared drives; delete it once it is in t
 | `dbt:environment:manage`, `dbt:environment:set_run_as` | Edit deployment environments and change their run-as principal (each also needs `dbt:read`) | `ws_admin` |
 | `dbt:job:manage`, `dbt:job:run` | Edit jobs, start or cancel a run (each also needs `dbt:read`) | `ws_admin` |
 
-- Releases, deployments, change requests, CI, reviews, merging and pipelines have their own permissions; the full list is in [Permissions](../../reference/permissions.md#dbt-studio).
+- Releases, deployments, pull requests, CI, reviews, merging and pipelines have their own permissions; the full list is in [Permissions](../../reference/permissions.md#dbt-studio).
 - `dbt:read` alone does **not** let you open a session: every `/session/...` route needs `dbt:develop`.
 - Another user's session is invisible to you: asking for it answers `404`, not `403`.
 - Attaching a git credential also needs `secret:use` in the workspace, or the platform `secret:read` (see below).

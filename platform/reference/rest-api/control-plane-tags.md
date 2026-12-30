@@ -1,5 +1,5 @@
 ---
-sidebar_position: 27
+sidebar_position: 28
 sidebar_label: Classification tags
 description: REST endpoints in the control-plane-tags group.
 ---
@@ -220,6 +220,7 @@ Set a tag's access policy
 | 200 | Classification access policy set |
 | 401 | Not authenticated |
 | 403 | Missing tag:manage permission |
+| 404 | No such tag |
 | 409 | `code` is `expansion_ceiling` or `rule_overlap` (the gate cannot be compiled), or `profile_set_changed` with `retryable: true`: an engine was bound, or an enforcement point created, while this write ran (#792); nothing was written, and the... |
 | 500 | Internal error |
 
@@ -245,5 +246,6 @@ Clear a tag's access policy
 | 200 | Classification access policy cleared |
 | 401 | Not authenticated |
 | 403 | Missing tag:manage permission |
+| 404 | No such tag, or the tag has no access policy |
 | 500 | Internal error |
 

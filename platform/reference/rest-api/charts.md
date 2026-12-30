@@ -29,7 +29,7 @@ This page lists 14 endpoints (OpenAPI tag `charts`). It is generated from `opena
 
 ## GET `/api/ws/{workspace}/charts`
 
-Operation id: `ch_list`. Auth: Session cookie. Forbidden (403): Missing chart:read permission.
+Operation id: `ch_list`. Auth: Session cookie. Forbidden (403): Missing chart:read permission, or chart:manage when `?trashed=true`.
 
 List charts
 
@@ -58,12 +58,12 @@ List charts
 |---|---|
 | 200 | Charts in the workspace |
 | 401 | Not authenticated |
-| 403 | Missing chart:read permission |
+| 403 | Missing chart:read permission, or chart:manage when `?trashed=true` |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/charts`
 
-Operation id: `ch_create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
+Operation id: `ch_create`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission, or the dataset is Blocked for the caller (per-object dataset:read).
 
 Create a chart
 
@@ -102,14 +102,14 @@ Create a chart
 | 200 | Chart created |
 | 400 | Malformed params (see the message) |
 | 401 | Not authenticated |
-| 403 | Missing chart:manage permission |
+| 403 | Missing chart:manage permission, or the dataset is Blocked for the caller (per-object dataset:read) |
 | 404 | Referenced dataset not in this workspace |
 | 422 | The name is blank or over 255 characters (`chart_name_blank` / `chart_name_too_long`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/charts/data`
 
-Operation id: `ch_data`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:read permission.
+Operation id: `ch_data`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:read permission, or the dataset is Blocked for the caller (per-object dataset:read).
 
 Run a chart query without saving
 
@@ -136,14 +136,14 @@ Run a chart query without saving
 | 200 | Compiled SQL + target database id (the client submits it to the query seam) |
 | 400 | Invalid query spec (unknown column/metric, bad filter, …) |
 | 401 | Not authenticated |
-| 403 | Missing chart:read permission |
-| 404 | Referenced dataset not in this workspace |
-| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
+| 403 | Missing chart:read permission, or the dataset is Blocked for the caller (per-object dataset:read) |
+| 404 | Referenced dataset not in this workspace, or it is in the trash and you cannot manage it |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), the source table does not exist (`source_table_missing`, with `table`), or a Trino physical source names no catalog and the connection... |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/charts/run`
 
-Operation id: `ch_run_spec`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:read permission, or the charts module is disabled.
+Operation id: `ch_run_spec`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:read permission, the dataset is Blocked for the caller (per-object dataset:read), or the charts module is disabled.
 
 Run a chart query spec
 
@@ -166,15 +166,16 @@ Runs a chart query and returns its result rows.
 |---|---|---|---|
 | `columns` | ColumnMeta[] | yes |  |
 | `rows` | object[][] | yes | Row-major cell values; each inner vec is one row aligned to `columns`. |
+| `sheet_chart` | SheetChartInfo | no |  |
 
 | Status | Meaning |
 |---|---|
 | 200 | The client-supplied spec, compiled + executed: columns + rows |
 | 400 | Invalid query spec (unknown column/metric, bad filter, …) |
 | 401 | Not authenticated |
-| 403 | Missing chart:read permission, or the charts module is disabled |
-| 404 | Referenced dataset not in this workspace |
-| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
+| 403 | Missing chart:read permission, the dataset is Blocked for the caller (per-object dataset:read), or the charts module is disabled |
+| 404 | Referenced dataset not in this workspace, or it is in the trash and you cannot manage it |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), the source table does not exist (`source_table_missing`, with `table`), or a Trino physical source names no catalog and the connection... |
 | 500 | Internal error |
 | 502 | Query engine error |
 
@@ -211,12 +212,12 @@ Get a chart
 | 200 | Chart detail |
 | 401 | Not authenticated |
 | 403 | Missing chart:read permission |
-| 404 | No such chart in this workspace |
+| 404 | No such chart in this workspace, or it is in the trash and you cannot manage it |
 | 500 | Internal error |
 
 ## PUT `/api/ws/{workspace}/charts/{id}`
 
-Operation id: `ch_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
+Operation id: `ch_update`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission, or the new dataset is Blocked for the caller (per-object dataset:read).
 
 Update a chart
 
@@ -257,7 +258,7 @@ Update a chart
 | 200 | Chart updated |
 | 400 | Malformed params (see the message) |
 | 401 | Not authenticated |
-| 403 | Missing chart:manage permission |
+| 403 | Missing chart:manage permission, or the new dataset is Blocked for the caller (per-object dataset:read) |
 | 404 | No such chart, or referenced dataset not in this workspace |
 | 422 | The name is blank or over 255 characters (`chart_name_blank` / `chart_name_too_long`) |
 | 500 | Internal error |
@@ -342,7 +343,7 @@ Remove a chart bookmark
 
 ## POST `/api/ws/{workspace}/charts/{id}/data`
 
-Operation id: `ch_run`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No chart:read grant on this chart.
+Operation id: `ch_run`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): No chart:read grant on this chart, or the chart's dataset is Blocked for the caller.
 
 Run a saved chart's query
 
@@ -358,21 +359,22 @@ Run a saved chart's query
 |---|---|---|---|
 | `columns` | ColumnMeta[] | yes |  |
 | `rows` | object[][] | yes | Row-major cell values; each inner vec is one row aligned to `columns`. |
+| `sheet_chart` | SheetChartInfo | no |  |
 
 | Status | Meaning |
 |---|---|
 | 200 | The chart's SAVED query, executed: columns + rows |
 | 400 | Chart has no runnable query, or its saved spec is invalid |
 | 401 | Not authenticated |
-| 403 | No chart:read grant on this chart |
-| 404 | No such chart in this workspace, or its dataset is gone |
-| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
+| 403 | No chart:read grant on this chart, or the chart's dataset is Blocked for the caller |
+| 404 | No such chart in this workspace, its dataset is gone, or the chart or its dataset is in the trash and you cannot manage it |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), the source table does not exist (`source_table_missing`, with `table`), or a Trino physical source names no catalog and the connection... |
 | 500 | Internal error |
 | 502 | Query engine error |
 
 ## POST `/api/ws/{workspace}/charts/{id}/duplicate`
 
-Operation id: `ch_duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission.
+Operation id: `ch_duplicate`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing chart:manage permission, or the chart's dataset is Blocked for the caller.
 
 Duplicate a chart
 
@@ -402,7 +404,7 @@ Duplicate a chart
 |---|---|
 | 200 | Chart duplicated |
 | 401 | Not authenticated |
-| 403 | Missing chart:manage permission |
+| 403 | Missing chart:manage permission, or the chart's dataset is Blocked for the caller |
 | 404 | No such chart in this workspace |
 | 422 | The copy's name is blank or over 255 characters (`chart_name_blank` / `chart_name_too_long`) |
 | 500 | Internal error |

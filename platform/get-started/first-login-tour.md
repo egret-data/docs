@@ -81,7 +81,7 @@ After signing in you land in **SQL Lab** of your default workspace.
 |---|---|
 | Workspace picker (top left) | Switches between the workspaces you belong to. Below 640 px it becomes an icon whose tooltip and accessible name carry the current workspace's name. |
 | **Explorer** | Everyday work inside the current workspace. |
-| **Pipelines** | Everything dbt: projects, changes, deployments, runs and health. See [Pipelines app](../explore/dbt-studio/pipelines-app). |
+| **Pipelines** | Everything dbt: projects, pull requests, deployments, runs and health. See [Pipelines app](../explore/dbt-studio/pipelines-app). |
 | **Governance** | Data access policy and classification. |
 | **Control Plane** | Platform administration. Visible with platform permissions. |
 | Theme toggle | Light and dark theme. |

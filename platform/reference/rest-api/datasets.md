@@ -38,7 +38,7 @@ This page lists 23 endpoints (OpenAPI tag `datasets`). It is generated from `ope
 
 ## GET `/api/ws/{workspace}/datasets`
 
-Operation id: `ds_list`. Auth: Session cookie. Forbidden (403): Missing dataset:read permission.
+Operation id: `ds_list`. Auth: Session cookie. Forbidden (403): Missing dataset:read permission, or dataset:manage when `?trashed=true`.
 
 List datasets
 
@@ -70,7 +70,7 @@ List datasets
 |---|---|
 | 200 | Datasets in the workspace |
 | 401 | Not authenticated |
-| 403 | Missing dataset:read permission |
+| 403 | Missing dataset:read permission, or dataset:manage when `?trashed=true` |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/datasets`
@@ -119,7 +119,7 @@ Create a dataset
 | 400 | Invalid source or introspection failed |
 | 401 | Not authenticated |
 | 403 | Missing dataset:manage permission (or the database is not granted) |
-| 422 | The name is blank or over 255 characters (`dataset_name_blank` / `dataset_name_too_long`), or the source table does not exist (`source_table_missing`, with `table`) |
+| 422 | The name is blank or over 255 characters (`dataset_name_blank` / `dataset_name_too_long`), the source table does not exist (`source_table_missing`, with `table`), or a Trino physical source names no catalog and the connection has no default... |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/datasets/{id}`
@@ -160,7 +160,7 @@ Get a dataset
 | 200 | Dataset detail (columns + metrics) |
 | 401 | Not authenticated |
 | 403 | Missing dataset:read permission |
-| 404 | No such dataset in this workspace |
+| 404 | No such dataset in this workspace, or it is in the trash and you cannot manage it |
 | 500 | Internal error |
 
 ## PUT `/api/ws/{workspace}/datasets/{id}`
@@ -390,6 +390,7 @@ Add a calculated column to a dataset
 | 401 | Not authenticated |
 | 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
+| 422 | Formula error: `calculated_column_invalid` (unknown column / invalid formula) or `calculated_column_cycle` (cycle or depth > 8), naming the column, or a Trino physical source names no catalog and the connection has no default catalog... |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/datasets/{id}/columns`
@@ -489,6 +490,7 @@ Update a dataset column
 | 401 | Not authenticated |
 | 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset or column in this workspace |
+| 422 | Formula error: `calculated_column_invalid` or `calculated_column_cycle`, naming the column, or a Trino physical source names no catalog and the connection has no default catalog (`source_catalog_missing`, with `field`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/datasets/{id}/columns/{column_name}`
@@ -557,15 +559,16 @@ Preview a dataset's data
 |---|---|---|---|
 | `columns` | ColumnMeta[] | yes |  |
 | `rows` | object[][] | yes | Row-major cell values; each inner vec is one row aligned to `columns`. |
+| `sheet_chart` | SheetChartInfo | no |  |
 
 | Status | Meaning |
 |---|---|
-| 200 | A bounded preview of the dataset's OWN source (SELECT * … LIMIT n): columns + rows |
+| 200 | A bounded preview of the dataset's own source (physical + calculated columns, … LIMIT n): columns + rows |
 | 400 | Malformed request body |
 | 401 | Not authenticated |
 | 403 | No dataset:read grant on this dataset |
-| 404 | No such dataset in this workspace |
-| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), or the source table does not exist (`source_table_missing`, with `table`) |
+| 404 | No such dataset in this workspace, or it is in the trash and you cannot manage it |
+| 422 | A calculated column formula cannot be expanded (`calculated_column_invalid` / `calculated_column_cycle`), the source table does not exist (`source_table_missing`, with `table`), or a Trino physical source names no catalog and the connection... |
 | 500 | Internal error |
 | 502 | Query engine error |
 
@@ -613,7 +616,7 @@ Duplicate a dataset
 | 200 | The copy: same source, every column setting and metric (not the certification) |
 | 401 | Not authenticated |
 | 403 | No dataset:read on the source, or no dataset:manage (or the database is not granted) |
-| 404 | No such dataset in this workspace |
+| 404 | No such dataset in this workspace, or it is in the trash |
 | 409 | A dataset with this name already exists |
 | 422 | The name is blank or over 255 characters (`dataset_name_blank` / `dataset_name_too_long`) |
 | 500 | Internal error |
@@ -700,6 +703,7 @@ Add a metric to a dataset
 | 401 | Not authenticated |
 | 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
+| 422 | Calculated-column reference error: `calculated_column_invalid` or `calculated_column_cycle`, naming the column, or a Trino physical source names no catalog and the connection has no default catalog (`source_catalog_missing`, with `field`) |
 | 500 | Internal error |
 
 ## PUT `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}`
@@ -754,6 +758,7 @@ Update a dataset metric
 | 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset, or metric not in this dataset |
 | 409 | Name taken, or a rename of a used metric whose old or new name is also a column name (the charts could not be rewritten unambiguously). Body of the latter: `\{error, code: "in_use", charts\}` |
+| 422 | Calculated-column reference error: `calculated_column_invalid` or `calculated_column_cycle`, naming the column, or a Trino physical source names no catalog and the connection has no default catalog (`source_catalog_missing`, with `field`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/datasets/{id}/metrics/{metric_id}`
@@ -890,7 +895,7 @@ Refresh a dataset's columns from its source
 | 401 | Not authenticated |
 | 403 | No `dataset:manage` on this dataset (workspace-wide or granted on this dataset itself) |
 | 404 | No such dataset in this workspace |
-| 422 | The source table does not exist (`source_table_missing`, with `table`) |
+| 422 | The source table does not exist (`source_table_missing`, with `table`), or a Trino physical source names no catalog and the connection has no default catalog (`source_catalog_missing`, with `field`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/datasets/{id}/restore`
@@ -965,26 +970,9 @@ List the charts and dashboards that use a dataset
 | `charts` | DatasetUsageDto[] | yes |  |
 | `dashboards` | DatasetDashboardUsageDto[] | yes | Empty when `dashboard:read` is missing, so dashboard names never leak. |
 
-**`DatasetUsageDto`**
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `name` | string | yes |  |
-| `viz_type` | string | yes | The chart's viz type, for its icon. |
-| `trashed` | boolean | yes | The chart is in the trash (listed only with `include_trashed`). |
-
-**`DatasetDashboardUsageDto`**
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `name` | string | yes |  |
-| `chart_ids` | string[] | yes | The ids of the dataset's charts placed on the dashboard, sorted. |
-
 | Status | Meaning |
 |---|---|
 | 200 | Charts built on this dataset and the live dashboards showing them |
 | 403 | Missing dataset:read permission |
-| 404 | No such dataset in this workspace |
+| 404 | No such dataset in this workspace, or it is in the trash and you cannot manage it |
 

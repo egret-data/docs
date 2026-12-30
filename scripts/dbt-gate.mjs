@@ -14,7 +14,7 @@ export function gateOf(s, n, {need = 1, egretYml = false, canOverride = false} =
   const reviews = (s.rg.reviews.get(n) ?? []).filter((r) => r.state === 'active' && r.head_sha === c.head_sha && r.counts_toward_gate);
   const yes = reviews.filter((r) => r.verdict === 'approve'), no = reviews.filter((r) => r.verdict === 'request_changes');
   const rs = [
-    c.status === 'open' ? met('open', 'Change request is open', 'Open.') : met('open', 'Change request is open', `The change request is ${c.status}.`, {status: 'unmet'}),
+    c.status === 'open' ? met('open', 'Pull request is open', 'Open.') : met('open', 'Pull request is open', `The pull request is ${c.status}.`, {status: 'unmet'}),
     met('not_draft', 'Ready for review', 'Not a draft.'),
     met('mergeable', 'No conflicts', 'Mergeable.'),
     met('fresh_head', 'Up to date', 'The head is the one evaluated.'),

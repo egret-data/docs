@@ -1,5 +1,5 @@
 ---
-sidebar_position: 23
+sidebar_position: 24
 sidebar_label: Permission model
 description: REST endpoints in the perm group.
 ---

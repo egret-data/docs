@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Permissions
 
-Egret authorizes actions with a catalog of named permissions. This page lists all 101 of them, grouped by area, with what each
+Egret authorizes actions with a catalog of named permissions. This page lists all 103 of them, grouped by area, with what each
 allows and which built-in roles hold it on a fresh install. The catalog is defined in code (`crates/egret-core/src/rbac.rs`)
 and every role's permission rows must name a key from it. The same list appears in the app under **Control Plane →
 Permissions**, with the number of roles each is granted to.
@@ -57,8 +57,8 @@ Permissions**, with the number of roles each is granted to.
 |---|---|---|---|
 | `platform_admin` | platform | Full platform control | Everything, through the bypass above |
 | `data_steward` | platform | Manage catalog, policy, databases | 16 |
-| `ws_admin` | workspace | Manage workspace members and resources | 58 |
-| `ws_editor` | workspace | Create and edit workspace content | 21 |
+| `ws_admin` | workspace | Manage workspace members and resources | 59 |
+| `ws_editor` | workspace | Create and edit workspace content | 35 |
 | `ws_viewer` | workspace | View workspace content | 8 |
 | `data_api_invoker` | workspace | Call one published Data API endpoint. Granted object-scoped to a service account, never assigned as a workspace membership | 1 |
 
@@ -89,8 +89,6 @@ The last column is what a fresh install grants; your roles may differ.
 | `catalog_registry:create` | platform | Create registry catalogs and egret warehouses, and mint Catalog Clients (data-lake credentials) and catalog roles | none (only the `platform_admin` bypass) |
 | `catalog_registry:update` | platform | Edit registry catalogs, re-apply them to engines, assign them to workspaces, and change an egret warehouse's settings, protection and format policy | none (only the `platform_admin` bypass) |
 | `catalog_registry:delete` | platform | Delete registry catalogs and egret warehouses, and revoke Catalog Clients and catalog roles | none (only the `platform_admin` bypass) |
-| `catalog:read` | workspace | View catalogs | `ws_admin`, `ws_editor`, `ws_viewer` |
-| `catalog:write` | workspace | Create and edit catalogs | `ws_admin`, `ws_editor` |
 
 ### Storage
 
@@ -248,15 +246,17 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:release:create` | workspace | Create a dbt release from a commit | `ws_admin` |
 | `dbt:deploy` | workspace | Promote, roll back, approve, reject and cancel dbt deployments | `ws_admin` |
 | `dbt:policy:manage` | workspace | Change promotion policy, review policy and environment access | `ws_admin` |
-| `dbt:cr:read` | workspace | View change requests, CI runs and plans | `ws_admin`, `ws_editor` |
-| `dbt:cr:create` | workspace | Open, edit, close and reopen change requests | `ws_admin`, `ws_editor` |
-| `dbt:ci:run` | workspace | Run and cancel CI for a change request | `ws_admin`, `ws_editor` |
-| `dbt:ci:preview` | workspace | Preview model data from a change request's CI schema (also needs `dbt.preview_enabled`) | `ws_admin` |
-| `dbt:review` | workspace | Approve, request changes on and comment on change requests | `ws_admin`, `ws_editor` |
-| `dbt:merge` | workspace | Merge a change request whose gate is satisfied | `ws_admin`, `ws_editor` |
+| `dbt:cr:read` | workspace | View pull requests, CI runs and plans | `ws_admin`, `ws_editor` |
+| `dbt:cr:create` | workspace | Open, edit, close and reopen pull requests | `ws_admin`, `ws_editor` |
+| `dbt:ci:run` | workspace | Run and cancel CI for a pull request | `ws_admin`, `ws_editor` |
+| `dbt:ci:preview` | workspace | Preview model data from a pull request's CI schema (also needs `dbt.preview_enabled`) | `ws_admin` |
+| `dbt:review` | workspace | Approve, request changes on and comment on pull requests | `ws_admin`, `ws_editor` |
+| `dbt:merge` | workspace | Merge a pull request whose gate is satisfied | `ws_admin`, `ws_editor` |
 | `dbt:design:read` | workspace | View designs, their comments and history (also needs `dbt:read`) | `ws_admin`, `ws_editor` |
 | `dbt:design:write` | workspace | Create, edit, submit and comment on designs (also needs `dbt:design:read`) | `ws_admin`, `ws_editor` |
 | `dbt:design:approve` | workspace | Approve or request changes on designs; never on a design you wrote or submitted (also needs `dbt:design:read`) | `ws_admin`, `ws_editor` |
+| `dbt:plan:read` | workspace | View issues, the board and milestones (also needs `dbt:read`) | `ws_admin`, `ws_editor` |
+| `dbt:plan:write` | workspace | Create, edit, close, link and comment on issues; manage labels and milestones (also needs `dbt:read`) | `ws_admin`, `ws_editor` |
 | `dbt:asset:publish` | workspace | Publish a partition of an external asset (also needs `dbt:read`). Workspace-wide: it covers every environment of every project, production included. Service accounts get it only by explicit grant | `ws_admin`, `ws_editor` |
 | `dbt:gate:override` | platform | Override an unmet merge gate with a recorded reason | none (only the `platform_admin` bypass) |
 | `dbt:gate:floor` | platform | Set the workspace floor of the dbt review and merge policy | none (only the `platform_admin` bypass) |

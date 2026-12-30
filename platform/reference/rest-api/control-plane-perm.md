@@ -1,5 +1,5 @@
 ---
-sidebar_position: 35
+sidebar_position: 36
 sidebar_label: control-plane-perm
 description: REST endpoints in the control-plane-perm group.
 ---

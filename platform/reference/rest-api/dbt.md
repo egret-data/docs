@@ -1,5 +1,5 @@
 ---
-sidebar_position: 36
+sidebar_position: 37
 sidebar_label: dbt
 description: REST endpoints in the dbt group.
 ---
@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 175 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 203 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -22,6 +22,28 @@ This page lists 175 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | PUT | `/api/ws/{workspace}/dbt/host-identities` | `put_host_identity` | Map a host login to an egret user |
 | DELETE | `/api/ws/{workspace}/dbt/host-identities/{login}` | `delete_host_identity` | Remove a host login mapping |
 | GET | `/api/ws/{workspace}/dbt/inbox` | `inbox` | Home inbox |
+| GET | `/api/ws/{workspace}/dbt/plan/board` | `get_board` | Get the board |
+| PATCH | `/api/ws/{workspace}/dbt/plan/board` | `update_board` | Rename the board |
+| PATCH | `/api/ws/{workspace}/dbt/plan/comments/{comment}` | `update_comment` | Edit a comment |
+| DELETE | `/api/ws/{workspace}/dbt/plan/comments/{comment}` | `delete_comment` | Delete a comment |
+| GET | `/api/ws/{workspace}/dbt/plan/issues` | `list_issues` | List issues by search text |
+| POST | `/api/ws/{workspace}/dbt/plan/issues` | `create_issue` | Create an issue |
+| GET | `/api/ws/{workspace}/dbt/plan/issues/{n}` | `get_issue` | Get an issue |
+| PATCH | `/api/ws/{workspace}/dbt/plan/issues/{n}` | `update_issue` | Update an issue |
+| DELETE | `/api/ws/{workspace}/dbt/plan/issues/{n}` | `delete_issue` | Delete an issue |
+| POST | `/api/ws/{workspace}/dbt/plan/issues/{n}/comments` | `create_comment` | Comment on an issue |
+| PUT | `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}` | `link_pull_request` | Link a pull request to an issue |
+| DELETE | `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}` | `unlink_pull_request` | Unlink a pull request from an issue |
+| GET | `/api/ws/{workspace}/dbt/plan/issues/{n}/timeline` | `issue_timeline` | List an issue's timeline |
+| GET | `/api/ws/{workspace}/dbt/plan/labels` | `list_labels` | List labels |
+| POST | `/api/ws/{workspace}/dbt/plan/labels` | `create_label` | Create a label |
+| PATCH | `/api/ws/{workspace}/dbt/plan/labels/{label}` | `update_label` | Edit a label |
+| DELETE | `/api/ws/{workspace}/dbt/plan/labels/{label}` | `delete_label` | Delete a label |
+| GET | `/api/ws/{workspace}/dbt/plan/milestones` | `list_milestones` | List milestones |
+| POST | `/api/ws/{workspace}/dbt/plan/milestones` | `create_milestone` | Create a milestone |
+| PATCH | `/api/ws/{workspace}/dbt/plan/milestones/{milestone}` | `update_milestone` | Edit a milestone |
+| DELETE | `/api/ws/{workspace}/dbt/plan/milestones/{milestone}` | `delete_milestone` | Delete a milestone |
+| GET | `/api/ws/{workspace}/dbt/plan/people` | `list_people` | Search people to assign or mention |
 | GET | `/api/ws/{workspace}/dbt/policy-floor` | `get_policy_floor` | Workspace floor of the review and merge policy |
 | PUT | `/api/ws/{workspace}/dbt/policy-floor` | `put_policy_floor` | Set the workspace floor |
 | GET | `/api/ws/{workspace}/dbt/pools` | `list_pools` | List pools |
@@ -49,31 +71,32 @@ This page lists 175 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/catalog/nodes/{node}/freshness` | `get_catalog_node_freshness` | Freshness of a node |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/catalog/nodes/{node}/history` | `get_catalog_node_history` | Runs and cost of a node |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/catalog/nodes/{node}/tests` | `get_catalog_node_tests` | Tests of a node |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests` | `list_change_requests` | List change requests |
-| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests` | `create_change_request` | Open a change request |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}` | `get_change_request` | Get a change request |
-| PATCH | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}` | `update_change_request` | Edit a change request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests` | `list_change_requests` | List pull requests |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests` | `create_change_request` | Open a pull request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{cr}/issues` | `issues_of_pull_request` | List the issues a pull request links |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}` | `get_change_request` | Get a pull request |
+| PATCH | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}` | `update_change_request` | Edit a pull request |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/ci-runs` | `list_ci_runs` | List CI runs |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/ci-runs` | `create_ci_run` | Run CI again |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/ci-runs/{run}` | `get_ci_run` | Get a CI run |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/ci-runs/{run}/cancel` | `cancel_ci_run` | Cancel a CI run |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/ci-runs/{run}/checks/{check}/log` | `ci_check_log` | Log of a CI check |
-| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/classification` | `raise_classification` | Raise the class of a change request |
-| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/close` | `close_change_request` | Close a change request |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/data-diff` | `get_data_diff` | Data diff of a change request |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/classification` | `raise_classification` | Raise the class of a pull request |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/close` | `close_change_request` | Close a pull request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/data-diff` | `get_data_diff` | Data diff of a pull request |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/diff` | `get_cr_diff` | Unified diff of one file |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/files` | `list_cr_files` | Files changed by a change request |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/gate` | `get_gate` | Merge gate of a change request |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/manifest-diff` | `get_manifest_diff` | dbt-level diff of a change request |
-| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/merge` | `merge_change_request` | Merge a change request |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/plan` | `change_request_plan` | Plan of a change request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/files` | `list_cr_files` | Files changed by a pull request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/gate` | `get_gate` | Merge gate of a pull request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/manifest-diff` | `get_manifest_diff` | dbt-level diff of a pull request |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/merge` | `merge_change_request` | Merge a pull request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/plan` | `change_request_plan` | Plan of a pull request |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/preview` | `preview_change_request` | Preview a model's data |
-| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reopen` | `reopen_change_request` | Reopen a change request |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews` | `list_reviews` | List reviews of a change request |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reopen` | `reopen_change_request` | Reopen a pull request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews` | `list_reviews` | List reviews of a pull request |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews` | `submit_review` | Approve, request changes or comment |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews/{review}/dismiss` | `dismiss_review` | Dismiss a review |
-| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/sync` | `sync_change_request` | Sync a change request now |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/timeline` | `change_request_timeline` | Change request timeline |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/sync` | `sync_change_request` | Sync a pull request now |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/timeline` | `change_request_timeline` | Pull request timeline |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/ci-settings` | `get_ci_settings` | Get the project's CI settings |
 | PUT | `/api/ws/{workspace}/dbt/projects/{id}/ci-settings` | `put_ci_settings` | Update the project's CI settings |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/deployments` | `list_deployments` | List dbt deployments |
@@ -110,6 +133,11 @@ This page lists 175 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/pipelines/{name}/resume` | `resume_pipeline` | Resume a pipeline's triggers in an environment |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/pipelines/{name}/runs` | `run_pipeline` | Run a pipeline now |
 | PATCH | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/promotion-policy` | `update_promotion_policy` | Change an environment's promotion policy |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy` | `create_redeploy` | Run the current release again through write-audit-publish |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy-schedule` | `get_schedule` | Read the scheduled rerun of an environment |
+| PUT | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy-schedule` | `put_schedule` | Create or change the scheduled rerun of an environment |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy-schedule/approve` | `approve_schedule` | Approve the scheduled rerun for the release and timing shown |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy-schedule/take-over` | `take_over` | Take over the scheduled rerun of an environment |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/state` | `environment_state` | Get the state environments defer to |
 | PUT | `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/wap` | `set_wap` | Turn write-audit-publish on or off for an environment |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/external-assets` | `list_external_assets` | List the external assets of a project |
@@ -472,7 +500,7 @@ Operation id: `inbox`. Auth: Session cookie. Forbidden (403): Missing dbt:read, 
 
 Home inbox
 
-What needs the caller: deployments waiting for their approval and failed runs of jobs they own (both need `dbt:release:read`), and change requests (`dbt:read`; `kind: change_request`, `status`: `changes_requested`, `approved`, `merge_blocked_by_host`, `needs_review`, `override_used`, `policy_invalid`).
+What needs the caller: deployments waiting for their approval and failed runs of jobs they own (both need `dbt:release:read`), and pull requests (`dbt:read`; `kind: change_request`, `status`: `changes_requested`, `approved`, `merge_blocked_by_host`, `needs_review`, `override_used`, `policy_invalid`).
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -490,6 +518,769 @@ What needs the caller: deployments waiting for their approval and failed runs of
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read, or the dbt module is disabled for this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/plan/board`
+
+Operation id: `get_board`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace.
+
+Get the board
+
+The workspace's board: its name (the workspace's name until changed) and four columns in status order, each with its total and the 50 cards by last change. `is:` in `q` is ignored here. At most 20 different search words and terms after removing duplicates; a search that runs over 5 s answers 503 `plan_search_timeout`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `q` | query | string | no | Search text; `is:` is ignored |
+
+**Response 200 (application/json)**: `DbtPlanningBoard`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `columns` | DbtPlanningBoardColumn[] | yes | Four columns, in status order. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | `invalid_input` or `plan_search_invalid` (`details.term`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace |
+| 500 | Internal error |
+| 503 | `plan_search_timeout`: the search took too long; try again |
+
+## PATCH `/api/ws/{workspace}/dbt/plan/board`
+
+Operation id: `update_board`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Rename the board
+
+`name: null` resets the board's name to the workspace's name. 1 to 80 characters.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `DbtPlanningUpdateBoard`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string, nullable | yes |  |
+
+**Response 200 (application/json)**: `DbtPlanningBoardName`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid body (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 500 | Internal error |
+
+## PATCH `/api/ws/{workspace}/dbt/plan/comments/{comment}`
+
+Operation id: `update_comment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or 403 `plan_not_author`.
+
+Edit a comment
+
+Only the author may edit a comment; anyone else is 403 `plan_not_author`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `comment` | path | string (uuid) | yes | Comment id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPlanningUpdateComment`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `body_md` | string | yes |  |
+
+**Response 200 (application/json)**: `DbtPlanningTimelineEntry`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `kind` | DbtPlanningTimelineKind | yes |  |
+| `actor` | DbtPlanningPerson | yes |  |
+| `event` | DbtPlanningTimelineEvent | yes |  |
+| `data` | DbtPlanningEventData | yes |  |
+| `pull_request` | DbtPlanningPullRef | yes |  |
+| `body_md` | string, nullable | yes |  |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the comment; empty before T6. |
+| `created_at` | string (date-time) | yes |  |
+| `edited_at` | string (date-time), nullable | yes |  |
+| `deleted` | boolean | yes | A deleted comment keeps its place without text. |
+| `can_edit` | boolean | yes |  |
+| `can_delete` | boolean | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid body (`invalid_input`) or comment id |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or 403 `plan_not_author` |
+| 404 | No such comment in this workspace |
+| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/plan/comments/{comment}`
+
+Operation id: `delete_comment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or 403 `plan_not_author`.
+
+Delete a comment
+
+The author or someone with `dbt:manage`; anyone else is 403 `plan_not_author`. The comment keeps its place without text.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `comment` | path | string (uuid) | yes | Comment id |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Deleted |
+| 400 | Invalid comment id (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or 403 `plan_not_author` |
+| 404 | No such comment in this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/plan/issues`
+
+Operation id: `list_issues`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace.
+
+List issues by search text
+
+`q` is the search text of spec 9.3 (at most 500 characters): plain words match title or key (`EG-9`, any case); qualifiers `is:`, `label:`, `assignee:`, `author:`, `milestone:`, `type:`, `status:`, `reason:`, `parent:`, `no:` and `sort:` filter, and the last of a single-value qualifier counts. At most 20 different words and terms after removing duplicates. An empty `q` means every issue. `open` and `closed` ignore `is:`, `status:` and `reason:`. Pages of 25 by default (`limit` 1 to 100). A search that runs over 5 s answers 503 `plan_search_timeout`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `q` | query | string | no | Search text (at most 500 characters); empty means every issue |
+| `cursor` | query | string | no | `next_cursor` of the previous page |
+| `limit` | query | integer (int64) | no | Page size, 1 to 100 (default 25) |
+
+**Response 200 (application/json)**: `DbtPlanningIssuePage`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtPlanningIssue[] | yes |  |
+| `next_cursor` | string, nullable | yes |  |
+| `open` | integer (int32) | yes |  |
+| `closed` | integer (int32) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | `invalid_input`, `invalid_cursor` or `plan_search_invalid` (`details.term`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace |
+| 500 | Internal error |
+| 503 | `plan_search_timeout`: the search took too long; try again |
+
+## POST `/api/ws/{workspace}/dbt/plan/issues`
+
+Operation id: `create_issue`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Create an issue
+
+Creates an issue numbered `EG-&lt;n>`; the title is the only required field. `status: "done"` creates a closed issue (as "Add item" in the Done column does). A sub-issue starts at level 1 below its parent; the parent keeps its status.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `DbtPlanningCreateIssue`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | string | yes |  |
+| `description` | string, nullable | no |  |
+| `type` | DbtPlanningIssueType | no |  |
+| `status` | DbtPlanningStatus | no |  |
+| `parent` | integer (int32), nullable | no | The number of the parent issue. |
+| `milestone` | string (uuid), nullable | no |  |
+| `assignees` | string (uuid)[], nullable | no |  |
+| `labels` | string (uuid)[], nullable | no |  |
+
+**Response 201 (application/json)**: `DbtPlanningIssueDetail`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `description` | string | yes |  |
+| `text_version` | integer (int32) | yes | The `title` and `description` version; a save with an older one is `plan_issue_stale`. |
+| `parent` | DbtPlanningParentRef | yes |  |
+| `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
+| `branches` | DbtPlanningBranch[] | yes | Empty before T7 and for a reader without `dbt:cr:read`. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
+| `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 400 | Invalid body (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 409 | `plan_parent_cycle`, `plan_depth_limit`, `plan_children_limit` or `plan_limit_reached` |
+| 422 | `plan_parent_not_found`, `plan_label_not_found`, `plan_milestone_not_found`, `plan_person_not_allowed`, `plan_text_too_long` or `plan_too_many` (`details.field`, `details.max`) |
+| 429 | More than 60 issue writes a minute by this person |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/plan/issues/{n}`
+
+Operation id: `get_issue`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace.
+
+Get an issue
+
+The issue, its description, parent, children and viewer flags. Unknown, deleted and in another workspace are the same 404. `pull_requests` is `null` for a reader without `dbt:cr:read` (`pull_requests_count` stays); `branches` is empty and pull request events are left out.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtPlanningIssueDetail`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `description` | string | yes |  |
+| `text_version` | integer (int32) | yes | The `title` and `description` version; a save with an older one is `plan_issue_stale`. |
+| `parent` | DbtPlanningParentRef | yes |  |
+| `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
+| `branches` | DbtPlanningBranch[] | yes | Empty before T7 and for a reader without `dbt:cr:read`. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
+| `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid issue number (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace |
+| 404 | No such issue in this workspace |
+| 500 | Internal error |
+
+## PATCH `/api/ws/{workspace}/dbt/plan/issues/{n}`
+
+Operation id: `update_issue`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Update an issue
+
+Fields that are absent stay unchanged; `type`, `parent` and `milestone` given as `null` are cleared. `assignees` and `labels` replace the whole set. `text_version` is required with `title` or `description`; an old one is 409 `plan_issue_stale` with `details.current`. `status: "done"` without `close_reason` closes as completed; a status other than done on a closed issue reopens it.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPlanningUpdateIssue`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | string, nullable | no | `text_version` is required with `title` or `description`. |
+| `description` | string, nullable | no |  |
+| `text_version` | integer (int32), nullable | no |  |
+| `type` | DbtPlanningIssueType | no |  |
+| `status` | DbtPlanningStatus | no |  |
+| `close_reason` | DbtPlanningCloseReason | no |  |
+| `parent` | integer (int32), nullable | no | The number of the new parent; `null` removes the parent. |
+| `milestone` | string (uuid), nullable | no |  |
+| `assignees` | string (uuid)[], nullable | no | Replaces the whole set, at most 10. |
+| `labels` | string (uuid)[], nullable | no | Replaces the whole set, at most 20. |
+
+**Response 200 (application/json)**: `DbtPlanningIssueDetail`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `description` | string | yes |  |
+| `text_version` | integer (int32) | yes | The `title` and `description` version; a save with an older one is `plan_issue_stale`. |
+| `parent` | DbtPlanningParentRef | yes |  |
+| `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
+| `branches` | DbtPlanningBranch[] | yes | Empty before T7 and for a reader without `dbt:cr:read`. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
+| `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid body (`invalid_input`) or issue number |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 404 | No such issue in this workspace |
+| 409 | `plan_issue_stale` (`details.current` has title, description and version), `plan_parent_cycle`, `plan_depth_limit`, `plan_children_limit` or `plan_limit_reached` |
+| 422 | `plan_parent_not_found`, `plan_label_not_found`, `plan_milestone_not_found`, `plan_person_not_allowed`, `plan_text_too_long` or `plan_too_many` (`details.field`, `details.max`) |
+| 429 | More than 60 issue writes a minute by this person |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/plan/issues/{n}`
+
+Operation id: `delete_issue`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or 403 `plan_not_author`.
+
+Delete an issue
+
+Soft delete; the sub-issues become top issues, with an event on each. Only the creator or someone with `dbt:manage`. A deleted issue answers 404 on every route and its number is not used again.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Deleted |
+| 400 | Invalid issue number (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or 403 `plan_not_author` |
+| 404 | No such issue in this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/plan/issues/{n}/comments`
+
+Operation id: `create_comment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Comment on an issue
+
+Adds a comment; at most 10,000 characters, at most 2,000 comments per issue and 30 comments a minute by this person. Allowed on a closed issue.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPlanningCreateComment`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `body_md` | string | yes |  |
+
+**Response 201 (application/json)**: `DbtPlanningTimelineEntry`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `kind` | DbtPlanningTimelineKind | yes |  |
+| `actor` | DbtPlanningPerson | yes |  |
+| `event` | DbtPlanningTimelineEvent | yes |  |
+| `data` | DbtPlanningEventData | yes |  |
+| `pull_request` | DbtPlanningPullRef | yes |  |
+| `body_md` | string, nullable | yes |  |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the comment; empty before T6. |
+| `created_at` | string (date-time) | yes |  |
+| `edited_at` | string (date-time), nullable | yes |  |
+| `deleted` | boolean | yes | A deleted comment keeps its place without text. |
+| `can_edit` | boolean | yes |  |
+| `can_delete` | boolean | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 400 | Invalid body (`invalid_input`) or issue number |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 404 | No such issue in this workspace |
+| 409 | `plan_limit_reached` (2,000 comments on the issue) |
+| 422 | `plan_text_too_long` (`details.field`, `details.max`) or `plan_person_not_allowed` |
+| 429 | More than 30 comments a minute by this person |
+| 500 | Internal error |
+
+## PUT `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}`
+
+Operation id: `link_pull_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:plan:write or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+Link a pull request to an issue
+
+Links a pull request of a dbt project of this workspace to an issue; merging the pull request into its default branch then closes the issue. Needs `dbt:plan:write` and `dbt:cr:read`. A link made by a keyword in the description stays and cannot be removed here.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `project` | path | string (uuid) | yes | dbt project id |
+| `cr` | path | integer (int32) | yes | Pull request number |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtPlanningIssueDetail`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `description` | string | yes |  |
+| `text_version` | integer (int32) | yes | The `title` and `description` version; a save with an older one is `plan_issue_stale`. |
+| `parent` | DbtPlanningParentRef | yes |  |
+| `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
+| `branches` | DbtPlanningBranch[] | yes | Empty before T7 and for a reader without `dbt:cr:read`. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
+| `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid issue number, project id or pull request number (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:plan:write or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 404 | No such issue or pull request in this workspace |
+| 409 | `plan_limit_reached` (10 pull requests per issue) |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}`
+
+Operation id: `unlink_pull_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:plan:write or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+Unlink a pull request from an issue
+
+Removes a link made by a person or a branch. A link that the description makes is 409 `plan_link_from_description` and changes nothing; edit the description instead.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `project` | path | string (uuid) | yes | dbt project id |
+| `cr` | path | integer (int32) | yes | Pull request number |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Unlinked |
+| 400 | Invalid issue number, project id or pull request number (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:plan:write or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 404 | No such issue, pull request or link in this workspace |
+| 409 | `plan_link_from_description` |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/plan/issues/{n}/timeline`
+
+Operation id: `issue_timeline`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace.
+
+List an issue's timeline
+
+Comments and events, oldest first. For a reader without `dbt:cr:read` the events naming a pull request or branch are left out and `closed` carries `reason` only. A deleted comment keeps its place without text; a deleted user shows as `actor: null`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `cursor` | query | string | no | `next_cursor` of the previous page |
+| `limit` | query | integer (int64) | no | Page size, 1 to 100 (default 25) |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtPlanningTimelinePage`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtPlanningTimelineEntry[] | yes |  |
+| `next_cursor` | string, nullable | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | `invalid_input` or `invalid_cursor` |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace |
+| 404 | No such issue in this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/plan/labels`
+
+Operation id: `list_labels`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace.
+
+List labels
+
+Labels of the workspace, by name.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Response 200 (application/json)**: `DbtPlanningLabelList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtPlanningLabel[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/plan/labels`
+
+Operation id: `create_label`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Create a label
+
+A label name of 1 to 50 characters, unique in the workspace (any case); the default colour is `gray`. Hidden characters anywhere in the name are refused. At most 200 labels per workspace.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `DbtPlanningCreateLabel`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | 1 to 50 characters after trimming; no control or bidirectional override characters; `,` and `"` are refused (they would break the search terms). |
+| `color` | DbtPlanningLabelColor | no |  |
+
+**Response 201 (application/json)**: `DbtPlanningLabel`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `name` | string | yes | Trimmed, 1 to 50 characters, no control or bidirectional override characters. A label name refuses `,` and `"` because they would break the search terms (`label:"a,b"`). |
+| `color` | DbtPlanningLabelColor | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 400 | Invalid body (`invalid_input`), including an unknown colour |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 409 | `plan_label_exists` or `plan_limit_reached` |
+| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 500 | Internal error |
+
+## PATCH `/api/ws/{workspace}/dbt/plan/labels/{label}`
+
+Operation id: `update_label`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Edit a label
+
+Renames or recolours a label; a name equal to another label's in any case is 409 `plan_label_exists`, its own name in another case passes.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `label` | path | string (uuid) | yes | Label id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPlanningUpdateLabel`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string, nullable | no | 1 to 50 characters after trimming; no control or bidirectional override characters; `,` and `"` are refused (they would break the search terms). |
+| `color` | DbtPlanningLabelColor | no |  |
+
+**Response 200 (application/json)**: `DbtPlanningLabel`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `name` | string | yes | Trimmed, 1 to 50 characters, no control or bidirectional override characters. A label name refuses `,` and `"` because they would break the search terms (`label:"a,b"`). |
+| `color` | DbtPlanningLabelColor | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid body (`invalid_input`) or label id |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 404 | No such label in this workspace |
+| 409 | `plan_label_exists` |
+| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/plan/labels/{label}`
+
+Operation id: `delete_label`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Delete a label
+
+Removes the label from every issue, with an event on each.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `label` | path | string (uuid) | yes | Label id |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Deleted |
+| 400 | Invalid label id (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 404 | No such label in this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/plan/milestones`
+
+Operation id: `list_milestones`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace.
+
+List milestones
+
+Ordered by due date, those without one last, then by title. `state` is `open` (default), `closed` or `all`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `state` | query | DbtPlanningMilestoneState | no | open (default), closed or all |
+
+**Response 200 (application/json)**: `DbtPlanningMilestoneList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtPlanningMilestone[] | yes |  |
+| `open` | integer (int32) | yes |  |
+| `closed` | integer (int32) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | `invalid_input` (state) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/plan/milestones`
+
+Operation id: `create_milestone`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Create a milestone
+
+A title of 1 to 100 characters, unique in the workspace (any case). A due date in the past passes. At most 200 milestones per workspace.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+
+**Request body (application/json)**: `DbtPlanningCreateMilestone`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | string | yes | 1 to 100 characters after trimming; no control or bidirectional override characters; `,` and `"` are refused (they would break the search terms). |
+| `description` | string, nullable | no |  |
+| `due_date` | string (date), nullable | no |  |
+
+**Response 201 (application/json)**: `DbtPlanningMilestone`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `title` | string | yes | Trimmed, 1 to 100 characters, no control or bidirectional override characters. A milestone title refuses `,` and `"` because they would break the search terms. |
+| `due_date` | string (date), nullable | yes |  |
+| `description` | string | yes |  |
+| `closed` | boolean | yes |  |
+| `open_issues` | integer (int32) | yes |  |
+| `closed_issues` | integer (int32) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 400 | Invalid body (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 409 | `plan_milestone_exists` or `plan_limit_reached` |
+| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 500 | Internal error |
+
+## PATCH `/api/ws/{workspace}/dbt/plan/milestones/{milestone}`
+
+Operation id: `update_milestone`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Edit a milestone
+
+Fields that are absent stay unchanged; `due_date: null` clears it. Closing a milestone keeps its issues and takes it out of the picker.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `milestone` | path | string (uuid) | yes | Milestone id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPlanningUpdateMilestone`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | string, nullable | no | 1 to 100 characters after trimming; no control or bidirectional override characters; `,` and `"` are refused (they would break the search terms). |
+| `description` | string, nullable | no |  |
+| `due_date` | string (date), nullable | no |  |
+| `closed` | boolean, nullable | no |  |
+
+**Response 200 (application/json)**: `DbtPlanningMilestone`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `title` | string | yes | Trimmed, 1 to 100 characters, no control or bidirectional override characters. A milestone title refuses `,` and `"` because they would break the search terms. |
+| `due_date` | string (date), nullable | yes |  |
+| `description` | string | yes |  |
+| `closed` | boolean | yes |  |
+| `open_issues` | integer (int32) | yes |  |
+| `closed_issues` | integer (int32) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid body (`invalid_input`) or milestone id |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 404 | No such milestone in this workspace |
+| 409 | `plan_milestone_exists` |
+| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/plan/milestones/{milestone}`
+
+Operation id: `delete_milestone`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace.
+
+Delete a milestone
+
+Its issues stay, without a milestone, with an event on each.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `milestone` | path | string (uuid) | yes | Milestone id |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Deleted |
+| 400 | Invalid milestone id (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
+| 404 | No such milestone in this workspace |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/plan/people`
+
+Operation id: `list_people`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace.
+
+Search people to assign or mention
+
+People who can read plans of the workspace: members through a group, not inactive or service accounts. A name matches everybody called that; at most 10 people. `q` is at most 100 characters. An equal display name gets a `hint`, never the email.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `q` | query | string | no | Search text (at most 100 characters) |
+
+**Response 200 (application/json)**: `DbtPlanningPersonList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `people` | DbtPlanningPerson[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | `invalid_input` (search text over 100 characters) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/policy-floor`
@@ -526,7 +1317,7 @@ Operation id: `put_policy_floor`. Auth: Session cookie and `X-Egret-CSRF` header
 
 Set the workspace floor
 
-Applies at once to every project of the workspace, never to a change request that is already merged. Audited.
+Applies at once to every project of the workspace, never to a pull request that is already merged. Audited.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1595,7 +2386,7 @@ The tests attached to the node with their last result and history.
 
 Operation id: `list_change_requests`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
 
-List change requests
+List pull requests
 
 Most recently updated first, cursor pagination.
 
@@ -1630,9 +2421,9 @@ Most recently updated first, cursor pagination.
 
 Operation id: `create_change_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:cr:create, or the dbt module is disabled for this workspace.
 
-Open a change request
+Open a pull request
 
-Opens a pull request on the git host from a branch that is already on the remote, stores the change request and queues CI.
+Opens a pull request on the git host from a branch that is already on the remote, stores the pull request and queues CI.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -1675,8 +2466,8 @@ Opens a pull request on the git host from a branch that is already on the remote
 | `ci` | DbtCrCi | yes |  |
 | `schema` | DbtCrSchema | yes |  |
 | `sync` | DbtCrSync | yes |  |
-| `release_ids` | string (uuid)[] | yes | Releases that contain this change request (after it merged). |
-| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a change request right now. |
+| `release_ids` | string (uuid)[] | yes | Releases that contain this pull request (after it merged). |
+| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a pull request right now. |
 | `design` | DbtDesignRefDto | no |  |
 
 | Status | Meaning |
@@ -1690,19 +2481,50 @@ Opens a pull request on the git host from a branch that is already on the remote
 | 500 | Internal error |
 | 502 | `git_host_error` or `git_host_unreachable` |
 
+## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{cr}/issues`
+
+Operation id: `issues_of_pull_request`. Auth: Session cookie. Forbidden (403): Missing dbt:read, dbt:plan:read or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+List the issues a pull request links
+
+The issues linked to a pull request of this dbt project, each with whether its link comes from the description (which cannot be unticked). `can_edit` says whether the caller may link or unlink from here. Needs `dbt:plan:read` and `dbt:cr:read`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | dbt project id |
+| `cr` | path | integer (int32) | yes | Pull request number |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtPlanningIssueLinkList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtPlanningIssueLink[] | yes |  |
+| `can_edit` | boolean | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid project id or pull request number (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:plan:read or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 404 | No such pull request in this workspace |
+| 500 | Internal error |
+
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}`
 
 Operation id: `get_change_request`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
 
-Get a change request
+Get a pull request
 
-The change request with the newest page of its timeline.
+The pull request with the newest page of its timeline.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `DbtChangeRequestDetailDto`
@@ -1730,8 +2552,8 @@ The change request with the newest page of its timeline.
 | `ci` | DbtCrCi | yes |  |
 | `schema` | DbtCrSchema | yes |  |
 | `sync` | DbtCrSync | yes |  |
-| `release_ids` | string (uuid)[] | yes | Releases that contain this change request (after it merged). |
-| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a change request right now. |
+| `release_ids` | string (uuid)[] | yes | Releases that contain this pull request (after it merged). |
+| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a pull request right now. |
 | `design` | DbtDesignRefDto | no |  |
 | `timeline` | DbtCrEventPage | yes |  |
 
@@ -1747,7 +2569,7 @@ The change request with the newest page of its timeline.
 
 Operation id: `update_change_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:cr:create, or the dbt module is disabled for this workspace.
 
-Edit a change request
+Edit a pull request
 
 Title, description and draft flag; the change goes to the host too. Its author, or `dbt:manage`.
 
@@ -1755,7 +2577,7 @@ Title, description and draft flag; the change goes to the host too. Its author, 
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Request body (application/json)**: `DbtUpdateChangeRequestRequest`
@@ -1792,8 +2614,8 @@ Title, description and draft flag; the change goes to the host too. Its author, 
 | `ci` | DbtCrCi | yes |  |
 | `schema` | DbtCrSchema | yes |  |
 | `sync` | DbtCrSync | yes |  |
-| `release_ids` | string (uuid)[] | yes | Releases that contain this change request (after it merged). |
-| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a change request right now. |
+| `release_ids` | string (uuid)[] | yes | Releases that contain this pull request (after it merged). |
+| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a pull request right now. |
 | `design` | DbtDesignRefDto | no |  |
 
 | Status | Meaning |
@@ -1817,7 +2639,7 @@ Newest first, cursor pagination.
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `limit` | query | integer (int32) | no | Page size, 1 to 100 (default 25) |
 | `cursor` | query | string | no | `next_cursor` of the previous page |
 | `workspace` | path | string | yes |  |
@@ -1849,7 +2671,7 @@ Queues a run on the current head. 409 `ci_in_progress` when one is queued or run
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 202 (application/json)**: `DbtCiRunDto`
@@ -1892,7 +2714,7 @@ The run with its checks.
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `run` | path | string (uuid) | yes | CI run id |
 | `workspace` | path | string | yes |  |
 
@@ -1920,7 +2742,7 @@ The run with its checks.
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
-| 404 | Change request or run not found |
+| 404 | Pull request or run not found |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/ci-runs/{run}/cancel`
@@ -1935,7 +2757,7 @@ Cancels a queued or running run.
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `run` | path | string (uuid) | yes | CI run id |
 | `workspace` | path | string | yes |  |
 
@@ -1963,7 +2785,7 @@ Cancels a queued or running run.
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:ci:run, or the dbt module is disabled for this workspace |
-| 404 | Change request or run not found |
+| 404 | Pull request or run not found |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/ci-runs/{run}/checks/{check}/log`
@@ -1978,7 +2800,7 @@ The check's log, redacted.
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `run` | path | string (uuid) | yes | CI run id |
 | `check` | path | string | yes | Check name: parse, lint, impact, slim-build or tests |
 | `workspace` | path | string | yes |  |
@@ -1990,14 +2812,14 @@ The check's log, redacted.
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
-| 404 | Change request, run, check or log not found |
+| 404 | Pull request, run, check or log not found |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/classification`
 
 Operation id: `raise_classification`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:cr:read or dbt:policy:manage, or the dbt module is disabled for this workspace.
 
-Raise the class of a change request
+Raise the class of a pull request
 
 Needs `dbt:policy:manage`. Only `model_extending` is accepted: a class is raised, never lowered (422 `classification_downgrade`). Audited.
 
@@ -2005,7 +2827,7 @@ Needs `dbt:policy:manage`. Only `model_extending` is accepted: a class is raised
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Request body (application/json)**: `DbtRaiseClassificationRequest`
@@ -2029,7 +2851,7 @@ Needs `dbt:policy:manage`. Only `model_extending` is accepted: a class is raised
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read, dbt:cr:read or dbt:policy:manage, or the dbt module is disabled for this workspace |
-| 404 | Change request not found |
+| 404 | Pull request not found |
 | 422 | `classification_downgrade` |
 | 500 | Internal error |
 
@@ -2037,7 +2859,7 @@ Needs `dbt:policy:manage`. Only `model_extending` is accepted: a class is raised
 
 Operation id: `close_change_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:cr:create, or the dbt module is disabled for this workspace.
 
-Close a change request
+Close a pull request
 
 Closes the pull request on the host. Its author, or `dbt:manage`.
 
@@ -2045,7 +2867,7 @@ Closes the pull request on the host. Its author, or `dbt:manage`.
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `DbtChangeRequestDto`
@@ -2073,8 +2895,8 @@ Closes the pull request on the host. Its author, or `dbt:manage`.
 | `ci` | DbtCrCi | yes |  |
 | `schema` | DbtCrSchema | yes |  |
 | `sync` | DbtCrSync | yes |  |
-| `release_ids` | string (uuid)[] | yes | Releases that contain this change request (after it merged). |
-| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a change request right now. |
+| `release_ids` | string (uuid)[] | yes | Releases that contain this pull request (after it merged). |
+| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a pull request right now. |
 | `design` | DbtDesignRefDto | no |  |
 
 | Status | Meaning |
@@ -2090,7 +2912,7 @@ Closes the pull request on the host. Its author, or `dbt:manage`.
 
 Operation id: `get_data_diff`. Auth: Session cookie. Forbidden (403): Missing dbt:read and dbt:cr:read, or the dbt module is disabled for this workspace.
 
-Data diff of a change request
+Data diff of a pull request
 
 Counts only, never values. The latest CI run on the head, or `run`. A column that is masked for the caller answers `null` with `masked: true`; a model with a row filter answers its row counts and schema only.
 
@@ -2098,7 +2920,7 @@ Counts only, never values. The latest CI run on the head, or `run`. A column tha
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number |
+| `n` | path | integer (int32) | yes | Pull request number |
 | `run` | query | string (uuid) | no | CI run id; default the latest on the head |
 | `workspace` | path | string | yes |  |
 
@@ -2130,13 +2952,13 @@ Operation id: `get_cr_diff`. Auth: Session cookie. Forbidden (403): Missing dbt:
 
 Unified diff of one file
 
-At most 256 KiB per file; a binary or larger file answers `too_large` with a link to the host. 404 `file_not_in_diff` when the path is not part of the change request.
+At most 256 KiB per file; a binary or larger file answers `too_large` with a link to the host. 404 `file_not_in_diff` when the path is not part of the pull request.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `path` | query | string | yes | Path of the file, as listed by `/files`. |
 | `workspace` | path | string | yes |  |
 
@@ -2158,14 +2980,14 @@ At most 256 KiB per file; a binary or larger file answers `too_large` with a lin
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
-| 404 | Change request not found, or `file_not_in_diff` |
+| 404 | Pull request not found, or `file_not_in_diff` |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/files`
 
 Operation id: `list_cr_files`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
 
-Files changed by a change request
+Files changed by a pull request
 
 From the host, cached by head. At most 3000 files; beyond that `truncated` is true.
 
@@ -2173,7 +2995,7 @@ From the host, cached by head. At most 3000 files; beyond that `truncated` is tr
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `DbtCrFiles`
@@ -2189,22 +3011,22 @@ From the host, cached by head. At most 3000 files; beyond that `truncated` is tr
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
-| 404 | Change request not found |
+| 404 | Pull request not found |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/gate`
 
 Operation id: `get_gate`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
 
-Merge gate of a change request
+Merge gate of a pull request
 
-One answer to why the change request cannot be merged yet and what to do. Evaluated from the database; the changed files are loaded from the git host once per head when no snapshot exists yet, so owner rules never wait for the Files tab.
+One answer to why the pull request cannot be merged yet and what to do. Evaluated from the database; the changed files are loaded from the git host once per head when no snapshot exists yet, so owner rules never wait for the Files tab.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `DbtMergeGate`
@@ -2226,14 +3048,14 @@ One answer to why the change request cannot be merged yet and what to do. Evalua
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
-| 404 | Change request not found |
+| 404 | Pull request not found |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/manifest-diff`
 
 Operation id: `get_manifest_diff`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
 
-dbt-level diff of a change request
+dbt-level diff of a pull request
 
 Per model: columns added, removed or changed, materialization, grain, unique key, access, contract and checksum. Uses the same manifest parse as the plan; 404 `plan_not_ready` until the impact check has run.
 
@@ -2241,7 +3063,7 @@ Per model: columns added, removed or changed, materialization, grain, unique key
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `DbtManifestDiff`
@@ -2259,14 +3081,14 @@ Per model: columns added, removed or changed, materialization, grain, unique key
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
-| 404 | Change request not found, or `plan_not_ready` |
+| 404 | Pull request not found, or `plan_not_ready` |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/merge`
 
 Operation id: `merge_change_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:cr:read or dbt:merge (or `override_disabled` / `self_override`), or the dbt module is disabled for this workspace.
 
-Merge a change request
+Merge a pull request
 
 Needs the gate satisfied at `head_sha`, or a valid `override`. 409 `merge_head_changed`, `gate_not_satisfied` (the body carries the gate), `merge_conflict`, `merge_blocked_by_host`, `merge_in_progress`, `change_request_not_open`; 422 `merge_method_not_allowed`; 403 `override_disabled` or `self_override`; 400 `override_reason_required`. Audited, with a snapshot of the gate.
 
@@ -2274,7 +3096,7 @@ Needs the gate satisfied at `head_sha`, or a valid `override`. 409 `merge_head_c
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Request body (application/json)**: `DbtMergeRequest`
@@ -2301,7 +3123,7 @@ Needs the gate satisfied at `head_sha`, or a valid `override`. 409 `merge_head_c
 | 400 | `override_reason_required` |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read, dbt:cr:read or dbt:merge (or `override_disabled` / `self_override`), or the dbt module is disabled for this workspace |
-| 404 | Change request not found |
+| 404 | Pull request not found |
 | 409 | `gate_not_satisfied` (body has the gate), `merge_head_changed`, `merge_conflict`, `merge_blocked_by_host`, `merge_in_progress` or `change_request_not_open` |
 | 422 | `merge_method_not_allowed` |
 | 500 | Internal error |
@@ -2310,7 +3132,7 @@ Needs the gate satisfied at `head_sha`, or a valid `override`. 409 `merge_head_c
 
 Operation id: `change_request_plan`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
 
-Plan of a change request
+Plan of a pull request
 
 What the change would rebuild, from the manifest diff of its head against the baseline. 404 `plan_not_ready` until the `impact` check has run.
 
@@ -2318,7 +3140,7 @@ What the change would rebuild, from the manifest diff of its head against the ba
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `DbtPlanDto`
@@ -2356,14 +3178,14 @@ A few rows of a model built by the latest passed CI run, read from the CI schema
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Request body (application/json)**: `DbtCrPreviewRequest`
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `model` | string | yes | Name of a model built by the change request's latest passed CI run. |
+| `model` | string | yes | Name of a model built by the pull request's latest passed CI run. |
 | `limit` | integer (int32), nullable | no | 1 to 100 (default 20). |
 
 **Response 200 (application/json)**: `DbtCrPreviewDto`
@@ -2391,7 +3213,7 @@ A few rows of a model built by the latest passed CI run, read from the CI schema
 
 Operation id: `reopen_change_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:cr:create, or the dbt module is disabled for this workspace.
 
-Reopen a change request
+Reopen a pull request
 
 409 `change_request_merged` for a merged one. Its author, or `dbt:manage`.
 
@@ -2399,7 +3221,7 @@ Reopen a change request
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `DbtChangeRequestDto`
@@ -2427,8 +3249,8 @@ Reopen a change request
 | `ci` | DbtCrCi | yes |  |
 | `schema` | DbtCrSchema | yes |  |
 | `sync` | DbtCrSync | yes |  |
-| `release_ids` | string (uuid)[] | yes | Releases that contain this change request (after it merged). |
-| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a change request right now. |
+| `release_ids` | string (uuid)[] | yes | Releases that contain this pull request (after it merged). |
+| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a pull request right now. |
 | `design` | DbtDesignRefDto | no |  |
 
 | Status | Meaning |
@@ -2444,7 +3266,7 @@ Reopen a change request
 
 Operation id: `list_reviews`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
 
-List reviews of a change request
+List reviews of a pull request
 
 Newest first. Stale and dismissed reviews are included, with `not_counted_reason`, so the UI can say why a review does not count toward the gate.
 
@@ -2452,7 +3274,7 @@ Newest first. Stale and dismissed reviews are included, with `not_counted_reason
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `DbtCrReviewList`
@@ -2466,7 +3288,7 @@ Newest first. Stale and dismissed reviews are included, with `not_counted_reason
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
-| 404 | Change request not found |
+| 404 | Pull request not found |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews`
@@ -2475,13 +3297,13 @@ Operation id: `submit_review`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Approve, request changes or comment
 
-`head_sha` is required and must be the current head: 409 `review_head_changed` otherwise. `request_changes` needs a `body`. The author cannot approve or request changes on their own change request (403 `self_review`). A new review by the same person on the same head replaces the old one. 409 `change_request_not_open` once merged or closed.
+`head_sha` is required and must be the current head: 409 `review_head_changed` otherwise. `request_changes` needs a `body`. The author cannot approve or request changes on their own pull request (403 `self_review`). A new review by the same person on the same head replaces the old one. 409 `change_request_not_open` once merged or closed.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Request body (application/json)**: `DbtSubmitReviewRequest`
@@ -2490,7 +3312,7 @@ Approve, request changes or comment
 |---|---|---|---|
 | `verdict` | DbtReviewVerdict | yes |  |
 | `body` | string, nullable | no | Required for `request_changes`. |
-| `head_sha` | string | yes | The commit the reviewer is looking at. It must be the change request's current head, otherwise the answer is 409 `review_head_changed`. |
+| `head_sha` | string | yes | The commit the reviewer is looking at. It must be the pull request's current head, otherwise the answer is 409 `review_head_changed`. |
 
 **Response 200 (application/json)**: `DbtCrReview`
 
@@ -2515,7 +3337,7 @@ Approve, request changes or comment
 | 400 | `validation`: missing body for request_changes |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read, dbt:cr:read or dbt:review, or the dbt module is disabled for this workspace |
-| 404 | Change request not found |
+| 404 | Pull request not found |
 | 409 | `review_head_changed` or `change_request_not_open` |
 | 500 | Internal error |
 
@@ -2531,7 +3353,7 @@ Dismiss a review
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `review` | path | string (uuid) | yes | Review id |
 | `workspace` | path | string | yes |  |
 
@@ -2563,14 +3385,14 @@ Dismiss a review
 | 200 | OK |
 | 401 | Not authenticated |
 | 403 | Missing dbt:read, dbt:review (and dbt:policy:manage for another person's review), or the dbt module is disabled for this workspace |
-| 404 | Change request or review not found (`review_not_found`) |
+| 404 | Pull request or review not found (`review_not_found`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/sync`
 
 Operation id: `sync_change_request`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
 
-Sync a change request now
+Sync a pull request now
 
 Reads the pull request from the host and updates state, head, mergeable, title and description.
 
@@ -2578,7 +3400,7 @@ Reads the pull request from the host and updates state, head, mergeable, title a
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `workspace` | path | string | yes |  |
 
 **Response 200 (application/json)**: `DbtChangeRequestDto`
@@ -2606,8 +3428,8 @@ Reads the pull request from the host and updates state, head, mergeable, title a
 | `ci` | DbtCrCi | yes |  |
 | `schema` | DbtCrSchema | yes |  |
 | `sync` | DbtCrSync | yes |  |
-| `release_ids` | string (uuid)[] | yes | Releases that contain this change request (after it merged). |
-| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a change request right now. |
+| `release_ids` | string (uuid)[] | yes | Releases that contain this pull request (after it merged). |
+| `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a pull request right now. |
 | `design` | DbtDesignRefDto | no |  |
 
 | Status | Meaning |
@@ -2623,7 +3445,7 @@ Reads the pull request from the host and updates state, head, mergeable, title a
 
 Operation id: `change_request_timeline`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
 
-Change request timeline
+Pull request timeline
 
 Newest first, cursor pagination.
 
@@ -2631,7 +3453,7 @@ Newest first, cursor pagination.
 |---|---|---|---|---|
 | `workspace` | path | string | yes | Workspace slug |
 | `id` | path | string (uuid) | yes | Project id |
-| `n` | path | integer (int32) | yes | Change request number (the pull request number on the host) |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
 | `limit` | query | integer (int32) | no | Page size, 1 to 100 (default 25) |
 | `cursor` | query | string | no | `next_cursor` of the previous page |
 | `workspace` | path | string | yes |  |
@@ -2672,7 +3494,7 @@ Get the project's CI settings
 | `no_baseline` | DbtCiNoBaseline | yes |  |
 | `vars` | object | yes | dbt `--vars` for CI runs (for example a limit on the data a CI build reads). |
 | `max_concurrent` | integer (int32) | yes | Concurrent CI runs per project (default 2). |
-| `stale_days` | integer (int32) | yes | Days a change request may idle before its CI schema is dropped (default 14). |
+| `stale_days` | integer (int32) | yes | Days a pull request may idle before its CI schema is dropped (default 14). |
 
 | Status | Meaning |
 |---|---|
@@ -2703,7 +3525,7 @@ Update the project's CI settings
 | `no_baseline` | DbtCiNoBaseline | yes |  |
 | `vars` | object | yes | dbt `--vars` for CI runs (for example a limit on the data a CI build reads). |
 | `max_concurrent` | integer (int32) | yes | Concurrent CI runs per project (default 2). |
-| `stale_days` | integer (int32) | yes | Days a change request may idle before its CI schema is dropped (default 14). |
+| `stale_days` | integer (int32) | yes | Days a pull request may idle before its CI schema is dropped (default 14). |
 
 **Response 200 (application/json)**: `DbtCiSettings`
 
@@ -2714,7 +3536,7 @@ Update the project's CI settings
 | `no_baseline` | DbtCiNoBaseline | yes |  |
 | `vars` | object | yes | dbt `--vars` for CI runs (for example a limit on the data a CI build reads). |
 | `max_concurrent` | integer (int32) | yes | Concurrent CI runs per project (default 2). |
-| `stale_days` | integer (int32) | yes | Days a change request may idle before its CI schema is dropped (default 14). |
+| `stale_days` | integer (int32) | yes | Days a pull request may idle before its CI schema is dropped (default 14). |
 
 | Status | Meaning |
 |---|---|
@@ -3042,7 +3864,7 @@ A draft with revision 1 from the template (`pipeline`: six sections; `blank`: em
 | `rejected_reason` | string, nullable | yes |  |
 | `rejected_by` | DbtUserRef | yes |  |
 | `rejected_at` | string (date-time), nullable | yes |  |
-| `change_requests` | DbtDesignCrRef[] | yes | Every change request that links this design, newest first. |
+| `change_requests` | DbtDesignCrRef[] | yes | Every pull request that links this design, newest first. |
 | `viewer` | DbtDesignViewer | yes | What the caller may do with a design right now; the server decides, the UI never re-derives it. |
 
 | Status | Meaning |
@@ -3102,7 +3924,7 @@ With `revision`, `body_md` and `content_sha` are those of that revision and ever
 | `rejected_reason` | string, nullable | yes |  |
 | `rejected_by` | DbtUserRef | yes |  |
 | `rejected_at` | string (date-time), nullable | yes |  |
-| `change_requests` | DbtDesignCrRef[] | yes | Every change request that links this design, newest first. |
+| `change_requests` | DbtDesignCrRef[] | yes | Every pull request that links this design, newest first. |
 | `viewer` | DbtDesignViewer | yes | What the caller may do with a design right now; the server decides, the UI never re-derives it. |
 
 | Status | Meaning |
@@ -3170,7 +3992,7 @@ Only in `draft` or `rejected`, by the author, an owner or `dbt:manage` holding `
 | `rejected_reason` | string, nullable | yes |  |
 | `rejected_by` | DbtUserRef | yes |  |
 | `rejected_at` | string (date-time), nullable | yes |  |
-| `change_requests` | DbtDesignCrRef[] | yes | Every change request that links this design, newest first. |
+| `change_requests` | DbtDesignCrRef[] | yes | Every pull request that links this design, newest first. |
 | `viewer` | DbtDesignViewer | yes | What the caller may do with a design right now; the server decides, the UI never re-derives it. |
 
 | Status | Meaning |
@@ -3189,7 +4011,7 @@ Operation id: `delete_design`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Delete a design
 
-Only in `draft` or `rejected`, and only while no change request links it. Revisions and comments go with it. Audited.
+Only in `draft` or `rejected`, and only while no pull request links it. Revisions and comments go with it. Audited.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -3259,7 +4081,7 @@ Approve a design
 | `rejected_reason` | string, nullable | yes |  |
 | `rejected_by` | DbtUserRef | yes |  |
 | `rejected_at` | string (date-time), nullable | yes |  |
-| `change_requests` | DbtDesignCrRef[] | yes | Every change request that links this design, newest first. |
+| `change_requests` | DbtDesignCrRef[] | yes | Every pull request that links this design, newest first. |
 | `viewer` | DbtDesignViewer | yes | What the caller may do with a design right now; the server decides, the UI never re-derives it. |
 
 | Status | Meaning |
@@ -3385,7 +4207,7 @@ Operation id: `list_design_history`. Auth: Session cookie. Forbidden (403): Miss
 
 History of a design
 
-The events (created, edited, submitted, withdrawn, approved, rejected, reopened, linked and unlinked change requests), newest first. Events about the content carry `revision` and `content_sha`.
+The events (created, edited, submitted, withdrawn, approved, rejected, reopened, linked and unlinked pull requests), newest first. Events about the content carry `revision` and `content_sha`.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -3464,7 +4286,7 @@ Ask for changes on a design
 | `rejected_reason` | string, nullable | yes |  |
 | `rejected_by` | DbtUserRef | yes |  |
 | `rejected_at` | string (date-time), nullable | yes |  |
-| `change_requests` | DbtDesignCrRef[] | yes | Every change request that links this design, newest first. |
+| `change_requests` | DbtDesignCrRef[] | yes | Every pull request that links this design, newest first. |
 | `viewer` | DbtDesignViewer | yes | What the caller may do with a design right now; the server decides, the UI never re-derives it. |
 
 | Status | Meaning |
@@ -3483,7 +4305,7 @@ Operation id: `reopen_design`. Auth: Session cookie and `X-Egret-CSRF` header. F
 
 Reopen an approved design
 
-`approved` to `draft`, by an editor of the design. The approval is gone, so change requests that link the design no longer meet the design requirement of the merge gate (`change_requests` on the answer lists them). Audited.
+`approved` to `draft`, by an editor of the design. The approval is gone, so pull requests that link the design no longer meet the design requirement of the merge gate (`change_requests` on the answer lists them). Audited.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -3525,7 +4347,7 @@ Reopen an approved design
 | `rejected_reason` | string, nullable | yes |  |
 | `rejected_by` | DbtUserRef | yes |  |
 | `rejected_at` | string (date-time), nullable | yes |  |
-| `change_requests` | DbtDesignCrRef[] | yes | Every change request that links this design, newest first. |
+| `change_requests` | DbtDesignCrRef[] | yes | Every pull request that links this design, newest first. |
 | `viewer` | DbtDesignViewer | yes | What the caller may do with a design right now; the server decides, the UI never re-derives it. |
 
 | Status | Meaning |
@@ -3586,7 +4408,7 @@ Submit a design for review
 | `rejected_reason` | string, nullable | yes |  |
 | `rejected_by` | DbtUserRef | yes |  |
 | `rejected_at` | string (date-time), nullable | yes |  |
-| `change_requests` | DbtDesignCrRef[] | yes | Every change request that links this design, newest first. |
+| `change_requests` | DbtDesignCrRef[] | yes | Every pull request that links this design, newest first. |
 | `viewer` | DbtDesignViewer | yes | What the caller may do with a design right now; the server decides, the UI never re-derives it. |
 
 | Status | Meaning |
@@ -3647,7 +4469,7 @@ Withdraw a design from review
 | `rejected_reason` | string, nullable | yes |  |
 | `rejected_by` | DbtUserRef | yes |  |
 | `rejected_at` | string (date-time), nullable | yes |  |
-| `change_requests` | DbtDesignCrRef[] | yes | Every change request that links this design, newest first. |
+| `change_requests` | DbtDesignCrRef[] | yes | Every pull request that links this design, newest first. |
 | `viewer` | DbtDesignViewer | yes | What the caller may do with a design right now; the server decides, the UI never re-derives it. |
 
 | Status | Meaning |
@@ -3686,7 +4508,7 @@ List dbt environments
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
+| `secret_env` | object | no | Secret environment: variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3698,6 +4520,8 @@ List dbt environments
 | `created_by` | string (uuid), nullable | no |  |
 | `created_at` | string (date-time) | yes |  |
 | `updated_at` | string (date-time) | yes |  |
+| `has_redeploy_schedule` | boolean | no | A redeploy schedule is set on this environment, on or off. |
+| `wap_stopped_jobs` | DbtWapStoppedJob[] | no | Jobs that build models and will be stopped now that safe publish is on; only the safe-publish switch response fills it. |
 
 | Status | Meaning |
 |---|---|
@@ -3747,7 +4571,7 @@ Create dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
+| `secret_env` | object | no | Secret environment: variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3759,6 +4583,8 @@ Create dbt environment
 | `created_by` | string (uuid), nullable | no |  |
 | `created_at` | string (date-time) | yes |  |
 | `updated_at` | string (date-time) | yes |  |
+| `has_redeploy_schedule` | boolean | no | A redeploy schedule is set on this environment, on or off. |
+| `wap_stopped_jobs` | DbtWapStoppedJob[] | no | Jobs that build models and will be stopped now that safe publish is on; only the safe-publish switch response fills it. |
 
 | Status | Meaning |
 |---|---|
@@ -3798,7 +4624,7 @@ Get dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
+| `secret_env` | object | no | Secret environment: variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3810,6 +4636,8 @@ Get dbt environment
 | `created_by` | string (uuid), nullable | no |  |
 | `created_at` | string (date-time) | yes |  |
 | `updated_at` | string (date-time) | yes |  |
+| `has_redeploy_schedule` | boolean | no | A redeploy schedule is set on this environment, on or off. |
+| `wap_stopped_jobs` | DbtWapStoppedJob[] | no | Jobs that build models and will be stopped now that safe publish is on; only the safe-publish switch response fills it. |
 
 | Status | Meaning |
 |---|---|
@@ -3862,7 +4690,7 @@ Update dbt environment
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
+| `secret_env` | object | no | Secret environment: variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -3874,6 +4702,8 @@ Update dbt environment
 | `created_by` | string (uuid), nullable | no |  |
 | `created_at` | string (date-time) | yes |  |
 | `updated_at` | string (date-time) | yes |  |
+| `has_redeploy_schedule` | boolean | no | A redeploy schedule is set on this environment, on or off. |
+| `wap_stopped_jobs` | DbtWapStoppedJob[] | no | Jobs that build models and will be stopped now that safe publish is on; only the safe-publish switch response fills it. |
 
 | Status | Meaning |
 |---|---|
@@ -4014,7 +4844,7 @@ Operation id: `publish_external_asset`. Auth: Session cookie and `X-Egret-CSRF` 
 
 Publish a partition of an external asset
 
-Records that the environment has this partition of the asset, then triggers the pipelines whose asset trigger it completes. A partition triggers each pipeline at most once, even if that run failed; a `condition:` trigger and a single `asset:` trigger follow the same once-per-partition dedupe. To run it again, use Rerun or Backfill for that partition. Republishing the same partition does not start downstream again; rerun or backfill the downstream pipeline to run it again. Idempotent per (environment, asset, partition): publishing again updates `published_at` and `published_by`, starts no pipeline again, and answers 202 as well. Send `\{\}` for an asset without partitions. Needs `dbt:read` and `dbt:asset:publish` (`ws_admin` and `ws_editor` by default; a service account only by grant). The grant is workspace-wide: it covers every environment of every project, including production. Audited as `dbt.asset.publish`; the publication and its publisher are also in `GET .../partitions`.
+Records that the environment has this partition of the asset, then triggers the pipelines whose asset trigger it completes. A partition triggers each pipeline at most once, even if that run failed; a `condition:` trigger and a single `asset:` trigger follow the same once-per-partition dedupe. To run it again, use Rerun or Backfill for that partition. Republishing the same partition does not start downstream again; rerun or backfill the downstream pipeline to run it again. Idempotent per (environment, asset, partition): publishing again updates `published_at` and `published_by`, starts no pipeline again, and answers 202 as well. Send `\{\}` for an asset without partitions. If a listener fails...
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -4037,7 +4867,7 @@ Records that the environment has this partition of the asset, then triggers the 
 | `asset` | string | yes |  |
 | `partition_key` | string | yes | `""` when the asset has no partition. |
 | `published_at` | string (date-time) | yes |  |
-| `started_runs` | string (uuid)[] | yes | Runs this publication started, from asset triggers. Empty when none was ready, or when another publication of the same partition got there first. |
+| `started_runs` | string (uuid)[] | yes | Runs this publication started, from asset triggers. Empty when none was ready, or when another publication of the same partition got there first. A listener that fails does not clear the runs other listeners started. |
 
 | Status | Meaning |
 |---|---|
@@ -4281,7 +5111,7 @@ Runs the copy stamped into the release the environment pins, never the branch. A
 | 401 | Not authenticated |
 | 403 | Missing dbt:read and pipeline:manage and dbt:job:run, or the dbt module is disabled for this workspace |
 | 404 | `pipeline_not_found` |
-| 409 | `pipeline_not_deployed`, `pipeline_invalid`, `pipeline_overlap_skipped` or `partition_running`; `engine_runtime_required`: a step kind needs the engine runtime |
+| 409 | `pipeline_not_deployed`, `pipeline_invalid`, `pipeline_overlap_skipped`, `partition_running` or `wap_build_refused`; `engine_runtime_required`: a step kind needs the engine runtime |
 | 422 | `partition_required`, `partition_not_supported`, `partition_invalid`, `confirmation_required` or `invalid_vars` |
 | 500 | Internal error |
 | 503 | `dbt_not_configured`: no job executor is configured on this server (`dbt.job_executor = none`) |
@@ -4326,7 +5156,7 @@ Replaces the policy. `allow_self_approval: true` is refused (400).
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
+| `secret_env` | object | no | Secret environment: variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -4338,6 +5168,8 @@ Replaces the policy. `allow_self_approval: true` is refused (400).
 | `created_by` | string (uuid), nullable | no |  |
 | `created_at` | string (date-time) | yes |  |
 | `updated_at` | string (date-time) | yes |  |
+| `has_redeploy_schedule` | boolean | no | A redeploy schedule is set on this environment, on or off. |
+| `wap_stopped_jobs` | DbtWapStoppedJob[] | no | Jobs that build models and will be stopped now that safe publish is on; only the safe-publish switch response fills it. |
 
 | Status | Meaning |
 |---|---|
@@ -4346,6 +5178,207 @@ Replaces the policy. `allow_self_approval: true` is refused (400).
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:policy:manage, or the policy is looser than the workspace floor (`policy_forbids`), or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy`
+
+Operation id: `create_redeploy`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:deploy, or the dbt module is disabled for this workspace.
+
+Run the current release again through write-audit-publish
+
+A `redeploy` deployment of the environment's current release: it builds every model into a fresh `&lt;schema>__r&lt;number>_&lt;build>` schema, audits it and only then points the published views at it. Readers keep seeing the previous data until the audit passes. Same permission, gate, approvals and one-open-deployment rule as a promotion; the deployment says `kind: redeploy` and the release it reruns in `release_id`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtRedeployRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `note` | string, nullable | no |  |
+| `confirm_adopt` | boolean, nullable | no | Must be `true` when the environment has not adopted its tables yet (as for a deployment). |
+
+**Response 201 (application/json)**: `DbtDeploymentDetailDto`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `environment_id` | string (uuid) | yes |  |
+| `release_id` | string (uuid) | yes |  |
+| `from_release_id` | string (uuid), nullable | no | The release the environment ran before; `null` for its first deployment. |
+| `kind` | DbtDeploymentKind | yes |  |
+| `status` | DbtDeploymentStatus | yes |  |
+| `note` | string, nullable | no |  |
+| `required_approvals` | integer (int32) | yes |  |
+| `requested_by` | DbtUserRef | no |  |
+| `activates_at` | string (date-time), nullable | no | When an `approved` deployment goes live by itself (the last approval plus the policy's `wait_minutes`); `null` in every other status. Cancel it to stop it. |
+| `viewer_can` | DbtDeploymentViewerCan | yes | What the caller may do with a deployment right now, by the rules the server enforces: permission, self-approval, authorship of the release's commits and the deployment's state. |
+| `updated_at` | string (date-time) | yes |  |
+| `phase` | DbtDeploymentPhase | no |  |
+| `failed_phase` | DbtDeploymentPhase | no |  |
+| `run_id` | string (uuid), nullable | no | The run that built the release schema (its log). |
+| `wap` | DbtDeploymentWap | no |  |
+| `timeline` | DbtDeploymentTimeline | yes | The steps of a deployment, in the order they happen; later ones are `null` until they do. |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:deploy, or the dbt module is disabled for this workspace |
+| 404 | Project or environment not found |
+| 409 | The environment does not use write-audit-publish (`wap_not_enabled`), has no current release (`wap_no_current_release`), needs `confirm_adopt` (`wap_adoption_required`) or already has an open deployment (`deploy_in_progress`) |
+| 423 | The environment is in a freeze window (`freeze_window`) |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy-schedule`
+
+Operation id: `get_schedule`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:release:read, or the dbt module is disabled for this workspace.
+
+Read the scheduled rerun of an environment
+
+The environment's "Run again on a schedule": daily, weekly or hourly in a time zone, on or off, next run, last result, approval state and the last build duration. `schedule` is `null` when none is set yet. Only write-audit-publish environments can have one.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtRedeployScheduleView`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `schedule` | DbtRedeployScheduleDto | no |  |
+| `last_build_seconds` | integer (int64), nullable | no | Duration in seconds of the last deployment build of this environment, when one finished. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:release:read, or the dbt module is disabled for this workspace |
+| 404 | Project or environment not found |
+| 500 | Internal error |
+
+## PUT `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy-schedule`
+
+Operation id: `put_schedule`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:deploy, no deploy access to the environment, or not the owner (`schedule_not_owner`).
+
+Create or change the scheduled rerun of an environment
+
+Sets the schedule to daily, weekly or hourly at a local time in a time zone, on or off. Needs write-audit-publish on and a current release (`wap_not_enabled`, `wap_no_current_release`). Only the owner may change it (`schedule_not_owner`); somebody who may deploy takes it over first. Editing the form lapses an approval for the old form. Switching an existing schedule off works without write-audit-publish or a current release. Where a run to this environment needs approval the schedule waits for it; where none is needed it starts at its next firing.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtRedeployScheduleRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `cadence` | DbtRedeployCadence | yes |  |
+| `hour` | integer (int32), nullable | no |  |
+| `minute` | integer (int32) | yes |  |
+| `weekday` | integer (int32), nullable | no |  |
+| `timezone` | string | yes |  |
+| `enabled` | boolean | yes |  |
+
+**Response 200 (application/json)**: `DbtRedeployScheduleView`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `schedule` | DbtRedeployScheduleDto | no |  |
+| `last_build_seconds` | integer (int64), nullable | no | Duration in seconds of the last deployment build of this environment, when one finished. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid schedule form or time zone |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:deploy, no deploy access to the environment, or not the owner (`schedule_not_owner`) |
+| 404 | Project or environment not found |
+| 409 | The environment does not use write-audit-publish (`wap_not_enabled`) or has no current release (`wap_no_current_release`) |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy-schedule/approve`
+
+Operation id: `approve_schedule`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:deploy, no approve access to the environment, or `self_approval`.
+
+Approve the scheduled rerun for the release and timing shown
+
+A person who may approve deployments in the environment approves the schedule once; the runs after start by themselves. Nobody approves their own schedule where the policy forbids that for deployments (403 `self_approval`). 409 `schedule_not_waiting_approval` when no approval is needed or it is already approved. The body carries the release and timing the approver was shown; 409 `schedule_changed` when either is no longer current. An approval holds for that release and timing only.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtRedeployApproveRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `release_id` | string (uuid) | yes |  |
+| `cadence` | DbtRedeployCadence | yes |  |
+| `hour` | integer (int32), nullable | no |  |
+| `minute` | integer (int32) | yes |  |
+| `weekday` | integer (int32), nullable | no |  |
+| `timezone` | string | yes |  |
+
+**Response 200 (application/json)**: `DbtRedeployScheduleView`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `schedule` | DbtRedeployScheduleDto | no |  |
+| `last_build_seconds` | integer (int64), nullable | no | Duration in seconds of the last deployment build of this environment, when one finished. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Invalid request body |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:deploy, no approve access to the environment, or `self_approval` |
+| 404 | Project, environment or schedule not found |
+| 409 | The release or timing changed (`schedule_changed`), the schedule is not waiting for approval (`schedule_not_waiting_approval`) or the environment has no current release (`wap_no_current_release`) |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy-schedule/take-over`
+
+Operation id: `take_over`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:deploy, or no deploy access to the environment.
+
+Take over the scheduled rerun of an environment
+
+A person who may deploy to the environment becomes the owner of a schedule that is paused, or whose owner can no longer deploy (409 `schedule_not_paused` otherwise). The new owner's own approval no longer counts; the pause is cleared and the next run is recomputed.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `env` | path | string (uuid) | yes | Environment id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtRedeployScheduleView`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `schedule` | DbtRedeployScheduleDto | no |  |
+| `last_build_seconds` | integer (int64), nullable | no | Duration in seconds of the last deployment build of this environment, when one finished. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:deploy, or no deploy access to the environment |
+| 404 | Project, environment or schedule not found |
+| 409 | The schedule is not paused and its owner can still deploy (`schedule_not_paused`) |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/environments/{env}/state`
@@ -4388,7 +5421,7 @@ Operation id: `set_wap`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidd
 
 Turn write-audit-publish on or off for an environment
 
-With WAP on, a deployment builds into `&lt;schema>__r&lt;release number>` and publishes `SECURITY DEFINER` views in `&lt;schema>`; the release schemas are denied to everyone but the environment's service account and platform admins. The first deployment after turning it on needs `confirm_adopt` (409 `wap_adoption_required`). Setting the value it already has is a no-op.
+With WAP on, a deployment builds into `&lt;schema>__r&lt;release number>` and publishes `SECURITY DEFINER` views in `&lt;schema>`; the release schemas are denied to everyone but the environment's service account and platform admins. The first deployment after turning it on needs `confirm_adopt` (409 `wap_adoption_required`). Jobs that build models are stopped while it is on (`wap_build_refused`): turning it on returns them in `wap_stopped_jobs`. While a run that builds models is running it cannot be turned on (409 `wap_build_running`). Setting the value it already has is a no-op.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -4417,7 +5450,7 @@ With WAP on, a deployment builds into `&lt;schema>__r&lt;release number>` and pu
 | `target_schema` | string | yes |  |
 | `dbt_version` | string | yes |  |
 | `env_vars` | object | yes | Non-secret variables, name to value. Secrets do not belong here (see `env_vars` rules). |
-| `secret_env` | object | no | Secret environment (G16): variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
+| `secret_env` | object | no | Secret environment: variable name to the NAME of a workspace secret. Runs get the value as `DBT_ENV_SECRET_&lt;NAME>`. Only the secret's name is returned here, never its value; the value is not in a log, an error or an audit event. |
 | `run_as` | DbtRunAs | yes | The engine principal an environment's jobs run as. Egret creates one per environment, `svc_dbt_&lt;workspace>_&lt;environment>`, with no groups: an admin grants it data rights in Ranger/OPA under that name. Jobs never run as the person who... |
 | `job_count` | integer (int64) | yes |  |
 | `release_id` | string (uuid), nullable | no | The release the environment's jobs run on; `null` until one is deployed (jobs then run on the branch head, `not pinned`). |
@@ -4429,6 +5462,8 @@ With WAP on, a deployment builds into `&lt;schema>__r&lt;release number>` and pu
 | `created_by` | string (uuid), nullable | no |  |
 | `created_at` | string (date-time) | yes |  |
 | `updated_at` | string (date-time) | yes |  |
+| `has_redeploy_schedule` | boolean | no | A redeploy schedule is set on this environment, on or off. |
+| `wap_stopped_jobs` | DbtWapStoppedJob[] | no | Jobs that build models and will be stopped now that safe publish is on; only the safe-publish switch response fills it. |
 
 | Status | Meaning |
 |---|---|
@@ -4688,7 +5723,7 @@ Operation id: `delete_git_host`. Auth: Session cookie and `X-Egret-CSRF` header.
 
 Disconnect the git host
 
-Needs `dbt:manage`. Open change requests are kept and stop syncing (`sync.state = disconnected`).
+Needs `dbt:manage`. Open pull requests are kept and stop syncing (`sync.state = disconnected`).
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -4911,7 +5946,7 @@ Create dbt job
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace. A job of an environment that has secrets attached needs the bind right (secret:use in this workspace, or the Platform secret:read): `code:... |
 | 404 | Project or object not found |
-| 409 | A job with this name exists in the project |
+| 409 | A job with this name exists in the project, or the job builds models in a safe-publish environment (`wap_build_refused`) |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/jobs/validate-schedule`
@@ -5056,7 +6091,7 @@ Update dbt job
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:job:manage, or the dbt module is disabled for this workspace. A job of an environment that has secrets attached needs the bind right (secret:use in this workspace, or the Platform secret:read): `code:... |
 | 404 | Project or object not found |
-| 409 | A job with this name exists in the project |
+| 409 | A job with this name exists in the project, or the job builds models in a safe-publish environment (`wap_build_refused`) |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}`
@@ -5140,7 +6175,7 @@ Run a dbt job now
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:job:run (overriding `git_ref` or `steps` needs dbt:job:manage), or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
-| 409 | The job already has an active run and `on_overlap` is `skip` (`job_overlap_skipped`) |
+| 409 | The job already has an active run and `on_overlap` is `skip` (`job_overlap_skipped`), or the run builds models in a safe-publish environment (`wap_build_refused`) |
 | 500 | Internal error |
 | 503 | `dbt_not_configured`: no job executor is configured on this server (`dbt.job_executor = none`) |
 
@@ -5185,7 +6220,7 @@ Operation id: `list_pipelines`. Auth: Session cookie. Forbidden (403): Missing d
 
 List pipelines of a project
 
-Pipelines are the `pipelines/*.yml` files of the dbt repository at `ref`. `summary` counts what needs attention in `env`.
+Pipelines are the `pipelines/*.yml` files of the dbt repository at `ref`. `summary` counts what needs attention in `env`. `last_run` is filled only for a caller who also has `dbt:run:read`, like `GET /dbt/runs`; otherwise it is `null`.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -5760,7 +6795,7 @@ Creates a release by hand from a commit (P4.1; from P4.2 CI on the default branc
 | `dbt_version` | string | yes |  |
 | `image_digest` | string, nullable | no |  |
 | `manifest_artifact_id` | string (uuid), nullable | no | The manifest saved at creation. `null` while it is being produced. |
-| `change_requests` | integer (int32)[] | yes | Change request numbers: P4.1 reads `#N` from the commit message, empty when there is none. |
+| `change_requests` | integer (int32)[] | yes | Pull request numbers: P4.1 reads `#N` from the commit message, empty when there is none. |
 | `running_in` | DbtReleaseEnvRef[] | yes | Environments that currently pin this release. |
 | `source` | DbtReleaseSource | yes |  |
 
@@ -5803,7 +6838,7 @@ The release with its changelog.
 | `dbt_version` | string | yes |  |
 | `image_digest` | string, nullable | no |  |
 | `manifest_artifact_id` | string (uuid), nullable | no | The manifest saved at creation. `null` while it is being produced. |
-| `change_requests` | integer (int32)[] | yes | Change request numbers: P4.1 reads `#N` from the commit message, empty when there is none. |
+| `change_requests` | integer (int32)[] | yes | Pull request numbers: P4.1 reads `#N` from the commit message, empty when there is none. |
 | `running_in` | DbtReleaseEnvRef[] | yes | Environments that currently pin this release. |
 | `source` | DbtReleaseSource | yes |  |
 | `changelog` | DbtChangelogEntry[] | yes | Commit subjects between the previous release and this one, newest first. |
@@ -5830,7 +6865,7 @@ The deploy gate, in the requirement shape of the merge gate. `POST .../deploymen
 | `id` | path | string (uuid) | yes | Project id |
 | `release` | path | string (uuid) | yes | Release id |
 | `environment` | query | string (uuid) | yes | The environment to deploy to. |
-| `kind` | query | DbtDeployGateKind | no | `promote` (default) or `rollback`. |
+| `kind` | query | DbtDeployGateKind | no | `promote` (default), `rollback` or `redeploy`. |
 | `backfill_from` | query | string (date) | no | First daily partition of a backfill. The server counts the partitions from `backfill_from` and `backfill_to` (both included). |
 | `backfill_to` | query | string (date) | no | Last daily partition of a backfill. |
 | `partitions` | query | integer (int32) | no | Only says "this is a backfill". The number is not trusted: without a range the server treats it as a backfill over many partitions. |
@@ -6091,7 +7126,7 @@ Starts a new run of the same pipeline, environment, partition and vars; `retry_o
 | 401 | Not authenticated |
 | 403 | Missing dbt:read and pipeline:manage and dbt:job:run, or the dbt module is disabled for this workspace |
 | 404 | Project, run or pipeline not found |
-| 409 | `run_not_finished`, `run_not_rerunnable`, `retry_unavailable`, `pipeline_overlap_skipped` or `partition_running`; `engine_runtime_required` |
+| 409 | `run_not_finished`, `run_not_rerunnable`, `retry_unavailable`, `pipeline_overlap_skipped`, `partition_running` or `wap_build_refused`; `engine_runtime_required` |
 | 422 | `confirmation_required`, `partition_invalid` or `invalid_vars` |
 | 500 | Internal error |
 | 503 | `dbt_not_configured`: no job executor is configured on this server (`dbt.job_executor = none`) |

@@ -109,6 +109,10 @@ Sign in with email and password
 | 429 | Too many failed attempts; `Retry-After` says when to try again |
 | 500 | Internal error |
 
+| Status | Response header | Description |
+|---|---|---|
+| 429 | `Retry-After` | Seconds until a new attempt is accepted |
+
 ## POST `/api/auth/logout`
 
 Operation id: `logout`. Auth: None (public).

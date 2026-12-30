@@ -1,5 +1,5 @@
 ---
-sidebar_position: 24
+sidebar_position: 25
 sidebar_label: Policy administration
 description: REST endpoints in the policy-admin group.
 ---

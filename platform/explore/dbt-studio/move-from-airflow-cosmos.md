@@ -55,7 +55,7 @@ The G0 to G16 labels are gap codes for differences from Airflow + Cosmos that Eg
 1. Keep the dbt models, macros, seeds, tests and `dbt_project.yml` in your Git repository. Egret writes the profile for the environment; remove connection secrets and `profiles.yml` credentials from the repository.
 2. Make the project work on Trino with dbt 1.10. Check tags, paths and other selectors used by Cosmos `RenderConfig`; they must resolve against the project's manifest.
 3. Decide where the project lives. A project can set a **Subdirectory**, but pipeline files are always read from `pipelines/<name>.yml` at the repository root (up to 200 files, 64 KB each), not from the dbt project subdirectory.
-4. Add `pipelines/<name>.yml` on a branch, commit it in dbt Studio, open a change request and merge it through the usual reviews and merge gate. Keep the Airflow DAG files in the repository until the cutover is complete.
+4. Add `pipelines/<name>.yml` on a branch, commit it in dbt Studio, open a pull request and merge it through the usual reviews and merge gate. Keep the Airflow DAG files in the repository until the cutover is complete.
 
 ### 2. Create secrets, the project and an environment
 

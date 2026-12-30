@@ -45,7 +45,7 @@ List workspaces
 | `created_at` | string (date-time) | yes |  |
 | `created_by` | string, nullable | no |  |
 | `owner_name` | string, nullable | no |  |
-| `features` | string[] | no | Module keys this workspace currently has switched on. Populated wherever a caller reads a workspace's entitlements back. |
+| `features` | string[] | no | Module keys this workspace currently has switched on. Populated wherever a caller reads a workspace's entitlements back (`create_ws`, `list_ws`, `get_ws`, `/api/me/workspaces`) via [`dto_with_features`]. |
 | `permissions` | string[], nullable | no | The caller's own permissions in this workspace among [`PAGE_PERMISSIONS`]: the ones that decide whether a whole Explore page opens. Only `/api/me/workspaces` fills it, from the same PDP decision the page's routes ask, so the UI can leave... |
 | `access` | WorkspaceAccess | no | How the caller reaches this workspace, on `/api/me/workspaces`: `member` (a role grant, or platform admin) or `shared` (no membership, only a share of at least one data app in it, KI-181). A `shared` entry holds no page permissions and the... |
 
@@ -80,7 +80,7 @@ Create workspace
 | `created_at` | string (date-time) | yes |  |
 | `created_by` | string, nullable | no |  |
 | `owner_name` | string, nullable | no |  |
-| `features` | string[] | no | Module keys this workspace currently has switched on. Populated wherever a caller reads a workspace's entitlements back. |
+| `features` | string[] | no | Module keys this workspace currently has switched on. Populated wherever a caller reads a workspace's entitlements back (`create_ws`, `list_ws`, `get_ws`, `/api/me/workspaces`) via [`dto_with_features`]. |
 | `permissions` | string[], nullable | no | The caller's own permissions in this workspace among [`PAGE_PERMISSIONS`]: the ones that decide whether a whole Explore page opens. Only `/api/me/workspaces` fills it, from the same PDP decision the page's routes ask, so the UI can leave... |
 | `access` | WorkspaceAccess | no | How the caller reaches this workspace, on `/api/me/workspaces`: `member` (a role grant, or platform admin) or `shared` (no membership, only a share of at least one data app in it, KI-181). A `shared` entry holds no page permissions and the... |
 
@@ -112,7 +112,7 @@ Get workspace
 | `created_at` | string (date-time) | yes |  |
 | `created_by` | string, nullable | no |  |
 | `owner_name` | string, nullable | no |  |
-| `features` | string[] | no | Module keys this workspace currently has switched on. Populated wherever a caller reads a workspace's entitlements back. |
+| `features` | string[] | no | Module keys this workspace currently has switched on. Populated wherever a caller reads a workspace's entitlements back (`create_ws`, `list_ws`, `get_ws`, `/api/me/workspaces`) via [`dto_with_features`]. |
 | `permissions` | string[], nullable | no | The caller's own permissions in this workspace among [`PAGE_PERMISSIONS`]: the ones that decide whether a whole Explore page opens. Only `/api/me/workspaces` fills it, from the same PDP decision the page's routes ask, so the UI can leave... |
 | `access` | WorkspaceAccess | no | How the caller reaches this workspace, on `/api/me/workspaces`: `member` (a role grant, or platform admin) or `shared` (no membership, only a share of at least one data app in it, KI-181). A `shared` entry holds no page permissions and the... |
 
@@ -174,6 +174,8 @@ Archive workspace
 | 200 | Workspace archived |
 | 401 | Not authenticated |
 | 403 | Missing platform permission |
+| 404 | No such workspace |
+| 409 | The default workspace cannot be archived |
 | 500 | Internal error |
 
 ## GET `/api/admin/workspaces/{id}/features`
@@ -256,6 +258,7 @@ Restore workspace
 | 200 | Workspace restored |
 | 401 | Not authenticated |
 | 403 | Missing platform permission |
+| 404 | No such workspace |
 | 500 | Internal error |
 
 ## GET `/api/admin/workspaces/{id}/stats`
@@ -309,7 +312,7 @@ Transfer workspace ownership
 | `created_at` | string (date-time) | yes |  |
 | `created_by` | string, nullable | no |  |
 | `owner_name` | string, nullable | no |  |
-| `features` | string[] | no | Module keys this workspace currently has switched on. Populated wherever a caller reads a workspace's entitlements back. |
+| `features` | string[] | no | Module keys this workspace currently has switched on. Populated wherever a caller reads a workspace's entitlements back (`create_ws`, `list_ws`, `get_ws`, `/api/me/workspaces`) via [`dto_with_features`]. |
 | `permissions` | string[], nullable | no | The caller's own permissions in this workspace among [`PAGE_PERMISSIONS`]: the ones that decide whether a whole Explore page opens. Only `/api/me/workspaces` fills it, from the same PDP decision the page's routes ask, so the UI can leave... |
 | `access` | WorkspaceAccess | no | How the caller reaches this workspace, on `/api/me/workspaces`: `member` (a role grant, or platform admin) or `shared` (no membership, only a share of at least one data app in it, KI-181). A `shared` entry holds no page permissions and the... |
 

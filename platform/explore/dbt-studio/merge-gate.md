@@ -4,7 +4,7 @@ sidebar_position: 15
 
 # Merge gate
 
-The merge gate is the list of conditions a [change request](./change-requests) must meet before Egret merges it on the Git host. It is evaluated by the server from stored facts (the request, its [reviews](./reviews), the [CI checks](./ci-checks) of the head commit, the policy), so the page, the API and the merge itself all give the same answer.
+The merge gate is the list of conditions a [pull request](./change-requests) must meet before Egret merges it on the Git host. It is evaluated by the server from stored facts (the request, its [reviews](./reviews), the [CI checks](./ci-checks) of the head commit, the policy), so the page, the API and the merge itself all give the same answer.
 
 :::note
 What is not verified against a real Git host is listed under **Not verified yet** at the end. The screenshots come from the UI on a mock of the API whose gate uses the titles and sentences of the server.
@@ -12,7 +12,7 @@ What is not verified against a real Git host is listed under **Not verified yet*
 
 ## Requirements
 
-The gate shows each requirement as `met`, `unmet`, `pending`, `blocked` or `skipped`, the ones that need action first. The change request can be merged when every requirement is `met` or `skipped`.
+The gate shows each requirement as `met`, `unmet`, `pending`, `blocked` or `skipped`, the ones that need action first. The pull request can be merged when every requirement is `met` or `skipped`.
 
 | Requirement | Met when |
 | --- | --- |
@@ -24,11 +24,11 @@ The gate shows each requirement as `met`, `unmet`, `pending`, `blocked` or `skip
 | `approvals` | Enough counted approvals (1; 2 for a model-extending change) |
 | `no_changes_requested` | No counted request for changes |
 | `owners:<path>`, `owners:project_owners` | An owner of a changed path (or a project owner) approved |
-| `design_record` | When the design gate is on: a design record changed (`require: changed`), or the change request links an **approved** [design](./designs) (`require: approved`) |
+| `design_record` | When the design gate is on: a design record changed (`require: changed`), or the pull request links an **approved** [design](./designs) (`require: approved`) |
 | `host_protection` | The host did not refuse the last merge attempt of this head |
 | `policy_valid` | `egret.yml` is valid; `blocked` when the last file was not accepted |
 
-The **Merge gate** bar sits on the Overview tab of the change request. Unmet requirements come first with a button that takes you to the place that fixes them; the met ones are folded.
+The **Merge gate** bar sits on the Overview tab of the pull request. Unmet requirements come first with a button that takes you to the place that fixes them; the met ones are folded.
 
 ![The merge gate with unmet requirements](/img/platform/dbt-studio/merge-gate-unmet.png)
 
@@ -38,7 +38,7 @@ When one or more checks have not run on the head commit, or ran on an older one,
 
 ## Classification
 
-A change is **minor** or **model-extending**. Egret compares the head manifest with the baseline release: a public model added or removed, a grain or contract changed, or a source added makes it model-extending. When the plan has not run (no CI run yet, or `parse` has not finished), the class is **unknown** and is treated as model-extending: a change nobody could classify gets the stricter rule, two approvals by default, until the plan is ready or a person raises the class. This is on purpose, not a default that was forgotten. The `approvals` line says so ("The change is not classified yet … so the rule for model-extending changes applies"), so a change request with no plan is not left asking for two approvals without a reason.
+A change is **minor** or **model-extending**. Egret compares the head manifest with the baseline release: a public model added or removed, a grain or contract changed, or a source added makes it model-extending. When the plan has not run (no CI run yet, or `parse` has not finished), the class is **unknown** and is treated as model-extending: a change nobody could classify gets the stricter rule, two approvals by default, until the plan is ready or a person raises the class. This is on purpose, not a default that was forgotten. The `approvals` line says so ("The change is not classified yet … so the rule for model-extending changes applies"), so a pull request with no plan is not left asking for two approvals without a reason.
 
 A person with `dbt:policy:manage` can **raise** a change to model-extending, with a reason (`POST .../classification`). The class is never lowered (`classification_downgrade`, 422). The raise is recorded on the timeline and audited (`dbt_cr:reclassify`).
 
@@ -82,11 +82,11 @@ Only a person holding `dbt:gate:override` sees the override field, and not on th
 
 Once merged, the rules are kept behind a fold titled "Rules when the change was merged: N of M met", without fix buttons:
 
-![A merged change request](/img/platform/dbt-studio/merge-gate-merged.png)
+![A merged pull request](/img/platform/dbt-studio/merge-gate-merged.png)
 
 ## `egret.yml`
 
-The policy is read from `egret.yml` at the root of the repository, **at the base commit** of the request. A pull request that edits `egret.yml` therefore cannot loosen the rules for itself: the change takes effect after it is merged. Project policy changes go through a change request, like code; there is no `PUT .../policy`.
+The policy is read from `egret.yml` at the root of the repository, **at the base commit** of the request. A pull request that edits `egret.yml` therefore cannot loosen the rules for itself: the change takes effect after it is merged. Project policy changes go through a pull request, like code; there is no `PUT .../policy`.
 
 ```yaml
 version: 1
@@ -115,7 +115,7 @@ run_operations:
   - rebuild_branch_orders
 ```
 
-- **`run_operations`** lists the project macros that a [pipeline](./pipelines) step `dbt.run_operation` may call; see [Pipelines](./pipelines). At most 100 entries, each matching `^[a-z_][a-z0-9_]{0,63}$`, with no duplicates and no empty entry; absent or empty means every `dbt.run_operation` is refused. An invalid entry makes the whole file invalid, and the last valid policy and its list stay in force. Unlike the rest of the policy, the list is changed only by a reload of the default branch, not by a change request's base commit, so a change request cannot allow its own macro before it is merged and an old request cannot bring back a removed one. After a change to `run_operations` is merged, an administrator with `dbt:policy:manage` must run `POST /api/ws/{workspace}/dbt/projects/{id}/policy/reload` before the new list takes effect; until then the previous list stays in force and a newly listed macro is refused with `macro_not_allowed`. A macro allowed in another project or workspace does not count.
+- **`run_operations`** lists the project macros that a [pipeline](./pipelines) step `dbt.run_operation` may call; see [Pipelines](./pipelines). At most 100 entries, each matching `^[a-z_][a-z0-9_]{0,63}$`, with no duplicates and no empty entry; absent or empty means every `dbt.run_operation` is refused. An invalid entry makes the whole file invalid, and the last valid policy and its list stay in force. Unlike the rest of the policy, the list is changed only by a reload of the default branch, not by a pull request's base commit, so a pull request cannot allow its own macro before it is merged and an old request cannot bring back a removed one. After a change to `run_operations` is merged, an administrator with `dbt:policy:manage` must run `POST /api/ws/{workspace}/dbt/projects/{id}/policy/reload` before the new list takes effect; until then the previous list stays in force and a newly listed macro is refused with `macro_not_allowed`. A macro allowed in another project or workspace does not count.
 - Unknown keys and values that are not supported yet (`allow_self_approval: true`, `dismiss_stale: false`, `design_gate.require: exists`, custom checks) make the file invalid, with the line and column.
 - A file that is invalid (or over 64 KiB) never loosens anything: the last valid policy stays and `policy_valid` is `blocked`. `GET .../policy` lists the errors.
 - With no `egret.yml`, the defaults above apply.

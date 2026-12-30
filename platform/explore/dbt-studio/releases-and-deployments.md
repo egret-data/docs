@@ -100,7 +100,7 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
 
 - `deployment_approval`: deployments waiting for an approval the caller is allowed to give. Needs `dbt:deploy` as well.
 - `failed_run`: runs that ended `error` or timed out in the last 7 days, of jobs the caller created.
-- `change_request`: one item per change request that needs the caller, with `status`:
+- `change_request`: one item per pull request that needs the caller, with `status`:
   - `changes_requested`, `approved`: the author's open request has an active review of that kind (changes requested wins).
   - `merge_blocked_by_host`: the Git host refused the merge, for example because of branch protection. It wins over the two above.
   - `needs_review`: an owner rule in `egret.yml` names the caller (`user:<id>`) for a file the request changes, and the caller has not reviewed the current head. Role and group owners are not listed yet.
@@ -111,7 +111,7 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
 
 ![The Home page: a late source is a card in My work](/img/platform/dbt-studio/home-freshness-late.png)
 
-Deployments and failed runs need `dbt:release:read` (deployment approvals also `dbt:deploy`); change requests need only `dbt:read`; late freshness needs `dbt:run:read`.
+Deployments and failed runs need `dbt:release:read` (deployment approvals also `dbt:deploy`); pull requests need only `dbt:read`; late freshness needs `dbt:run:read`.
 
 ## Limits
 

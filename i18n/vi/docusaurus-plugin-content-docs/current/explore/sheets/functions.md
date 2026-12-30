@@ -23,7 +23,8 @@ một giá trị sai:
 - **`TEXT` làm tròn nửa ra xa số 0.** `=TEXT(2.5, "0")` cho `3` và `=TEXT(-2.5, "0")` cho `-3`.
 - **Định dạng số kiểu phân số chưa hiện thành phân số.** Ô định dạng `# ?/?` hiện số thường (ví dụ `0.5`), trên lưới
   và khi sao chép. `TEXT` với định dạng phân số hiện `#VALUE!` kèm một câu gợi ý dùng định dạng thập phân như `0.00`;
-  `TEXT` với định dạng phân số lấy từ ô khác hiện `#VALUE!` kèm cùng câu đó.
+  `TEXT` với định dạng phân số lấy từ ô khác hiện `#VALUE!` kèm cùng câu đó khi lời gọi `TEXT` là toàn bộ công thức
+  hoặc nối với chuỗi bằng `&`, còn khi nằm trong một hàm khác như `IF` thì hiện `#VALUE!` không kèm câu đó.
 - **Ngày trước 1/3/1900 lệch Excel một ngày.** Excel tính cả ngày 29/2/1900 vốn không tồn tại, nên với ngày trước
   tháng 3/1900 cùng một số ngày sẽ hiện sớm hơn một ngày trong Egret. Các ngày sau đó giống nhau.
 - **Trên data tab, cột tính toán ghi số thành chuỗi với tối đa 10 chữ số thập phân.** Khi cột tính toán đổi số thành
@@ -35,8 +36,8 @@ một giá trị sai:
   cần một vùng thay vì giá trị hoặc mảng gõ trực tiếp.
 - **Hàm nghịch đảo gamma và chi bình phương với tham số hình dạng rất lớn hiện `#NUM!`.** `GAMMA.INV` và `GAMMAINV`
   với alpha trên 1.000.000, và `CHISQ.INV`, `CHISQ.INV.RT`, `CHIINV` với hơn 2.000.000 bậc tự do, hiện `#NUM!`
-  trong khi Excel cho một số; giá trị gõ trực tiếp vượt ngưỡng đó hiện kèm một câu. `CHISQ.INV(0, df)` và
-  `CHISQ.INV.RT(1, df)` vẫn cho 0.
+  trong khi Excel cho một số. Khi hàm là kết quả của công thức và tham số được gõ trực tiếp, ô hiện kèm một câu;
+  bên trong `IFERROR`, công thức dùng giá trị thay thế. `CHISQ.INV(0, df)` và `CHISQ.INV.RT(1, df)` vẫn cho 0.
 - **Vùng quá lớn hoặc không cố định bị từ chối.** Công thức phủ hơn 4.194.304 ô, hoặc vùng do công thức khác tạo ra,
   hiện `#VALUE!` kèm một câu. Phép tính quá lâu hiện `#NUM!` kèm một câu.
 - **Hàm Egret chưa hỗ trợ** hiện `#NAME?` với *Egret does not support … yet*. Danh sách ở cuối trang.
