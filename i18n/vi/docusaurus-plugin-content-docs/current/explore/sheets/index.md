@@ -378,8 +378,9 @@ Nếu chưa biết số dòng, dòng đó ghi *Row count is still loading. Try c
 ## Tự động lưu và phiên bản
 
 Thay đổi tự lưu khoảng 1,5 giây sau khi bạn dừng; thay đổi sắp xếp và lọc lưu ngay. Tiêu đề hiện **Saved**, **Unsaved
-changes**, **Saving…** hoặc **Not saved: reconnecting** (Egret tiếp tục thử lại). Rời trang khi còn thay đổi chưa lưu sẽ
-được hỏi trước.
+changes**, **Saving…** hoặc **Not saved: reconnecting** (Egret tiếp tục thử lại). **Saved** tính cả tài liệu và chữ trong ô
+của mọi sheet tab của workbook, kể cả tab không mở: chữ còn chờ ở tab khác làm tiêu đề không báo **Saved** (và chữ đang chờ
+lúc offline hiện **Not saved: reconnecting**). Rời trang khi còn thay đổi chưa lưu sẽ được hỏi trước.
 
 Nếu server từ chối lần lưu bằng `413` vì tài liệu workbook vượt 1 MiB, tiêu đề báo *This workbook is too large to save.
 Remove some content, then try again; your edits stay on this page until it saves.* Egret **không** tự thử lại, vì gửi lại cùng tài liệu thì không thể thành công;
@@ -389,7 +390,11 @@ Mỗi lần lưu là một **version** mới. Các lần lưu trong vòng 60 gi�
 bất kỳ ai khi [Edit together](explore/sheets/edit-together.md) đang bật. Mỗi workbook giữ 200 version gần nhất.
 
 **File → Version history** mở mục **Version history** trong [side panel](#side-panel), nằm cạnh lưới chứ không đè lên,
-nên lưới vẫn hiện khi bạn xem lịch sử. **×** (*Close panel*) đóng panel. Mỗi mục có tác giả, thời gian và nhãn như *Restored from v12*.
+nên lưới vẫn hiện khi bạn xem lịch sử. **×** (*Close panel*) đóng panel. Mỗi mục có tên của mọi người đã viết trong version
+đó (*Lan*, *Lan and Minh*, hoặc *Lan, Minh and 2 others* với đầy đủ tên trong tooltip và cho trình đọc màn hình), thời gian
+và nhãn như *Restored from v12*. Trong API, một mục trong danh sách version giữ `author` là id của tác giả đầu tiên và thêm
+`authors`, mọi người đã viết trong version đó với `id` và `display_name`: *Unnamed user* cho người đang hoạt động không có
+tên dùng được, *Deleted user* khi họ đã mất hoặc ở ngoài workspace, không bao giờ là email hay một phần email.
 **Preview** hiển thị version đó; **Restore** ghi nó lại thành một version **mới**, nên không có gì bị ghi đè.
 
 Mặc định mỗi lúc một người sửa workbook; xem [Làm việc chung trong workbook](explore/sheets/working-together.md). Khi admin

@@ -28,10 +28,11 @@ Khi **Edit together** bật:
 - Vùng chọn của người khác có viền 2 px màu của họ kèm tên bên cạnh trong lúc vùng chọn đổi chỗ; tên tự ẩn sau 3 giây không
   đổi. Viền liền khi họ đang xem, viền nét đứt khi họ đang gõ trong một ô.
 - Khi người khác chèn hoặc xoá dòng hay cột, hoặc cắt dán ô, các thay đổi của bạn đang chờ (đã gõ nhưng chưa lưu) chuyển
-  theo vị trí mới; một ô nằm trong khối bị cắt đi theo khối đó. Khi dòng hoặc cột bị xoá lấy mất chỗ, hoặc một vùng merge
-  che ô đó, ô bị bỏ và câu trả lời nêu tên người đã làm cùng số ô bị mất chỗ, ví dụ *Lan deleted those rows, so 2 of your
-  changes had no place.* hoặc *Lan merged those cells, so 2 of your changes had no place.* Ô bị bỏ như vậy không được thêm vào
-  danh sách để copy bên dưới; hãy copy trước nếu bạn cần.
+  theo vị trí mới; một ô nằm trong khối bị cắt đi theo khối đó, kể cả sang sheet khác, nơi chữ đang chờ của nó hiện ra
+  trên sheet đó. Khi dòng hoặc cột bị xoá lấy mất chỗ, hoặc một vùng merge che ô đó, ô bị bỏ và câu trả lời nêu tên người
+  đã làm cùng số ô bị mất chỗ, ví dụ *Lan deleted those rows, so 2 of your changes had no place.* hoặc *Lan merged those
+  cells, so 2 of your changes had no place.* Ô bị bỏ như vậy không được thêm vào danh sách để copy bên dưới; hãy copy trước
+  nếu bạn cần.
 - Nếu hai người sửa cùng một ô, thay đổi được lưu sau cùng thắng. Khi ô bạn đổi bị ghi đè, ô nháy viền màu của người kia
   trong khoảng một giây, và thanh trạng thái báo *Lan changed C4*. Nếu bạn còn đang gõ trong ô đó, chữ của bạn được giữ
   trong ô soạn thảo; nhấn Enter thì thay đổi của bạn được lưu sau của họ.
@@ -42,9 +43,12 @@ Khi **Edit together** bật:
   Thay đổi trên sheet bị từ chối (đổi tên, xoá, thêm hoặc chuyển) không được lưu và hiện câu báo; nó không có trong danh sách
   để copy.
 - Thay đổi ô bị từ chối (vì người khác đã đổi cùng chỗ trước, hoặc có bảng vừa đứng đó) vẫn giữ chữ trong danh sách phía
-  trên lưới để bạn copy bằng **Copy all** hoặc **Discard**.
+  trên lưới để bạn copy bằng **Copy all** hoặc **Discard**. Danh sách giữ lại mọi thay đổi không tới được workbook: của
+  sheet đang mở nằm phía trên lưới của sheet đó, và của các sheet tab khác trong workbook (kể cả sheet đã đóng hoặc đã xoá)
+  nằm trong một danh sách phía trên workbook, mỗi dòng bắt đầu bằng tên sheet. Ở chế độ sửa chung, danh sách có **Copy all**
+  và **Discard**, không có **Reapply**; **Discard** bỏ danh sách ngay.
 
-![Danh sách người mở trên lưới: Lan ở Plan viewing và Minh ở Plan editing](/img/platform/sheets/people-here-light.png)
+![Danh sách người mở trên lưới: những người ở Plan và Budget với viewing hoặc editing, và +1 cạnh chữ cái đầu ở phía trên](/img/platform/sheets/people-here-light.png)
 
 ## Undo khi người khác cùng sửa {#undo}
 
@@ -53,10 +57,11 @@ Khi **Edit together** bật:
 của người khác không bao giờ vào lịch sử undo của bạn.
 
 - Undo được gửi dựa trên trạng thái mà thay đổi đó được làm trên đó, và server chuyển nó qua mọi thứ đã xảy ra sau đó.
-- Ô mà người khác đã đổi sau thay đổi của bạn được giữ nguyên như họ để. Thanh trạng thái báo *1 cells were kept because Lan
-  changed them.* (kèm số ô và tên người), và phần còn lại của undo vẫn được áp dụng.
+- Ô mà người khác đã đổi sau thay đổi của bạn được giữ nguyên như họ để. Thanh trạng thái báo *1 cell was kept because Lan
+  changed them.* (kèm số ô và tên người; nhiều hơn một ô thì *2 cells were kept because Lan changed them.*), và phần còn
+  lại của undo vẫn được áp dụng.
 
-![Thanh trạng thái sau một lần undo: 1 cells were kept because Lan changed them.](/img/platform/sheets/undo-kept-light.png)
+![Thanh trạng thái sau một lần undo: 1 cell was kept because Lan changed them.](/img/platform/sheets/undo-kept-light.png)
 
 - Khi một thay đổi không undo được nữa (sheet hoặc object nó đổi đã mất, hoặc workbook đã đi quá 5.000 thay đổi kể từ đó),
   nó bị từ chối kèm câu báo vì sao, và bước đó rời khỏi lịch sử; lần Undo kế tiếp làm bước trước đó.
@@ -77,9 +82,10 @@ Mọi người thấy workbook theo quyền của chính mình.
   tài liệu workbook đã đổi, và thời gian chờ tối thiểu giữa hai lần đọc. Nó không bao giờ mang giá trị ô, chữ đã gõ, rule
   hay bộ lọc của bảng, hay định nghĩa của object. Sau sự kiện, trình duyệt của bạn đọc các ô đã đổi theo quyền của chính bạn.
 - Vùng bạn chọn hiện với người khác dưới dạng một khoảng ô. Khi vùng chọn nằm trong bảng kết nối hoặc pivot, hoặc trên data
-  tab, người khác chỉ thấy bảng, pivot hoặc tab đó, không thấy các ô. Presence cho thấy user id, tên hiển thị (nếu không có tên
-  hiển thị thì dùng phần trước @ của email), màu, sheet tab, vùng chọn hoặc bảng hay pivot, việc họ đang sửa, và id tab trình
-  duyệt: không bao giờ nội dung ô và không bao giờ địa chỉ email.
+  tab, người khác chỉ thấy bảng, pivot hoặc tab đó, không thấy các ô. Presence cho thấy user id, tên hiển thị (*Unnamed
+  user* khi người đang hoạt động không có tên dùng được, *Former user* khi tài khoản đã mất), màu, sheet tab, vùng chọn hoặc
+  bảng hay pivot, việc họ đang sửa, và id tab trình duyệt: không bao giờ nội dung ô, không bao giờ địa chỉ email hay một
+  phần của địa chỉ email.
 - Thay đổi bị bỏ, lý do từ chối và lỗi tính toán chỉ hiện với người đã viết; stream không mang chữ lỗi.
 - Comment theo quy tắc riêng; xem [Comment](explore/sheets/working-together.md#comments).
 - Quyền của bạn được kiểm tra ở mọi lần đọc và ghi, và stream kiểm tra lại mỗi 30 giây. Khi bạn mất quyền, trang đang mở đóng
@@ -123,7 +129,8 @@ or closes, because this browser cannot store them all.*
 | Đăng xuất | Chúng bị xoá |
 
 Khi bạn mất quyền ghi, sheet chuyển sang chỉ đọc và báo *You can no longer edit this workbook. Your last changes are kept
-for you to copy.* Những thay đổi chưa tới workbook được liệt kê để bạn copy:
+for you to copy.* Những thay đổi chưa tới workbook được liệt kê để bạn copy, trên sheet đang mở và cho các sheet tab khác
+của workbook:
 
 ![Banner chỉ đọc You can no longer edit this workbook. Your last changes are kept for you to copy., với 1 thay đổi chưa lưu B3: 1500 và hai nút Copy all và Discard](/img/platform/sheets/edit-together-kept-light.png)
 
@@ -141,20 +148,24 @@ Thời gian để người khác thấy một thay đổi, khi 20 người cùng
 ## Làm mới theo lịch khi mọi người sửa chung {#refresh}
 
 Làm mới theo lịch hoặc **Run now** vẫn chạy khi Edit together bật. Nó chuyển điểm làm mới chung của workbook và không đổi
-ô nào người ta đã gõ, không lấy chỗ sửa, không chặn thay đổi của ai. Người bấm chạy đọc dữ liệu mới trên màn hình mình ngay;
-một data tab khác đang mở tự mở lại khi chuyển điểm mới. Một sheet tab đang mở có bảng kết nối giữ các số đã đọc và đọc điểm
-mới ở lần mở kế tiếp (ví dụ sau khi tải lại trang). Xem [Làm mới theo hẹn](explore/sheets/refresh.md).
+ô nào người ta đã gõ, không lấy chỗ sửa, không chặn thay đổi của ai. Người bấm chạy đọc dữ liệu mới trên màn hình mình ngay.
+Một trang khác đang mở tự mở lại data tab của mình khi nghe chuyển điểm mới, và sheet tab đang mở của trang đó đọc lại dữ
+liệu mới một cách lặng lẽ, giữ nguyên chỗ cuộn, vùng chọn, ô soạn thảo đang mở và chữ chưa gửi; nó không mở tab nào khác. Tab
+chart giữ nguyên. Xem [Làm mới theo hẹn](explore/sheets/refresh.md).
 
 ## Lịch sử phiên bản {#version-history}
 
 Các version hoạt động như [Tự động lưu và phiên bản](explore/sheets/index.md) mô tả, với một khác biệt: khi Edit together bật,
 các lần lưu của bất kỳ ai trong 60 giây được gộp chung một version (trước đây chỉ các lần lưu của cùng một người mới gộp).
-Version 1 không bao giờ nhận gộp. Version giữ người tạo thay đổi đầu tiên trong đó làm tác giả.
+Version 1 không bao giờ nhận gộp. Version giữ mọi người đã viết trong đó làm tác giả, người tạo thay đổi đầu tiên trước
+nhất; `authors` trong API liệt kê họ.
 
 **File → Version history → Restore** ghi tài liệu cũ trở lại thành một version mới có nhãn *Restored from vN*. Server ghi
 một lần reset: mọi trang đang mở đọc lại workbook, resync, xoá lịch sử undo của mình, và các thay đổi chưa gửi của nó không
-được áp dụng; khi bị từ chối chúng được liệt kê để copy. Một lần restore được kiểm tra theo giới hạn workspace và quyền của
-bạn với các nguồn; nếu không qua, không gì được khôi phục.
+được áp dụng; khi bị từ chối chúng được liệt kê để copy. Ở chế độ sửa chung, lần restore được gửi theo revision trang nghe
+được từ stream: khi workbook vừa thay đổi, server trả `409 version_conflict`, trang đọc lại workbook và báo *The workbook
+changed a moment ago. Check it and restore again.*, và lần restore không ghi đè gì. Một lần restore được kiểm tra theo giới
+hạn workspace và quyền của bạn với các nguồn; nếu không qua, không gì được khôi phục.
 
 ## Bật Edit together {#turn-on}
 
@@ -175,13 +186,16 @@ Xem [Object trên sheet](explore/sheets/objects.md) và
    động hoàn toàn như mỗi lúc một người sửa; server cũ trả lời như trước.
 2. Đặt **Edit together** thành **On** ở từng workspace khi mọi server đã chạy phiên bản mới.
 3. Trang đang mở trong lúc đổi sang **On** nghe chế độ mới ở lần kiểm tra stream kế tiếp (trong vòng 30 giây) và chuyển sang
-   chế độ sửa chung; một sheet tab đang mở được mở lại. Chữ đang chờ trong hàng đợi một người sửa không được mang theo và không
-   được gửi ở chế độ sửa chung.
+   chế độ sửa chung mà không cần tải lại trang. Chữ đang chờ trong hàng đợi một người sửa được chuyển cho hàng đợi sửa chung
+   cùng write id, trên revision lúc nó được gõ. Khi revision đó quá cũ hoặc không rõ, hoặc chính chữ đó bị từ chối, chữ không
+   được gửi mà nằm trong danh sách giữ lại để copy.
 4. Muốn tắt lại, đặt **Off**. Trang đang mở trở lại chế độ một người sửa ở lần kiểm tra stream kế tiếp (trong vòng 30 giây),
-   khi đó **Ask to edit**, **Take over** và **Done editing** trở lại. Lần ghi tới server sau khi đổi bị từ chối với `409
-   coedit_off`: trang báo *Editing together is off. Reload the page to continue.* kèm **Reload** và liệt kê những thay đổi chưa
-   tới workbook để bạn copy. Những thay đổi đang chờ trong hàng đợi sửa chung không được gửi ở chế độ một người sửa; lần kiểm
-   tra stream kế tiếp ẩn danh sách đó, nên copy trước.
+   khi đó **Ask to edit**, **Take over** và **Done editing** trở lại. Những thay đổi đang chờ trong hàng đợi sửa chung không
+   được gửi ở chế độ một người sửa: chúng vào danh sách giữ lại của chế độ một người sửa với **Copy all** và **Discard**, và
+   banner báo *Editing together was turned off. Changes that were not saved are listed below.* (chỉ *Editing together was
+   turned off.* khi không có gì đang chờ). Lần ghi tới server sau khi đổi bị từ chối với `409 coedit_off`: trang báo
+   *Editing together is off. Reload the page to continue.* kèm **Reload** và liệt kê những thay đổi chưa tới workbook để bạn
+   copy.
 
 ## Đọc thêm
 

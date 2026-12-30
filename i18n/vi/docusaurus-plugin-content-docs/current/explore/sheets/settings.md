@@ -133,7 +133,7 @@ Admin workspace có quyền `sheet:manage` đặt giới hạn nhập, xuất, l
 **Manage → Workspace settings → Egret Sheets**. Mục này chỉ hiện khi module Egret Sheets đang bật cho workspace.
 Người không có `sheet:manage` mở trang sẽ chỉ thấy dòng *Only a workspace admin can change the Egret Sheets settings.*
 
-![Workspace settings → Egret Sheets với ba giới hạn và danh sách lịch](/img/platform/sheets/sheets-admin-settings-light.png)
+![Workspace settings → Egret Sheets với các giới hạn nhập, xuất và lịch, Edit together đặt Off, và danh sách lịch (chưa có lịch nào)](/img/platform/sheets/sheets-admin-settings-light.png)
 
 ### Import, export và lịch
 
@@ -153,10 +153,6 @@ Lưu **Edit together** cần `workspace:manage_members`. Server từ chối **On
 (`sheets.doc_schema = 1`): trang hiện thông báo của server *invalid input: Editing together needs document schema 2
 (sheets.doc_schema)* và giữ lựa chọn của bạn. Giữ **Off** đến khi mọi API server chạy phiên bản biết cài đặt này, rồi đặt
 **On**; xem [thứ tự khi nâng cấp](explore/sheets/edit-together.md#upgrade-order).
-
-:::note
-Lưu các giới hạn này và **Edit together** cần phần server đi kèm bản Egret Sheets 4. Chúng được phát hành cùng bản đó.
-:::
 
 ### Schedules
 

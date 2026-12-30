@@ -12,6 +12,8 @@ This page lists 69 endpoints (OpenAPI tag `sheets`). It is generated from `opena
 
 Refresh tab reason codes (`RefreshStatus.tabs[i].code`): `source_forbidden`, `source_missing`, `engine_timeout`, `engine_error`, `owner_inactive` (owner removed or deactivated) and `owner_no_access` (owner lost write access; the schedule pauses and `sheet.refresh_paused` is audited).
 
+A version list entry (`VersionSummary`) keeps `author` as the first author's id and adds `authors`: everyone who wrote in the version, `author` first, each with `id` and `display_name`. `display_name` is `"Unnamed user"` for a live member with no usable name and `"Deleted user"` when they are gone or outside the workspace; it is never an email or a part of one.
+
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
 | GET | `/api/v1/ws/{ws}/sheets` | `list_workbooks` | List workbooks |

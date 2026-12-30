@@ -177,7 +177,7 @@ for (const [, tags] of sections) {
     md += `This page lists ${ops.length} endpoint${ops.length === 1 ? '' : 's'} (OpenAPI tag \`${tag}\`). It is generated from \`openapi.json\`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.\n\n`;
     // Hand-written notes kept across regeneration.
     const notes = {
-      sheets: 'Refresh tab reason codes (`RefreshStatus.tabs[i].code`): `source_forbidden`, `source_missing`, `engine_timeout`, `engine_error`, `owner_inactive` (owner removed or deactivated) and `owner_no_access` (owner lost write access; the schedule pauses and `sheet.refresh_paused` is audited).\n\n',
+      sheets: 'Refresh tab reason codes (`RefreshStatus.tabs[i].code`): `source_forbidden`, `source_missing`, `engine_timeout`, `engine_error`, `owner_inactive` (owner removed or deactivated) and `owner_no_access` (owner lost write access; the schedule pauses and `sheet.refresh_paused` is audited).\n\nA version list entry (`VersionSummary`) keeps `author` as the first author\'s id and adds `authors`: everyone who wrote in the version, `author` first, each with `id` and `display_name`. `display_name` is `"Unnamed user"` for a live member with no usable name and `"Deleted user"` when they are gone or outside the workspace; it is never an email or a part of one.\n\n',
     };
     if (notes[tag]) md += notes[tag];
     md += '| Method | Path | Operation id | Notes |\n|---|---|---|---|\n';

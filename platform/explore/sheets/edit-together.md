@@ -29,10 +29,11 @@ With **Edit together** on:
 - Their selection has a 2 px outline in their colour and their name beside it while it moves; the name hides after 3 seconds
   without a move. The outline is solid while they are reading and dashed while they are typing in a cell.
 - When someone inserts or deletes rows or columns, or cuts and pastes cells, changes of yours that are waiting (typed but not
-  saved yet) move to their new places; a cell inside a cut block follows the block. When a deleted row or column removes its
-  place, or a merge hides it, that cell is left out and the answer names who did it and how many cells had no place, for
-  example *Lan deleted those rows, so 2 of your changes had no place.* or *Lan merged those cells, so 2 of your changes had
-  no place.* A cell left out this way is not added to the copy list below; copy it before it is lost.
+  saved yet) move to their new places; a cell inside a cut block follows the block, also to another sheet, where its waiting
+  text is shown on that sheet. When a deleted row or column removes its place, or a merge hides it, that cell is left out and
+  the answer names who did it and how many cells had no place, for example *Lan deleted those rows, so 2 of your changes had
+  no place.* or *Lan merged those cells, so 2 of your changes had no place.* A cell left out this way is not added to the
+  copy list below; copy it before it is lost.
 - If two people change the same cell, the last change saved wins. When a cell you changed is overwritten, it flashes with an
   outline in the other person's colour for about a second, and the status bar says *Lan changed C4*. If you are still typing
   in that cell, your text stays in the editor; Enter saves yours after theirs.
@@ -43,9 +44,12 @@ With **Edit together** on:
   the whole batch is not saved and the message says why. A refused sheet change (rename, delete, add or move) is not saved
   and its message is shown; it is not added to the copy list.
 - A cell change that was refused (because someone changed the same place first, or a table now stands there) keeps its text
-  in the list above the grid for you to copy with **Copy all** or **Discard**.
+  in the list above the grid for you to copy with **Copy all** or **Discard**. The kept list holds every change that did not
+  reach the workbook: the open sheet's own above its grid, and the changes of the workbook's other sheet tabs (a closed or
+  deleted sheet included) in a list above the workbook, each row starting with the sheet's name. In edited-together mode the
+  list offers **Copy all** and **Discard**, not **Reapply**; **Discard** drops it at once.
 
-![The people list open over the grid: Lan on Plan viewing and Minh on Plan editing](/img/platform/sheets/people-here-light.png)
+![The people list open over the grid: people on Plan and Budget marked viewing or editing, and +1 beside the initials at the top](/img/platform/sheets/people-here-light.png)
 
 ## Undo when others edit {#undo}
 
@@ -54,10 +58,11 @@ your own changes only: cell, sheet and object changes in the order you made them
 Other people's changes never enter your undo history.
 
 - An undo goes against the state its change was made on, and the server moves it past everything that happened since.
-- A cell another person changed after your change is kept as they made it. The status bar says *1 cells were kept because
-  Lan changed them.* (with the count and the person's name), and the rest of the undo applies.
+- A cell another person changed after your change is kept as they made it. The status bar says *1 cell was kept because Lan
+  changed them.* (with the count and the person's name; for more than one, *2 cells were kept because Lan changed them.*),
+  and the rest of the undo applies.
 
-![The status bar after an undo: 1 cells were kept because Lan changed them.](/img/platform/sheets/undo-kept-light.png)
+![The status bar after an undo: 1 cell was kept because Lan changed them.](/img/platform/sheets/undo-kept-light.png)
 
 - When a change can no longer be undone (a sheet or an object it changed is gone, or the workbook has moved more than 5,000
   changes since it), it is refused, a message says why, and that step leaves your history; the next Undo works on the step
@@ -82,8 +87,9 @@ Everyone sees the workbook as themselves.
   rights after the event.
 - What you select shows to others as a range of cells. When your selection is inside a connected table or a pivot, or on a
   data tab, others see only the table, the pivot or the tab, not the cells. Presence shows a person's user id, display name
-  (with no display name, the part of their email before @ is used), colour, sheet tab, selection or table or pivot, whether
-  they are editing, and their browser-tab id: never a cell's contents and never their email address.
+  (*Unnamed user* when a live person has no usable name, *Former user* when their account is gone), colour, sheet tab,
+  selection or table or pivot, whether they are editing, and their browser-tab id: never a cell's contents, never an email
+  address or a part of one.
 - A dropped change, a refusal and a calculation error are shown to the writer only; the stream carries no error text.
 - Comments follow their own rules; see [Comments](./working-together.md#comments).
 - Your rights are checked on every read and write, and the stream checks them again every 30 seconds. When you lose access,
@@ -128,7 +134,8 @@ closes, because this browser cannot store them all.*
 | Sign out | They are cleared |
 
 When you lose write access, the sheet turns read-only and says *You can no longer edit this workbook. Your last changes are
-kept for you to copy.* The changes that did not reach the workbook are listed for you to copy:
+kept for you to copy.* The changes that did not reach the workbook are listed for you to copy, on the open sheet and for the
+workbook's other sheet tabs:
 
 ![The read-only banner You can no longer edit this workbook. Your last changes are kept for you to copy., with 1 unsaved change B3: 1500 and the Copy all and Discard buttons](/img/platform/sheets/edit-together-kept-light.png)
 
@@ -147,20 +154,23 @@ How soon another person sees a change, with 20 people editing, is not measured y
 
 A scheduled refresh or **Run now** keeps working while Edit together is on. It moves the workbook's shared refresh point and
 does not change any cell anyone typed, take an editing place, or stop anyone's change. The person who runs it reads the new
-data on their screen at once; another open data tab re-opens when it hears the new point. An open sheet tab with connected
-tables keeps the numbers it already read and reads the new point the next time it is opened (for example after a reload).
-See [Scheduled refreshes](./refresh.md).
+data on their screen at once. Another open page re-opens its data tab when it hears the new point, and its open sheet tab
+reads the new data again quietly, keeping its scroll, selection, an open cell editor and text that has not been sent; it
+opens no other tab. A chart tab stays as it is. See [Scheduled refreshes](./refresh.md).
 
 ## Version history {#version-history}
 
 Versions work as [Autosave and versions](./index.md#autosave-and-versions) describes, with one difference: while Edit
 together is on, saves by anyone within 60 seconds share one version (before, only the same person's saves did). Version 1
-is never merged into. The version keeps the person who made its first change as its author.
+is never merged into. The version keeps everyone who wrote in it as its authors, the person who made its first change
+first; `authors` in the API lists them.
 
 **File → Version history → Restore** writes the old document back as a new version labelled *Restored from vN*. The server
 records a reset: every open page reads the workbook again, resyncs, empties its undo history, and its unsent changes are not
-applied; when refused they are listed to copy. A restore is checked against the workspace limits and your access to the
-sources; if it fails, nothing is restored.
+applied; when refused they are listed to copy. In edited-together mode the restore is sent against the revision the page
+heard from the stream: when the workbook changed a moment ago the server answers `409 version_conflict`, the page reads the
+workbook again and says *The workbook changed a moment ago. Check it and restore again.*, and the restore goes over nothing.
+A restore is checked against the workspace limits and your access to the sources; if it fails, nothing is restored.
 
 ## Turn on Edit together {#turn-on}
 
@@ -182,13 +192,16 @@ default format is 2. See [Objects on a sheet](./objects.md) and
    behave exactly as with one editor at a time; an old server answers as before.
 2. Set **Edit together** to **On** in each workspace once every server runs the new version.
 3. Pages that were open when it is set to **On** hear the new mode on their next stream check (within 30 seconds) and switch
-   to edited-together mode; an open sheet tab is opened again. Text that was waiting in the one-editor queue is not carried
-   over and is not sent in edited-together mode.
+   to edited-together mode without a reload. Text that was waiting in the one-editor queue is handed to the edited-together
+   queue with the same write id, on the revision it was typed on. When that revision is too old or not known, or the text
+   itself was refused, the text is not sent and is listed in the kept list to copy.
 4. To turn it off again, set **Off**. An open page returns to one-editor mode at its next stream check (within 30 seconds),
-   where **Ask to edit**, **Take over** and **Done editing** are back. A write that reaches the server after the change is
-   refused with `409 coedit_off`: the page shows *Editing together is off. Reload the page to continue.* with **Reload** and
-   lists the changes that did not reach the workbook for you to copy. Changes waiting in the edited-together queue are not
-   sent in one-editor mode; the next stream check hides that list, so copy it first.
+   where **Ask to edit**, **Take over** and **Done editing** are back. Changes that were waiting in the edited-together
+   queue are not sent in one-editor mode: they go to the one-editor kept list with **Copy all** and **Discard**, and the
+   banner says *Editing together was turned off. Changes that were not saved are listed below.* (only *Editing together was
+   turned off.* when nothing was waiting). A write that reaches the server after the change is refused with `409
+   coedit_off`: the page shows *Editing together is off. Reload the page to continue.* with **Reload** and lists the changes
+   that did not reach the workbook for you to copy.
 
 ## Further reading
 

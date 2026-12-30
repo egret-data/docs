@@ -137,7 +137,7 @@ Workspace admins with the `sheet:manage` permission can set the import, export, 
 A person without `sheet:manage` who opens the page sees *Only a workspace admin can change the Egret Sheets settings.*
 and nothing else.
 
-![Workspace settings → Egret Sheets with the three limits and the list of schedules](/img/platform/sheets/sheets-admin-settings-light.png)
+![Workspace settings → Egret Sheets with the import, export and schedule limits, Edit together set to Off, and the list of schedules (none yet)](/img/platform/sheets/sheets-admin-settings-light.png)
 
 ### Import, export and schedules
 
@@ -158,11 +158,6 @@ Saving **Edit together** needs `workspace:manage_members`. The server refuses **
 format 1 (`sheets.doc_schema = 1`): the page shows the server's message *invalid input: Editing together needs document
 schema 2 (sheets.doc_schema)* and keeps your pick. Keep it **Off** until every API server runs the version that knows it, then
 set **On**; see the [order of an upgrade](./edit-together.md#upgrade-order).
-
-:::note
-Saving these limits and **Edit together** needs the server side that ships with the Egret Sheets 4 release. They ship
-together with it.
-:::
 
 ### Schedules
 

@@ -6,6 +6,38 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2026-12-30 — Egret Sheets: people edit a workbook together
+
+- **Editing together.** A workspace with **Edit together** on lets up to 20 people edit the same workbook at once. Nobody
+  waits for control or presses **Done editing**: every change is sent as it is made, each person undoes only their own
+  changes, and the people on the workbook appear next to the menus as initials in their colour (at most 5, then **+N**). A
+  person's selection has a 2 px outline in their colour with their name: solid while they read and dashed while they type in
+  a cell; a dot on a sheet tab means someone is on that sheet. There is no edit control bar. `GET …/edit` answers with
+  `"mode": "coedit"`, and the single-editor lease calls answer `409 coedit_off`. See
+  [Edit together](../explore/sheets/edit-together) and
+  [Editing and comments API](../explore/sheets/collaboration-api#editing-together).
+- **Limit of 20 editors.** At most 20 people may save a change in the same minute: the server counts the people who changed
+  the workbook in the last 60 seconds, and reading never counts. When 20 others are already editing, a change waits and the
+  page says *20 people are editing. You can read along; editing opens when someone stops.*; the page retries by itself (at
+  most every 30 seconds) and sends the change when a place frees, with the sheet read-only until then.
+- **Turn it on per workspace.** **Edit together** is **Off** by default. A workspace admin with `sheet:manage` opens
+  **Manage → Workspace settings → Egret Sheets**, sets **Edit together** to **On** and presses **Save limits**. Saving needs
+  `workspace:manage_members` and sends `coedit` set to `"on"` with the limits to `PUT /api/v1/ws/{ws}/sheets/settings`. The
+  server refuses **On** while workbook documents are kept at format 1 (`sheets.doc_schema = 1`) and shows *invalid input:
+  Editing together needs document schema 2 (sheets.doc_schema)*.
+- **Order of an upgrade with several replicas.** Upgrade every API server process first, with **Edit together** still
+  **Off**: while it is **Off**, workbooks and streams behave as with one editor at a time and an old server answers as
+  before. Once every replica runs the new version, set **On** in each workspace. Open pages hear the new mode at their next
+  stream check (within 30 seconds) and switch without a reload; text waiting in the one-editor queue is handed to the
+  edited-together queue with the same write id, on the revision it was typed on, and text whose revision is too old or not
+  known, or that was refused, goes to the kept list to copy.
+- **Turn it off.** Set **Off**. Open pages return to one-editor mode at the next stream check (within 30 seconds), where
+  **Ask to edit**, **Take over** and **Done editing** are back. Changes waiting in the edited-together queue go to the
+  one-editor kept list with **Copy all** and **Discard** (*Editing together was turned off. Changes that were not saved are
+  listed below.*). A write that reaches the server after the change answers `409 coedit_off`: the page shows *Editing
+  together is off. Reload the page to continue.* with **Reload** and lists the changes that did not reach the workbook to
+  copy.
+
 ## 2026-12-30 — dbt safe publish: rerun the current release, direct model builds refused
 
 - **Run the current release again.** An environment with safe publish (write–audit–publish) on now has **Run again** on the Deploy page and `POST /projects/{id}/environments/{env}/redeploy`. It runs the environment's current release again through the audit into a fresh `<schema>__r<n>_<k>` schema (`kind: redeploy`, shown as **Rerun of rN**), with the same permission, gate, approvals and audit record as a deployment; readers keep the current data until the audit passes. No new release or commit is needed. See [Safe publish](../explore/dbt-studio/safe-publish#run-the-current-release-again).

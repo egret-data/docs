@@ -386,8 +386,10 @@ If the row count is not known yet, the line says *Row count is still loading. Tr
 ## Autosave and versions
 
 Changes save on their own about 1.5 seconds after you stop; sort and filter changes save at once. The title shows
-**Saved**, **Unsaved changes**, **Saving…** or **Not saved: reconnecting** (Egret keeps retrying). Leaving the page
-with unsaved changes asks first.
+**Saved**, **Unsaved changes**, **Saving…** or **Not saved: reconnecting** (Egret keeps retrying). **Saved** counts the
+document and the cell text of every sheet tab of the workbook, including tabs that are not open: text still waiting in
+another tab keeps it from saying **Saved** (and text waiting while offline shows **Not saved: reconnecting**). Leaving the
+page with unsaved changes asks first.
 
 If the server refuses the save with `413` because the workbook document is over 1 MiB, the title says *This workbook is too large
 to save. Remove some content, then try again; your edits stay on this page until it saves.* Egret does **not** retry, because sending the same
@@ -397,8 +399,11 @@ Every save is a new **version**. Saves within 60 seconds are merged into one ver
 [Edit together](./edit-together.md) is on. A workbook keeps its last 200 versions.
 
 **File → Version history** opens the **Version history** pane in the [side panel](#side-panel), beside the grid rather
-than over it, so the grid stays in view while you browse. **×** (*Close panel*) closes it. Each entry shows the author, the time and a
-label such as *Restored from v12*.
+than over it, so the grid stays in view while you browse. **×** (*Close panel*) closes it. Each entry shows the names of
+everyone who wrote in it (*Lan*, *Lan and Minh*, or *Lan, Minh and 2 others* with every name in the tooltip and for screen
+readers), the time and a label such as *Restored from v12*. In the API, a version list entry keeps `author` as the first
+author's id and adds `authors`, everyone who wrote in it with an `id` and a `display_name`: *Unnamed user* for a live member
+with no usable name, *Deleted user* when they are gone or outside the workspace, never an email or a part of one.
 **Preview** shows that version; **Restore** writes it back as a **new** version, so nothing is overwritten.
 
 By default one person edits a workbook at a time; see [Work together in a workbook](./working-together.md). When a workspace
