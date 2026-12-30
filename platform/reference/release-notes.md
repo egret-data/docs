@@ -6,6 +6,17 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2026-12-30 — Fixes for editing together and sheet functions
+
+- **Undo when several people edit.** Undoing one of your steps now leaves other people's later changes to the same
+  chart, object, merge or sheet in place, and an object someone else moved stays on the sheet they moved it to.
+- **Sheet functions and number formats.** A number format whose last section is `@` now formats numbers with the
+  sections before it (`0;@` shows -1235 for -1234.56). `TEXT` with a fraction format taken from another cell shows the
+  same sentence as a typed one. `GAMMA.INV` and `CHISQ.INV` now solve a shape up to 1,000,000 (2,000,000 degrees of
+  freedom) instead of 100,000,000, and show `#NUM!` above that. Their cells also count towards the workbook's
+  calculation limit: about 750 cells with a computed shape, more with a typed one; further cells show `#NUM!` with a
+  sentence.
+
 ## 2026-12-30 — Egret Sheets: people edit a workbook together
 
 - **Editing together.** A workspace with **Edit together** on lets up to 20 people edit the same workbook at once. Nobody
