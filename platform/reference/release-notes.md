@@ -6,6 +6,20 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2026-12-31 — Plan dbt and Airflow work with issues
+
+- **Issues, a board and milestones.** The Pipelines app has a **Plan** group: **Issues** with sub-issues, labels,
+  assignees and comments, a board under **Projects**, and **Milestones**. It is meant for dbt and Airflow work. See
+  [Plan work with issues](../explore/dbt-studio/plan-work-with-issues).
+- **Pull requests close issues.** Link a pull request to an issue, or write `Closes EG-9` in its description. Merging it
+  into the default branch closes the issue. **Changes** is now called **Pull requests** and moved from **Build** to
+  **Plan**; the old address still works.
+- **Permissions.** `dbt:plan:read` and `dbt:plan:write` are new. Roles that hold `dbt:read` get read, roles that hold
+  `dbt:develop` get write, and workspace admins get both. Viewers read nothing until an administrator grants it.
+- **Upgrade.** Migration `0322` adds the planning tables and these permissions.
+- **Sheet functions.** `IFERROR` and `IF` now work around `GAMMA.INV` and `CHISQ.INV` with a typed shape above the limit;
+  before, the whole formula showed `#NUM!`.
+
 ## 2026-12-30 — Fixes for editing together and sheet functions
 
 - **Undo when several people edit.** Undoing one of your steps now leaves other people's later changes to the same

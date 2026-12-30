@@ -36,8 +36,8 @@ một giá trị sai:
   cần một vùng thay vì giá trị hoặc mảng gõ trực tiếp.
 - **Hàm nghịch đảo gamma và chi bình phương với tham số hình dạng rất lớn hiện `#NUM!`.** `GAMMA.INV` và `GAMMAINV`
   với alpha trên 1.000.000, và `CHISQ.INV`, `CHISQ.INV.RT`, `CHIINV` với hơn 2.000.000 bậc tự do, hiện `#NUM!`
-  trong khi Excel cho một số; giá trị gõ trực tiếp vượt ngưỡng đó hiện kèm một câu. `CHISQ.INV(0, df)` và
-  `CHISQ.INV.RT(1, df)` vẫn cho 0.
+  trong khi Excel cho một số. Khi hàm là kết quả của công thức và tham số được gõ trực tiếp, ô hiện kèm một câu;
+  bên trong `IFERROR`, công thức dùng giá trị thay thế. `CHISQ.INV(0, df)` và `CHISQ.INV.RT(1, df)` vẫn cho 0.
 - **Vùng quá lớn hoặc không cố định bị từ chối.** Công thức phủ hơn 4.194.304 ô, hoặc vùng do công thức khác tạo ra,
   hiện `#VALUE!` kèm một câu. Phép tính quá lâu hiện `#NUM!` kèm một câu.
 - **Hàm Egret chưa hỗ trợ** hiện `#NAME?` với *Egret does not support … yet*. Danh sách ở cuối trang.
