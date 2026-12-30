@@ -22,6 +22,8 @@ Open the project, then **Environments**. Each row has a **Safe publish** column 
 
 The switch calls `PUT /environments/{env}/wap` and needs `dbt:policy:manage`. Without that permission you see the state but no switch.
 
+Turning it on does not delete jobs. The answer lists `wap_stopped_jobs`, the enabled jobs that build models and will be stopped while safe publish is on. A job that builds models cannot be created or switched on there (`409 wap_build_refused`); an existing job stays and can be edited, and its runs are refused until it is disabled or stops building models.
+
 On a **StarRocks** project the switch is disabled and the reason is shown under it: "Write-audit-publish (safe publish) is not available on StarRocks projects: StarRocks cannot move a table into another schema." The API still answers `422 wap_unsupported_engine` if the switch is called directly. See [StarRocks as the dbt engine](./starrocks-engine).
 
 ![Safe publish on the Environments tab, light](/img/platform/dbt-studio/safe-publish-toggle-light.png)
@@ -40,6 +42,60 @@ Confirming sends the deployment again with `confirm_adopt: true`. Cancel changes
 ![The adopt confirmation, light](/img/platform/dbt-studio/safe-publish-adopt-light.png)
 ![The adopt confirmation, dark](/img/platform/dbt-studio/safe-publish-adopt-dark.png)
 ![The adopt confirmation, narrow](/img/platform/dbt-studio/safe-publish-adopt-narrow.png)
+
+If the schema that readers query does not exist yet, publishing creates it before the first view, so the environment's run-as account then needs the right to create schemas in the target catalog (or create the schema yourself first); without it the deployment fails in publishing and no view is switched.
+
+## Run the current release again
+
+Safe publish also lets you refresh an environment without a new commit or release. On the **Deploy** page, an environment with safe publish on has **Run again** beside **Roll back** (label **Run the current release again**). Pressing it asks for confirmation, then creates a `redeploy` deployment of the environment's current release; the deployment says **Rerun of rN**.
+
+The rerun is a deployment like any other: it needs `dbt:deploy`, the environment's deploy access, the promotion policy's approvals and wait, avoids a freeze window, and is refused with `409 deploy_in_progress` while another deployment is open in the environment.
+
+What a rerun does:
+
+- It builds into a fresh schema `<schema>__r<n>_<k>`, where `<n>` is the release number and `<k>` a unique build number. It does **not** write into the tables readers see (`<schema>__r<n>`).
+- It audits every test against the fresh schema. Readers keep seeing the previous data until the audit passes; a failed audit leaves the views and the running tables untouched, and the fresh schema is cleaned up like any failed deployment's.
+- On success the published views switch to the fresh schema, the environment stays on the same release. The schema that was live before is kept until the next successful deployment; after that, cleanup removes it, and never while a view still reads it.
+- Incremental models and snapshots keep their history: their tables are carried into the fresh schema before the build (partitioning, sort order and properties kept), so only what is new is added — an incremental model starts from its rows and a snapshot continues its versions. Views and tables are built again, so a rerun costs less than a full rebuild. A table that cannot be copied faithfully fails the run by name before anything is built. A model set to `full_refresh` starts again from empty, and the deployment page warns about it before approval. An ordinary deployment that builds again carries these tables over the same way, and dbt's own `on_schema_change` and full-refresh rules apply. The copy takes its models from the build's own manifest, so a deployment whose manifest cannot be read fails. Each copy costs a read and a write of the whole table and may take as long as the build itself.
+
+**Taking a rerun back.** While a rerun is the latest deployment of the environment, `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/deployments` with a `rollback` to the running release points the views back where they were before it. This is available in the API only.
+
+API: `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/redeploy` with `{"note": "..."}` (both optional; send `confirm_adopt: true` when the environment has not adopted its tables yet, as for the first deployment). The response is the deployment (`kind: redeploy`, `release_id` of the release it reran). It answers `409 wap_not_enabled` when the environment does not use safe publish and `409 wap_no_current_release` when it has no release pinned. The deploy gate answers the same rules for `kind=redeploy`.
+
+![The confirmation to run the current release again, light](/img/platform/dbt-studio/safe-publish-rerun-light.png)
+![The confirmation to run the current release again, dark](/img/platform/dbt-studio/safe-publish-rerun-dark.png)
+![The confirmation to run the current release again, narrow](/img/platform/dbt-studio/safe-publish-rerun-narrow.png)
+
+## Run again on a schedule
+
+Beside **Run again**, an environment with safe publish on has **Schedule**; the button stays on an environment that already has a schedule after safe publish is switched off, so it can still be turned off. It opens a compact section for that environment: daily, weekly or hourly at a local time in a time zone, **On** or off, next run, last result, and the cost of a run before it is saved. The screen's states are **No schedule**, **Waiting for approval** (or **Needs approval again**), **Paused**, **Running** and **Failed**; all controls are keyboard-reachable, the section fits a 390 px screen, and it follows light and dark.
+
+What a scheduled run does:
+
+- It starts exactly the existing redeploy: every phase (`granting → writing → auditing → publishing → gc`), the audit, and the same views switch only after the audit passes. Nothing else gets a schedule here.
+- **Approval once.** Where a deployment to the environment needs approval, a person who may approve deployments in the environment approves the schedule once; the runs after that start by themselves. The approval holds for one release and one form of the schedule. It lapses — and the page and its notice say **Needs approval again** — when the environment's current release changes (a deployment or a rollback), when the schedule is edited, or when the approval policy gets stricter. Runs wait until it is approved again. Nobody approves their own schedule where the policy forbids that for deployments. Where no approval is needed, the schedule runs at its first firing.
+- **Every other gate rule is checked at each run** as for a deployment by hand: environment access and the owner's deploy right, freeze windows, safe publish still on with an adopted environment, one open deployment, no late run. A refused run is recorded with its plain reason and does not switch the schedule off.
+- **Whose right.** The person who set the schedule is checked at each run: active, a member of the workspace, and may deploy to the environment. If not, the schedule is **Paused** with a plain reason. Somebody who may deploy can **Take over**, which makes them the owner and clears the pause.
+- **One open deployment** per environment stays: when a run is due while another deployment is open, the run is skipped and says so; there is no queue. A run more than **30 minutes** late after downtime is skipped. Two replicas claim a due run once (`FOR UPDATE SKIP LOCKED`).
+- **Failures.** A failed audit or build leaves readers on the old data, sends one email to the owner of the schedule, and the next run still comes at its time. After **3 failures in a row** the section says so; it is not switched off. A build may take hours: the loop never treats a long build as lost; the run stays **Running** and the next due runs are skipped while it is open.
+- **Cost.** Before saving, the section says **Views and tables are built again; snapshots and incremental models add what is new**, with how long the last build took.
+- Audit records are written for **create**, **change**, **approve**, **lapse**, **pause** and **take over**.
+
+API:
+
+| Call | What it does |
+| --- | --- |
+| `GET .../environments/{env}/redeploy-schedule` | The schedule (or `null`) and `last_build_seconds`; needs `dbt:release:read` |
+| `PUT .../environments/{env}/redeploy-schedule` | Create or change it (`cadence`, `hour`, `minute`, `weekday`, `timezone`, `enabled`); needs `dbt:deploy` and deploy access. Only the owner may change it (`403 schedule_not_owner`); editing the timing lapses the approval; switching it off works even without safe publish or a current release |
+| `POST .../environments/{env}/redeploy-schedule/approve` | Approve the release and timing you were shown (`release_id`, `cadence`, `hour`, `minute`, `weekday`, `timezone`; `409 schedule_changed` when they moved); needs `dbt:deploy` and **Can approve** access; `403 self_approval` for the owner or a commit author; `409 schedule_not_waiting_approval` when none is needed or it is already approved |
+| `POST .../environments/{env}/redeploy-schedule/take-over` | Become the owner of a paused schedule or one whose owner can no longer deploy (`409 schedule_not_paused` otherwise), clear the pause and recompute the next run; needs `dbt:deploy` and deploy access |
+
+The table is `dbt.redeploy_schedules` (migration 0321). It is an internal job of Egret: one table and one small loop, using the same local-calendar next-run calculation as workbook refresh schedules. It is not a second scheduler and has no job types; when Airflow comes, it may move.
+
+![The scheduled rerun section with a lapsed approval, light](/img/platform/dbt-studio/safe-publish-schedule-light.png)
+![The scheduled rerun section with a lapsed approval, dark](/img/platform/dbt-studio/safe-publish-schedule-dark.png)
+![The scheduled rerun section on a 390 px screen](/img/platform/dbt-studio/safe-publish-schedule-390.png)
+![A failed scheduled rerun after three failures, light](/img/platform/dbt-studio/safe-publish-schedule-failed-light.png)
 
 ## Release schemas and who can read them
 
@@ -90,6 +146,8 @@ The failed step is red, with a sentence and the server's one-line detail (for an
 | Publishing | Switching the views stopped part-way | A few views may already show the new release: deploy again, or roll back |
 | Cleanup | The new release is live; old schemas are collected on the next run | New release is live |
 
+A rerun uses the same five steps and failure messages; its **Writing** step builds into `<schema>__r<n>_<k>`.
+
 ![A deployment that failed its audit, light](/img/platform/dbt-studio/safe-publish-audit-failed-light.png)
 ![A deployment that failed its audit, dark](/img/platform/dbt-studio/safe-publish-audit-failed-dark.png)
 ![A deployment that failed its audit, narrow](/img/platform/dbt-studio/safe-publish-audit-failed-narrow.png)
@@ -103,6 +161,15 @@ The failed step is red, with a sentence and the server's one-line detail (for an
 | `wap_unsupported_engine` (422) | Turning the switch on or deploying | Safe publish is not available on StarRocks projects: StarRocks cannot move a table into another schema. See [StarRocks as the dbt engine](./starrocks-engine.md) |
 | `grant_not_effective` | A deployment that failed in Granting | The engine has not loaded the access rules for the new release yet, so the build did not start. Try again in a minute |
 | `release_data_gone` (409) | Rolling back | The data of that release was already removed (only the active release and the 2 before it are kept). Deploy it again instead |
+| `wap_not_enabled` (409) | Run again | This environment does not use safe publish; there is nothing to audit |
+| `wap_no_current_release` (409) | Run again | The environment has no current release to run again; deploy a release first |
+| `wap_adoption_required` (409) | The first deployment or rerun of an environment not adopted yet | Send `confirm_adopt: true`; the UI asks in the dialog |
+| `wap_build_refused` (409) | Creating or enabling a job, Run now, a pipeline Run now / rerun / backfill, at the claim | "This environment audits dbt data before publishing it, so a run that builds models or runs a macro is stopped here; use Run the current release again or its schedule to refresh its data." Jobs and pipeline steps that build nothing (`test`, `compile`, `docs`, `source freshness`) stay allowed |
+| `wap_build_running` (409) | Turning safe publish on | A run that builds models is still running in this environment. Wait for it to end, then turn the switch on |
+| `schedule_not_owner` (403) | Changing the scheduled rerun | Only the person who set the schedule may change it; take it over first |
+| `schedule_not_waiting_approval` (409) | Approving the scheduled rerun | The schedule is not waiting for approval (none is needed, or it is already approved) |
+| `schedule_changed` (409) | Approving the scheduled rerun | The release or the timing changed since you opened the section; check them and approve again |
+| `schedule_not_paused` (409) | Taking over the scheduled rerun | The schedule is not paused and its owner can still deploy |
 
 ## Permissions
 
@@ -111,7 +178,9 @@ The failed step is red, with a sentence and the server's one-line detail (for an
 | See the state | `dbt:environment:read` |
 | Turn Safe publish on or off | `dbt:policy:manage` |
 | Deploy (and confirm the adoption) | `dbt:deploy` |
+| Read the scheduled rerun | `dbt:release:read` |
+| Create, change, approve or take over the scheduled rerun | `dbt:deploy` and the environment's access list (approve needs **Can approve**) |
 
 ## TODO
 
-- Everything here was checked against a mock of the API, not a real backend. In particular the exact wording of `timeline.error` for each failed step is the server's; the page shows a bare code as the step's sentence instead.
+- The scheduled rerun's approval, lapse, refusal, owner-rights, open-deployment, two-replica and failure-mail rules are covered by the server's database tests; the screenshots come from the in-memory mock, not a live cluster. The exact wording of `timeline.error` for each failed step is the server's; the page shows a bare code as the step's sentence instead. No real Trino/dbt run was made.
