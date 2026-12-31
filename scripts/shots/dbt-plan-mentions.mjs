@@ -78,7 +78,7 @@ export const shots = [
   issuePage('plan-mention-picker', async (page) => {
     await commentBox(page).pressSequentially('I checked the totals, @');
     await page.getByRole('option', {name: 'minh'}).waitFor();
-  }, {crop: between('[data-name="comment c1"]', '[role="listbox"]'), pad: 0}),
+  }, {crop: between('[data-name="comment c1"]', 'role=button[name="Comment"s]'), pad: 0}),
   issuePage('plan-mention-comment', async (page) => page.locator('[data-mention]').first().waitFor(), {crop: between('[data-name="comment c1"]', '[data-name="comment c1"]'), pad: 0}),
   studio('plan-mention-inbox', 'home', inbox, async (page) => page.getByText(`EG-9 ${TITLE}`).first().waitFor(), OBS),
 ];
