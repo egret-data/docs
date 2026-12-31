@@ -69,9 +69,9 @@ Mọi quyết định phân quyền và mọi thay đổi governance đều đư
 
 Control plane là quản trị cấp nền tảng: workspace, engine, catalog, kết nối storage, secret, người dùng, group, vai trò nền tảng và audit log. Truy cập từ **Control Plane** trên thanh trên cùng và cần quyền nền tảng, vốn thuộc vai trò `platform_admin`. Xem [Control plane](control-plane/workspaces/index.md).
 
-## Data API và workflow
+## Data API
 
-Endpoint **Data API** xuất bản một SELECT có tham số thành REST endpoint với client và giới hạn tốc độ riêng ([Data API](data-api/overview.md)). **Workflow** là một luồng tác vụ viết bằng YAML, khởi chạy thủ công hoặc bằng trigger ([Flows](workflows/flows/index.md)).
+Endpoint **Data API** xuất bản một SELECT có tham số thành REST endpoint với client và giới hạn tốc độ riêng ([Data API](data-api/overview.md)).
 
 ## Ba khu vực của ứng dụng
 

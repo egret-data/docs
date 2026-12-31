@@ -175,8 +175,6 @@ This page lists 217 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/jobs/{job}/runs` | `list_job_runs` | List runs of a job |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/pipelines` | `list_pipelines` | List pipelines of a project |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/convert` | `convert_pipeline` | Convert a pipeline between spec and yaml |
-| GET | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows` | `legacy_flow_report` | Report the workspace's own workflows against pipelines |
-| POST | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows/{flow}/export` | `legacy_flow_export` | Export a workflow as a draft pipeline |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/selector-preview` | `selector_preview` | Count the models a selector matches |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/step-types` | `list_step_types` | List pipeline step types |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/pipelines/validate` | `validate_pipeline` | Validate a pipeline |
@@ -6777,76 +6775,6 @@ Spec to yaml prints the canonical form and keeps no comments. Yaml to spec repor
 | 404 | Project or object not found |
 | 422 | `yaml_syntax`: the yaml does not parse |
 | 500 | Internal error |
-
-## GET `/api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows`
-
-Operation id: `legacy_flow_report`. Auth: Session cookie. Forbidden (403): Missing dbt:develop or workflow:read, or the dbt module is disabled for this workspace.
-
-Report the workspace's own workflows against pipelines
-
-Lists the workflows people wrote in this workspace that the caller may read (`workflow:read` on the flow itself, so a deny on a flow or its folder leaves it out; egret's hidden schedule flows and trashed flows are left out too) and says for each whether it maps to a pipeline: `mappable`, or `reasons` (stable `code`s: `source_invalid`, `flow_property_unsupported`, `error_handlers_unsupported`, `trigger_unsupported`, `trigger_option_unsupported`, `task_type_unsupported`, `flowable_unsupported`, `property_unsupported`, `retry_unsupported`, `template_unsupported`, `value_unsupported`, `sql_rows_unsupported`, `connection_unknown`). Read-only: no flow is changed and nothing is stored. The...
-
-| Parameter | In | Type | Required | Description |
-|---|---|---|---|---|
-| `workspace` | path | string | yes | Workspace slug |
-| `id` | path | string (uuid) | yes | Project id |
-| `workspace` | path | string | yes |  |
-
-**Response 200 (application/json)**: `DbtLegacyFlowReport`
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `total` | integer (int32) | yes |  |
-| `mappable` | integer (int32) | yes |  |
-| `not_mappable` | integer (int32) | yes |  |
-| `flows` | DbtLegacyFlow[] | yes |  |
-| `truncated` | boolean | yes | True when the workspace has more flows than the report lists. |
-
-| Status | Meaning |
-|---|---|
-| 200 | OK |
-| 401 | Not authenticated |
-| 403 | Missing dbt:develop or workflow:read, or the dbt module is disabled for this workspace |
-| 404 | Project not found |
-| 500 | Internal error |
-| 503 | `dbt_not_configured`: the workflow engine is not part of this server |
-
-## POST `/api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows/{flow}/export`
-
-Operation id: `legacy_flow_export`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:develop or workflow:read (on the workspace or on this flow), or the dbt module is disabled for this workspace.
-
-Export a workflow as a draft pipeline
-
-Maps one workflow to a pipeline draft and returns it as `yaml` (a `pipelines/&lt;name>.yml` file) and `spec`, with what `validate` says about it in `errors` and `warnings`. A flow that cannot be mapped answers 200 with `mappable: false`, `reasons` and no draft. Nothing is stored, the flow is not changed or deleted, and no trigger other than the flow's own schedules is added. A draft is a starting point: an `egret.sql` task has no `catalog`, so the draft leaves it empty and `validate` reports it. The export is audited as `dbt.pipeline.legacy_flow_export` (ids and names, never the source). To use the draft, commit the file and deploy it as any pipeline (`pipeline:manage`).
-
-| Parameter | In | Type | Required | Description |
-|---|---|---|---|---|
-| `workspace` | path | string | yes | Workspace slug |
-| `id` | path | string (uuid) | yes | Project id |
-| `flow` | path | string (uuid) | yes | Workflow id (from the report) |
-| `workspace` | path | string | yes |  |
-
-**Response 200 (application/json)**: `DbtLegacyFlowExport`
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `id` | string (uuid) | yes |  |
-| `mappable` | boolean | yes |  |
-| `reasons` | DbtLegacyReason[] | yes |  |
-| `notes` | string[] | yes |  |
-| `yaml` | string, nullable | no | The draft as `pipelines/&lt;name>.yml`; null when not mappable. |
-| `spec` | DbtPipelineSpec | no |  |
-| `errors` | DbtPipelineIssue[] | yes | What `validate` says about the draft (a `catalog` still to fill in, a cron, a limit). The draft is a starting point: it can be invalid. |
-| `warnings` | DbtPipelineIssue[] | yes |  |
-
-| Status | Meaning |
-|---|---|
-| 200 | OK |
-| 401 | Not authenticated |
-| 403 | Missing dbt:develop or workflow:read (on the workspace or on this flow), or the dbt module is disabled for this workspace |
-| 404 | Project or flow not found (a trashed flow, egret's own hidden flow and another workspace's flow are all not found) |
-| 500 | Internal error |
-| 503 | `dbt_not_configured`: the workflow engine is not part of this server |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/pipelines/selector-preview`
 

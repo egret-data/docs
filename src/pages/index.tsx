@@ -25,7 +25,6 @@ const topics = [
   {title: 'Deploy & operate', to: '/platform/deploy-operate/local', body: 'Docker Compose, Kubernetes, configuration, upgrades.'},
   {title: 'Explore (BI)', to: '/platform/explore', body: 'Databases, SQL Lab, datasets, charts, dashboards, apps.'},
   {title: 'Data API', to: '/platform/data-api', body: 'Turn a SELECT into a governed REST endpoint.'},
-  {title: 'Workflows', to: '/platform/workflows', body: 'Flows, triggers, executions and namespaces.'},
   {title: 'Data governance', to: '/platform/data-governance', body: 'Policies, people, classifications and lineage.'},
   {title: 'Control plane', to: '/platform/control-plane', body: 'Workspaces, engines, secrets, storage, catalogs, audit.'},
   {title: 'Reference', to: '/platform/reference', body: 'REST API, configuration keys, permissions.'},

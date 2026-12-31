@@ -238,7 +238,6 @@ Switches and limits for the workflow engine. Both loops default to **off**.
 
 | Key | Environment variable | Default | Meaning |
 |---|---|---|---|
-| `webhooks_enabled` | `EGRET_WORKFLOW__WEBHOOKS_ENABLED` | `false` | Mount the anonymous webhook routes (`POST /workflows/v1/{ws}/executions/webhook/...`). The key in the URL is the only credential. When false the routes are not mounted at all. In the Helm chart, `workflow.webhooksEnabled=true` also routes only `/workflows/v1` on the ingress and frontend nginx. |
 | `worker_enabled` | `EGRET_WORKFLOW__WORKER_ENABLED` | `false` | Start the claim loop and the lease reaper. With it off, an execution is created and nothing advances it. |
 | `scheduler_enabled` | `EGRET_WORKFLOW__SCHEDULER_ENABLED` | `false` | Start the trigger loop, so `cron:` schedule and flow triggers fire. It needs the worker on to be useful. |
 | `tick_interval_secs` | `EGRET_WORKFLOW__TICK_INTERVAL_SECS` | `1` | Seconds between claim ticks. |
@@ -255,7 +254,7 @@ Switches and limits for the workflow engine. Both loops default to **off**.
 | `log_run_max_lines` | `EGRET_WORKFLOW__LOG_RUN_MAX_LINES` | `10000` | Most log lines stored per task-run attempt. Past it the task keeps running and one warning line says how many were withheld. |
 | `log_run_max_bytes` | `EGRET_WORKFLOW__LOG_RUN_MAX_BYTES` | `10485760` | Most bytes of log text stored per task-run attempt (10 MiB). |
 | `container_runner` | `EGRET_WORKFLOW__CONTAINER_RUNNER` | `none` | Where script tasks run: `none` (no script handler), `docker` (local development only) or `kubernetes` (one pod per task-run attempt). Any value other than `none` requires the `storage` credentials and `plugin_host.image`. |
-| `plugin_configurations` | `EGRET_WORKFLOW__PLUGIN_CONFIGURATIONS` | empty list | Per-plugin settings in Kestra's `kestra.plugins.configurations` shape: a list of `{type, values}`. The only values read are `allowed-images` (glob patterns for script task images; empty allows no image) and, on the `kestra` entry, `allowed-types` (glob patterns for plugin task types). |
+| `plugin_configurations` | `EGRET_WORKFLOW__PLUGIN_CONFIGURATIONS` | empty list | Per-plugin settings in the `kestra.plugins.configurations` shape, whose name is kept: a list of `{type, values}`. The only values read are `allowed-images` (glob patterns for script task images; empty allows no image) and, on the `kestra` entry, `allowed-types` (glob patterns for plugin task types). |
 
 ### workflow.storage
 
@@ -279,14 +278,6 @@ Read only when `container_runner` is `kubernetes`. None of it is settable by a f
 | `image_pull_secrets` | `EGRET_WORKFLOW__KUBERNETES__IMAGE_PULL_SECRETS` | `[]` | Existing `dockerconfigjson` Secrets in the task namespace, attached to every task pod. |
 | `run_as_user` | `EGRET_WORKFLOW__KUBERNETES__RUN_AS_USER` | `1000` | Uid of every container in a task pod. Must be positive. |
 | `helper_image` | `EGRET_WORKFLOW__KUBERNETES__HELPER_IMAGE` | `egret-task-helper:dev` | Image that moves input and output files in and out of a task pod. |
-
-### workflow.plugin_host
-
-| Key | Environment variable | Default | Meaning |
-|---|---|---|---|
-| `image` | `EGRET_WORKFLOW__PLUGIN_HOST__IMAGE` | unset (**required** when `container_runner` is not `none`) | Image that runs Kestra plugin tasks (`type: kestra.<class>`), built from `deploy/docker/plugin-host.Dockerfile`. |
-| `jvm_max_heap` | `EGRET_WORKFLOW__PLUGIN_HOST__JVM_MAX_HEAP` | `384m` | The JVM `-Xmx`: digits and one optional unit letter (`k`, `m`, `g`). |
-| `kill_grace_s` | `EGRET_WORKFLOW__PLUGIN_HOST__KILL_GRACE_S` | `15` | Seconds between SIGTERM and SIGKILL for a timed-out plugin task. Minimum `3`. |
 
 ## starrocks
 

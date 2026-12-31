@@ -101,17 +101,11 @@ Expose only what clients need.
 
 ## 5. Features that widen the attack surface
 
-- [ ] **Leave workflow webhooks off** (`workflow.webhooks_enabled = false`, the default). The routes are anonymous and the
-  key in the URL is the only credential; the surface's own security review says it is not approved for exposure, and its
-  bounds are per replica. If you turn on the Helm value `workflow.webhooksEnabled`, the chart routes only `/workflows/v1/`
-  through the ingress and frontend nginx (never `/workflows/` broadly); the route adds no authentication, and the backend
-  still bounds attempts (60 per 60 s per target) and concurrency (16).
 - [ ] **Do not use `workflow.container_runner = docker` outside development.** A Docker socket in the server is root on the
   node; the Helm chart refuses it. With `kubernetes`, task pods run as a non-root user in a Pod Security `restricted`
   namespace; restrict `allowed-images` and the metadata-service range.
-- [ ] **Treat the workspace features `workflow_containers` and `workflow_kestra_plugins` as privileges.** They are off by
-  default.
-- [ ] **Restrict `workflow:use_secrets`.** Anyone who may save a flow that calls `secret()` can read any secret of the
+- [ ] **Treat the workspace feature `workflow_containers` (Script steps) as a privilege.** It is off by default.
+- [ ] **Restrict `workflow:use_secrets`.** Anyone who may write a pipeline file that calls `secret()` can read any secret of the
   workspace; the permission is held by `ws_admin` only by default.
 - [ ] **Set `automation.webhook_allow_hosts` narrowly.** Alert webhooks refuse private address space unless the host is
   listed.

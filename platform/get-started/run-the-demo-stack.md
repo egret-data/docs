@@ -173,7 +173,7 @@ Everything in the user docs except the items under [Not available on Docker](#no
   the worker **Replicas** to `0`. Each engine is a container named `egret-engine-egret-engines-<name>-coordinator` (plus
   `…-worker-<n>`), with no published ports. Assign it to a workspace on its **Workspaces** tab, and it appears in SQL Lab as a
   database with the engine's name. See [Query engines](../control-plane/query-engines).
-- **Workflows**: the worker and scheduler are on, so flows run and schedules fire.
+- **Schedules**: the worker and scheduler are on, so scheduled jobs and pipelines run.
 
 ## Not available on Docker
 

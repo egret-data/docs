@@ -143,7 +143,7 @@ Mọi thứ trong tài liệu người dùng trừ các mục dưới [Không c�
   ![Mailpit hiển thị một report dashboard do Egret gửi](/img/platform/ops/get-started/demo-mailpit.png)
 
 - **Add engine**: **Control Plane → Engines → Add engine** khởi động engine Trino dưới dạng container Docker trên cùng máy (`trinodb/trino:483`; lần đầu kéo image). Chọn `demo_warehouse` làm catalog chính, và với node đơn đặt **Replicas** của worker thành `0`. Mỗi engine là một container tên `egret-engine-egret-engines-<name>-coordinator` (cộng `…-worker-<n>`), không có cổng publish. Gán nó cho workspace trong tab **Workspaces**, và nó xuất hiện trong SQL Lab như một database cùng tên engine. Xem [Query engines](control-plane/query-engines/index.md).
-- **Workflows**: worker và scheduler đang bật, nên flow chạy và lịch kích hoạt.
+- **Lịch chạy**: worker và scheduler đang bật, nên job và pipeline có lịch sẽ chạy.
 
 ## Không có sẵn trên Docker {#not-available-on-docker}
 

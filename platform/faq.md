@@ -11,7 +11,7 @@ Short answers to questions people ask when they first run or operate Egret, with
 ### What is Egret?
 
 An enterprise data platform in one Rust server: SQL exploration and BI, an embedded Apache Iceberg catalog, access policy
-enforced in the query engines, a data API builder and workflow automation. Each team works in an isolated workspace, and all
+enforced in the query engines, a data API builder, and scheduled dbt jobs and pipelines. Each team works in an isolated workspace, and all
 access is audited. See the [Overview](./get-started/overview) and [Concepts](./get-started/concepts).
 
 ### Which query engines does it support?
@@ -37,17 +37,17 @@ pods.
 ### Do I need Kubernetes?
 
 No, to run the platform and query an engine you already have. **Register external engine** works without a cluster. In
-production you need a cluster to provision engines from the UI (**Add engine**), to run workflow script and container tasks in
+production you need a cluster to provision engines from the UI (**Add engine**), to run pipeline script steps in
 pods, and to run Data Apps in pods. Without one the server logs `kubernetes unavailable; engine provisioning disabled`.
 
 The [demo stack](./get-started/run-the-demo-stack) shows the whole product without a cluster: it provisions Trino engines as
 Docker containers and runs Data Apps as processes inside the Egret container. Those substitutes have no isolation and are for
-demos only; workflow script and container tasks do not run there.
+demos only; pipeline script steps do not run there.
 
 ### Where is my data stored?
 
-Egret's own state (users, workspaces, datasets, dashboards, flows, policies, the audit log, the catalog's table metadata) is in
-PostgreSQL. Table data, stored query results and workflow files are in the object store. Your queries run in Trino or
+Egret's own state (users, workspaces, datasets, dashboards, pipelines, policies, the audit log, the catalog's table metadata) is in
+PostgreSQL. Table data, stored query results and run files are in the object store. Your queries run in Trino or
 StarRocks. See [Backup and restore](./deploy-operate/backup-restore).
 
 ## Getting started
@@ -122,12 +122,12 @@ SQL Lab's **Limit** control defaults to 1,000 rows, a chart's row limit defaults
 A dataset built from a SQL query has no metrics until you add one. Open the dataset, **Metrics → + Metric**, and define one such
 as `SUM(revenue)`. See [Your first dashboard](./get-started/first-dashboard#4-add-a-metric).
 
-## Workflows
+## Schedules
 
-### My workflow execution stays in *Running* forever. Why?
+### My scheduled run stays in *Running* forever. Why?
 
-The workflow worker is off by default; the flow page, the Run dialog and the execution then say *The workflow worker is off on
-this server*. Set `EGRET_WORKFLOW__WORKER_ENABLED=true`, and `EGRET_WORKFLOW__SCHEDULER_ENABLED=true` for schedules and triggers. See [Workflows stuck](./deploy-operate/troubleshooting/workflows-stuck).
+The workflow worker may be off; it is off by default. Set `EGRET_WORKFLOW__WORKER_ENABLED=true`, and
+`EGRET_WORKFLOW__SCHEDULER_ENABLED=true` for schedules. See [Scheduled runs stuck](./deploy-operate/troubleshooting/workflows-stuck).
 
 ## Operating
 

@@ -119,14 +119,6 @@ The last column is what a fresh install grants; your roles may differ.
 | `data_api_endpoint:manage` | workspace | Create, edit, publish and roll back Data API endpoints; run a **Try it** trial (also needs `service_account:manage`) | `ws_admin` |
 | `data_api_endpoint:invoke` | workspace | Call a published Data API endpoint | `data_api_invoker`, `ws_admin` |
 
-### Workflows
-
-| Permission | Scope | What it allows | Built-in roles that hold it |
-|---|---|---|---|
-| `workflow:read` | workspace | View flow drafts, their validation report, and their published versions | `ws_admin`, `ws_editor` |
-| `workflow:manage` | workspace | Create, edit, publish and delete flow drafts; restore a flow from the trash or delete it permanently | `ws_admin`, `ws_editor` |
-| `workflow:use_secrets` | workspace | Save and publish flows that call secret(), which reads any secret of the workspace | `ws_admin` |
-
 ### Policies
 
 | Permission | Scope | What it allows | Built-in roles that hold it |
@@ -262,6 +254,7 @@ The last column is what a fresh install grants; your roles may differ.
 | `dbt:gate:floor` | platform | Set the workspace floor of the dbt review and merge policy | none (only the `platform_admin` bypass) |
 | `pipeline:manage` | workspace | Run now, rerun, pause and resume a dbt pipeline (also needs `dbt:read`; running also needs `dbt:job:run`). Run now and rerun without a job executor (`dbt.job_executor = none`) answer `503` `dbt_not_configured` | `ws_admin` |
 | `pipeline:script` | workspace | Write or release a dbt pipeline file that has a `script.container` step (also needs `dbt:develop`). The step also needs the `workflow_containers` feature and an allowed image | `ws_admin` |
+| `workflow:use_secrets` | workspace | Write a dbt pipeline file that calls `secret()`, which reads any secret of the workspace. The key keeps its old name because roles already hold it | `ws_admin` |
 | `pipeline:backfill` | workspace | Plan and run pipeline backfills, and pause, resume, cancel them (also needs `dbt:read`). Approving or rejecting one needs **can approve** on the environment's access list, not this permission. Starting a backfill without a job executor (`dbt.job_executor = none`) answers `503` `dbt_not_configured` | `ws_admin` |
 | `pipeline:run_operation` | workspace | Write, validate and release pipelines with `dbt.run_operation` steps, which run a macro listed in `run_operations` in `egret.yml` (also needs `dbt:develop`) | `ws_admin` |
 
@@ -279,14 +272,14 @@ The last column is what a fresh install grants; your roles may differ.
 - **"none (only the `platform_admin` bypass)"** means no built-in role holds the permission, so only an administrator can act
   until you grant it to a role of your own.
 - `*:read` permissions let you view; `*:manage` lets you create, edit and delete within the workspace. Note that these are flat:
-  a role that may edit a flow must also hold `workflow:read` to list it.
+  holding `*:manage` does not give you `*:read`.
 - `dataset:certify` and `dashboard:certify` are platform-scope permissions that control who can mark a dataset, metric or
   dashboard as certified.
 - The four `catalog_registry:*` permissions are **wider than their name**: they also cover browsing an Egret warehouse's
   namespaces and tables, creating and deleting warehouses, and minting and revoking Catalog Clients, which are real
   data-lake credentials. Grant them as you would grant access to the lake.
-- `workflow:use_secrets` is separate from `workflow:manage` on purpose: a flow's author decides where a secret's value goes
-  (into a query, into a connection URL), so saving a flow that calls `secret()` is its own permission.
+- `workflow:use_secrets` is separate from the pipeline permissions on purpose: a pipeline's author decides where a secret's
+  value goes (into a query, into a request), so writing a file that calls `secret()` is its own permission.
 - `secret:use` is a **bind right, not a read right**: it lets you attach a secret that belongs to *this workspace* to an object (a dbt project's git credential, and the `secret_env` of a dbt deployment environment: without it `403 secret_bind_forbidden`); while an environment has secrets attached, any update of it, and creating or editing a job that runs in it, needs the same right, because those changes decide what runs with the secret and never returns the value. Only the workspace's own secrets can be bound, never a platform (global) secret. It is seeded for `ws_admin` only; custom roles get it only if you add it. dbt also still accepts the platform `secret:read` as a fallback, so a custom role that already holds it keeps working.
 - `sheet:read` lets you list and open workbooks, read their tabs (open, scroll, count, summary, edge, refresh) and their
   version history. It is checked per workbook, so a share of one workbook or folder gives it for those only; without
