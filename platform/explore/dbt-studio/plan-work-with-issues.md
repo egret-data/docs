@@ -111,7 +111,7 @@ This links the pull request to `EG-9`; merging it into the default branch closes
 
 **`EG-9` is Egret's key and `#9` is GitHub's number 9.** `#9` in a title, description or comment is never read as an issue of the workspace, and Egret never writes `Closes #N`: linking and closing always use `EG-<number>`. A repository connected in two workspaces is the one exception: `Closes EG-9` closes `EG-9` in each of them.
 
-A link can also be made from both pages: **Development** on an issue picks a pull request, or **Linked issues** on a pull request picks an issue. Both sides show the link and write an event in both timelines. A link made by a description keyword is shown as linked by the description and can be removed only by editing that description. Up to 10 issues link to one pull request and 10 pull requests to one issue; text beyond the first ten links is ignored.
+A link can also be made from both pages: **Development** on an issue picks a pull request, or **Development** on a pull request picks an issue. Both sides show the link and write an event in both timelines. A link made by a description keyword is shown as linked by the description and can be removed only by editing that description. Up to 10 issues link to one pull request and 10 pull requests to one issue; text beyond the first ten links is ignored.
 
 ## What does and does not close an issue
 

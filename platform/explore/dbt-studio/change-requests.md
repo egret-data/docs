@@ -66,12 +66,12 @@ The page has these tabs:
 - **Conversation**: the description first, then what happened to the request in time order (opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened) with its [reviews](./reviews) and comments, then the merge box, then the comment box with **Close pull request** beside **Comment**. **Show older entries** loads the earlier part. The merge box says where reviews, checks and conflicts stand, lists the other rules that are not met and folds the met ones; it is the [merge gate](./merge-gate) and the merge control. If you may not review the request, it says so.
 - **Commits** lists the commits of the branch with author and time, at most 250; the page says when there are more on the host.
 - **Checks** has its own page: [CI checks](./ci-checks).
-- **Files changed** lists the changed files with their owners and shows the diff of one file; see [Files and diff](./merge-gate#files-and-diff). **Review changes** opens the review form there.
+- **Files changed** lists the changed files with their owners and shows the diff of one file; see [Files and diff](./merge-gate#files-and-diff). **Review changes** opens the review form there. If new commits are pushed while you read, the page keeps the commit you were looking at and says **New commits were pushed. Reload to review them.** A review is for the commit you saw, so it is refused until you reload.
 - **Impact** compares the head manifest with the baseline release (the manifest diff).
 - **Plan** has its own page: [Plan](./plan).
 - **Preview** appears only when you may use it: [Preview](./preview).
 
-The column beside the tabs has the **Reviewers** (who reviewed and who is waited on), **Development**, with the issues of this request, the linked [design](./designs#the-design-card-on-a-pull-request) and **Details**: the head commit, the CI schema and, when the host reports conflicts, what to do about them.
+On the **Conversation** tab, a column beside the conversation has **Reviewers** (who reviewed and who is waited on), **Development** (the issues of this request), the linked [design](./designs#the-design-card-on-a-pull-request) and **Details** (the head commit, the CI schema and, when the host reports conflicts, what to do about them). The other tabs use the full width.
 
 ![The Conversation tab of a pull request](/img/platform/dbt-studio/cr-conversation-light.png)
 
@@ -79,7 +79,7 @@ The column beside the tabs has the **Reviewers** (who reviewed and who is waited
 
 ### Comments
 
-Write under the timeline, in Markdown, with the same length and rate limits as a comment on an [issue](./plan-work-with-issues). You can edit your own comment; you can delete your own, and a person with `dbt:manage` can delete anyone's. A deleted comment stays in the timeline as deleted. Comments are also possible after the request is merged.
+Write under the timeline, in Markdown (a comment cannot be empty), with the same length and rate limits as a comment on an [issue](./plan-work-with-issues). You can edit your own comment; you can delete your own, and a person with `dbt:manage` can delete anyone's. A deleted comment stays in the timeline as deleted. Comments are also possible after the request is merged.
 
 Comments stay in Egret: they are not sent to the host, and comments written on the host are not shown. A comment is not a review and never counts for the merge gate. An issue key or a closing word in a comment links nothing.
 
