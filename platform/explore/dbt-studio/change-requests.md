@@ -79,15 +79,15 @@ On the **Conversation** tab, a column beside the conversation has [**Reviewers**
 
 ### Ask for a review
 
-In **Reviewers**, the gear (**Ask for a review**) opens a menu with a search field by name. Tick up to 10 people; untick a person to take the request back. You can ask on an open request, drafts included, if you have `dbt:cr:create`; without it there is no gear.
+In **Reviewers**, the gear (**Ask for a review**) opens a menu with a search field by name. Tick up to 10 people; untick a person to take the request back. You can ask on an open request, drafts included, if you have `dbt:cr:create`; without it there is no gear. **Request a review** in the merge box opens the same menu.
 
 ![The reviewers menu of a pull request](/img/platform/dbt-studio/cr-ask-reviewers.png)
 
 - Only people of the workspace who may open the request and hold `dbt:review` can be asked. The author cannot.
-- Each person shows as waiting, approved or changes requested. Only a review of the newest commit counts here, so after a push an asked person shows as waiting again.
+- Each person shows as waiting, approved, changes requested or commented. Only a review of the newest commit counts here, so after a push an asked person shows as waiting again.
 - People named by an owner rule of the policy stay in the list and cannot be removed.
 - Asking does not change the [merge gate](./merge-gate).
-- The request appears in the person's [Home inbox](#home-inbox). It leaves the inbox when they review the newest commit, when the request is taken back, or when the pull request is merged or closed.
+- The request appears in the person's [Home inbox](#home-inbox). It leaves the inbox when they review the newest commit, when the request is taken back, or when the pull request is merged or closed. A review that only comments clears this item too; an item that comes from an owner rule stays until you approve or request changes.
 - The timeline records who was asked and whose request was taken back.
 - The request stays in Egret: nothing is sent to the host, and no mail is sent.
 

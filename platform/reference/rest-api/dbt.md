@@ -3634,6 +3634,7 @@ Replaces the set of asked people, at most 10. Each new one must be an active mem
 | 404 | Pull request not found |
 | 409 | `change_request_not_open` |
 | 422 | `plan_person_not_allowed` or `plan_too_many` |
+| 429 | More than 30 comment and reviewer writes a minute by this person |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviewers/candidates`
