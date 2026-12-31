@@ -12,6 +12,8 @@ The merge gate, merge, files, diff and the policy are described in [Merge gate](
 
 ## Give a review
 
+To ask someone for a review, see [Ask for a review](./change-requests#ask-for-a-review).
+
 On the pull request page, open the **Files changed** tab and choose **Review changes** (or follow the merge box, which opens the same form on **Conversation**), then choose a verdict and send it. Request changes needs a message (up to 10 000 characters). A review belongs to the commit that was the head when you sent it.
 
 - A new verdict from the same person replaces their earlier approve or request-changes on the same commit; the earlier one is shown as dismissed (superseded).

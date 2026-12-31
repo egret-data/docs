@@ -71,11 +71,43 @@ The page has these tabs:
 - **Plan** has its own page: [Plan](./plan).
 - **Preview** appears only when you may use it: [Preview](./preview).
 
-On the **Conversation** tab, a column beside the conversation has **Reviewers** (who reviewed and who is waited on), **Development** (the issues of this request), the linked [design](./designs#the-design-card-on-a-pull-request) and **Details** (the head commit, the CI schema and, when the host reports conflicts, what to do about them). The other tabs use the full width.
+On the **Conversation** tab, a column beside the conversation has [**Reviewers**](#ask-for-a-review) (who was asked, who reviewed and who is waited on), **Development** (the issues of this request), the linked [design](./designs#the-design-card-on-a-pull-request) and **Details** (the head commit, the CI schema and, when the host reports conflicts, what to do about them). The other tabs use the full width.
 
 ![The Conversation tab of a pull request](/img/platform/dbt-studio/cr-conversation-light.png)
 
 ![The Files changed tab of a pull request](/img/platform/dbt-studio/cr-files-changed-light.png)
+
+### Ask for a review
+
+In **Reviewers**, the gear (**Ask for a review**) opens a menu with a search field by name. Tick up to 10 people; untick a person to take the request back. You can ask on an open request, drafts included, if you have `dbt:cr:create`; without it there is no gear.
+
+![The reviewers menu of a pull request](/img/platform/dbt-studio/cr-ask-reviewers.png)
+
+- Only people of the workspace who may open the request and hold `dbt:review` can be asked. The author cannot.
+- Each person shows as waiting, approved or changes requested. Only a review of the newest commit counts here, so after a push an asked person shows as waiting again.
+- People named by an owner rule of the policy stay in the list and cannot be removed.
+- Asking does not change the [merge gate](./merge-gate).
+- The request appears in the person's [Home inbox](#home-inbox). It leaves the inbox when they review the newest commit, when the request is taken back, or when the pull request is merged or closed.
+- The timeline records who was asked and whose request was taken back.
+- The request stays in Egret: nothing is sent to the host, and no mail is sent.
+
+![A pull request waiting for review in the Home inbox](/img/platform/dbt-studio/cr-review-inbox.png)
+
+### Ready for review, title and description
+
+A draft has **Ready for review** in the merge box.
+
+![The merge box of a draft](/img/platform/dbt-studio/cr-draft-ready.png)
+
+**Edit** beside the title, and on the description, changes the text in place. Both are sent to the host. If the text on the host changed while you were editing, nothing is saved and the page says so (`change_request_text_stale`), so that you can edit the current text.
+
+![Editing the title of a pull request](/img/platform/dbt-studio/cr-edit-title.png)
+
+Both actions are for the author with `dbt:cr:create`, or a person with `dbt:manage`.
+
+On a narrow screen the side column stands under the conversation.
+
+![A pull request on a narrow screen](/img/platform/dbt-studio/cr-narrow.png)
 
 ### Comments
 
@@ -87,7 +119,7 @@ Titles, descriptions, draft state, close and reopen are sent to the host; state,
 
 ## Home inbox
 
-The dbt Home inbox lists, for your own requests: **CI failed**, **CI could not run**, **Merged by someone else** and **Closed by someone else**. It also says when a review asked for changes or approved, when the host blocks the merge, and when an owner rule asks you to review; see [Inbox](./releases-and-deployments#inbox).
+The dbt Home inbox lists, for your own requests: **CI failed**, **CI could not run**, **Merged by someone else** and **Closed by someone else**. It also says when a review asked for changes or approved, when the host blocks the merge, and when someone [asks you to review](#ask-for-a-review) or an owner rule does; see [Inbox](./releases-and-deployments#inbox).
 
 ## Errors
 
@@ -99,6 +131,7 @@ Every error is shown as a sentence, for example that the branch is not on the re
 | --- | --- |
 | See requests, commits, comments, CI runs and the plan | `dbt:cr:read` |
 | Comment; edit or delete your own comment | `dbt:cr:read` and `dbt:cr:create` |
+| Ask for a review or take the request back | `dbt:cr:read` and `dbt:cr:create` |
 | Delete someone else's comment | `dbt:cr:read`, `dbt:cr:create` and `dbt:manage` |
 | Search the branches in the **New pull request** dialog | `dbt:cr:read` and `dbt:cr:create` |
 | Create a request; edit, close or reopen your own | `dbt:cr:create` |

@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 211 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 214 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -100,6 +100,9 @@ This page lists 211 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/plan` | `change_request_plan` | Plan of a pull request |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/preview` | `preview_change_request` | Preview a model's data |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reopen` | `reopen_change_request` | Reopen a pull request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviewers` | `list_cr_reviewers` | Reviewers of a pull request |
+| PUT | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviewers` | `set_cr_reviewers` | Ask people to review a pull request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviewers/candidates` | `list_cr_reviewer_candidates` | Who can be asked to review |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews` | `list_reviews` | List reviews of a pull request |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews` | `submit_review` | Approve, request changes or comment |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews/{review}/dismiss` | `dismiss_review` | Dismiss a review |
@@ -2736,6 +2739,8 @@ Title, description and draft flag; the change goes to the host too. Its author, 
 | `title` | string, nullable | no |  |
 | `description` | string, nullable | no |  |
 | `draft` | boolean, nullable | no |  |
+| `expected_title` | string, nullable | no | The title the caller edited from. Sent with a change, a different current title on the host refuses it with `change_request_text_stale`. |
+| `expected_description` | string, nullable | no | The same for the description. |
 | `design` | string, nullable | no | The `name` of the design to link; `null` unlinks; absent leaves it as it is. |
 
 **Response 200 (application/json)**: `DbtChangeRequestDto`
@@ -3169,6 +3174,7 @@ The author or someone with `dbt:manage`; anyone else is 403 `plan_not_author`. T
 | 401 | Not authenticated |
 | 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or 403 `plan_not_author` |
 | 404 | No such pull request or comment |
+| 429 | More than 30 comment writes a minute by this person |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/commits`
@@ -3277,7 +3283,9 @@ At most 256 KiB per file; a binary or larger file answers `too_large` with a lin
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
 | 404 | Pull request not found, or `file_not_in_diff` |
+| 409 | `review_head_changed`: the host has a newer head, now taken in; reload |
 | 500 | Internal error |
+| 502 | `git_host_unreachable`, `git_host_unauthorized` or `git_host_error` |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/files`
 
@@ -3308,7 +3316,9 @@ From the host, cached by head. At most 3000 files; beyond that `truncated` is tr
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
 | 404 | Pull request not found |
+| 409 | `review_head_changed`: the host has a newer head, now taken in; reload |
 | 500 | Internal error |
+| 502 | `git_host_unreachable`, `git_host_unauthorized` or `git_host_error` |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/gate`
 
@@ -3558,6 +3568,104 @@ Reopen a pull request
 | 409 | `change_request_merged` |
 | 500 | Internal error |
 
+## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviewers`
+
+Operation id: `list_cr_reviewers`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+Reviewers of a pull request
+
+The people asked to review, the `user:` owners a policy rule requires for the current head, and anyone who reviewed. `state` counts reviews of the current head only. Never carries an email address.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtCrReviewers`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtCrReviewer[] | yes |  |
+| `can_edit` | boolean | yes | The caller may change who is asked. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 404 | Pull request not found |
+| 500 | Internal error |
+
+## PUT `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviewers`
+
+Operation id: `set_cr_reviewers`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace.
+
+Ask people to review a pull request
+
+Replaces the set of asked people, at most 10. Each new one must be an active member who can open the pull request and holds `dbt:review`, and is not its author. People a policy rule requires stay listed whatever is sent. Changes nothing in the merge gate. Audited.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtSetCrReviewersRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `user_ids` | string (uuid)[] | yes |  |
+
+**Response 200 (application/json)**: `DbtCrReviewers`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtCrReviewer[] | yes |  |
+| `can_edit` | boolean | yes | The caller may change who is asked. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace |
+| 404 | Pull request not found |
+| 409 | `change_request_not_open` |
+| 422 | `plan_person_not_allowed` or `plan_too_many` |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviewers/candidates`
+
+Operation id: `list_cr_reviewer_candidates`. Auth: Session cookie. Forbidden (403): Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace.
+
+Who can be asked to review
+
+At most 10 active members who can open the pull request and hold `dbt:review`, without its author. `q` matches the shown name only.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `n` | path | integer (int32) | yes | Pull request number (the number on the host) |
+| `q` | query | string | no | Part of the shown name. Email addresses are never searched. |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtCrReviewerCandidates`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `people` | DbtPlanningPerson[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace |
+| 404 | Pull request not found |
+| 500 | Internal error |
+
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews`
 
 Operation id: `list_reviews`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
@@ -3636,6 +3744,7 @@ Approve, request changes or comment
 | 404 | Pull request not found |
 | 409 | `review_head_changed` or `change_request_not_open` |
 | 500 | Internal error |
+| 502 | `approve` only: the host could not be asked for the head |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews/{review}/dismiss`
 
