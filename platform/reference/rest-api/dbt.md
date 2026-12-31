@@ -1848,7 +1848,7 @@ Update dbt project
 | 401 | Not authenticated |
 | 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project, session or path not found |
-| 409 | A project with this name already exists |
+| 409 | A project with this name already exists, or (`code` `project_repository_in_use`) `repo_url` names another repository and the project already has pull requests |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), the repository host is internal address space (`repo_host_blocked`), the default branch is not on the remote (`default_branch_not_found`), or the subdirectory is... |
 | 500 | Internal error |
 
@@ -2732,6 +2732,8 @@ The pull request with the newest page of its timeline.
 | `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a pull request right now. |
 | `design` | DbtDesignRefDto | no |  |
 | `timeline` | DbtCrEventPage | yes |  |
+| `delivery` | DbtPlanningDelivery | yes |  |
+| `reverted_by` | integer (int32), nullable | yes | The pull request that reverted this one; set only when `delivery` is `reverted`. |
 
 | Status | Meaning |
 |---|---|
