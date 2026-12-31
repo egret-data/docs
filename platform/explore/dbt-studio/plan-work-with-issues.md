@@ -48,7 +48,7 @@ Type `@` in an issue description, an issue comment or a [pull request comment](.
 
 - In an issue you can mention people who can read plans. In a pull request comment you can mention people who can open that pull request. Guests, deactivated users, service accounts and people of other workspaces cannot be mentioned: the save is refused and nothing is written.
 - One text can mention at most 20 different people.
-- A mark inside code, a quoted block, an HTML comment, an HTML block, between `<code>` or `<pre>` tags, in a `<![CDATA[` section, a link address or definition, image alt text or a footnote definition is not a mention. Text between other inline tags, such as `<del>`, can mention.
+- A mark inside code, a quoted block, an HTML comment, an HTML block, between `<code>` or `<pre>` tags, a link address or definition, image alt text or a footnote definition is not a mention. Text between other inline tags, such as `<del>`, can mention.
 - A mark that is part of a web address written as it is, such as `www.example.com/@[<user id>]` with no space before the mark, is not a mention.
 - Somebody who has left the workspace is shown as **Former member**.
 - A pull request's title and description take no mentions.
