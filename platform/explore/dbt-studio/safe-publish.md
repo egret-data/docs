@@ -35,7 +35,7 @@ On a **StarRocks** project the switch is disabled and the reason is shown under 
 The first deployment into an environment that has the switch on but is not adopted answers `409 wap_adoption_required`. **Deploy** then asks you to confirm, and says what will happen:
 
 - For about **1 second per model**, anyone reading that model gets a "table does not exist" error while its table is swapped for a view. The swap is not atomic across models.
-- The existing tables in the schema are **moved into `<schema>__r<n>`** and a view takes their place under the same name, so queries keep working.
+- The tables in the environment's schema are **moved into `<schema>__r<n>`** and a view takes their place under the same name, so queries keep working. Only tables move: views, materialized views and tables in other schemas stay where they are. A model cannot take the name of an existing materialized view: publishing it fails.
 
 Confirming sends the deployment again with `confirm_adopt: true`. Cancel changes nothing. It happens once: an adopted environment never asks again.
 
@@ -44,6 +44,31 @@ Confirming sends the deployment again with `confirm_adopt: true`. Cancel changes
 ![The adopt confirmation, narrow](/img/platform/dbt-studio/safe-publish-adopt-narrow.png)
 
 If the schema that readers query does not exist yet, publishing creates it before the first view, so the environment's run-as account then needs the right to create schemas in the target catalog (or create the schema yourself first); without it the deployment fails in publishing and no view is switched.
+
+### When the first deployment fails
+
+Egret records which tables it is moving before it moves the first one. A failure can leave some tables moved and some not: the others are still in the environment's schema.
+
+Deploy again. Until the move is complete, each deployment first puts back any missing view, then finishes the move:
+
+- A new table in the environment's schema is added to the move.
+- A recorded table that no longer exists, because you dropped or renamed it, is removed from the move. The deployment log names it. A renamed table is moved under its new name.
+- A view that already exists is never replaced.
+
+Cleanup keeps a release schema that holds a table with no view or table of the same name in the published schema.
+
+### Why a first deployment is refused
+
+| The message says | What to do |
+| --- | --- |
+| `rename the table … safe publish only takes names of a-z, 0-9 and _` | Rename the table (at most 63 characters) and deploy again |
+| `the published table … collides with the table …` | Two tables have the same name. Keep the data you need: rename or drop one of each pair, after checking that no view reads the one you change, then deploy again. A later attempt may name further pairs |
+| `… sits in more than one release schema` | Rename or drop the duplicate table in one of the named schemas. Check first that no view reads it |
+| `another environment publishes to the same schema …` | Give each environment its own schema, then deploy again |
+| `could not read the tables of …` | The engine did not list the schema. Nothing was removed from the move; deploy again when the engine answers |
+| An error from the engine, for example a missing right | Fix the cause and deploy again. When a published name is missing, the message names it |
+
+A refusal can happen after an earlier attempt already moved some tables. Those keep their views where Egret could put them back.
 
 ## Run the current release again
 

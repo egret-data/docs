@@ -38,6 +38,25 @@ An issue has a title, a key `EG-<number>`, a Markdown description, a type (**Bug
 - If two people edit the same description, the second save answers that the text changed and shows both texts: **Keep mine** saves the second text, **Use theirs** keeps the saved one, or the text can be edited and saved again. Nothing is overwritten silently. Moving a card never loses text.
 - The **…** menu on an issue deletes it. Delete is soft: its sub-issues become top issues, its links, branches and milestone are removed, and its number is never reused. There is no restore screen.
 
+## Create a branch
+
+**Development** on an issue offers **Create a branch** while the issue has no linked pull request. An issue can have several branches. Egret creates each one on GitHub from the tip of the project's default branch.
+
+![Development on an issue with a new branch, a copy button and Create pull request](/img/platform/dbt-studio/plan-create-branch-light.png)
+
+- **Branch name** is filled in from the issue: its number and title in lower-case ASCII, such as `9-book-refunds-on-the-day-of-the-order`, at most 60 characters. Vietnamese letters lose their marks (`đ` becomes `d`). You can change it to any name Git accepts, at most 200 characters, other than the default branch. Spaces, control characters and invisible characters (such as a zero-width space) are refused. An emptied field takes the suggested name.
+- **dbt project** appears only when several dbt projects of the workspace have a GitHub connection. With none there is no button, and **Development** says why.
+- A name that already exists on GitHub is refused; choose another one.
+- If GitHub refuses (the token may not write, a branch rule, the rate limit), no branch is created and the dialog says why. If GitHub does not answer, the dialog asks you to look at GitHub before trying again. If the Egret server stopped in the middle of an earlier attempt and GitHub has no branch of that name, Egret still answers that the name exists for five minutes.
+
+Afterwards **Development** shows the branch with:
+
+- a button that copies `git fetch && git switch <branch>`, to run in your own clone from a POSIX shell (such as bash or zsh);
+- **Create pull request**, for someone with `dbt:cr:create`: the pull request dialog with this branch and `Closes EG-9` already filled in. GitHub opens no pull request for a branch without commits: push a commit to the branch first;
+- an **x** (**Remove from this issue**), for someone who may create branches.
+
+The first pull request Egret sees from this branch is linked to the issue, also when its description has no keyword. The branch entry then gives way to the pull request. **Remove from this issue** removes only Egret's record: the branch stays on GitHub, and a pull request opened from it later is no longer linked by the branch. A branch deleted on GitHub stays listed on the issue until you remove it this way. Creating a branch does not change the issue's status, assignees or milestone.
+
 ## Search
 
 The search box is the page's `?q=` and the API's `q`, one text of at most 500 characters. The list opens with `is:open`. Without a qualifier every word must appear in the title or be the key (`EG-9`, any case); `"two words"` is one value, and all terms must hold.
@@ -118,6 +137,7 @@ All planning actions need the workspace feature `dbt` and `dbt:read` as well.
 | See issues, the board, milestones, labels and comments | `dbt:plan:read` |
 | Create, edit, close, comment on, link and delete issues; manage labels, milestones and the board name | `dbt:plan:write` |
 | Link or unlink a pull request from either page | `dbt:plan:write` and `dbt:cr:read` |
+| Create a branch from an issue, or remove one from it | `dbt:plan:write`, `dbt:cr:read` and `dbt:develop` |
 | See linked pull requests, their link events and the branches of an issue | `dbt:cr:read` |
 | See the linked issues of a pull request | `dbt:plan:read` and `dbt:cr:read` |
 
@@ -150,7 +170,7 @@ Pull requests in Egret need a GitHub or GitHub Enterprise connection; a GitLab r
 
 The first version of planning does not include:
 
-- **Create a branch** from an issue. **Development** links an existing pull request from the branch you pushed yourself; it does not open a branch or pull request for you.
+- **Open in Studio** for a branch made from an issue, and choosing any other branch of a repository when you create a pull request from **Development**.
 - **Delivery stage** on an issue or a pull request (whether the change reached staging or production, or was reverted).
 - **Mentions** and notifications. Typing `@name` in a description or comment is plain text; no person is notified and there is no notice in the Home inbox or mail.
 

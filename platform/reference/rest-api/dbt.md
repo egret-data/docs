@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 203 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 205 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -31,6 +31,8 @@ This page lists 203 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | GET | `/api/ws/{workspace}/dbt/plan/issues/{n}` | `get_issue` | Get an issue |
 | PATCH | `/api/ws/{workspace}/dbt/plan/issues/{n}` | `update_issue` | Update an issue |
 | DELETE | `/api/ws/{workspace}/dbt/plan/issues/{n}` | `delete_issue` | Delete an issue |
+| POST | `/api/ws/{workspace}/dbt/plan/issues/{n}/branches` | `create_branch` | Create a branch for an issue |
+| DELETE | `/api/ws/{workspace}/dbt/plan/issues/{n}/branches` | `remove_branch` | Remove a branch from an issue |
 | POST | `/api/ws/{workspace}/dbt/plan/issues/{n}/comments` | `create_comment` | Comment on an issue |
 | PUT | `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}` | `link_pull_request` | Link a pull request to an issue |
 | DELETE | `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}` | `unlink_pull_request` | Unlink a pull request from an issue |
@@ -719,7 +721,7 @@ Creates an issue numbered `EG-&lt;n>`; the title is the only required field. `st
 | `text_version` | integer (int32) | yes | The `title` and `description` version; a save with an older one is `plan_issue_stale`. |
 | `parent` | DbtPlanningParentRef | yes |  |
 | `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
-| `branches` | DbtPlanningBranch[] | yes | Empty before T7 and for a reader without `dbt:cr:read`. |
+| `branches` | DbtPlanningBranch[] | yes | The branches no pull request has been opened from yet; empty for a reader without `dbt:cr:read`. |
 | `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
 | `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
 
@@ -740,7 +742,7 @@ Operation id: `get_issue`. Auth: Session cookie. Forbidden (403): Missing dbt:re
 
 Get an issue
 
-The issue, its description, parent, children and viewer flags. Unknown, deleted and in another workspace are the same 404. `pull_requests` is `null` for a reader without `dbt:cr:read` (`pull_requests_count` stays); `branches` is empty and pull request events are left out.
+The issue, its description, parent, children and viewer flags. Unknown, deleted and in another workspace are the same 404. `pull_requests` is `null` for a reader without `dbt:cr:read` (`pull_requests_count` stays); `branches` lists the branches created here that no pull request has been opened from and pull request events are left out.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -756,7 +758,7 @@ The issue, its description, parent, children and viewer flags. Unknown, deleted 
 | `text_version` | integer (int32) | yes | The `title` and `description` version; a save with an older one is `plan_issue_stale`. |
 | `parent` | DbtPlanningParentRef | yes |  |
 | `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
-| `branches` | DbtPlanningBranch[] | yes | Empty before T7 and for a reader without `dbt:cr:read`. |
+| `branches` | DbtPlanningBranch[] | yes | The branches no pull request has been opened from yet; empty for a reader without `dbt:cr:read`. |
 | `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
 | `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
 
@@ -806,7 +808,7 @@ Fields that are absent stay unchanged; `type`, `parent` and `milestone` given as
 | `text_version` | integer (int32) | yes | The `title` and `description` version; a save with an older one is `plan_issue_stale`. |
 | `parent` | DbtPlanningParentRef | yes |  |
 | `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
-| `branches` | DbtPlanningBranch[] | yes | Empty before T7 and for a reader without `dbt:cr:read`. |
+| `branches` | DbtPlanningBranch[] | yes | The branches no pull request has been opened from yet; empty for a reader without `dbt:cr:read`. |
 | `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
 | `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
 
@@ -843,6 +845,81 @@ Soft delete; the sub-issues become top issues, with an event on each. Only the c
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:plan:write, or 403 `plan_not_author` |
 | 404 | No such issue in this workspace |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/plan/issues/{n}/branches`
+
+Operation id: `create_branch`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:plan:write, dbt:develop or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+Create a branch for an issue
+
+Creates a branch at the head of the project's default branch on GitHub and ties it to the issue: the first pull request opened from it is linked to the issue. `project_id` may be left out when exactly one dbt project has a GitHub connection; a name left out is `&lt;number>-&lt;title>` in lower-case ASCII. Needs `dbt:plan:write`, `dbt:develop` and `dbt:cr:read`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPlanningCreateBranch`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `project_id` | string (uuid), nullable | no | May be left out when exactly one dbt project has a GitHub connection. |
+| `name` | string, nullable | no | Left out: `&lt;number>-&lt;title>` in lower-case ASCII, at most 60 characters. |
+
+**Response 201 (application/json)**: `DbtPlanningBranch`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `project` | DbtPlanningProjectRef | yes |  |
+| `name` | string | yes |  |
+| `git_command` | string | yes |  |
+| `studio_href` | string, nullable | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 400 | Invalid body or name, or several projects and no `project_id` (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:plan:write, dbt:develop or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 404 | No such issue or project in this workspace |
+| 409 | `plan_branch_exists` |
+| 422 | `plan_no_git_host`, `git_host_not_connected` or `git_host_unauthorized` |
+| 429 | More than 60 issue writes a minute by this person |
+| 500 | Internal error |
+| 502 | `git_host_error` or `git_host_unreachable`; no branch was created |
+| 503 | `git_host_unreachable`: GitHub did not say whether the branch was created |
+
+## DELETE `/api/ws/{workspace}/dbt/plan/issues/{n}/branches`
+
+Operation id: `remove_branch`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:plan:write, dbt:develop or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+Remove a branch from an issue
+
+Removes Egret's record that ties a listed branch to the issue, so a pull request opened from it is no longer linked. The branch on GitHub is not touched. Needs `dbt:plan:write`, `dbt:develop` and `dbt:cr:read`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtPlanningRemoveBranch`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `project_id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Removed from the issue |
+| 400 | Invalid body (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:plan:write, dbt:develop or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 404 | No such issue, or the issue lists no such branch |
+| 429 | More than 60 issue writes a minute by this person |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/plan/issues/{n}/comments`
@@ -919,7 +996,7 @@ Links a pull request of a dbt project of this workspace to an issue; merging the
 | `text_version` | integer (int32) | yes | The `title` and `description` version; a save with an older one is `plan_issue_stale`. |
 | `parent` | DbtPlanningParentRef | yes |  |
 | `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
-| `branches` | DbtPlanningBranch[] | yes | Empty before T7 and for a reader without `dbt:cr:read`. |
+| `branches` | DbtPlanningBranch[] | yes | The branches no pull request has been opened from yet; empty for a reader without `dbt:cr:read`. |
 | `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
 | `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
 
@@ -2477,7 +2554,7 @@ Opens a pull request on the git host from a branch that is already on the remote
 | 403 | Missing dbt:read or dbt:cr:create, or the dbt module is disabled for this workspace |
 | 404 | Project not found |
 | 409 | `git_host_not_connected` or `change_request_exists` |
-| 422 | `branch_not_on_remote`, `base_equals_head` or `protected_branch` |
+| 422 | `branch_not_on_remote`, `base_equals_head`, `branch_without_commits` or `protected_branch` |
 | 500 | Internal error |
 | 502 | `git_host_error` or `git_host_unreachable` |
 

@@ -156,5 +156,5 @@ described by their auth line here.
 | Control plane | [Secrets](rest-api/control-plane-secrets) | 5 |
 | Control plane | [Audit log](rest-api/control-plane-audit) | 2 |
 | Other | [control-plane-perm](rest-api/control-plane-perm) | 11 |
-| Other | [dbt](rest-api/dbt) | 203 |
+| Other | [dbt](rest-api/dbt) | 205 |
 <!-- api-index:end -->
