@@ -89,7 +89,7 @@ In **Reviewers**, the gear (**Ask for a review**) opens a menu with a search fie
 - Asking does not change the [merge gate](./merge-gate).
 - The request appears in the person's [Home inbox](#home-inbox). It leaves the inbox when they review the newest commit, when the request is taken back, or when the pull request is merged or closed. A review that only comments clears this item too; an item that comes from an owner rule stays until you approve or request changes.
 - The timeline records who was asked and whose request was taken back.
-- The request stays in Egret: nothing is sent to the host, and no mail is sent.
+- The request stays in Egret: nothing is sent to the host. A person who has not opened the pull request after about a minute also gets a [mail](./plan-work-with-issues#mail).
 
 ![A pull request waiting for review in the Home inbox](/img/platform/dbt-studio/cr-review-inbox.png)
 
@@ -113,13 +113,13 @@ On a narrow screen the side column stands under the conversation.
 
 Write under the timeline, in Markdown (a comment cannot be empty), with the same length and rate limits as a comment on an [issue](./plan-work-with-issues). You can edit your own comment; you can delete your own, and a person with `dbt:manage` can delete anyone's. A deleted comment stays in the timeline as deleted. Comments are also possible after the request is merged.
 
-Comments stay in Egret: they are not sent to the host, and comments written on the host are not shown. A comment is not a review and never counts for the merge gate. An issue key or a closing word in a comment links nothing.
+Type `@` to [mention a person](./plan-work-with-issues#mention-a-person) who can open the pull request. Comments stay in Egret: they are not sent to the host, and comments written on the host are not shown. A comment is not a review and never counts for the merge gate. An issue key or a closing word in a comment links nothing.
 
 Titles, descriptions, draft state, close and reopen are sent to the host; state, new commits, merge and close on the host are brought back by webhook or the 5-minute reconcile. **Sync** (shown when the request is out of date) refreshes it now. Reviews have their own page: [Reviews](./reviews).
 
 ## Home inbox
 
-The dbt Home inbox lists, for your own requests: **CI failed**, **CI could not run**, **Merged by someone else** and **Closed by someone else**. It also says when a review asked for changes or approved, when the host blocks the merge, and when someone [asks you to review](#ask-for-a-review) or an owner rule does; see [Inbox](./releases-and-deployments#inbox).
+The dbt Home inbox lists, for your own requests: **CI failed**, **CI could not run**, **Merged by someone else** and **Closed by someone else**. It also says when a review asked for changes or approved, when the host blocks the merge, and when someone [asks you to review](#ask-for-a-review) or an owner rule does, and when a comment [mentions you](./plan-work-with-issues#mention-a-person); see [Inbox](./releases-and-deployments#inbox).
 
 ## Errors
 

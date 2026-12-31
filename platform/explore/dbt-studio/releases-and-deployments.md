@@ -107,11 +107,12 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
   - `override_used`, `policy_invalid`: only for holders of `dbt:policy:manage`: a request merged in the last 7 days past an unmet gate, and a project whose `egret.yml` has errors.
 
   Each item links to the request page (`policy_invalid` to the project).
+- `plan_notice`: your unread [mentions and assignments](./plan-work-with-issues#mention-a-person), one item per issue or pull request, `status` `mentioned` or `assigned`. Issues need `dbt:plan:read`, pull requests `dbt:cr:read`.
 - `freshness_late`: a source or model whose freshness is late. `status` is `warn` or `error`; the screen shows **Late (warn)** or **Late (error)**. The item links to the node's **Freshness** tab in the [Catalog](./catalog).
 
 ![The Home page: a late source is a card in My work](/img/platform/dbt-studio/home-freshness-late.png)
 
-Deployments and failed runs need `dbt:release:read` (deployment approvals also `dbt:deploy`); pull requests need only `dbt:read`; late freshness needs `dbt:run:read`.
+Deployments and failed runs need `dbt:release:read` (deployment approvals also `dbt:deploy`); pull requests need only `dbt:read`; late freshness needs `dbt:run:read`; mentions and assignments need `dbt:plan:read` (issues) or `dbt:cr:read` (pull requests).
 
 ## Limits
 
