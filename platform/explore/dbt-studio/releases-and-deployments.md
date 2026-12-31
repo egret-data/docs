@@ -103,7 +103,7 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
 - `change_request`: one item per pull request that needs the caller, with `status`:
   - `changes_requested`, `approved`: the author's open request has an active review of that kind (changes requested wins).
   - `merge_blocked_by_host`: the Git host refused the merge, for example because of branch protection. It wins over the two above.
-  - `needs_review`: an owner rule in `egret.yml` names the caller (`user:<id>`) for a file the request changes, and the caller has not reviewed the current head. Role and group owners are not listed yet.
+  - `needs_review`: the caller was [asked to review](./change-requests#ask-for-a-review) and can still do so, or an owner rule in `egret.yml` names the caller (`user:<id>`) for a file the request changes; a comment review of the current head clears the request but not the owner rule, which needs an approval or a change request. While Egret has not confirmed the changed files of the current head, an item says **may need your review**; opening the request reads them. Role and group owners are not listed yet.
   - `override_used`, `policy_invalid`: only for holders of `dbt:policy:manage`: a request merged in the last 7 days past an unmet gate, and a project whose `egret.yml` has errors.
 
   Each item links to the request page (`policy_invalid` to the project).

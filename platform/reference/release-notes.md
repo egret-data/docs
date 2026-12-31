@@ -6,6 +6,15 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2026-12-31 — Ask for a review on a pull request
+
+- **Reviewers.** Ask up to 10 people to review a pull request. They see it in the Home inbox. Asking does not change the
+  merge gate. See [Ask for a review](../explore/dbt-studio/change-requests#ask-for-a-review).
+- **On the page.** A draft has **Ready for review**, and the title and description are edited in place.
+- **API.** New routes under `.../change-requests/{n}/reviewers`. Updating a pull request takes the optional
+  `expected_title` and `expected_description` and answers 409 `change_request_text_stale` when the host's text differs.
+- **Upgrade.** Apply migrations `0323` and `0324`.
+
 ## 2026-12-31 — Plan dbt and Airflow work with issues
 
 - **Issues, a board and milestones.** The Pipelines app has a **Plan** group: **Issues** with sub-issues, labels,
