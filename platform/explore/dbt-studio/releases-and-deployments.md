@@ -112,7 +112,7 @@ The **Home** page of dbt Studio shows the inbox as *My work*.
 
 ![The Home page: a late source is a card in My work](/img/platform/dbt-studio/home-freshness-late.png)
 
-Deployments and failed runs need `dbt:release:read` (deployment approvals also `dbt:deploy`); pull requests need only `dbt:read`; late freshness needs `dbt:run:read`; mentions and assignments need `dbt:plan:read` (issues) or `dbt:cr:read` (pull requests).
+Deployments and failed runs need `dbt:release:read` (deployment approvals also `dbt:deploy`); pull requests need `dbt:cr:read`; late freshness needs `dbt:run:read`; mentions and assignments need `dbt:plan:read` (issues) or `dbt:cr:read` (pull requests).
 
 ## Limits
 
