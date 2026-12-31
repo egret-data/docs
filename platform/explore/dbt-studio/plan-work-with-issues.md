@@ -148,7 +148,7 @@ A link can also be made from both pages: **Development** on an issue picks a pul
 
 ## See where a change is running
 
-Under a merged pull request, **Development** on an issue shows where its change is, such as `#45 · Live in production`. With several dbt projects the line starts with the project, such as `shop · In staging`. The [pull request page](./change-requests#the-pull-request-page) shows the same words under its header, and the pull request icon of a sub-issue row and of the Issues list carries them in its name.
+**Development** on an issue shows each linked pull request's title and, under it, its number. For a merged pull request the line also says where its change is, such as `#45 · Live in production`. With several dbt projects the project follows the number, such as `#45 · shop · In staging`. The [pull request page](./change-requests#the-pull-request-page) shows the same words under its header, and the pull request icon of a sub-issue row and of the Issues list carries them in its name.
 
 | Text | Meaning |
 | --- | --- |
