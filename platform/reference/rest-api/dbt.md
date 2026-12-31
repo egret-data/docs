@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 214 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 217 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -37,6 +37,7 @@ This page lists 214 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | POST | `/api/ws/{workspace}/dbt/plan/issues/{n}/comments` | `create_comment` | Comment on an issue |
 | PUT | `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}` | `link_pull_request` | Link a pull request to an issue |
 | DELETE | `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}` | `unlink_pull_request` | Unlink a pull request from an issue |
+| POST | `/api/ws/{workspace}/dbt/plan/issues/{n}/read` | `read_issue` | Mark an issue as read |
 | GET | `/api/ws/{workspace}/dbt/plan/issues/{n}/timeline` | `issue_timeline` | List an issue's timeline |
 | GET | `/api/ws/{workspace}/dbt/plan/labels` | `list_labels` | List labels |
 | POST | `/api/ws/{workspace}/dbt/plan/labels` | `create_label` | Create a label |
@@ -88,6 +89,7 @@ This page lists 214 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/classification` | `raise_classification` | Raise the class of a pull request |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/close` | `close_change_request` | Close a pull request |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments` | `create_cr_comment` | Comment on a pull request |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments/people` | `list_cr_mention_people` | Search people to mention in a pull request |
 | PATCH | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments/{comment}` | `update_cr_comment` | Edit a pull request comment |
 | DELETE | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments/{comment}` | `delete_cr_comment` | Delete a pull request comment |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/commits` | `list_cr_commits` | List the commits of a pull request |
@@ -99,6 +101,7 @@ This page lists 214 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/merge` | `merge_change_request` | Merge a pull request |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/plan` | `change_request_plan` | Plan of a pull request |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/preview` | `preview_change_request` | Preview a model's data |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/read` | `read_cr` | Mark a pull request as read |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reopen` | `reopen_change_request` | Reopen a pull request |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviewers` | `list_cr_reviewers` | Reviewers of a pull request |
 | PUT | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviewers` | `set_cr_reviewers` | Ask people to review a pull request |
@@ -544,7 +547,7 @@ Operation id: `inbox`. Auth: Session cookie. Forbidden (403): Missing dbt:read, 
 
 Home inbox
 
-What needs the caller: deployments waiting for their approval and failed runs of jobs they own (both need `dbt:release:read`), and pull requests (`dbt:read`; `kind: change_request`, `status`: `changes_requested`, `approved`, `merge_blocked_by_host`, `needs_review`, `override_used`, `policy_invalid`).
+What needs the caller: deployments waiting for their approval and failed runs of jobs they own (both need `dbt:release:read`), and pull requests (`dbt:read`; `kind: change_request`, `status`: `changes_requested`, `approved`, `merge_blocked_by_host`, `needs_review`, `override_used`, `policy_invalid`), and the caller's unread mentions and assignments (`kind: plan_notice`, `status`: `mentioned` or `assigned`; one item per issue or pull request).
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -657,7 +660,7 @@ Only the author may edit a comment; anyone else is 403 `plan_not_author`.
 | `data` | DbtPlanningEventData | yes |  |
 | `pull_request` | DbtPlanningPullRef | yes |  |
 | `body_md` | string, nullable | yes |  |
-| `mentions` | DbtPlanningPerson[] | yes | People named in the comment; empty before T6. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the comment, in order, as in the description of an issue. |
 | `created_at` | string (date-time) | yes |  |
 | `edited_at` | string (date-time), nullable | yes |  |
 | `deleted` | boolean | yes | A deleted comment keeps its place without text. |
@@ -671,7 +674,7 @@ Only the author may edit a comment; anyone else is 403 `plan_not_author`.
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:plan:write, or 403 `plan_not_author` |
 | 404 | No such comment in this workspace |
-| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 422 | `plan_text_too_long` or `plan_too_many` (`details.field`, `details.max`), or `plan_person_not_allowed` |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/dbt/plan/comments/{comment}`
@@ -764,7 +767,7 @@ Creates an issue numbered `EG-&lt;n>`; the title is the only required field. `st
 | `parent` | DbtPlanningParentRef | yes |  |
 | `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
 | `branches` | DbtPlanningBranch[] | yes | The branches no pull request has been opened from yet; empty for a reader without `dbt:cr:read`. |
-| `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the description, in order. Somebody who is not a member of the workspace any more reads "Former member". |
 | `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
 
 | Status | Meaning |
@@ -801,7 +804,7 @@ The issue, its description, parent, children and viewer flags. Unknown, deleted 
 | `parent` | DbtPlanningParentRef | yes |  |
 | `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
 | `branches` | DbtPlanningBranch[] | yes | The branches no pull request has been opened from yet; empty for a reader without `dbt:cr:read`. |
-| `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the description, in order. Somebody who is not a member of the workspace any more reads "Former member". |
 | `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
 
 | Status | Meaning |
@@ -851,7 +854,7 @@ Fields that are absent stay unchanged; `type`, `parent` and `milestone` given as
 | `parent` | DbtPlanningParentRef | yes |  |
 | `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
 | `branches` | DbtPlanningBranch[] | yes | The branches no pull request has been opened from yet; empty for a reader without `dbt:cr:read`. |
-| `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the description, in order. Somebody who is not a member of the workspace any more reads "Former member". |
 | `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
 
 | Status | Meaning |
@@ -995,7 +998,7 @@ Adds a comment; at most 10,000 characters, at most 2,000 comments per issue and 
 | `data` | DbtPlanningEventData | yes |  |
 | `pull_request` | DbtPlanningPullRef | yes |  |
 | `body_md` | string, nullable | yes |  |
-| `mentions` | DbtPlanningPerson[] | yes | People named in the comment; empty before T6. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the comment, in order, as in the description of an issue. |
 | `created_at` | string (date-time) | yes |  |
 | `edited_at` | string (date-time), nullable | yes |  |
 | `deleted` | boolean | yes | A deleted comment keeps its place without text. |
@@ -1010,7 +1013,7 @@ Adds a comment; at most 10,000 characters, at most 2,000 comments per issue and 
 | 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
 | 404 | No such issue in this workspace |
 | 409 | `plan_limit_reached` (2,000 comments on the issue) |
-| 422 | `plan_text_too_long` (`details.field`, `details.max`) or `plan_person_not_allowed` |
+| 422 | `plan_text_too_long` or `plan_too_many` (`details.field`, `details.max`), or `plan_person_not_allowed` |
 | 429 | More than 30 comments a minute by this person |
 | 500 | Internal error |
 
@@ -1039,7 +1042,7 @@ Links a pull request of a dbt project of this workspace to an issue; merging the
 | `parent` | DbtPlanningParentRef | yes |  |
 | `children` | DbtPlanningIssue[] | yes | By number, at most 100. |
 | `branches` | DbtPlanningBranch[] | yes | The branches no pull request has been opened from yet; empty for a reader without `dbt:cr:read`. |
-| `mentions` | DbtPlanningPerson[] | yes | People named in the description; empty before T6. |
+| `mentions` | DbtPlanningPerson[] | yes | People named in the description, in order. Somebody who is not a member of the workspace any more reads "Former member". |
 | `viewer` | DbtPlanningViewer | yes | What the caller may do with an issue right now; `false` means the control is not shown. |
 
 | Status | Meaning |
@@ -1076,6 +1079,29 @@ Removes a link made by a person or a branch. A link that the description makes i
 | 403 | Missing dbt:read, dbt:plan:write or dbt:cr:read, or the dbt module is disabled for this workspace |
 | 404 | No such issue, pull request or link in this workspace |
 | 409 | `plan_link_from_description` |
+| 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/plan/issues/{n}/read`
+
+Operation id: `read_issue`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace.
+
+Mark an issue as read
+
+Marks the caller's own notices of this issue (mentions and assignments) as read, so that no mail follows for them. Changes nothing anybody else sees.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `n` | path | integer (int32) | yes | Issue number (shown as EG-&lt;n>) |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Marked |
+| 400 | Invalid issue number (`invalid_input`) |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:plan:read, or the dbt module is disabled for this workspace |
+| 404 | No such issue in this workspace |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/plan/issues/{n}/timeline`
@@ -3094,6 +3120,7 @@ A plain comment, kept in Egret; it is not sent to the git host, does not count f
 | `at` | string (date-time) | yes |  |
 | `comment` | DbtCrComment | no |  |
 | `review` | DbtCrTimelineReview | no |  |
+| `mentions` | DbtPlanningPerson[] | no | People named in the comment; empty for every other kind. |
 
 | Status | Meaning |
 |---|---|
@@ -3103,8 +3130,39 @@ A plain comment, kept in Egret; it is not sent to the git host, does not count f
 | 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace |
 | 404 | `change_request_not_found` |
 | 409 | `plan_limit_reached` (2,000 comments) |
-| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 422 | `plan_text_too_long` or `plan_too_many` (`details.field`, `details.max`), or `plan_person_not_allowed` |
 | 429 | More than 30 comments a minute by this person |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments/people`
+
+Operation id: `list_cr_mention_people`. Auth: Session cookie. Forbidden (403): Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace.
+
+Search people to mention in a pull request
+
+At most 10 active members who can open the pull request. `q` (at most 100 characters) matches the shown name only. Needs what writing a comment needs.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `n` | path | integer (int32) | yes | Pull request number |
+| `q` | query | string | no | Search text (at most 100 characters) |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtPlanningPersonList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `people` | DbtPlanningPerson[] | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | `invalid_input` |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace |
+| 404 | `change_request_not_found` |
 | 500 | Internal error |
 
 ## PATCH `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments/{comment}`
@@ -3140,6 +3198,7 @@ Only the author may edit a comment; anyone else is 403 `plan_not_author`.
 | `at` | string (date-time) | yes |  |
 | `comment` | DbtCrComment | no |  |
 | `review` | DbtCrTimelineReview | no |  |
+| `mentions` | DbtPlanningPerson[] | no | People named in the comment; empty for every other kind. |
 
 | Status | Meaning |
 |---|---|
@@ -3148,7 +3207,7 @@ Only the author may edit a comment; anyone else is 403 `plan_not_author`.
 | 401 | Not authenticated |
 | 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or 403 `plan_not_author` |
 | 404 | No such pull request or comment |
-| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 422 | `plan_text_too_long` or `plan_too_many` (`details.field`, `details.max`), or `plan_person_not_allowed` |
 | 429 | More than 30 comments a minute by this person |
 | 500 | Internal error |
 
@@ -3514,6 +3573,29 @@ A few rows of a model built by the latest passed CI run, read from the CI schema
 | 409 | `ci_not_ready`, or `preview_failed` (the engine failed the read) |
 | 500 | Internal error |
 | 504 | `preview_timeout`: the engine did not answer in time |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/read`
+
+Operation id: `read_cr`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+Mark a pull request as read
+
+Marks the caller's own notices of this pull request (mentions and review requests) as read, so that no mail follows for them. Changes nothing anybody else sees.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `n` | path | integer (int32) | yes | Pull request number |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Marked |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 404 | `change_request_not_found` |
+| 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reopen`
 

@@ -38,6 +38,39 @@ An issue has a title, a key `EG-<number>`, a Markdown description, a type (**Bug
 - If two people edit the same description, the second save answers that the text changed and shows both texts: **Keep mine** saves the second text, **Use theirs** keeps the saved one, or the text can be edited and saved again. Nothing is overwritten silently. Moving a card never loses text.
 - The **…** menu on an issue deletes it. Delete is soft: its sub-issues become top issues, its links, branches and milestone are removed, and its number is never reused. There is no restore screen.
 
+## Mention a person
+
+Type `@` in an issue description, an issue comment or a [pull request comment](./change-requests#comments), and pick a name. A part of the name narrows the list; arrows move in it and `Enter` picks. The box shows `@name`; the saved Markdown holds `@[<user id>]`, which is also how a client of the API writes a mention.
+
+![The list of people under the comment box after typing @](/img/platform/dbt-studio/plan-mention-picker.png)
+
+![A sent comment with the mentioned name highlighted](/img/platform/dbt-studio/plan-mention-comment.png)
+
+- In an issue you can mention people who can read plans. In a pull request comment you can mention people who can open that pull request. Guests, deactivated users, service accounts and people of other workspaces cannot be mentioned: the save is refused and nothing is written.
+- One text can mention at most 20 different people.
+- A mark inside code, a quoted block, an HTML comment, an HTML block, between `<code>` or `<pre>` tags, a link address or definition, image alt text or a footnote definition is not a mention. Text between other inline tags, such as `<del>`, can mention.
+- A mark that is part of a web address written as it is, such as `www.example.com/@[<user id>]` with no space before the mark, is not a mention.
+- Somebody who has left the workspace is shown as **Former member**.
+- A pull request's title and description take no mentions.
+
+### Who is told, and how
+
+The person you mention gets an item in their [Home inbox](./releases-and-deployments#inbox). So does a person you assign to an issue. Nobody is told about their own mention or assignment. Editing a text tells only the people it adds, and removing a mention and writing it again does not tell the person a second time.
+
+![Two items in the Home inbox: an issue with a mention and an issue assigned to you](/img/platform/dbt-studio/plan-mention-inbox.png)
+
+The inbox shows one item per issue or pull request, **Mentioned** or **Assigned** (**Assigned** when both), until you open that page. Removing the mention, deleting the comment or issue, or taking the person off the issue removes the item. An item is shown only while you can read the issue or pull request.
+
+### Mail
+
+If the notice is still unread after about a minute, Egret also sends a mail to people who were mentioned, assigned or [asked to review](./change-requests#ask-for-a-review). It uses the workspace's [SMTP settings](../../workspace-settings/notifications); without them no mail is sent. The mail names the sender, the issue key or pull request number, the workspace and a link. It holds **no title and no text**.
+
+- A person gets at most one mail per issue or pull request in 10 minutes. Notices that fall into those 10 minutes are not mailed later.
+- No mail is sent to somebody who can no longer open the page, or for a review request that was taken back, already answered, or on a closed pull request.
+- A failed send is tried three times in all. The inbox item stays.
+- A mail that is already on its way can still arrive after you remove the mention. If the server stops in the middle of sending, the mail can arrive twice.
+- There is no setting to turn these mails off for one person.
+
 ## Create a branch
 
 **Development** on an issue offers **Create a branch** while the issue has no linked pull request. An issue can have several branches. Egret creates each one on GitHub from the tip of the project's default branch.
@@ -159,6 +192,7 @@ A comment can be edited by its author and deleted by its author or someone with 
 | Labels / milestones per workspace | 200 / 200 |
 | Comment / description | 10,000 / 60,000 characters |
 | Comments per issue | 2,000 |
+| People mentioned in one description or comment | 20 |
 | Issue writes / comments | 60 / 30 a minute per person |
 
 The write limits count per server: each API server process keeps its own minute counters, so two server processes can each allow the limit, and a restart starts the counters again. Title and description saves are protected by a version; if the version is old the save is refused and both texts are shown instead of overwriting. Every other field is last write wins. Control and bidirectional override characters are refused in titles, labels, milestones and branch names.
@@ -173,7 +207,7 @@ The first version of planning does not include:
 
 - **Open in Studio** for a branch made from an issue, and choosing any other branch of a repository when you create a pull request from **Development**.
 - **Delivery stage** on an issue or a pull request (whether the change reached staging or production, or was reverted).
-- **Mentions** and notifications. Typing `@name` in a description or comment is plain text; no person is notified and there is no notice in the Home inbox or mail.
+- Notices about anything but mentions, assignments and review requests, such as a new comment on your issue or a change of status.
 
 ## Related
 

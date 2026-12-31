@@ -6,6 +6,19 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2026-12-31 — Mention people in issues and pull requests
+
+- **Mentions.** Type `@` in an issue, an issue comment or a pull request comment. Mentions and assignments show in the
+  Home inbox. See [Mention a person](../explore/dbt-studio/plan-work-with-issues#mention-a-person).
+- **Mail.** A workspace with SMTP settings now mails a person about an unread mention, assignment or review request.
+- **Existing text.** `@[<user id>]` already in a text notifies nobody.
+- **API.** New routes `POST .../dbt/plan/issues/{n}/read`, `POST .../change-requests/{n}/read` and
+  `GET .../change-requests/{n}/comments/people`. Issue details and timeline entries fill `mentions`. The inbox has the
+  kind `plan_notice`: a client that lists inbox kinds must accept it.
+- **Repository of a dbt project.** Once a project has pull requests, it cannot be pointed at another repository
+  (409 `project_repository_in_use`). See [Git connection](../explore/dbt-studio/git-connection).
+- **Upgrade.** Apply migration `0325`.
+
 ## 2026-12-31 — Ask for a review on a pull request
 
 - **Reviewers.** Ask up to 10 people to review a pull request. They see it in the Home inbox. Asking does not change the

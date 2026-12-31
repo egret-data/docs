@@ -21,6 +21,14 @@ You need the `dbt:manage` permission. Open the project, then the **Git connectio
 
 The token is a workspace secret of the basic-auth kind, with the token as its password. A fine-grained GitHub token needs Contents, Pull requests and Commit statuses (read and write) and Metadata (read). Egret stores only the secret's id: the token never appears in the API, the logs or the audit log.
 
+## Another repository
+
+A project keeps its repository once it has a pull request in Egret, whether that pull request is open, closed or merged. Saving a **Repository URL** that names another repository answers `409 project_repository_in_use`: *This project already has pull requests. Create a new dbt project for another repository.* Nothing else in the same save is written.
+
+Another way of writing the same repository is accepted: HTTPS or SSH, with or without `.git`, and different upper and lower case. A project without pull requests can move, so you can correct a wrong address right after you create the project.
+
+If you rename a repository on GitHub, keep the old address in the project: GitHub forwards it to the new name. Webhooks that name the new repository are ignored, so changes on GitHub arrive with the regular sync instead of at once.
+
 ## Status
 
 | Row | Meaning |
