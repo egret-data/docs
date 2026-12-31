@@ -59,11 +59,11 @@ The list decides the review state from what Egret already holds. For a request w
 
 ## The pull request page
 
-Open a row. The header has the title, status, branches, **View on GitHub** (the pull request on the host) and, when you may, **Close** or **Reopen**. A merged request cannot be reopened. A line under the header says where the merge stands; choosing it takes you to the merge box.
+Open a row. The header has the title with its number, **View on GitHub** (the pull request on the host) and, when you may, **Close** or **Reopen**; a merged request cannot be reopened. Under it stand the state (**Open**, **Draft**, **Merged** or **Closed**) and who wants to merge which branch into which. The number of commits joins that sentence once the **Commits** tab has loaded. A line under the header says where the merge stands; choosing it takes you to the merge box.
 
 The page has these tabs:
 
-- **Conversation**: the description, one **timeline** in time order, then the merge box, then the comment box. The timeline holds what happened to the request (opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened), its [reviews](./reviews) and its comments. **Show older entries** loads the earlier part. The merge box is the [merge gate](./merge-gate) and the merge control. If the host says the request cannot be merged, a warning says so.
+- **Conversation**: the description first, then what happened to the request in time order (opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened) with its [reviews](./reviews) and comments, then the merge box, then the comment box with **Close pull request** beside **Comment**. **Show older entries** loads the earlier part. The merge box says where reviews, checks and conflicts stand, lists the other rules that are not met and folds the met ones; it is the [merge gate](./merge-gate) and the merge control. If you may not review the request, it says so.
 - **Commits** lists the commits of the branch with author and time, at most 250; the page says when there are more on the host.
 - **Checks** has its own page: [CI checks](./ci-checks).
 - **Files changed** lists the changed files with their owners and shows the diff of one file; see [Files and diff](./merge-gate#files-and-diff). **Review changes** opens the review form there.
@@ -71,7 +71,7 @@ The page has these tabs:
 - **Plan** has its own page: [Plan](./plan).
 - **Preview** appears only when you may use it: [Preview](./preview).
 
-The column beside the tabs has the **Reviewers**, the linked [design](./designs#the-design-card-on-a-pull-request) and **Development**, with the issues of this request.
+The column beside the tabs has the **Reviewers** (who reviewed and who is waited on), **Development**, with the issues of this request, the linked [design](./designs#the-design-card-on-a-pull-request) and **Details**: the head commit, the CI schema and, when the host reports conflicts, what to do about them.
 
 ![The Conversation tab of a pull request](/img/platform/dbt-studio/cr-conversation-light.png)
 
