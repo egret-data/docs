@@ -59,15 +59,29 @@ The list decides the review state from what Egret already holds. For a request w
 
 ## The pull request page
 
-Open a row. The header has the title, status, branches, **View on GitHub** (the pull request on the host) and, when you may, **Close** or **Reopen**. A merged request cannot be reopened.
+Open a row. The header has the title, status, branches, **View on GitHub** (the pull request on the host) and, when you may, **Close** or **Reopen**. A merged request cannot be reopened. A line under the header says where the merge stands; choosing it takes you to the merge box.
 
-- **Overview** shows the CI schema and a **timeline**: opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened. If the host says the request cannot be merged, a warning says so.
-- **Files** lists the changed files with their owners and shows the diff of one file; see [Files and diff](./merge-gate#files-and-diff).
-- The **Design** card links the design this change implements: [Designs](./designs#the-design-card-on-a-pull-request).
+The page has these tabs:
+
+- **Conversation**: the description, one **timeline** in time order, then the merge box, then the comment box. The timeline holds what happened to the request (opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened), its [reviews](./reviews) and its comments. **Show older entries** loads the earlier part. The merge box is the [merge gate](./merge-gate) and the merge control. If the host says the request cannot be merged, a warning says so.
+- **Commits** lists the commits of the branch with author and time, at most 250; the page says when there are more on the host.
+- **Checks** has its own page: [CI checks](./ci-checks).
+- **Files changed** lists the changed files with their owners and shows the diff of one file; see [Files and diff](./merge-gate#files-and-diff). **Review changes** opens the review form there.
 - **Impact** compares the head manifest with the baseline release (the manifest diff).
-- **Reviews** shows the reviews and lets you give one: [Reviews](./reviews).
-- **Checks** and **Plan** have their own pages: [CI checks](./ci-checks), [Plan](./plan).
+- **Plan** has its own page: [Plan](./plan).
 - **Preview** appears only when you may use it: [Preview](./preview).
+
+The column beside the tabs has the **Reviewers**, the linked [design](./designs#the-design-card-on-a-pull-request) and **Development**, with the issues of this request.
+
+![The Conversation tab of a pull request](/img/platform/dbt-studio/cr-conversation-light.png)
+
+![The Files changed tab of a pull request](/img/platform/dbt-studio/cr-files-changed-light.png)
+
+### Comments
+
+Write under the timeline, in Markdown, with the same length and rate limits as a comment on an [issue](./plan-work-with-issues). You can edit your own comment; you can delete your own, and a person with `dbt:manage` can delete anyone's. A deleted comment stays in the timeline as deleted. Comments are also possible after the request is merged.
+
+Comments stay in Egret: they are not sent to the host, and comments written on the host are not shown. A comment is not a review and never counts for the merge gate. An issue key or a closing word in a comment links nothing.
 
 Titles, descriptions, draft state, close and reopen are sent to the host; state, new commits, merge and close on the host are brought back by webhook or the 5-minute reconcile. **Sync** (shown when the request is out of date) refreshes it now. Reviews have their own page: [Reviews](./reviews).
 
@@ -83,7 +97,9 @@ Every error is shown as a sentence, for example that the branch is not on the re
 
 | Action | Permission |
 | --- | --- |
-| See requests, CI runs and the plan | `dbt:cr:read` |
+| See requests, commits, comments, CI runs and the plan | `dbt:cr:read` |
+| Comment; edit or delete your own comment | `dbt:cr:read` and `dbt:cr:create` |
+| Delete someone else's comment | `dbt:cr:read`, `dbt:cr:create` and `dbt:manage` |
 | Search the branches in the **New pull request** dialog | `dbt:cr:read` and `dbt:cr:create` |
 | Create a request; edit, close or reopen your own | `dbt:cr:create` |
 | Edit, close or reopen someone else's | `dbt:manage` |

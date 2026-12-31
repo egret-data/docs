@@ -28,7 +28,7 @@ The gate shows each requirement as `met`, `unmet`, `pending`, `blocked` or `skip
 | `host_protection` | The host did not refuse the last merge attempt of this head |
 | `policy_valid` | `egret.yml` is valid; `blocked` when the last file was not accepted |
 
-The **Merge gate** bar sits on the Overview tab of the pull request. Unmet requirements come first with a button that takes you to the place that fixes them; the met ones are folded.
+The **Merge gate** bar sits on the Conversation tab of the pull request, under the timeline. Unmet requirements come first with a button that takes you to the place that fixes them; the met ones are folded.
 
 ![The merge gate with unmet requirements](/img/platform/dbt-studio/merge-gate-unmet.png)
 
