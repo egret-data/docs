@@ -8,11 +8,12 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 205 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 211 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
 | POST | `/api/hooks/dbt/{workspace_slug}/{project_id}/github` | `github_webhook` | Git host webhook (GitHub) |
+| GET | `/api/ws/{workspace}/dbt/change-requests` | `list_pull_requests` | List the pull requests of the workspace |
 | GET | `/api/ws/{workspace}/dbt/designs` | `list_designs` | List designs of the workspace |
 | GET | `/api/ws/{workspace}/dbt/git-secrets` | `list_git_secrets` | List git credentials a project can use |
 | POST | `/api/ws/{workspace}/dbt/git-secrets` | `create_git_secret` | Create a git credential |
@@ -67,6 +68,7 @@ This page lists 205 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/backfills/{backfill}/reject` | `reject_backfill` | Reject a backfill |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/backfills/{backfill}/rerun-failed` | `rerun_backfill_failed` | Rerun every failed partition of a backfill |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/backfills/{backfill}/resume` | `resume_backfill` | Resume a backfill |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/branches` | `list_branches` | List branches of the repository |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/catalog` | `list_catalog` | List the nodes of the catalog |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/catalog/lineage` | `catalog_lineage` | Lineage of a release around a node |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/catalog/nodes/{node}` | `get_catalog_node` | One node of the catalog |
@@ -85,6 +87,10 @@ This page lists 205 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/ci-runs/{run}/checks/{check}/log` | `ci_check_log` | Log of a CI check |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/classification` | `raise_classification` | Raise the class of a pull request |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/close` | `close_change_request` | Close a pull request |
+| POST | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments` | `create_cr_comment` | Comment on a pull request |
+| PATCH | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments/{comment}` | `update_cr_comment` | Edit a pull request comment |
+| DELETE | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments/{comment}` | `delete_cr_comment` | Delete a pull request comment |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/commits` | `list_cr_commits` | List the commits of a pull request |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/data-diff` | `get_data_diff` | Data diff of a pull request |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/diff` | `get_cr_diff` | Unified diff of one file |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/files` | `list_cr_files` | Files changed by a pull request |
@@ -246,6 +252,39 @@ Public. Authenticated by `X-Hub-Signature-256` (HMAC-SHA256 of the raw body); a 
 | 404 | Unknown project, webhook not configured, bad signature or no `X-GitHub-Delivery` |
 | 413 | Body over 1 MiB |
 | 429 | Too many deliveries for this project, or too many failed authentications (separate budgets of 300 per minute); the host retries |
+
+## GET `/api/ws/{workspace}/dbt/change-requests`
+
+Operation id: `list_pull_requests`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+List the pull requests of the workspace
+
+All dbt projects of the workspace, newest first. `q` takes `is:open`, `is:closed` (includes merged), `is:merged`, `is:draft`, `author:`, `review:required\|approved\|changes-requested`, `project:`, `head:` and words; `#50` finds that pull request. `open` and `closed` count the search without its `is:` terms. Needs `dbt:cr:read`; `issues` is `null` without `dbt:plan:read`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `q` | query | string | no | Search text |
+| `cursor` | query | string | no | `next_cursor` of the page before |
+| `limit` | query | integer (int64) | no | 1 to 100, default 25 |
+
+**Response 200 (application/json)**: `DbtPullRequestPage`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtPullRequest[] | yes |  |
+| `next_cursor` | string, nullable | yes |  |
+| `open` | integer (int32) | yes |  |
+| `closed` | integer (int32) | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | `plan_search_invalid` (`details.term`), `invalid_cursor` or `invalid_input` |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 500 | Internal error |
+| 503 | `plan_search_timeout` |
 
 ## GET `/api/ws/{workspace}/dbt/designs`
 
@@ -2224,6 +2263,39 @@ Starts handing out partitions again. Resuming one that is not paused changes not
 | 409 | `backfill_not_active` or `backfill_awaiting_approval` |
 | 500 | Internal error |
 
+## GET `/api/ws/{workspace}/dbt/projects/{id}/branches`
+
+Operation id: `list_branches`. Auth: Session cookie. Forbidden (403): Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace.
+
+List branches of the repository
+
+At most 100 branch names from the git host, the default branch first. `q` is a prefix, matched as written; without it at most 300 branches are read. Needs `dbt:cr:read` and `dbt:cr:create`. 60 requests a minute per person.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `q` | query | string | no | Start of the branch name |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtBranchList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | string[] | yes | At most 100, the default branch first. |
+| `truncated` | boolean | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace |
+| 404 | Project not found |
+| 409 | `git_host_not_connected` |
+| 422 | `git_host_unauthorized` |
+| 429 | Too many requests |
+| 502 | `git_host_error` or `git_host_unreachable` |
+
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/catalog`
 
 Operation id: `list_catalog`. Auth: Session cookie. Forbidden (403): Missing dbt:read, or the dbt module is disabled for this workspace.
@@ -2984,6 +3056,153 @@ Closes the pull request on the host. Its author, or `dbt:manage`.
 | 404 | `change_request_not_found` |
 | 409 | `change_request_merged` |
 | 500 | Internal error |
+
+## POST `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments`
+
+Operation id: `create_cr_comment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace.
+
+Comment on a pull request
+
+A plain comment, kept in Egret; it is not sent to the git host, does not count for the merge gate and changes no review. At most 10,000 characters, 2,000 comments per pull request and 30 comments a minute by this person (shared with issue comments). Allowed after merging and closing.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `n` | path | integer (int32) | yes | Pull request number |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtCrCommentRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `body_md` | string | yes | Markdown, at most 10,000 characters. |
+
+**Response 201 (application/json)**: `DbtCrEvent`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `kind` | string | yes |  |
+| `actor` | DbtUserRef | no |  |
+| `data` | object | yes | Kind-specific details (a sha, a check name, a reason); never a secret. |
+| `at` | string (date-time) | yes |  |
+| `comment` | DbtCrComment | no |  |
+| `review` | DbtCrTimelineReview | no |  |
+
+| Status | Meaning |
+|---|---|
+| 201 | Created |
+| 400 | `invalid_input` |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace |
+| 404 | `change_request_not_found` |
+| 409 | `plan_limit_reached` (2,000 comments) |
+| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 429 | More than 30 comments a minute by this person |
+| 500 | Internal error |
+
+## PATCH `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments/{comment}`
+
+Operation id: `update_cr_comment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:cr:read or dbt:cr:create, or 403 `plan_not_author`.
+
+Edit a pull request comment
+
+Only the author may edit a comment; anyone else is 403 `plan_not_author`.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `n` | path | integer (int32) | yes | Pull request number |
+| `comment` | path | string (uuid) | yes | Comment id |
+| `workspace` | path | string | yes |  |
+
+**Request body (application/json)**: `DbtCrCommentRequest`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `body_md` | string | yes | Markdown, at most 10,000 characters. |
+
+**Response 200 (application/json)**: `DbtCrEvent`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `kind` | string | yes |  |
+| `actor` | DbtUserRef | no |  |
+| `data` | object | yes | Kind-specific details (a sha, a check name, a reason); never a secret. |
+| `at` | string (date-time) | yes |  |
+| `comment` | DbtCrComment | no |  |
+| `review` | DbtCrTimelineReview | no |  |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | `invalid_input` |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or 403 `plan_not_author` |
+| 404 | No such pull request or comment |
+| 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 429 | More than 30 comments a minute by this person |
+| 500 | Internal error |
+
+## DELETE `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/comments/{comment}`
+
+Operation id: `delete_cr_comment`. Auth: Session cookie and `X-Egret-CSRF` header. Forbidden (403): Missing dbt:read, dbt:cr:read or dbt:cr:create, or 403 `plan_not_author`.
+
+Delete a pull request comment
+
+The author or someone with `dbt:manage`; anyone else is 403 `plan_not_author`. The comment keeps its place without text.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `n` | path | integer (int32) | yes | Pull request number |
+| `comment` | path | string (uuid) | yes | Comment id |
+| `workspace` | path | string | yes |  |
+
+| Status | Meaning |
+|---|---|
+| 204 | Deleted |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or 403 `plan_not_author` |
+| 404 | No such pull request or comment |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/commits`
+
+Operation id: `list_cr_commits`. Auth: Session cookie. Forbidden (403): Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace.
+
+List the commits of a pull request
+
+Read from the git host, oldest first, at most 250. Needs `dbt:cr:read`. 60 git host list requests a minute per person (shared with the branch list).
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `n` | path | integer (int32) | yes | Pull request number |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtCommitList`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `items` | DbtCommit[] | yes |  |
+| `truncated` | boolean | yes | The pull request has more commits than these. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read or dbt:cr:read, or the dbt module is disabled for this workspace |
+| 404 | `change_request_not_found` |
+| 409 | `git_host_not_connected` |
+| 422 | `git_host_unauthorized` |
+| 429 | Too many requests |
+| 502 | `git_host_error` or `git_host_unreachable` |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/data-diff`
 

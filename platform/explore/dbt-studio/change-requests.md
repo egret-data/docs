@@ -20,7 +20,7 @@ There are three ways, and all open the same dialog:
 
 Then give a **Title** (filled in from the branch name), optionally a **Description (optional)**, choose whether to **Open as a draft**, and press **Create pull request**.
 
-**Branch to merge** is a search box over the branches on GitHub. It matches the start of the name, and capital letters count. It lists at most 100 names, the default branch first; when not every branch is listed, it says so: type the start of the name. A person can ask for the list 60 times a minute.
+**Branch to merge** is a search box over the branches on GitHub. It matches the start of the name, and capital letters count. It lists at most 100 names. The default branch is the one a pull request merges into, so it is not among the choices. When not every branch is listed, it says so: type the start of the name. A person can ask for the list 60 times a minute.
 
 The branch must exist on the remote. In Studio, if it does not, the dialog says so and offers **Push branch and create**; without a Studio session it tells you to push from the Git panel. A branch can have one open pull request, and the default branch cannot be the head.
 
