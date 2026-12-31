@@ -15,6 +15,8 @@ Changes in the platform that clients, pipeline authors and operators may need to
 - **API.** New routes `POST .../dbt/plan/issues/{n}/read`, `POST .../change-requests/{n}/read` and
   `GET .../change-requests/{n}/comments/people`. Issue details and timeline entries fill `mentions`. The inbox has the
   kind `plan_notice`: a client that lists inbox kinds must accept it.
+- **Repository of a dbt project.** Once a project has pull requests, it cannot be pointed at another repository
+  (409 `project_repository_in_use`). See [Git connection](../explore/dbt-studio/git-connection).
 - **Upgrade.** Apply migration `0325`.
 
 ## 2026-12-31 — Ask for a review on a pull request
