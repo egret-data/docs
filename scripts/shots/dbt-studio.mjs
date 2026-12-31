@@ -272,8 +272,8 @@ export const deploy = ({env, deployment, permissions = DEPLOY} = {}) => (f) => {
 const pipelineSetup = [
   ...both('g2-assets', `${PROJECT}?tab=assets`, assets, seen('asset-history-table'), {serve: members}),
   shot('engine-runtime-switch', `${PROJECT}?tab=environments`, deploy({permissions: [...DEPLOY, 'dbt:environment:manage']}), async (page) => {
-    await page.getByRole('switch', {name: /Workflows engine in prod/}).click();
-    await page.getByText(/will run on the Workflows engine within a few minutes/).waitFor();
+    await page.getByRole('switch', {name: /step by step in prod/}).click();
+    await page.getByText(/will run on Egret's pipeline engine within a few minutes/).waitFor();
   }),
 ];
 

@@ -93,8 +93,9 @@ pipelines keep running on schedules, by hand, as backfills and from assets.
 executions, task runs and logs, the two workflow switches, the `workflow:read` and `workflow:manage` permissions and their
 grants, and workflow folders, bookmarks and tags. Restoring the pre-upgrade database backup is the only way back.
 
-- **Schedules follow the dbt switch.** A workspace with **dbt Studio** turned off freezes its schedules. Turning it on again
-  runs the ticks that were missed, one per scheduler pass.
+- **Schedules follow the dbt switch.** A workspace with **dbt Studio** turned off runs no schedules. Times missed while a
+  schedule was off (also: workspace suspended, pipeline paused, job not enabled) or while the server was down are not
+  caught up: the next run is the next time of the cron.
 - **Permissions.** `workflow:use_secrets` stays: a pipeline file that calls `secret()` still needs it.
 - **Script steps.** The `workflow_containers` feature is now called **Script steps**.
 - **Removed settings.** `workflow.webhooks_enabled`, `workflow.plugin_host.*`, and the Helm values

@@ -6,6 +6,18 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2027-01-01 — Workflows are removed
+
+- **Workflows are gone.** The **Workflows** pages, their API and their webhooks are removed, together with Kestra plugin
+  tasks. Schedules run through [dbt pipelines](../explore/dbt-studio/pipelines) and jobs.
+- **Switches and permissions.** The workflow workspace switches and the `workflow:read` and `workflow:manage`
+  permissions are removed. dbt schedules follow the **dbt Studio** switch. **Workflow containers** is now
+  **Script steps**, and an environment's switch is now **Run scheduled pipelines step by step**.
+- **Missed times.** A schedule that was off, or whose server was down, does not catch up: the next run is the next time
+  of its cron.
+- **Upgrade.** Migrations `0326` and `0329` delete the workflows and their data. This cannot be undone: read
+  [Upgrade](../deploy-operate/upgrade) first.
+
 ## 2026-12-31 — Mention people in issues and pull requests
 
 - **Mentions.** Type `@` in an issue, an issue comment or a pull request comment. Mentions and assignments show in the
@@ -27,6 +39,7 @@ Changes in the platform that clients, pipeline authors and operators may need to
 - **API.** New routes under `.../change-requests/{n}/reviewers`. Updating a pull request takes the optional
   `expected_title` and `expected_description` and answers 409 `change_request_text_stale` when the host's text differs.
 - **Upgrade.** Apply migrations `0323` and `0324`.
+
 
 ## 2026-12-31 — Plan dbt and Airflow work with issues
 

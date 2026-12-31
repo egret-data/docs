@@ -122,12 +122,12 @@ SQL Lab's **Limit** control defaults to 1,000 rows, a chart's row limit defaults
 A dataset built from a SQL query has no metrics until you add one. Open the dataset, **Metrics → + Metric**, and define one such
 as `SUM(revenue)`. See [Your first dashboard](./get-started/first-dashboard#4-add-a-metric).
 
-## Schedules
+## dbt schedules
 
-### My scheduled run stays in *Running* forever. Why?
+### My dbt schedule passed and nothing ran. Why?
 
-The workflow worker may be off; it is off by default. Set `EGRET_WORKFLOW__WORKER_ENABLED=true`, and
-`EGRET_WORKFLOW__SCHEDULER_ENABLED=true` for schedules. See [Scheduled runs stuck](./deploy-operate/troubleshooting/workflows-stuck).
+The workflow worker and scheduler are off by default. Set `EGRET_WORKFLOW__WORKER_ENABLED=true` and
+`EGRET_WORKFLOW__SCHEDULER_ENABLED=true`. See [A dbt schedule does not start](./deploy-operate/troubleshooting/dbt-schedule-does-not-start).
 
 ## Operating
 

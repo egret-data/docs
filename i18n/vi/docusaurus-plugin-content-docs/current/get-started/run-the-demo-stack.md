@@ -152,7 +152,7 @@ Mọi thứ trong tài liệu người dùng trừ các mục dưới [Không c�
 | Nút **Logs** và **Exec** của engine | Chúng cần Kubernetes, nên trang engine không hiển thị chúng với engine do Docker chạy. | `docker logs egret-engine-egret-engines-<name>-coordinator` |
 | Engine StarRocks và RisingWave, ingress, autoscaling, mount hoặc container thêm, image pull secret, cổng thêm | Docker provisioner từ chối chúng với lỗi nêu tên tuỳ chọn. | Bản cài Kubernetes; xem [Kubernetes](deploy-operate/kubernetes.md). |
 | CPU và memory request, probe, placement | Chúng không có ý nghĩa trên Docker. CPU và memory *limit* trở thành giới hạn container. | |
-| Tác vụ workflow chạy container hoặc script | Không có container runner được cấu hình; tác vụ đơn giản như `Log` vẫn chạy. | Bản cài Kubernetes. |
+| Bước script trong pipeline dbt | Không có container runner được cấu hình. | Bản cài Kubernetes. |
 
 ## Dừng và đặt lại
 

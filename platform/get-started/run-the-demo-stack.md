@@ -182,7 +182,7 @@ Everything in the user docs except the items under [Not available on Docker](#no
 | An engine's **Logs** and **Exec** buttons | They need Kubernetes, so the engine page does not show them for an engine Docker runs. | `docker logs egret-engine-egret-engines-<name>-coordinator` |
 | StarRocks and RisingWave engines, ingress, autoscaling, extra mounts or containers, image pull secrets, extra ports | The Docker provisioner refuses them with an error that names the option. | A Kubernetes install; see [Kubernetes](../deploy-operate/kubernetes). |
 | CPU and memory requests, probes, placement | They have no Docker meaning. CPU and memory *limits* become container limits. | |
-| Workflow tasks that run containers or scripts | No container runner is configured; plain tasks such as `Log` run. | A Kubernetes install. |
+| Script steps in a dbt pipeline | No container runner is configured. | A Kubernetes install. |
 
 ## Stop and reset
 

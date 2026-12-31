@@ -23,6 +23,7 @@ Nó được viết bằng Rust dưới dạng một monolith module hoá (một
 | Query engine | Kết nối tới Trino và StarRocks, và cấp phát cả hai trên Kubernetes (Trino cũng trên Docker) | [Query engines](control-plane/query-engines/index.md) |
 | Chính sách truy cập | Vai trò, grant theo từng đối tượng, row filter, column mask, phân loại dựa trên tag, thực thi trong engine | [Data governance](data-governance/overview.md) |
 | Phục vụ dữ liệu dạng API | Câu lệnh SELECT có tham số được xuất bản thành REST endpoint | [Data API](data-api/overview.md) |
+| Tự động hoá | Pipeline dbt chạy theo lịch, có các bước trước và sau model | [Pipelines](explore/dbt-studio/pipelines.md) |
 
 ![Dashboard E-commerce Insights của demo stack: revenue và orders theo quý, một mục tiêu, một chart kết hợp theo thời gian và phân tích theo danh mục sản phẩm](/img/platform/ops/get-started/demo-ecommerce-overview.png)
 

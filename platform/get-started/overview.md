@@ -26,6 +26,7 @@ from separate products:
 | Query engines | Connections to Trino and StarRocks, and provisioning of both on Kubernetes (Trino also on Docker) | [Query engines](../control-plane/query-engines) |
 | Access policy | Roles, per-object grants, row filters, column masks, tag-based classification, enforced in the engine | [Data governance](../data-governance/overview) |
 | Serving data as an API | SELECT statements with parameters published as REST endpoints | [Data API](../data-api/overview) |
+| Automation | dbt pipelines that run on a schedule, with steps before and after the models | [Pipelines](../explore/dbt-studio/pipelines) |
 
 ![The E-commerce Insights dashboard of the demo stack: revenue and orders per quarter, a goal, a combined chart over time and a breakdown by product category](/img/platform/ops/get-started/demo-ecommerce-overview.png)
 

@@ -79,7 +79,7 @@ Creating, changing and deleting a pool is audited as `dbt.pool.create`, `dbt.poo
 ## Limits and known issues
 
 - A pool named in a pipeline file that does not exist is not refused when the file is saved; its runs just run without a limit.
-- A run that waits for a slot while a Workflows engine run is `running` shows **Waiting** here; its stored status stays as the engine reports it.
+- A run that waits for a slot while a run on Egret's pipeline engine is `running` shows **Waiting** here; its stored status stays as the engine reports it.
 - A run at the head of a queue that cannot start for another reason (for example the workspace is at its run cap) holds back the runs behind it.
 
 ## Further reading
