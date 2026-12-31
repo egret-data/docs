@@ -6,8 +6,9 @@ const RANK = {unmet: 0, blocked: 0, pending: 1, met: 2, skipped: 2};
 // The policy of a project without an egret.yml (crates/egret-dbt/src/policy.rs).
 const REQUIRED = ['parse', 'lint', 'slim-build', 'tests'];
 
-/** The gate of change request `n`. `need` is the number of approvals, `egretYml` whether the project has a policy file. */
-export function gateOf(s, n, {need = 1, egretYml = false, canOverride = false} = {}) {
+/** The gate of change request `n`. `need` is the number of approvals, `egretYml` whether the project has a policy file,
+ * `owner` a group whose approval is still missing. */
+export function gateOf(s, n, {need = 1, egretYml = false, canOverride = false, owner = null} = {}) {
   const c = s.changeRequests.find((x) => x.number === n);
   const run = s.ciRuns.find((r) => r.change_request === n && r.head_sha === c.head_sha && c.ci.state !== 'stale');
   const isAuthor = c.author.user?.id === s.userId;
@@ -34,6 +35,7 @@ export function gateOf(s, n, {need = 1, egretYml = false, canOverride = false} =
     met('host_protection', 'Host rules', 'The host has no objection.'),
     met('policy_valid', 'Policy', egretYml ? 'egret.yml is valid.' : 'No egret.yml yet; the defaults apply.'),
   ];
+  if (owner) rs.push(met(`owners:${owner}`, `Owner approval: ${owner}`, `models/marts/ needs one approval from ${owner}.`, {status: 'unmet', waiting_on: [{group: owner}], evidence: {from: [], have: 0, need: 1}, fix: fix(`Ask ${owner} to approve.`, 'request_review', 'Request review')}));
   rs.sort((a, b) => RANK[a.status] - RANK[b.status]);
   const next = rs.find((r) => r.status !== 'met' && r.status !== 'skipped');
   const may = s.permissions.includes('dbt:merge');

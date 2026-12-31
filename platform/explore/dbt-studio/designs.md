@@ -62,7 +62,7 @@ Saving sends the version you started from. If someone saved a newer one, the ser
 
 ## The Design card on a pull request
 
-The Overview tab of a pull request has a **Design** card.
+The column beside the tabs of a pull request has a **Design** card.
 
 ![The card with no design linked](/img/platform/dbt-studio/cr-design-empty.png)
 

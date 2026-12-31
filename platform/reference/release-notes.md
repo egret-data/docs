@@ -14,6 +14,10 @@ Changes in the platform that clients, pipeline authors and operators may need to
 - **Pull requests close issues.** Link a pull request to an issue, or write `Closes EG-9` in its description. Merging it
   into the default branch closes the issue. **Changes** is now called **Pull requests** and moved from **Build** to
   **Plan**; the old address still works.
+- **The pull request page has new tabs.** **Conversation** (description, timeline with reviews and comments, then the
+  merge box), **Commits**, **Checks**, **Files changed**, then **Impact**, **Plan** and **Preview**. You can comment on a
+  pull request; comments stay in Egret and do not affect the merge gate. Old links to a tab still open the matching one.
+  See [Pull requests](../explore/dbt-studio/change-requests#the-pull-request-page).
 - **Create a branch.** **Development** on an issue creates a branch on GitHub; you push to it and open the pull request
   from the issue. A branch can be removed from the issue, which keeps it on GitHub. Both need
   `dbt:plan:write`, `dbt:cr:read` and `dbt:develop`.

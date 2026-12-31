@@ -17,11 +17,11 @@ The **Plan** group sits first in the Pipelines sidebar:
 
 ![The Issues list with the Plan menu on the left](/img/platform/dbt-studio/plan-list-light.png)
 
-**Issues**, **Projects** and **Milestones** appear only for someone who holds `dbt:plan:read` (and `dbt:read`) and when the planning API answers. While the server answers `501`, `404` or `503` for planning, only **Pull requests** is left in the group, if the reader holds `dbt:cr:read`. **Pull requests** shows the number of open pull requests of the workspace's first project. **Changes** is no longer an entry under **Build**; its old address still opens **Pull requests**.
+**Issues**, **Projects** and **Milestones** appear only for someone who holds `dbt:plan:read` (and `dbt:read`) and when the planning API answers. While the server answers `501`, `404` or `503` for planning, only **Pull requests** is left in the group, if the reader holds `dbt:cr:read`. **Pull requests** shows the number of open pull requests of the workspace. **Changes** is no longer an entry under **Build**; its old address still opens **Pull requests**.
 
 ## Shortcuts
 
-On the Plan pages, `c` opens **New issue** and `/` moves the cursor to the search box. A single key does nothing while a field, a menu or a dialog has the cursor, with Ctrl, Cmd or Alt, during an input method composition or while a key repeats. The shortcuts can be switched off in the user menu (top right) under **Keyboard shortcuts**; the choice is kept in this browser. `Ctrl/Cmd + Enter` sends a comment or saves the description.
+On the Plan pages, `c` opens **New issue** and `/` moves the cursor to the search box; on **Pull requests**, `/` does the same. A single key does nothing while a field, a menu or a dialog has the cursor, with Ctrl, Cmd or Alt, during an input method composition or while a key repeats. The shortcuts can be switched off in the user menu (top right) under **Keyboard shortcuts on Plan pages**; the choice is kept in this browser. `Ctrl/Cmd + Enter` sends a comment or saves the description.
 
 ## Issues and sub-issues
 
@@ -48,6 +48,7 @@ An issue has a title, a key `EG-<number>`, a Markdown description, a type (**Bug
 - **dbt project** appears only when several dbt projects of the workspace have a GitHub connection. With none there is no button, and **Development** says why.
 - A name that already exists on GitHub is refused; choose another one.
 - If GitHub refuses (the token may not write, a branch rule, the rate limit), no branch is created and the dialog says why. If GitHub does not answer, the dialog asks you to look at GitHub before trying again. If the Egret server stopped in the middle of an earlier attempt and GitHub has no branch of that name, Egret still answers that the name exists for five minutes.
+- When the attempt ended with GitHub not answering, the branch may exist on GitHub although the issue does not show it, and a pull request from it does not link by itself. Write `Closes EG-9` in the pull request description, or link the two from the **Development** menu.
 
 Afterwards **Development** shows the branch with:
 
@@ -110,7 +111,7 @@ This links the pull request to `EG-9`; merging it into the default branch closes
 
 **`EG-9` is Egret's key and `#9` is GitHub's number 9.** `#9` in a title, description or comment is never read as an issue of the workspace, and Egret never writes `Closes #N`: linking and closing always use `EG-<number>`. A repository connected in two workspaces is the one exception: `Closes EG-9` closes `EG-9` in each of them.
 
-A link can also be made from both pages: **Development** on an issue picks a pull request, or **Linked issues** on a pull request picks an issue. Both sides show the link and write an event in both timelines. A link made by a description keyword is shown as linked by the description and can be removed only by editing that description. Up to 10 issues link to one pull request and 10 pull requests to one issue; text beyond the first ten links is ignored.
+A link can also be made from both pages: **Development** on an issue picks a pull request, or **Development** on a pull request picks an issue. Both sides show the link and write an event in both timelines. A link made by a description keyword is shown as linked by the description and can be removed only by editing that description. Up to 10 issues link to one pull request and 10 pull requests to one issue; text beyond the first ten links is ignored.
 
 ## What does and does not close an issue
 

@@ -12,36 +12,76 @@ A pull request can close issues through `Closes EG-9` in its description or thro
 
 ## Create a pull request
 
-In dbt Studio, on a branch other than the default one, press **New pull request** in the status bar. Give a title, optionally a description, a base branch (default: the project's default branch) and whether it is a draft.
+There are three ways, and all open the same dialog:
 
-The branch must exist on the remote. If it does not, the dialog says so and offers **Push branch and create**. Without a Studio session it tells you to push from the Git panel. A branch can have one open pull request, and the default branch cannot be the head.
+- **Plan → Pull requests → New pull request**. Pick the **Project** (shown when the workspace has several), the **Base branch** (filled in with the project's default branch) and the **Branch to merge**.
+- In dbt Studio, on a branch other than the default one, press **New pull request** in the status bar. The branch is filled in.
+- On an issue, press **Create pull request** next to its branch. The branch and `Closes EG-9` are filled in; see [Plan work with issues](./plan-work-with-issues#create-a-branch).
 
-Once a branch has an open pull request, the status bar shows a chip with its CI state instead of the button.
+Then give a **Title** (filled in from the branch name), optionally a **Description (optional)**, choose whether to **Open as a draft**, and press **Create pull request**.
+
+**Branch to merge** is a search box over the branches on GitHub. It matches the start of the name, and capital letters count. It lists at most 100 names. The default branch is the one a pull request merges into, so it is not among the choices. When not every branch is listed, it says so: type the start of the name. A person can ask for the list 60 times a minute.
+
+The branch must exist on the remote. In Studio, if it does not, the dialog says so and offers **Push branch and create**; without a Studio session it tells you to push from the Git panel. A branch can have one open pull request, and the default branch cannot be the head.
+
+Once a branch has an open pull request, the Studio status bar shows a chip with its CI state instead of the button.
 
 ## The Pull requests page
 
-**Plan → Pull requests** lists the requests of a project.
+**Plan → Pull requests** lists the pull requests of all dbt projects of the workspace, newest first.
 
-![Pull requests page, light](/img/platform/dbt-studio/changes-list-light.png)
-![Pull requests page, dark](/img/platform/dbt-studio/changes-list-dark.png)
-![Pull requests page, narrow screen](/img/platform/dbt-studio/changes-list-narrow.png)
+![The Pull requests page with the search box, the Open and Closed tabs, and rows with their review state, CI mark and issue keys](/img/platform/dbt-studio/changes-list-light.png)
 
-- The tabs **Open**, **Merged** and **Closed** show their counts, taken from the server.
-- **Mine** keeps the requests you opened. **Branch** filters by head branch. Both stay in the page address, so a link keeps them.
-- The sidebar shows the number of open requests next to **Pull requests**.
-- On a screen narrower than 900 px the **Author** and **Updated** columns fold into a line under each title, so the list fits without sideways scrolling.
+- The tabs **Open** and **Closed** show their counts. **Closed** includes merged requests; **Merged**, shown under that tab, keeps only those.
+- **Mine** keeps the requests you opened.
+- A row shows the state, the title, the number, the project (when there are several), the author, the time, the review state (**Review required**, **Approved** or **Changes requested**), the CI mark of an open request, and the keys of the linked issues. The keys need `dbt:plan:read`.
+- **Show more** loads the next page.
+- The sidebar shows the number of open pull requests of the workspace next to **Pull requests**.
+- `/` moves the cursor to the search box.
+
+### Search
+
+The search box is the page's `?q=`, one text of at most 500 characters with at most 20 different terms. The list opens with `is:open`. Every word without a qualifier must appear in the title; `#50` also finds pull request 50. `"two words"` is one value, and all terms must hold.
+
+| Qualifier | Values |
+| --- | --- |
+| `is:` | `open`, `closed` (merged too), `merged`, `draft` |
+| `review:` | `required`, `approved`, `changes-requested` |
+| `author:` | `@me`, a person's name, a person's id or a GitHub login |
+| `project:` | a dbt project name |
+| `head:` | a branch name, written exactly |
+
+The counts on the tabs follow the search, without its `is:` terms. Addresses saved before the search box, such as `?status=merged&mine=1` or `?branch=fix/orders`, open as the matching search.
+
+:::note
+The list decides the review state from what Egret already holds. For a request whose changed files Egret has not yet read for the newest commit, it can say **Review required** although the request's own page shows it as approved.
+:::
 
 ## The pull request page
 
-Open a row. The header has the title, status, branches, **View on GitHub** (the pull request on the host) and, when you may, **Close** or **Reopen**. A merged request cannot be reopened.
+Open a row. The header has the title with its number, **View on GitHub** (the pull request on the host) and, when you may, **Close** or **Reopen**; a merged request cannot be reopened. Under it stand the state (**Open**, **Draft**, **Merged** or **Closed**) and who wants to merge which branch into which. The number of commits joins that sentence once the **Commits** tab has loaded. A line under the header says where the merge stands; choosing it takes you to the merge box.
 
-- **Overview** shows the CI schema and a **timeline**: opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened. If the host says the request cannot be merged, a warning says so.
-- **Files** lists the changed files with their owners and shows the diff of one file; see [Files and diff](./merge-gate#files-and-diff).
-- The **Design** card links the design this change implements: [Designs](./designs#the-design-card-on-a-pull-request).
+The page has these tabs:
+
+- **Conversation**: the description first, then what happened to the request in time order (opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened) with its [reviews](./reviews) and comments, then the merge box, then the comment box with **Close pull request** beside **Comment**. **Show older entries** loads the earlier part. The merge box says where reviews, checks and conflicts stand, lists the other rules that are not met and folds the met ones; it is the [merge gate](./merge-gate) and the merge control. If you may not review the request, it says so.
+- **Commits** lists the commits of the branch with author and time, at most 250; the page says when there are more on the host.
+- **Checks** has its own page: [CI checks](./ci-checks).
+- **Files changed** lists the changed files with their owners and shows the diff of one file; see [Files and diff](./merge-gate#files-and-diff). **Review changes** opens the review form there. If new commits are pushed while you read, the page keeps the commit you were looking at and says **New commits were pushed. Reload to review them.** A review is for the commit you saw, so it is refused until you reload.
 - **Impact** compares the head manifest with the baseline release (the manifest diff).
-- **Reviews** shows the reviews and lets you give one: [Reviews](./reviews).
-- **Checks** and **Plan** have their own pages: [CI checks](./ci-checks), [Plan](./plan).
+- **Plan** has its own page: [Plan](./plan).
 - **Preview** appears only when you may use it: [Preview](./preview).
+
+On the **Conversation** tab, a column beside the conversation has **Reviewers** (who reviewed and who is waited on), **Development** (the issues of this request), the linked [design](./designs#the-design-card-on-a-pull-request) and **Details** (the head commit, the CI schema and, when the host reports conflicts, what to do about them). The other tabs use the full width.
+
+![The Conversation tab of a pull request](/img/platform/dbt-studio/cr-conversation-light.png)
+
+![The Files changed tab of a pull request](/img/platform/dbt-studio/cr-files-changed-light.png)
+
+### Comments
+
+Write under the timeline, in Markdown (a comment cannot be empty), with the same length and rate limits as a comment on an [issue](./plan-work-with-issues). You can edit your own comment; you can delete your own, and a person with `dbt:manage` can delete anyone's. A deleted comment stays in the timeline as deleted. Comments are also possible after the request is merged.
+
+Comments stay in Egret: they are not sent to the host, and comments written on the host are not shown. A comment is not a review and never counts for the merge gate. An issue key or a closing word in a comment links nothing.
 
 Titles, descriptions, draft state, close and reopen are sent to the host; state, new commits, merge and close on the host are brought back by webhook or the 5-minute reconcile. **Sync** (shown when the request is out of date) refreshes it now. Reviews have their own page: [Reviews](./reviews).
 
@@ -57,7 +97,10 @@ Every error is shown as a sentence, for example that the branch is not on the re
 
 | Action | Permission |
 | --- | --- |
-| See requests, CI runs and the plan | `dbt:cr:read` |
+| See requests, commits, comments, CI runs and the plan | `dbt:cr:read` |
+| Comment; edit or delete your own comment | `dbt:cr:read` and `dbt:cr:create` |
+| Delete someone else's comment | `dbt:cr:read`, `dbt:cr:create` and `dbt:manage` |
+| Search the branches in the **New pull request** dialog | `dbt:cr:read` and `dbt:cr:create` |
 | Create a request; edit, close or reopen your own | `dbt:cr:create` |
 | Edit, close or reopen someone else's | `dbt:manage` |
 
