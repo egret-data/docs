@@ -266,7 +266,26 @@ const talk = changes((s) => {
   s.seedReviewGate();
   s.permissions = [...s.permissions, 'dbt:review', 'dbt:merge', 'dbt:design:read', 'dbt:plan:read'];
   const c = s.changeRequests.find((x) => x.number === 12);
-  s.rg.files.set(12, s.rg.files.get(13));
+  // The files of #12. The finance-data group owns the mart, so its approval is still missing: the
+  // merge box, the Reviewers column and the file list all say the same.
+  const file = (path, status, additions, deletions, kind, owners_hit = []) => ({path, status, previous_path: null, additions, deletions, kind, model: null, owners_hit, too_large: false});
+  s.rg.files.set(12, [
+    file('models/marts/orders_daily.sql', 'added', 12, 0, 'model', ['finance-data']),
+    file('models/marts/orders_daily.yml', 'added', 14, 0, 'yaml', ['finance-data']),
+    file('models/staging/stg_orders.sql', 'modified', 2, 1, 'model'),
+  ]);
+  s.rg.patches.set('models/marts/orders_daily.sql', [
+    '@@ -0,0 +1,12 @@',
+    '+{{ config(materialized="table") }}',
+    '+',
+    '+select',
+    '+    order_day,',
+    '+    count(*) as orders,',
+    '+    sum(amount) as revenue',
+    '+from {{ ref("stg_orders") }}',
+    "+where status <> 'cancelled'",
+    '+group by order_day',
+  ].join('\n'));
   const minh = {id: 'u2', display_name: 'Minh Pham'}, linh = {id: 'u1', display_name: 'Linh Tran'};
   const comment = (id, actor, at, body_md) => s.addCrEvent(12, {id, kind: 'comment', actor, at, comment: {body_md, edited_at: null, deleted: false, can_edit: false, can_delete: false}});
   comment('cm1', minh, '2026-12-07T09:30:00Z', 'Does `stg_orders` still keep the cancelled orders? The rollup should skip them.');
@@ -278,9 +297,10 @@ const talk = changes((s) => {
   s.crEvents.get(12).sort((a, b) => b.at.localeCompare(a.at));
 });
 const PAGE_AT = {height: 1400, ...AT};
+const TALK_GATE = {...AT.serve, extra: mergeGate({owner: 'finance-data'})};
 const changeRequests = [
-  shot('cr-conversation-light', cr(12, 'conversation'), talk, seen('cr-timeline'), {...PAGE_AT, height: 1900, serve: {...AT.serve, extra: mergeGate({need: 2})}}),
-  shot('cr-files-changed-light', cr(12, 'files'), talk, steps(async (page) => page.locator('[data-testid^="file-"]').first().getByRole('button').first().click(), seen('patch')), PAGE_AT),
+  shot('cr-conversation-light', cr(12, 'conversation'), talk, seen('cr-timeline'), {...PAGE_AT, height: 1900, serve: TALK_GATE}),
+  shot('cr-files-changed-light', cr(12, 'files'), talk, steps(async (page) => page.locator('[data-testid^="file-"]').first().getByRole('button').first().click(), seen('patch')), {...PAGE_AT, serve: TALK_GATE}),
   shot('changes-list-light', 'changes', changeList, seen('cr-row-12'), {...AT, height: 420, width: 1100}),
   ...threeWays('ci-checks', cr(11, 'checks'), changes(), openLog, LOG),
   shot('data-diff-masked', cr(12, 'checks'), diff('masked'), seen('data-diff-model-customers_pii'), DIFF),
