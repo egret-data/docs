@@ -261,7 +261,22 @@ const changeList = changes((s) => {
   Object.assign(pr(12), {review: 'approved', issues: [{number: 9, key: 'EG-9', title: 'Daily rollup of orders'}]});
   Object.assign(pr(11), {review: 'required', issues: [{number: 7, key: 'EG-7', title: 'Rename customer_id'}]});
 });
+// The pull request page: a review and two comments on the timeline of #12, and the files of the change.
+const talk = changes((s) => {
+  s.seedReviewGate();
+  s.permissions = [...s.permissions, 'dbt:review', 'dbt:merge', 'dbt:design:read'];
+  const c = s.changeRequests.find((x) => x.number === 12);
+  s.rg.files.set(12, s.rg.files.get(13));
+  const minh = {id: 'u2', display_name: 'Minh Pham'}, linh = {id: 'u1', display_name: 'Linh Tran'};
+  const comment = (id, actor, at, body_md) => s.addCrEvent(12, {id, kind: 'comment', actor, at, comment: {body_md, edited_at: null, deleted: false, can_edit: false, can_delete: false}});
+  comment('cm1', minh, '2026-12-07T09:30:00Z', 'Does `stg_orders` still keep the cancelled orders? The rollup should skip them.');
+  comment('cm2', linh, '2026-12-07T10:05:00Z', 'It does. The model filters on `status` now.');
+  s.addCrEvent(12, {id: 'e-rv1', kind: 'review_submitted', actor: minh, at: '2026-12-07T11:00:00Z', review: {id: 'rv1', verdict: 'approve', state: 'active', reviewer: {user: minh, host_login: null}, head_sha: c.head_sha, body: 'Looks right.', dismiss_reason: null, submitted_at: '2026-12-07T11:00:00Z'}});
+});
+const PAGE_AT = {height: 1400, ...AT};
 const changeRequests = [
+  shot('cr-conversation-light', cr(12, 'conversation'), talk, seen('cr-timeline'), PAGE_AT),
+  shot('cr-files-changed-light', cr(12, 'files'), talk, steps(async (page) => page.locator('[data-testid^="file-"]').first().getByRole('button').first().click(), seen('patch')), PAGE_AT),
   shot('changes-list-light', 'changes', changeList, seen('cr-row-12'), {...AT, height: 420, width: 1100}),
   ...threeWays('ci-checks', cr(11, 'checks'), changes(), openLog, LOG),
   shot('data-diff-masked', cr(12, 'checks'), diff('masked'), seen('data-diff-model-customers_pii'), DIFF),
