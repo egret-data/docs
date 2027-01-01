@@ -322,9 +322,9 @@ Each environment has an `engine_runtime` setting. **Off** (the default) means sc
 
 ![The step-by-step switch on the Environments tab](/img/platform/dbt-studio/engine-runtime-switch.png)
 
-Not supported through the engine yet, so these still use the job runner whatever the setting is:
+What differs on the engine, because these are not supported there yet:
 
-- **`on_overlap: queue`**: a scheduled run through the engine starts at once, so it does not queue behind a running one. `skip` works as before.
+- **`on_overlap: queue`**: a run on the engine starts at once, so it does not queue behind a running one. `skip` works as before.
 - Steps that run in parallel (`after`): the steps run in the order written.
 
 ## Retry a step
