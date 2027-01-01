@@ -230,7 +230,7 @@ A comment can be edited by its author and deleted by its author or someone with 
 | Comment / description | 10,000 / 60,000 characters |
 | Comments per issue | 2,000 |
 | People mentioned in one description or comment | 20 |
-| Issue writes / comments | 60 / 30 a minute per person |
+| Issue writes / comments | 60 / 30 a minute per person. Issue writes include links, labels, milestones, the board's name and new branches |
 
 The write limits count per server: each API server process keeps its own minute counters, so two server processes can each allow the limit, and a restart starts the counters again. Title and description saves are protected by a version; if the version is old the save is refused and both texts are shown instead of overwriting. Every other field is last write wins. Control and bidirectional override characters are refused in titles, labels, milestones and branch names.
 

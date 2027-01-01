@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 218 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 216 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -546,7 +546,7 @@ Operation id: `inbox`. Auth: Session cookie. Forbidden (403): Missing dbt:read, 
 
 Home inbox
 
-What needs the caller: deployments waiting for their approval and failed runs of jobs they own (both need `dbt:release:read`), and pull requests (`dbt:read`; `kind: change_request`, `status`: `changes_requested`, `approved`, `merge_blocked_by_host`, `needs_review`, `override_used`, `policy_invalid`), and the caller's unread mentions and assignments (`kind: plan_notice`, `status`: `mentioned` or `assigned`; one item per issue or pull request).
+What needs the caller: deployments waiting for their approval and failed runs of jobs they own (both need `dbt:release:read`), and pull requests (`dbt:read` and `dbt:cr:read`; `kind: change_request`, `status`: `changes_requested`, `approved`, `merge_blocked_by_host`, and `needs_review`, where a review someone asked for also needs `dbt:review`). `override_used` and `policy_invalid` need `dbt:policy:manage`; `override_used` names the pull request's title only to someone who also holds `dbt:cr:read`. Also the caller's unread mentions and assignments (`kind: plan_notice`, `status`: `mentioned` or `assigned`; one item per issue or pull request).
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -626,6 +626,7 @@ Rename the board
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
 | 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 429 | More than 60 planning writes a minute by this person |
 | 500 | Internal error |
 
 ## PATCH `/api/ws/{workspace}/dbt/plan/comments/{comment}`
@@ -1052,6 +1053,7 @@ Links a pull request of a dbt project of this workspace to an issue; merging the
 | 403 | Missing dbt:read, dbt:plan:write or dbt:cr:read, or the dbt module is disabled for this workspace |
 | 404 | No such issue or pull request in this workspace |
 | 409 | `plan_limit_reached` (10 pull requests per issue) |
+| 429 | More than 60 planning writes a minute by this person |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/dbt/plan/issues/{n}/pull-requests/{project}/{cr}`
@@ -1078,6 +1080,7 @@ Removes a link made by a person or a branch. A link that the description makes i
 | 403 | Missing dbt:read, dbt:plan:write or dbt:cr:read, or the dbt module is disabled for this workspace |
 | 404 | No such issue, pull request or link in this workspace |
 | 409 | `plan_link_from_description` |
+| 429 | More than 60 planning writes a minute by this person |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/plan/issues/{n}/read`
@@ -1195,6 +1198,7 @@ A label name of 1 to 50 characters, unique in the workspace (any case); the defa
 | 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
 | 409 | `plan_label_exists` or `plan_limit_reached` |
 | 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 429 | More than 60 planning writes a minute by this person |
 | 500 | Internal error |
 
 ## PATCH `/api/ws/{workspace}/dbt/plan/labels/{label}`
@@ -1235,6 +1239,7 @@ Renames or recolours a label; a name equal to another label's in any case is 409
 | 404 | No such label in this workspace |
 | 409 | `plan_label_exists` |
 | 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 429 | More than 60 planning writes a minute by this person |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/dbt/plan/labels/{label}`
@@ -1258,6 +1263,7 @@ Removes the label from every issue, with an event on each.
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
 | 404 | No such label in this workspace |
+| 429 | More than 60 planning writes a minute by this person |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/plan/milestones`
@@ -1329,6 +1335,7 @@ A title of 1 to 100 characters, unique in the workspace (any case). A due date i
 | 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
 | 409 | `plan_milestone_exists` or `plan_limit_reached` |
 | 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 429 | More than 60 planning writes a minute by this person |
 | 500 | Internal error |
 
 ## PATCH `/api/ws/{workspace}/dbt/plan/milestones/{milestone}`
@@ -1375,6 +1382,7 @@ Fields that are absent stay unchanged; `due_date: null` clears it. Closing a mil
 | 404 | No such milestone in this workspace |
 | 409 | `plan_milestone_exists` |
 | 422 | `plan_text_too_long` (`details.field`, `details.max`) |
+| 429 | More than 60 planning writes a minute by this person |
 | 500 | Internal error |
 
 ## DELETE `/api/ws/{workspace}/dbt/plan/milestones/{milestone}`
@@ -1398,6 +1406,7 @@ Its issues stay, without a milestone, with an event on each.
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:plan:write, or the dbt module is disabled for this workspace |
 | 404 | No such milestone in this workspace |
+| 429 | More than 60 planning writes a minute by this person |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/plan/people`
@@ -1849,7 +1858,7 @@ Update dbt project
 | 401 | Not authenticated |
 | 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project, session or path not found |
-| 409 | A project with this name already exists, or (`code` `project_repository_in_use`) `repo_url` names another repository and the project already has pull requests |
+| 409 | A project with this name already exists, or (`code` `project_repository_in_use`) `repo_url` names another repository and the project already has pull requests. A rename or transfer passes when the git host reports the same repository id for... |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), the repository host is internal address space (`repo_host_blocked`), the default branch is not on the remote (`default_branch_not_found`), or the subdirectory is... |
 | 500 | Internal error |
 
@@ -3748,6 +3757,7 @@ At most 10 active members who can open the pull request and hold `dbt:review`, w
 | 401 | Not authenticated |
 | 403 | Missing dbt:read, dbt:cr:read or dbt:cr:create, or the dbt module is disabled for this workspace |
 | 404 | Pull request not found |
+| 429 | More than 60 candidate searches a minute by this person |
 | 500 | Internal error |
 
 ## GET `/api/ws/{workspace}/dbt/projects/{id}/change-requests/{n}/reviews`
@@ -6201,7 +6211,7 @@ Operation id: `put_git_host`. Auth: Session cookie and `X-Egret-CSRF` header. Fo
 
 Connect the git host
 
-Needs `dbt:manage` (the git-host connection is not a change-request permission). Stores the connection and probes the host with the token. 422 `git_host_unauthorized`, 502 `git_host_unreachable`.
+Needs `dbt:manage` (the git-host connection is not a change-request permission). Stores the connection and probes the host with the token. 422 `git_host_unauthorized`, 502 `git_host_unreachable`. Once the project has pull requests its API host cannot change, also after a disconnect: 409 `project_repository_in_use`.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -6235,6 +6245,7 @@ Needs `dbt:manage` (the git-host connection is not a change-request permission).
 | 401 | Not authenticated |
 | 403 | Missing dbt:read or dbt:manage, or the dbt module is disabled for this workspace |
 | 404 | Project not found |
+| 409 | `project_repository_in_use` |
 | 422 | `git_host_unauthorized` or `repo_host_blocked` |
 | 500 | Internal error |
 | 502 | `git_host_unreachable` or `git_host_error` |

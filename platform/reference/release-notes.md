@@ -14,6 +14,17 @@ Changes in the platform that clients, pipeline authors and operators may need to
 - **Shutdown.** A server that shuts down interrupts the dbt commands it runs itself and takes no new queued run.
 - **Upgrade.** Upgrade the dbt job image together with the server. There is no migration and no new permission.
 
+## 2027-01-01 — A dbt project follows its renamed repository
+
+- **Rename or transfer.** A project with pull requests can now take the new address of the same GitHub repository. See
+  [Git connection](../explore/dbt-studio/git-connection). Another repository is still refused.
+- **Git host.** While a project has pull requests, the host and port of its Git API cannot change:
+  `409 project_repository_in_use`.
+- **Inbox.** An `override_used` item shows the title of the pull request only to readers with `dbt:cr:read`.
+- **Limits.** Links, labels, milestones and the board's name count as issue writes (60 a minute per person), and the
+  search for reviewers allows 60 a minute. Beyond that the API answers 429.
+- **Upgrade.** Apply migration `0330`.
+
 ## 2027-01-01 — See where a merged pull request is running
 
 - **Delivery stage.** A merged pull request now says **Live in production**, **In staging** or **Reverted by #N**, on
