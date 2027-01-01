@@ -152,6 +152,7 @@ described by their auth line here.
 | Control plane | [Egret warehouses](rest-api/control-plane-catalog) | 37 |
 | Control plane | [Storage connections](rest-api/control-plane-storage) | 7 |
 | Control plane | [Secrets](rest-api/control-plane-secrets) | 5 |
+| Control plane | [Signing keys](rest-api/control-plane-signing-keys) | 2 |
 | Control plane | [Audit log](rest-api/control-plane-audit) | 2 |
 | Other | [control-plane-perm](rest-api/control-plane-perm) | 11 |
 | Other | [dbt](rest-api/dbt) | 218 |
