@@ -37,7 +37,7 @@ If the repository is deleted and made again, or another repository takes its nam
 
 - creating, changing, closing, reopening and merging pull requests, creating a branch from an issue, **Push** in Studio and **reloading the policy** answer `409`;
 - webhooks are answered `ignored` and the regular sync leaves the pull requests as they are;
-- commit statuses are kept and not sent. They are sent if the original repository comes back.
+- commit statuses are kept and not sent. They are sent if the original repository comes back; a status still waiting 7 days after it was queued is dropped.
 
 When GitHub does not answer that question, the write is refused too (`502`; `422 git_host_unauthorized` when it refuses the token), and nothing changes about the connection. A commit status is then retried like any other failed one.
 
