@@ -204,6 +204,18 @@ const releasesPage = [
   ]; }), text('raw.orders is late in prod'), OBS),
 ];
 
+// ---------------------------------------------------------------- the issues of a deployment
+const issueRef = (number, title, closed) => ({number, key: `EG-${number}`, title, state: closed ? 'closed' : 'open', close_reason: closed ? 'completed' : null, status: closed ? 'done' : 'in_progress'});
+const withIssues = (f) => {
+  const s = releases(active, [...DEPLOY, 'dbt:plan:read'])(f);
+  s.deploymentIssues.dep9 = {status: 200, body: {state: 'ready', same_release: false, truncated: false,
+    brings: [issueRef(7, 'Rename customer_id to account_id', true), issueRef(9, 'Daily rollup of orders', true), issueRef(14, 'Revenue by region in the orders mart', false)],
+    takes_back: [issueRef(5, 'Round amounts to two decimals', false)]}};
+  return s;
+};
+const ISSUES_SECTION = 'section[aria-labelledby="dep-issues"]';
+const deploymentIssues = both('deployment-issues', `deploy/${PROJECT}/deployments/dep9`, withIssues, async (page) => page.locator(ISSUES_SECTION).getByRole('link').first().waitFor(), {width: WIDTH.narrow, ...slice((p) => p.locator(ISSUES_SECTION), (p) => p.locator(ISSUES_SECTION))});
+
 // ---------------------------------------------------------------- promotion policy
 const policyOf = (name) => steps(button(`Edit promotion policy of ${name}`), dialog);
 const promotion = [
@@ -317,4 +329,4 @@ const changeRequests = [
   ...threeWays('git-connection', `${PROJECT}?tab=git`, changes(), seen('git-connection'), {...AT}),
 ];
 
-export const shots = [...jobRuns, ...workspaceRuns, ...environments, ...releasesPage, ...promotion, ...changeRequests];
+export const shots = [...jobRuns, ...workspaceRuns, ...environments, ...releasesPage, ...deploymentIssues, ...promotion, ...changeRequests];

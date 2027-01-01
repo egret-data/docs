@@ -84,6 +84,31 @@ A deployment waiting for approval, and the same deployment once it is active:
 
 `GET /projects/{id}/deployments` lists deployments. Filters: `environment`, `status` (repeat it for several), `limit` (1–100, default 25) and `cursor`.
 
+## Issues in this deployment
+
+The page of a deployment lists the [issues](./plan-work-with-issues) whose change it moves, under **Issues in this deployment**. Egret compares the release being deployed with the release the environment ran before, and reads the pull requests that each one contains. An issue is listed through the pull requests linked to it.
+
+![The issues a deployment delivered and took back, light](/img/platform/dbt-studio/deployment-issues-light.png)
+![The issues a deployment delivered and took back, dark](/img/platform/dbt-studio/deployment-issues-dark.png)
+
+The headings follow the status of the deployment:
+
+| Deployment | Added by the new release | Removed by it |
+| --- | --- | --- |
+| `active`, `superseded` | **Delivered** | **Taken back** |
+| `pending_approval`, `approved`, `deploying` | **Will deliver** | **Will take back** |
+| `failed`, `rejected`, `cancelled` | **Would have delivered** | **Would have taken back** |
+
+- A [revert](./plan-work-with-issues) that the new release contains takes the reverted change back. A rollback shows the opposite direction of the deployment it undoes.
+- An issue that is both added and removed, for example when a change is reverted and made again by another pull request, is listed once, as added.
+- A first deployment delivers everything its release contains.
+- **Run again** deploys the release the environment already has, so it delivers no new change, and the page says so.
+- Just after a release is created, the page can say that Egret is reading what the releases contain. It asks again every 15 seconds for up to ten minutes; after that, reload the page. If Egret cannot read a release, for example because its commit is gone from the repository, the page says so.
+- Each list shows at most 100 issues.
+- Without `dbt:plan:read`, the page has no such section and no count.
+
+`GET /projects/{id}/deployments/{dep}/issues` returns the same, and needs `dbt:plan:read` and `dbt:release:read`. `state` is `ready`, `pending` or `unavailable`; `brings` and `takes_back` are filled only when it is `ready`. `same_release` marks a rerun, and `truncated` says that a list was cut at 100.
+
 ## What runs use
 
 When an environment has a release, a job run in it checks out the release's commit, not the environment's git ref. The run records `release_id` and `git_sha`. An environment with no release behaves as before and uses its git ref.
