@@ -41,9 +41,11 @@ If the repository is deleted and made again, or another repository takes its nam
 
 When GitHub does not answer that question, the write is refused too (`502`; `422 git_host_unauthorized` when it refuses the token), and nothing changes about the connection. A commit status is then retried like any other failed one.
 
-The connection's `problem` field in the API (`GET .../git-host`, `dbt:manage`) says why, and the audit log gets one `dbt_git_host:repository_changed` entry. The problem clears by itself when the original repository answers under the name again.
+The **Git connection** tab shows a warning at the top with the reason, and a refused action shows the same sentence. In the API it is the connection's `problem` field (`GET .../git-host`, `dbt:manage`), and the audit log gets one `dbt_git_host:repository_changed` entry. The problem clears by itself when the original repository answers under the name again.
 
-Connecting again does not help a project that has pull requests, because they belong to the old repository: create a new dbt project. A project without pull requests recovers when you disconnect the Git host and connect it again.
+![Warning on the Git connection tab when the repository under the stored name is a different one](/img/platform/dbt-studio/git-connection-problem.png)
+
+Connecting again does not help a project that has pull requests, because they belong to the old repository: create a new dbt project. A project without pull requests recovers when you connect again: press **Connect again** to keep the token secret, or choose another one and press **Save**.
 
 Egret learns which repository it is through the Git host connection. Without one, **Push** in Studio is not checked.
 
