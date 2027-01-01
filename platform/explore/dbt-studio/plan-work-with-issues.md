@@ -146,6 +146,42 @@ This links the pull request to `EG-9`; merging it into the default branch closes
 
 A link can also be made from both pages: **Development** on an issue picks a pull request, or **Development** on a pull request picks an issue. Both sides show the link and write an event in both timelines. A link made by a description keyword is shown as linked by the description and can be removed only by editing that description. Up to 10 issues link to one pull request and 10 pull requests to one issue; text beyond the first ten links is ignored.
 
+## See where a change is running
+
+**Development** on an issue shows each linked pull request's title and, under it, its number. For a merged pull request the line also says where its change is, such as `#45 · Live in production`. With several dbt projects the project follows the number, such as `#45 · shop · In staging`. The [pull request page](./change-requests#the-pull-request-page) shows the same words under its header, and the pull request icon of a sub-issue row carries them in its name. On the Issues list one icon stands for all linked pull requests of an issue: its name says the stage only when they all share it, and is the number of pull requests when their states differ.
+
+| Text | Meaning |
+| --- | --- |
+| **Live in production** | The release that a production environment of the dbt project runs contains the change |
+| **In staging** | Not in production; the release that a staging environment runs contains it |
+| **Reverted by #55** | It runs in neither, and merged pull request `#55` reverts it |
+
+A merged pull request with none of these has no text, and neither has one of a dbt project without environments. Production comes first: a change that runs in both reads **Live in production**.
+
+![Development on an issue with three merged pull requests: live in production, in staging and reverted](/img/platform/dbt-studio/plan-delivery-development-light.png)
+![The same Development block in dark mode](/img/platform/dbt-studio/plan-delivery-development-dark.png)
+
+The text follows the release an environment runs. A deployment moves it when the environment takes the new release, and a [rollback](./releases-and-deployments) moves it back.
+
+:::warning[Without safe publish, the tables change later]
+**Live in production** says which release the environment runs, not that the tables are rebuilt. With [safe publish](./safe-publish), the data is published when the release becomes current. Without it, a deployment only sets the release, and the tables change with the next job run.
+:::
+
+A revert is a pull request whose description has a line that starts with `Reverts #45` or `Reverts owner/repo#45`, which is what GitHub's **Revert** button writes, for the same repository. The words do not count in the middle of a sentence (`never reverts`, `Partially reverts`), in a quote, struck text, a link label or code. The revert pull request must target the default branch when it is read: one merged into another branch that reaches the default branch later is not linked. It counts once it is merged and in the release. While the running release holds the change but not yet its revert, the change still reads as running there. A revert of a revert brings the change back.
+
+To know what a release contains, Egret reads the commit history of the repository with the project's Git credential, only the commits and no files. Until it has read a release, no text is shown rather than a guess. A merge can make what was read old: a release made within ten minutes before the merge, or after it, is read again some five minutes after Egret hears of the merge. Until then a change that the merged pull request reverts shows no text for that release, never **Live in production** from the old reading. If the repository cannot be read, Egret tries again after 1, 5, 30 and 120 minutes, and then once a day while an environment runs the release, or once when the page of a deployment of that release is opened after that wait; the change shows no text for as long as that lasts.
+
+A release whose commit is gone from the repository, or whose history is too long, is never read: what depends on it shows no text. An unread production release does not hide **In staging** when staging is known to run the change. **Reverted by** needs every environment to be read, because it says that no environment has the change.
+
+:::note[What has no text, or an old one]
+- A pull request merged before its repository was connected to Egret.
+- A `git revert` pushed without a pull request is not seen.
+- Reverts of pull requests that were open or merged before this version was installed are read once from the stored descriptions, shortly after the server starts.
+- A squash merge into a branch other than the default one is found only if that same commit later reaches the default branch.
+- After a dbt project moves to another repository, older releases keep what was read before; one that was never read gets no text.
+- A history of more than 200,000 commits, or a clone over 1 GiB or 120 seconds, is not read.
+:::
+
 ## What does and does not close an issue
 
 **Merging a pull request into the default branch** closes each linked issue that is still open, as **completed**, also when the issue has open sub-issues. The other linked pull requests stay linked. Merging into another branch does nothing. An issue that was already closed keeps its own reason.
@@ -157,7 +193,7 @@ Other actions do not close an issue:
 - Merging a pull request that was linked only after it was merged does nothing; a person closes the issue.
 - The same merge message arriving again, or an older message arriving late, does nothing.
 - Reopening an issue after a merge keeps it open; only a new merge closes it again.
-- A later revert of the merge does nothing. The issue stays closed.
+- A later revert of the merge does not reopen the issue. It stays closed, and the pull request reads [**Reverted by**](#see-where-a-change-is-running) once the revert is running.
 - Opening a branch, opening a pull request, marking it ready, reviewing it or closing it without merging never changes an issue's status.
 
 The event in the issue timeline names the person who merged when the merge ran in Egret, such as **closed this as completed in #50**. A merge that happened on the host (through a webhook) has no name: its event is the full sentence **A pull request closed this issue as completed: #50**. A link made by a description keyword has no name either; it reads **A pull request that will close this issue was linked: #50**. Someone who only opened or edited the pull request is never shown as the closer.
@@ -174,6 +210,7 @@ All planning actions need the workspace feature `dbt` and `dbt:read` as well.
 | Create a branch from an issue, or remove one from it | `dbt:plan:write`, `dbt:cr:read` and `dbt:develop` |
 | See linked pull requests, their link events and the branches of an issue | `dbt:cr:read` |
 | See the linked issues of a pull request | `dbt:plan:read` and `dbt:cr:read` |
+| See where a merged pull request is running | `dbt:environment:read`, with the permission to see the pull request |
 
 Editors and workspace admins hold `dbt:plan:read` and `dbt:plan:write` by default. **Viewers do not have `dbt:read` and cannot read plans until an administrator grants them the permission**, for example by adding `dbt:read` and `dbt:plan:read` to a role of their own.
 
@@ -206,7 +243,6 @@ Pull requests in Egret need a GitHub or GitHub Enterprise connection; a GitLab r
 The first version of planning does not include:
 
 - **Open in Studio** for a branch made from an issue, and choosing any other branch of a repository when you create a pull request from **Development**.
-- **Delivery stage** on an issue or a pull request (whether the change reached staging or production, or was reverted).
 - Notices about anything but mentions, assignments and review requests, such as a new comment on your issue or a change of status.
 
 ## Related

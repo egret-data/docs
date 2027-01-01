@@ -61,6 +61,12 @@ The list decides the review state from what Egret already holds. For a request w
 
 Open a row. The header has the title with its number, **View on GitHub** (the pull request on the host) and, when you may, **Close** or **Reopen**; a merged request cannot be reopened. Under it stand the state (**Open**, **Draft**, **Merged** or **Closed**) and who wants to merge which branch into which. The number of commits joins that sentence once the **Commits** tab has loaded. A line under the header says where the merge stands; choosing it takes you to the merge box.
 
+A merged request whose change runs in an environment says so under the header: **Live in production**, **In staging** or **Reverted by #55**, where `#55` opens the pull request that reverted it. It needs `dbt:environment:read`; see [See where a change is running](./plan-work-with-issues#see-where-a-change-is-running) for what the words mean and when there are none.
+
+![The header of a merged pull request that is live in production](/img/platform/dbt-studio/cr-delivery-production.png)
+
+![The header of a merged pull request that was reverted by #55](/img/platform/dbt-studio/cr-delivery-reverted.png)
+
 The page has these tabs:
 
 - **Conversation**: the description first, then what happened to the request in time order (opened, edited, new commit pushed, CI queued, started, passed, failed, errored, cancelled or superseded, merged, closed, reopened) with its [reviews](./reviews) and comments, then the merge box, then the comment box with **Close pull request** beside **Comment**. **Show older entries** loads the earlier part. The merge box says where reviews, checks and conflicts stand, lists the other rules that are not met and folds the met ones; it is the [merge gate](./merge-gate) and the merge control. If you may not review the request, it says so.

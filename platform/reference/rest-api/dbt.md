@@ -8,7 +8,7 @@ description: REST endpoints in the dbt group.
 
 dbt Studio: projects, per-user sessions, files, git, preview, runs, lineage.
 
-This page lists 217 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
+This page lists 218 endpoints (OpenAPI tag `dbt`). It is generated from `openapi.json`; see the [REST API overview](../rest-api) for authentication, CSRF and error conventions.
 
 | Method | Path | Operation id | Notes |
 |---|---|---|---|
@@ -117,6 +117,7 @@ This page lists 217 endpoints (OpenAPI tag `dbt`). It is generated from `openapi
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/deployments/{dep}` | `get_deployment` | Get a dbt deployment |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/deployments/{dep}/approve` | `approve_deployment` | Approve a dbt deployment |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/deployments/{dep}/cancel` | `cancel_deployment` | Cancel a dbt deployment |
+| GET | `/api/ws/{workspace}/dbt/projects/{id}/deployments/{dep}/issues` | `get_deployment_issues` | List the issues of a dbt deployment |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/deployments/{dep}/reject` | `reject_deployment` | Reject a dbt deployment |
 | GET | `/api/ws/{workspace}/dbt/projects/{id}/designs` | `list_project_designs` | List designs of a project |
 | POST | `/api/ws/{workspace}/dbt/projects/{id}/designs` | `create_design` | Create a design |
@@ -1848,7 +1849,7 @@ Update dbt project
 | 401 | Not authenticated |
 | 403 | Missing dbt:manage, or the dbt module is disabled for this workspace. Without the bind right (secret:use in this workspace, or the Platform secret:read), `code` says why: `git_secret_bind_forbidden` when attaching a credential,... |
 | 404 | Project, session or path not found |
-| 409 | A project with this name already exists |
+| 409 | A project with this name already exists, or (`code` `project_repository_in_use`) `repo_url` names another repository and the project already has pull requests |
 | 422 | The engine cannot enforce a personal schema (`personal_schema_unsupported`), the repository host is internal address space (`repo_host_blocked`), the default branch is not on the remote (`default_branch_not_found`), or the subdirectory is... |
 | 500 | Internal error |
 
@@ -2732,6 +2733,8 @@ The pull request with the newest page of its timeline.
 | `viewer_can` | DbtCrViewerCan | yes | What the caller may do with a pull request right now. |
 | `design` | DbtDesignRefDto | no |  |
 | `timeline` | DbtCrEventPage | yes |  |
+| `delivery` | DbtPlanningDelivery | yes |  |
+| `reverted_by` | integer (int32), nullable | yes | The pull request that reverted this one; set only when `delivery` is `reverted`. |
 
 | Status | Meaning |
 |---|---|
@@ -4201,6 +4204,39 @@ While the deployment is `pending_approval` or `approved` (waiting for its `wait_
 | 403 | Missing dbt:read or dbt:deploy, or the dbt module is disabled for this workspace |
 | 404 | Project or object not found |
 | 409 | The deployment has already started, finished or been decided: it is not `pending_approval` or `approved` |
+| 500 | Internal error |
+
+## GET `/api/ws/{workspace}/dbt/projects/{id}/deployments/{dep}/issues`
+
+Operation id: `get_deployment_issues`. Auth: Session cookie. Forbidden (403): Missing dbt:read, dbt:plan:read or dbt:release:read, or the dbt module is disabled for this workspace.
+
+List the issues of a dbt deployment
+
+The issues linked to a pull request whose change the deployment's release has and the previous release of the environment has not (`brings`), or the reverse (`takes_back`). A first deployment brings everything its release has. Needs `dbt:plan:read` and `dbt:release:read`. No pull request is named.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `workspace` | path | string | yes | Workspace slug |
+| `id` | path | string (uuid) | yes | Project id |
+| `dep` | path | string (uuid) | yes | Deployment id |
+| `workspace` | path | string | yes |  |
+
+**Response 200 (application/json)**: `DbtDeploymentIssues`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `state` | DbtDeploymentIssuesState | yes | Whether the issues of a deployment could be worked out. |
+| `same_release` | boolean | yes | The deployment runs the release the environment already had (a re-run, or taking one back). |
+| `brings` | DbtPlanningIssueRef[] | yes | Ordered by number, at most 100. |
+| `takes_back` | DbtPlanningIssueRef[] | yes | Ordered by number, at most 100. An issue also in `brings` is not repeated here. |
+| `truncated` | boolean | yes | A list was cut at 100. |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 401 | Not authenticated |
+| 403 | Missing dbt:read, dbt:plan:read or dbt:release:read, or the dbt module is disabled for this workspace |
+| 404 | Project or object not found |
 | 500 | Internal error |
 
 ## POST `/api/ws/{workspace}/dbt/projects/{id}/deployments/{dep}/reject`

@@ -6,6 +6,18 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2027-01-01 — See where a merged pull request is running
+
+- **Delivery stage.** A merged pull request now says **Live in production**, **In staging** or **Reverted by #N**, on
+  issues and on its own page. Without safe publish, **Live in production** means the environment runs the release; the
+  tables change with the next job run. See
+  [See where a change is running](../explore/dbt-studio/plan-work-with-issues#see-where-a-change-is-running).
+- **Git access.** Egret now reads the commit history of a connected repository with the project's Git credential.
+- **API.** `delivery` and `reverted_by` on a pull request's details and on the pull requests of an issue are filled for
+  a reader with `dbt:environment:read`. `delivery` is `production`, `staging`, `merged`, `reverted` or `pending`: a client
+  must accept all five.
+- **Upgrade.** Apply migration `0327`.
+
 ## 2027-01-01 — Workflows are removed
 
 - **Workflows are gone.** The **Workflows** pages, their API and their webhooks are removed, together with Kestra plugin
