@@ -86,7 +86,7 @@ A deployment waiting for approval, and the same deployment once it is active:
 
 ## Issues in this deployment
 
-The page of a deployment lists the [issues](./plan-work-with-issues) whose change it moves, under **Issues in this deployment**. Egret compares the release being deployed with the release the environment ran before, and reads the pull requests that each one contains. An issue is listed through the pull requests linked to it.
+The page of a deployment lists the [issues](./plan-work-with-issues) whose change it moves, under **Issues in this deployment**. Egret compares the release being deployed with the release the environment ran before, and reads the pull requests that each one contains. An issue is listed through the pull requests linked to it. One delivered pull request is enough: an issue with one merged pull request and another that is still open is listed as delivered.
 
 ![The issues a deployment delivered and took back, light](/img/platform/dbt-studio/deployment-issues-light.png)
 ![The issues a deployment delivered and took back, dark](/img/platform/dbt-studio/deployment-issues-dark.png)
@@ -103,8 +103,10 @@ The headings follow the status of the deployment:
 - An issue that is both added and removed, for example when a change is reverted and made again by another pull request, is listed once, as added.
 - A first deployment delivers everything its release contains.
 - **Run again** deploys the release the environment already has, so it delivers no new change, and the page says so.
-- Just after a release is created, the page can say that Egret is reading what the releases contain. It asks again every 15 seconds for up to ten minutes; after that, reload the page. If Egret cannot read a release, for example because its commit is gone from the repository, the page says so.
-- Each list shows at most 100 issues.
+- When neither list has an issue, the page says **This deployment neither delivers nor takes back an issue.** That is also the case when a change and its revert are both new in the release.
+- The lists are shown only when Egret has read both releases and no merge heard since can have changed what they contain. Until then, for example just after a release is created or a merge is heard, the page says that Egret is reading what the releases contain. It asks again every 15 seconds for ten minutes and then once a minute, while the tab is visible.
+- If Egret cannot read a release, the page says so. A repository that cannot be reached is tried again several times first, so this is reported after about 2.7 hours. After that, opening the page a day or more after the last attempt asks for one more read. A release whose commit is gone from the repository, or whose history is too long to read, is not tried again.
+- Each list shows at most 100 issues, those with the lowest numbers. The page does not say how many there are in all.
 - Without `dbt:plan:read`, the page has no such section and no count.
 
 `GET /projects/{id}/deployments/{dep}/issues` returns the same, and needs `dbt:plan:read` and `dbt:release:read`. `state` is `ready`, `pending` or `unavailable`; `brings` and `takes_back` are filled only when it is `ready`. `same_release` marks a rerun, and `truncated` says that a list was cut at 100.
