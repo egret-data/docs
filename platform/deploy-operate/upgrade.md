@@ -84,10 +84,15 @@ may not start on it.
 
 ## Version-specific notes
 
+These apply to the releases that introduced them; most come from the repository's Helm chart README.
+
 ### Workflows removed: pipelines and dbt jobs are the only scheduled work
 
 The workflow screens, the workflow API, anonymous workflow webhooks and the Kestra plugin host are gone. dbt jobs and
 pipelines keep running on schedules, by hand, as backfills and from assets.
+
+**Stop the old Egret servers before this upgrade.** The migration waits for a quiet moment while an old server still
+runs workflows; after about a minute of waiting, the new server stops with `workflow tables are busy` and changes nothing.
 
 **Migrations `0326` and `0329` delete data and cannot be undone.** They delete the workflows people wrote with their
 executions, task runs and logs, the two workflow switches, the `workflow:read` and `workflow:manage` permissions and their
@@ -103,9 +108,6 @@ grants, and workflow folders, bookmarks and tags. Restoring the pre-upgrade data
 - **Script steps.** The `workflow_containers` feature is now called **Script steps**.
 - **Removed settings.** `workflow.webhooks_enabled`, `workflow.plugin_host.*`, and the Helm values
   `workflow.webhooksEnabled` and `workflow.pluginHost`.
-
-
-These come from the repository's Helm chart README and apply to the releases that introduced them.
 
 ### The bundled object store is RustFS, not MinIO
 
