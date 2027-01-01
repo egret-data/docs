@@ -20,11 +20,16 @@ Changes in the platform that clients, pipeline authors and operators may need to
   issues and on its own page. Without safe publish, **Live in production** means the environment runs the release; the
   tables change with the next job run. See
   [See where a change is running](../explore/dbt-studio/plan-work-with-issues#see-where-a-change-is-running).
+- **Issues in this deployment.** The page of a deployment lists the issues it delivers and takes back, for a reader
+  with `dbt:plan:read`. New route `GET .../dbt/projects/{id}/deployments/{dep}/issues`. See
+  [Issues in this deployment](../explore/dbt-studio/releases-and-deployments#issues-in-this-deployment).
 - **Git access.** Egret now reads the commit history of a connected repository with the project's Git credential.
 - **API.** `delivery` and `reverted_by` on a pull request's details and on the pull requests of an issue are filled for
   a reader with `dbt:environment:read`. `delivery` is `production`, `staging`, `merged`, `reverted` or `pending`: a client
   must accept all five.
-- **Upgrade.** Apply migration `0327`.
+- **Upgrade.** Apply migration `0327`. Just after the upgrade a release can read as ready while a stored revert is not
+  linked to the change it reverts yet; this lasts seconds, longer while releases are being read. A revert merged through
+  a server of the old version during a rolling update is neither linked nor marked.
 
 ## 2027-01-01 — Workflows are removed
 
