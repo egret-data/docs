@@ -29,7 +29,23 @@ Another way of writing the same repository is accepted: HTTPS or SSH, with or wi
 
 If you rename a repository on GitHub, or transfer it to another owner, set the new address as the **Repository URL**. Egret accepts it when GitHub reports the same repository under exactly that name; an older name that GitHub only forwards is refused. Until you change it, webhooks that name the new repository are ignored, and changes on GitHub arrive with the regular sync instead of at once.
 
-Egret needs to have read the repository's id from GitHub first. It does so when you connect the Git host, and within about 5 minutes after an upgrade for projects connected before. If a rename is refused with the 409 above, check that the connection works and that its token can read the repository under the new name, then try again.
+Egret needs to have read the repository's id from GitHub first. It does so when you connect the Git host, and within about 5 minutes after an upgrade for projects connected before. When a rename is refused, the code stays `409 project_repository_in_use` and the message says why: the project has no Git host connection, the id is not read yet, the token cannot read the new name, GitHub did not answer, or the name is an old one that GitHub only forwards.
+
+## A repository made again under the same name
+
+If the repository is deleted and made again, or another repository takes its name, GitHub reports a different repository id. Egret asks for that id in every regular sync (every 5 minutes) and again before it writes anything, and writes nothing to the other repository:
+
+- creating, changing, closing, reopening and merging pull requests, creating a branch from an issue, **Push** in Studio and **reloading the policy** answer `409`;
+- webhooks are answered `ignored` and the regular sync leaves the pull requests as they are;
+- commit statuses are kept and not sent. They are sent if the original repository comes back; a status still waiting 7 days after it was queued is dropped.
+
+When GitHub does not answer that question, the write is refused too (`502`; `422 git_host_unauthorized` when it refuses the token), and nothing changes about the connection. A commit status is then retried like any other failed one.
+
+The connection's `problem` field in the API (`GET .../git-host`, `dbt:manage`) says why, and the audit log gets one `dbt_git_host:repository_changed` entry. The problem clears by itself when the original repository answers under the name again.
+
+Connecting again does not help a project that has pull requests, because they belong to the old repository: create a new dbt project. A project without pull requests recovers when you disconnect the Git host and connect it again.
+
+Egret learns which repository it is through the Git host connection. Without one, **Push** in Studio is not checked.
 
 ## Status
 
