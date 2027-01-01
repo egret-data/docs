@@ -85,7 +85,7 @@ On the **Conversation** tab, a column beside the conversation has [**Reviewers**
 
 ### Ask for a review
 
-In **Reviewers**, the gear (**Ask for a review**) opens a menu with a search field by name (at most 60 searches a minute). Tick up to 10 people; untick a person to take the request back. You can ask on an open request, drafts included, if you have `dbt:cr:create`; without it there is no gear. **Request a review** in the merge box opens the same menu.
+In **Reviewers**, the gear (**Ask for a review**) opens a menu with a search field by name. It searches when you pause typing, at most 60 times a minute; beyond that the menu says so. Tick up to 10 people; untick a person to take the request back. You can ask on an open request, drafts included, if you have `dbt:cr:create`; without it there is no gear. **Request a review** in the merge box opens the same menu.
 
 ![The reviewers menu of a pull request](/img/platform/dbt-studio/cr-ask-reviewers.png)
 
