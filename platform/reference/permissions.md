@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Permissions
 
-Egret authorizes actions with a catalog of named permissions. This page lists all 103 of them, grouped by area, with what each
+Egret authorizes actions with a catalog of named permissions. This page lists all 104 of them, grouped by area, with what each
 allows and which built-in roles hold it on a fresh install. The catalog is defined in code (`crates/egret-core/src/rbac.rs`)
 and every role's permission rows must name a key from it. The same list appears in the app under **Control Plane →
 Permissions**, with the number of roles each is granted to.
@@ -267,6 +267,14 @@ the tables below: only `platform_admin` has it, and it cannot be granted to anot
 |---|---|---|---|
 | `alert:manage` | workspace | Create, edit, and delete scheduled alerts and reports | `ws_admin`, `ws_editor` |
 | `alert:read` | workspace | View scheduled alerts and reports | `ws_admin`, `ws_editor`, `ws_viewer` |
+
+### Airflow
+
+| Permission | Scope | What it allows | Built-in roles that hold it |
+|---|---|---|---|
+| `airflow:read` | platform | See the Airflow instances Egret runs | none (only the `platform_admin` bypass) |
+| `airflow:manage` | platform | Create, stop, start and check Airflow instances and rotate Egret's key | none (only the `platform_admin` bypass) |
+| `airflow:delete` | platform | Delete Airflow instances | none (only the `platform_admin` bypass) |
 
 <!-- perm-table:end -->
 
