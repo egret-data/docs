@@ -6,6 +6,14 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2027-01-01 — A cancelled run also stops its query in the warehouse
+
+- **Cancel and time limit.** Cancelling a job or pipeline run, or a run reaching its time limit, now also cancels its
+  query on Trino and StarRocks, in job pods too. It can take up to 10 seconds. Temporary objects can stay in the
+  warehouse. See [Cancel a run](../explore/dbt-studio/runs#cancel-a-run).
+- **Shutdown.** A server that shuts down interrupts the dbt commands it runs itself and takes no new queued run.
+- **Upgrade.** Upgrade the dbt job image together with the server. There is no migration and no new permission.
+
 ## 2027-01-01 — See where a merged pull request is running
 
 - **Delivery stage.** A merged pull request now says **Live in production**, **In staging** or **Reverted by #N**, on
