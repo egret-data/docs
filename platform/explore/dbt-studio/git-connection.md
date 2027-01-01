@@ -23,13 +23,31 @@ The token is a workspace secret of the basic-auth kind, with the token as its pa
 
 ## Another repository
 
-A project keeps its repository once it has a pull request in Egret, whether that pull request is open, closed or merged. Saving a **Repository URL** that names another repository answers `409 project_repository_in_use`: *This project already has pull requests. Create a new dbt project for another repository.* Nothing else in the same save is written. The **API URL** of its Git host keeps its host and port for the same reason, also after you disconnect and connect again.
+A project keeps its repository once it has a pull request in Egret, whether that pull request is open, closed or merged. Saving a **Repository URL** that names another repository answers `409 project_repository_in_use`: *This project already has pull requests. Create a new dbt project for another repository.* Nothing else in the same save is written. The **API URL** of its Git host keeps its host and port for the same reason, also after the connection was removed through the API and made again (the tab has no button to disconnect).
 
 Another way of writing the same repository is accepted: HTTPS or SSH, with or without `.git`, and different upper and lower case. A project without pull requests can move, so you can correct a wrong address right after you create the project.
 
 If you rename a repository on GitHub, or transfer it to another owner, set the new address as the **Repository URL**. Egret accepts it when GitHub reports the same repository under exactly that name; an older name that GitHub only forwards is refused. Until you change it, webhooks that name the new repository are ignored, and changes on GitHub arrive with the regular sync instead of at once.
 
-Egret needs to have read the repository's id from GitHub first. It does so when you connect the Git host, and within about 5 minutes after an upgrade for projects connected before. If a rename is refused with the 409 above, check that the connection works and that its token can read the repository under the new name, then try again.
+Egret needs to have read the repository's id from GitHub first. It does so when you connect the Git host, and within about 5 minutes after an upgrade for projects connected before. When a rename is refused, the code stays `409 project_repository_in_use` and the message says why: the project has no Git host connection, the id is not read yet, the token cannot read the new name, GitHub did not answer, or the name is an old one that GitHub only forwards.
+
+## A repository made again under the same name
+
+If the repository is deleted and made again, or another repository takes its name, GitHub reports a different repository id. Egret asks for that id in every regular sync (every 5 minutes) and again before it writes anything, and writes nothing to the other repository:
+
+- creating, changing, closing, reopening and merging pull requests, creating a branch from an issue, **Push** in Studio and **reloading the policy** answer `409`;
+- webhooks are answered `ignored` and the regular sync leaves the pull requests as they are;
+- commit statuses are kept and not sent. They are sent if the original repository comes back; a status still waiting 7 days after it was queued is dropped.
+
+When GitHub does not answer that question, the write is refused too (`502`; `422 git_host_unauthorized` when it refuses the token), and nothing changes about the connection. A commit status is then retried like any other failed one.
+
+The **Git connection** tab shows a warning at the top with the reason, and a refused action shows the same sentence. In the API it is the connection's `problem` field (`GET .../git-host`, `dbt:manage`), and the audit log gets one `dbt_git_host:repository_changed` entry. The problem clears by itself when the original repository answers under the name again.
+
+![Warning on the Git connection tab when the repository under the stored name is a different one](/img/platform/dbt-studio/git-connection-problem.png)
+
+Connecting again does not help a project that has pull requests, because they belong to the old repository: create a new dbt project. A project without pull requests recovers when you connect again: press **Connect again** to keep the token secret, or choose another one and press **Save**.
+
+Egret learns which repository it is through the Git host connection. Without one, **Push** in Studio is not checked.
 
 ## Status
 
