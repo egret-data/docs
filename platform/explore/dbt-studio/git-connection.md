@@ -29,7 +29,13 @@ Another way of writing the same repository is accepted: HTTPS or SSH, with or wi
 
 If you rename a repository on GitHub, or transfer it to another owner, set the new address as the **Repository URL**. Egret accepts it when GitHub reports the same repository under exactly that name; an older name that GitHub only forwards is refused. Until you change it, webhooks that name the new repository are ignored, and changes on GitHub arrive with the regular sync instead of at once.
 
-Egret needs to have read the repository's id from GitHub first. It does so when you connect the Git host, and within about 5 minutes after an upgrade for projects connected before. If a rename is refused with the 409 above, check that the connection works and that its token can read the repository under the new name, then try again.
+Egret needs to have read the repository's id from GitHub first. It does so when you connect the Git host, and within about 5 minutes after an upgrade for projects connected before. When a rename is refused, the code stays `409 project_repository_in_use` and the message says why: the project has no Git host connection, the id is not read yet, the token cannot read the new name, GitHub did not answer, or the name is an old one that GitHub only forwards.
+
+## A repository made again under the same name
+
+If the repository is deleted and made again, or another repository takes its name, GitHub reports a different repository id. Egret then writes nothing from it: webhooks are answered `ignored`, the regular sync leaves the pull requests as they are, and changing or merging them in Egret answers `409`. The connection's `problem` field in the API (`GET .../git-host`, `dbt:manage`) says so, and the audit log gets one `dbt_git_host:repository_changed` entry. Egret notices this from a webhook or from a pull request it reads, so a new repository with neither is not reported yet.
+
+Connecting again does not help a project that has pull requests, because they belong to the old repository: create a new dbt project. A project without pull requests recovers when you connect again, by choosing another token secret, or by disconnecting and connecting.
 
 ## Status
 
