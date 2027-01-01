@@ -669,6 +669,19 @@ helm upgrade egret deploy/helm/egret -n egret-system -f my-values.yaml   # resto
 Check that `EGRET_SECRETS__MASTER_KEY` is the one this installation has always used before you start. From now on the
 server cannot issue tokens without it.
 
+### Helm chart: bundled database and stores {#bundled-database-and-stores}
+
+Two changes apply to releases that use the bundled PostgreSQL, RustFS or Valkey.
+
+**Connections are limited.** The chart adds NetworkPolicies that admit only the components listed in
+[Network policy of the bundled database and stores](./kubernetes#bundled-network-policy). If something else of yours
+connects to one of them (a report tool, a notebook, an engine outside `engineNamespace`), add it to that component's
+`networkPolicy.extraFrom` before you upgrade.
+
+**The database password moved to `egret-secrets`.** `helm upgrade` keeps the password in use, and PostgreSQL and the
+backend restart once. With `helm template` or Argo CD you must now set `deps.postgres.password`; use `egret` for a
+release installed with the defaults. See [Database password](./kubernetes#database-password).
+
 ## Rolling back
 
 There is no supported in-place rollback. Restore the database from the backup taken in step 2, then start the previous

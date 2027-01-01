@@ -25,8 +25,9 @@ that means. Each item says how to check it. Tick them in order.
   upgrade.
 - [ ] **Do not put secrets in `egret.toml` or in a values file in version control.** Use the environment, populated from
   your secret store.
-- [ ] **Replace every dev credential**: PostgreSQL `egret`/`egret`, RustFS `egret`/`egretsecret`, Keycloak `admin`/`admin`
-  and the Keycloak client secret `egret-secret`. Give the object-store account access to the Egret bucket only.
+- [ ] **Replace every dev credential**: PostgreSQL `egret`/`egret` (compose stack, and Helm releases installed with it;
+  a fresh Helm install [generates a password](./kubernetes#database-password)), RustFS `egret`/`egretsecret`, Keycloak
+  `admin`/`admin` and the Keycloak client secret `egret-secret`. Give the object-store account access to the Egret bucket only.
 
 ## 2. The break-glass administrator
 
