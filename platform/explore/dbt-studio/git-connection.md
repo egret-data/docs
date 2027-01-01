@@ -23,7 +23,7 @@ The token is a workspace secret of the basic-auth kind, with the token as its pa
 
 ## Another repository
 
-A project keeps its repository once it has a pull request in Egret, whether that pull request is open, closed or merged. Saving a **Repository URL** that names another repository answers `409 project_repository_in_use`: *This project already has pull requests. Create a new dbt project for another repository.* Nothing else in the same save is written. The **API URL** of its Git host keeps its host and port for the same reason, also after you disconnect and connect again.
+A project keeps its repository once it has a pull request in Egret, whether that pull request is open, closed or merged. Saving a **Repository URL** that names another repository answers `409 project_repository_in_use`: *This project already has pull requests. Create a new dbt project for another repository.* Nothing else in the same save is written. The **API URL** of its Git host keeps its host and port for the same reason, also after the connection was removed through the API and made again (the tab has no button to disconnect).
 
 Another way of writing the same repository is accepted: HTTPS or SSH, with or without `.git`, and different upper and lower case. A project without pull requests can move, so you can correct a wrong address right after you create the project.
 
