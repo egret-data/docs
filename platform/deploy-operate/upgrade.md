@@ -649,6 +649,26 @@ fails the `Subflow` run; a `retry:` with `behavior: CREATE_NEW_EXECUTION` that r
 runs. A `SECRET` value that an author renders into a `Subflow`'s `inputs:` or a `STRING` flow output is stored in clear and
 returned by the API; keep `SECRET` values in `SECRET` outputs and inputs.
 
+### Token signing keys are encrypted (migration 0332) {#signing-keys-encrypted}
+
+At its first start the new server encrypts the private key of every stored [token signing key](./signing-keys) with
+`EGRET_SECRETS__MASTER_KEY`, one key per transaction. A server stopped halfway finishes at its next start, and several
+servers may start at once. Tokens already issued stay valid and engines need no change.
+
+**Stop every old server before you start a new one.** An old server cannot read an encrypted key: one that is still
+running answers token requests and `/.well-known/jwks.json` with `500`, and one that is started again stops at boot
+because the database is newer than it. The Helm chart's rolling update keeps old pods running until the new ones are
+ready, so scale the backend to zero first:
+
+```bash
+kubectl scale deploy/egret -n egret-system --replicas=0
+kubectl wait -n egret-system --for=delete pod -l app=egret --timeout=120s
+helm upgrade egret deploy/helm/egret -n egret-system -f my-values.yaml   # restores backend.replicas
+```
+
+Check that `EGRET_SECRETS__MASTER_KEY` is the one this installation has always used before you start. From now on the
+server cannot issue tokens without it.
+
 ## Rolling back
 
 There is no supported in-place rollback. Restore the database from the backup taken in step 2, then start the previous

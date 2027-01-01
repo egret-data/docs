@@ -68,6 +68,9 @@ You can create more roles under **Control Plane → Roles**.
 
 The last column is what a fresh install grants; your roles may differ.
 
+Rotating and listing the [token signing keys](../deploy-operate/signing-keys) asks for `signing_key:rotate`. It is not in
+the tables below: only `platform_admin` has it, and it cannot be granted to another role.
+
 <!-- perm-table:start -->
 ### Engines
 

@@ -22,7 +22,7 @@ The database and the bucket belong together: the catalog's rows in PostgreSQL po
 from the same moment, or accept dangling references.
 
 :::danger Back up the master key, or the encrypted credentials are lost
-Connection passwords and storage secrets are encrypted with `EGRET_SECRETS__MASTER_KEY`. A restored database with a
+Connection passwords, storage secrets and the token signing keys are encrypted with `EGRET_SECRETS__MASTER_KEY`. A restored database with a
 different key keeps the rows but cannot read the secrets. Store the key in your secret manager, apart from the dump.
 :::
 
