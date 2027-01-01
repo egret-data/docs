@@ -665,6 +665,8 @@ helm upgrade egret deploy/helm/egret -n egret-system -f my-values.yaml --set bac
 # with Helm 4, add --server-side=false
 ```
 
+(if your upgrades reuse the values of the last one, set it back to `false` with the next upgrade)
+
 or scale the backend to zero first:
 
 ```bash

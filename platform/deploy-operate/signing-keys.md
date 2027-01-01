@@ -57,7 +57,8 @@ is retired:
 ## The master key was lost or changed {#master-key-lost}
 
 The server still starts, and logs one error: *the token signing key cannot be opened*. It issues no token until you do one
-of two things:
+of two things. First check that every server has the same `EGRET_SECRETS__MASTER_KEY`, and that it is set: if only one
+server has a wrong one, correct it there. Replacing the key from that server would retire the key the others use.
 
 - **Restore the key.** If you have the previous `EGRET_SECRETS__MASTER_KEY`, set it again and restart. Nothing is lost.
 - **Replace the signing key.** Sign in, [replace the key at once](#replace-the-key-at-once) with `{"immediate": true}`, and
