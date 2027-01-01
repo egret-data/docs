@@ -39,7 +39,7 @@ If the repository is deleted and made again, or another repository takes its nam
 - webhooks are answered `ignored` and the regular sync leaves the pull requests as they are;
 - commit statuses are kept and not sent. They are sent if the original repository comes back.
 
-When GitHub does not answer that question, or refuses the token, the write is refused too (`502`), and nothing changes about the connection. A commit status is then retried like any other failed one.
+When GitHub does not answer that question, the write is refused too (`502`; `422 git_host_unauthorized` when it refuses the token), and nothing changes about the connection. A commit status is then retried like any other failed one.
 
 The connection's `problem` field in the API (`GET .../git-host`, `dbt:manage`) says why, and the audit log gets one `dbt_git_host:repository_changed` entry. The problem clears by itself when the original repository answers under the name again.
 

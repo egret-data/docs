@@ -10,7 +10,7 @@ Changes in the platform that clients, pipeline authors and operators may need to
 
 - **Check before every write.** Egret now asks GitHub which repository is under the project's name in every regular
   sync and before each write: pull requests, branches, merges, commit statuses, **Push** in Studio and policy reload.
-  Another repository answers `409`; a GitHub that does not answer gives `502`. See
+  Another repository answers `409`; a GitHub that does not answer gives `502`, a refused token `422`. See
   [A repository made again under the same name](../explore/dbt-studio/git-connection#a-repository-made-again-under-the-same-name).
 - **API.** `GET .../dbt/projects/{id}/git-host` has a new field, `problem`.
 - **Limits.** Each of these writes, and each sync of a project, is one more call to the GitHub API.
