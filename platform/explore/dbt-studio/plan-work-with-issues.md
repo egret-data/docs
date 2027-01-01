@@ -148,7 +148,7 @@ A link can also be made from both pages: **Development** on an issue picks a pul
 
 ## See where a change is running
 
-**Development** on an issue shows each linked pull request's title and, under it, its number. For a merged pull request the line also says where its change is, such as `#45 · Live in production`. With several dbt projects the project follows the number, such as `#45 · shop · In staging`. The [pull request page](./change-requests#the-pull-request-page) shows the same words under its header, and the pull request icon of a sub-issue row and of the Issues list carries them in its name.
+**Development** on an issue shows each linked pull request's title and, under it, its number. For a merged pull request the line also says where its change is, such as `#45 · Live in production`. With several dbt projects the project follows the number, such as `#45 · shop · In staging`. The [pull request page](./change-requests#the-pull-request-page) shows the same words under its header, and the pull request icon of a sub-issue row carries them in its name. On the Issues list one icon stands for all linked pull requests of an issue: its name says the stage only when they all share it, and is the number of pull requests when their states differ.
 
 | Text | Meaning |
 | --- | --- |
@@ -167,14 +167,16 @@ The text follows the release an environment runs. A deployment moves it when the
 **Live in production** says which release the environment runs, not that the tables are rebuilt. With [safe publish](./safe-publish), the data is published when the release becomes current. Without it, a deployment only sets the release, and the tables change with the next job run.
 :::
 
-A revert is a pull request whose description says `Reverts #45` or `Reverts owner/repo#45`, which is what GitHub's **Revert** button writes, for the same repository. It counts once it is merged and in the release. While the running release holds the change but not yet its revert, the change still reads as running there. A revert of a revert brings the change back.
+A revert is a pull request whose description has a line that starts with `Reverts #45` or `Reverts owner/repo#45`, which is what GitHub's **Revert** button writes, for the same repository. The words do not count in the middle of a sentence (`never reverts`, `Partially reverts`), in a quote, struck text, a link label or code. The revert pull request must target the default branch when it is read: one merged into another branch that reaches the default branch later is not linked. It counts once it is merged and in the release. While the running release holds the change but not yet its revert, the change still reads as running there. A revert of a revert brings the change back.
 
-To know what a release contains, Egret reads the commit history of the repository with the project's Git credential, only the commits and no files. Until it has read a release, no text is shown rather than a guess. This also applies for a few minutes after a merge that GitHub reports late. If the repository cannot be read, Egret tries again after 1, 5, 30 and 120 minutes, and then once a day while an environment runs the release.
+To know what a release contains, Egret reads the commit history of the repository with the project's Git credential, only the commits and no files. Until it has read a release, no text is shown rather than a guess. A merge can make what was read old: a release made within ten minutes before the merge, or after it, is read again some five minutes after Egret hears of the merge. Until then a change that the merged pull request reverts shows no text for that release, never **Live in production** from the old reading. If the repository cannot be read, Egret tries again after 1, 5, 30 and 120 minutes, and then once a day while an environment runs the release; the change shows no text for as long as that lasts.
+
+A release whose commit is gone from the repository, or whose history is too long, is never read: what depends on it shows no text. An unread production release does not hide **In staging** when staging is known to run the change. **Reverted by** needs every environment to be read, because it says that no environment has the change.
 
 :::note[What has no text, or an old one]
 - A pull request merged before its repository was connected to Egret.
 - A `git revert` pushed without a pull request is not seen.
-- A revert merged before this version was installed is not read again.
+- Reverts of pull requests that were open or merged before this version was installed are read once from the stored descriptions, shortly after the server starts.
 - A squash merge into a branch other than the default one is found only if that same commit later reaches the default branch.
 - After a dbt project moves to another repository, older releases keep what was read before; one that was never read gets no text.
 - A history of more than 200,000 commits, or a clone over 1 GiB or 120 seconds, is not read.
