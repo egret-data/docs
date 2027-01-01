@@ -6,17 +6,41 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2027-01-01 — A cancelled run also stops its query in the warehouse
+
+- **Cancel and time limit.** Cancelling a job or pipeline run, or a run reaching its time limit, now also cancels its
+  query on Trino and StarRocks, in job pods too. It can take up to 10 seconds. Temporary objects can stay in the
+  warehouse. See [Cancel a run](../explore/dbt-studio/runs#cancel-a-run).
+- **Shutdown.** A server that shuts down interrupts the dbt commands it runs itself and takes no new queued run.
+- **Upgrade.** Upgrade the dbt job image together with the server. There is no migration and no new permission.
+
+## 2027-01-01 — A dbt project follows its renamed repository
+
+- **Rename or transfer.** A project with pull requests can now take the new address of the same GitHub repository. See
+  [Git connection](../explore/dbt-studio/git-connection). Another repository is still refused.
+- **Git host.** While a project has pull requests, the host and port of its Git API cannot change:
+  `409 project_repository_in_use`.
+- **Inbox.** An `override_used` item shows the title of the pull request only to readers with `dbt:cr:read`.
+- **Limits.** Links, labels, milestones and the board's name count as issue writes (60 a minute per person), and the
+  search for reviewers allows 60 a minute. Beyond that the API answers 429.
+- **Upgrade.** Apply migration `0330`.
+
 ## 2027-01-01 — See where a merged pull request is running
 
 - **Delivery stage.** A merged pull request now says **Live in production**, **In staging** or **Reverted by #N**, on
   issues and on its own page. Without safe publish, **Live in production** means the environment runs the release; the
   tables change with the next job run. See
   [See where a change is running](../explore/dbt-studio/plan-work-with-issues#see-where-a-change-is-running).
+- **Issues in this deployment.** The page of a deployment lists the issues it delivers and takes back, for a reader
+  with `dbt:plan:read`. New route `GET .../dbt/projects/{id}/deployments/{dep}/issues`. See
+  [Issues in this deployment](../explore/dbt-studio/releases-and-deployments#issues-in-this-deployment).
 - **Git access.** Egret now reads the commit history of a connected repository with the project's Git credential.
 - **API.** `delivery` and `reverted_by` on a pull request's details and on the pull requests of an issue are filled for
   a reader with `dbt:environment:read`. `delivery` is `production`, `staging`, `merged`, `reverted` or `pending`: a client
   must accept all five.
-- **Upgrade.** Apply migration `0327`.
+- **Upgrade.** Apply migration `0327`. Just after the upgrade a release can read as ready while a stored revert is not
+  linked to the change it reverts yet; this lasts seconds, longer while releases are being read. A revert merged through
+  a server of the old version during a rolling update is neither linked nor marked.
 
 ## 2027-01-01 — Workflows are removed
 

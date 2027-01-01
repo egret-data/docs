@@ -23,11 +23,13 @@ The token is a workspace secret of the basic-auth kind, with the token as its pa
 
 ## Another repository
 
-A project keeps its repository once it has a pull request in Egret, whether that pull request is open, closed or merged. Saving a **Repository URL** that names another repository answers `409 project_repository_in_use`: *This project already has pull requests. Create a new dbt project for another repository.* Nothing else in the same save is written.
+A project keeps its repository once it has a pull request in Egret, whether that pull request is open, closed or merged. Saving a **Repository URL** that names another repository answers `409 project_repository_in_use`: *This project already has pull requests. Create a new dbt project for another repository.* Nothing else in the same save is written. The **API URL** of its Git host keeps its host and port for the same reason, also after you disconnect and connect again.
 
 Another way of writing the same repository is accepted: HTTPS or SSH, with or without `.git`, and different upper and lower case. A project without pull requests can move, so you can correct a wrong address right after you create the project.
 
-If you rename a repository on GitHub, keep the old address in the project: GitHub forwards it to the new name. Webhooks that name the new repository are ignored, so changes on GitHub arrive with the regular sync instead of at once.
+If you rename a repository on GitHub, or transfer it to another owner, set the new address as the **Repository URL**. Egret accepts it when GitHub reports the same repository under exactly that name; an older name that GitHub only forwards is refused. Until you change it, webhooks that name the new repository are ignored, and changes on GitHub arrive with the regular sync instead of at once.
+
+Egret needs to have read the repository's id from GitHub first. It does so when you connect the Git host, and within about 5 minutes after an upgrade for projects connected before. If a rename is refused with the 409 above, check that the connection works and that its token can read the repository under the new name, then try again.
 
 ## Status
 

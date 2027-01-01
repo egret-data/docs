@@ -77,6 +77,19 @@ An error reported by the server for the run is shown above the steps.
 
 **Cancel run** is shown while a run is queued or running, and only with `dbt:job:run`. If the run finished in the meantime, the server's message is shown.
 
+Cancelling a running run, or a run reaching its time limit, also cancels its query in the warehouse. Egret interrupts dbt, waits for it for up to 10 seconds, then stops it.
+
+| Warehouse | What happens to the running query |
+|---|---|
+| Trino | dbt cancels its open queries: Trino shows them as failed with `USER_CANCELED`. |
+| StarRocks | dbt sends no cancel to StarRocks, so Egret stops dbt after 1 second. StarRocks ends the query when the connection closes. |
+
+- **The run shows Cancelled straight away**, while the query can still run for a few seconds. A statement that finishes in that time stays committed, and the run still says Cancelled.
+- **Work that finished stays.** Models built before the cancel are not undone.
+- **A StarRocks table can be missing until the next successful run.** By default dbt drops a table model on StarRocks before it builds it again, so a cancel or a time limit during the build leaves the table missing. With `on_table_exists: swap` on the model the old table stays.
+- **Temporary objects can stay.** On Trino, a cancelled incremental model can leave its `<model>__dbt_tmp` view behind; the next run of that model succeeded with it in place. Incremental models on StarRocks were not checked for leftovers.
+- **StarRocks behind a proxy or load balancer.** The query ends only when StarRocks sees the connection close. A proxy that keeps its own connection to StarRocks open can leave the query running until StarRocks' `query_timeout`. To check, run `SHOW FULL PROCESSLIST` as an administrator.
+
 ### Artifacts
 
 Files the run produced (`manifest.json`, `run_results.json`, `catalog.json`, `sources.json` and, when the job generates docs, `index.html`) are listed under **Artifacts** with their size. **Download** saves the file.
