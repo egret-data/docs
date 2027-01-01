@@ -101,6 +101,7 @@ The complete file is `deploy/helm/egret/values.yaml`. These are the values to kn
 |---|---|---|
 | `backend.image.repository`, `.tag`, `.pullPolicy` | `egret-backend`, `dev`, `IfNotPresent` | The server image. `frontend.image` and `renderer.image` are the same shape. |
 | `backend.replicas` | `1` | Server replicas. Above 1 the chart **fails to render** unless `sharedStore.enabled` or `sharedStore.url` is set. |
+| `backend.stopBeforeUpgrade` | `false` | `true` makes the backend Deployment `Recreate`: every old pod stops before a new one starts, and the API is down in between. With Helm 4 add `--server-side=false` to the upgrade that turns it on, or the API server refuses it (`rollingUpdate ... Forbidden`). |
 | `backend.resources` | requests 500m / 1Gi, limits 2000m / 4Gi | Container resources. |
 | `backend.terminationGracePeriodSeconds` | `65` | Keep above the 55 s drain. |
 | `frontend.nodePort` | `30080` | NodePort of the web app. |
@@ -162,7 +163,11 @@ The bundled PostgreSQL password is kept in `Secret/egret-secrets` and read from 
 - A release that is already running keeps the password it has (`egret` when it was installed with the defaults).
 - `helm template`, `helm install --dry-run` and Argo CD render without reading the cluster, so they require
   `deps.postgres.password` and stop with a message without it. For a release installed with the defaults, set `egret`.
-- Use URL-safe characters: the password goes into the connection URL.
+- It may hold any characters. The chart keeps a percent-encoded copy in the same Secret (`postgres-password-url`) for the
+  connection URL.
+- If `egret-secrets` is gone but the database's volume is not, an upgrade keeps the password only of a release whose
+  Deployment `postgres` still holds it (one made before the password moved to the Secret). Otherwise it stops until you set
+  `deps.postgres.password` to the password the database was created with.
 
 PostgreSQL reads the password only when it creates the database. To change it later:
 

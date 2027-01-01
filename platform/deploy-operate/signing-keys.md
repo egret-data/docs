@@ -13,7 +13,8 @@ set at `/.well-known/jwks.json`. This page is for platform administrators who lo
 The keys live in the metadata database. The private key of each is encrypted with `EGRET_SECRETS__MASTER_KEY`, so a
 database backup is only usable together with that master key; see [Backup and restore](./backup-restore). With no master
 key configured the private key is not encrypted and the server says so in its log at startup. With a changed or missing
-master key the server cannot issue tokens, and it does not replace the key by itself.
+master key the server cannot issue tokens, and it does not replace the key by itself; see
+[The master key was lost or changed](#master-key-lost).
 
 ## Rotate the key
 
@@ -38,7 +39,7 @@ What happens next, with no further action:
 |---|---|---|
 | At once | `pending`: published, does not sign yet | `signing` |
 | After 20 minutes | `signing` | `published`: still verifies the tokens it signed |
-| 4 hours 20 minutes after that | `signing` | `retired`: removed from the key set, private key deleted |
+| 4 hours 20 minutes after that | `signing` | `retired`: removed from the key set; its private key is deleted at the next server start or rotation |
 
 The 20 minutes give engines time to read the new public key before they meet a token signed with it. The 4 hours 20
 minutes outlast the longest token Egret issues (a [dbt engine token](../reference/configuration-keys), at most 4 hours).
@@ -52,6 +53,19 @@ is retired:
 - Egret, including its catalog and Data API, rejects tokens signed with the old keys from that moment.
 - An engine goes on using the key set it has read. Until it reads it again it rejects **new** tokens and still accepts old
   ones. **Restart the engines** to apply the change at once.
+
+## The master key was lost or changed {#master-key-lost}
+
+The server still starts, and logs one error: *the token signing key cannot be opened*. It issues no token until you do one
+of two things:
+
+- **Restore the key.** If you have the previous `EGRET_SECRETS__MASTER_KEY`, set it again and restart. Nothing is lost.
+- **Replace the signing key.** Sign in, [replace the key at once](#replace-the-key-at-once) with `{"immediate": true}`, and
+  restart the engines. Listing the keys and this rotation do not need the old master key.
+
+Replacing the signing key does not bring back anything else that was encrypted with the old master key. Enter these again:
+secrets (workspace secrets included), the credentials of storage and database connections, webhook signing secrets, the
+Slack and SMTP settings, and saved secret inputs of workflows.
 
 ## What the engines do
 

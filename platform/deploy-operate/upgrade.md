@@ -658,7 +658,14 @@ servers may start at once. Tokens already issued stay valid and engines need no 
 **Stop every old server before you start a new one.** An old server cannot read an encrypted key: one that is still
 running answers token requests and `/.well-known/jwks.json` with `500`, and one that is started again stops at boot
 because the database is newer than it. The Helm chart's rolling update keeps old pods running until the new ones are
-ready, so scale the backend to zero first:
+ready. Either let the chart stop them, which keeps the API down until the new pods are ready:
+
+```bash
+helm upgrade egret deploy/helm/egret -n egret-system -f my-values.yaml --set backend.stopBeforeUpgrade=true
+# with Helm 4, add --server-side=false
+```
+
+or scale the backend to zero first:
 
 ```bash
 kubectl scale deploy/egret -n egret-system --replicas=0
