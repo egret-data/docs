@@ -6,6 +6,16 @@ sidebar_position: 6
 
 Changes in the platform that clients, pipeline authors and operators may need to react to, newest first.
 
+## 2027-01-01 — Egret writes nothing to a repository made again under the same name
+
+- **Check before every write.** Egret now asks GitHub which repository is under the project's name in every regular
+  sync and before each write: pull requests, branches, merges, commit statuses, **Push** in Studio and policy reload.
+  Another repository answers `409`; a GitHub that does not answer gives `502`. See
+  [A repository made again under the same name](../explore/dbt-studio/git-connection#a-repository-made-again-under-the-same-name).
+- **API.** `GET .../dbt/projects/{id}/git-host` has a new field, `problem`.
+- **Limits.** Each of these writes, and each sync of a project, is one more call to the GitHub API.
+- **Upgrade.** Apply migration `0331`.
+
 ## 2027-01-01 — A cancelled run also stops its query in the warehouse
 
 - **Cancel and time limit.** Cancelling a job or pipeline run, or a run reaching its time limit, now also cancels its

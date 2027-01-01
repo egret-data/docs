@@ -33,9 +33,19 @@ Egret needs to have read the repository's id from GitHub first. It does so when 
 
 ## A repository made again under the same name
 
-If the repository is deleted and made again, or another repository takes its name, GitHub reports a different repository id. Egret then writes nothing from it: webhooks are answered `ignored`, the regular sync leaves the pull requests as they are, and changing or merging them in Egret answers `409`. The connection's `problem` field in the API (`GET .../git-host`, `dbt:manage`) says so, and the audit log gets one `dbt_git_host:repository_changed` entry. Egret notices this from a webhook or from a pull request it reads, so a new repository with neither is not reported yet.
+If the repository is deleted and made again, or another repository takes its name, GitHub reports a different repository id. Egret asks for that id in every regular sync (every 5 minutes) and again before it writes anything, and writes nothing to the other repository:
 
-Connecting again does not help a project that has pull requests, because they belong to the old repository: create a new dbt project. A project without pull requests recovers when you connect again, by choosing another token secret, or by disconnecting and connecting.
+- creating, changing, closing, reopening and merging pull requests, creating a branch from an issue, **Push** in Studio and **reloading the policy** answer `409`;
+- webhooks are answered `ignored` and the regular sync leaves the pull requests as they are;
+- commit statuses are kept and not sent. They are sent if the original repository comes back.
+
+When GitHub does not answer that question, or refuses the token, the write is refused too (`502`), and nothing changes about the connection. A commit status is then retried like any other failed one.
+
+The connection's `problem` field in the API (`GET .../git-host`, `dbt:manage`) says why, and the audit log gets one `dbt_git_host:repository_changed` entry. The problem clears by itself when the original repository answers under the name again.
+
+Connecting again does not help a project that has pull requests, because they belong to the old repository: create a new dbt project. A project without pull requests recovers when you disconnect the Git host and connect it again.
+
+Egret learns which repository it is through the Git host connection. Without one, **Push** in Studio is not checked.
 
 ## Status
 
