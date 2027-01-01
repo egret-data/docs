@@ -103,6 +103,7 @@ What a scheduled run does:
 - **Whose right.** The person who set the schedule is checked at each run: active, a member of the workspace, and may deploy to the environment. If not, the schedule is **Paused** with a plain reason. Somebody who may deploy can **Take over**, which makes them the owner and clears the pause.
 - **One open deployment** per environment stays: when a run is due while another deployment is open, the run is skipped and says so; there is no queue. A run more than **30 minutes** late after downtime is skipped. Two replicas claim a due run once (`FOR UPDATE SKIP LOCKED`).
 - **Failures.** A failed audit or build leaves readers on the old data, sends one email to the owner of the schedule, and the next run still comes at its time. After **3 failures in a row** the section says so; it is not switched off. A build may take hours: the loop never treats a long build as lost; the run stays **Running** and the next due runs are skipped while it is open.
+- **dbt Studio switched off.** While the workspace has **dbt Studio** turned off, the schedule starts nothing. A due run is dropped, not made up later, and the schedule moves to its next time.
 - **Cost.** Before saving, the section says **Views and tables are built again; snapshots and incremental models add what is new**, with how long the last build took.
 - Audit records are written for **create**, **change**, **approve**, **lapse**, **pause** and **take over**.
 

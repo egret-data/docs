@@ -96,6 +96,9 @@ grants, and workflow folders, bookmarks and tags. Restoring the pre-upgrade data
 - **Schedules follow the dbt switch.** A workspace with **dbt Studio** turned off runs no schedules. Times missed while a
   schedule was off (also: workspace suspended, pipeline paused, job not enabled) or while the server was down are not
   caught up: the next run is the next time of the cron.
+- **So do safe publish schedules and asset starts.** With **dbt Studio** off, a **Run again** schedule starts no
+  redeploy and moves on to its next time, and a published asset starts no pipeline. Neither is made up when the switch is
+  on again. Runs you start by hand are not part of this rule.
 - **Permissions.** `workflow:use_secrets` stays: a pipeline file that calls `secret()` still needs it.
 - **Script steps.** The `workflow_containers` feature is now called **Script steps**.
 - **Removed settings.** `workflow.webhooks_enabled`, `workflow.plugin_host.*`, and the Helm values

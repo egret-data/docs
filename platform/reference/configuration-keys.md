@@ -33,7 +33,7 @@ The environment wins.
   The warning never stops the start. It covers every `EGRET_*` variable and every key of the configuration file, except
   the [variables read outside the configuration](#variables-outside-the-configuration-file) and the test-harness prefixes
   `EGRET_TEST_`, `EGRET_E2E_` and `EGRET_ALLOW_`. The sub-tables `workflow.storage`, `workflow.kubernetes`,
-  `workflow.plugin_host`, `apps.storage` and the entries of `workflow.plugin_configurations` go further and reject
+  `workflow.docker`, `workflow.http`, `apps.storage` and the entries of `workflow.plugin_configurations` go further and reject
   unknown keys.
 
 ## server
@@ -253,7 +253,7 @@ Switches and limits for the workflow engine. Both loops default to **off**.
 | `kept_container_retention_days` | `EGRET_WORKFLOW__KEPT_CONTAINER_RETENTION_DAYS` | `7` | How long a container or pod kept with `taskRunner.delete: false` outlives its run. `0` keeps it for ever. |
 | `log_run_max_lines` | `EGRET_WORKFLOW__LOG_RUN_MAX_LINES` | `10000` | Most log lines stored per task-run attempt. Past it the task keeps running and one warning line says how many were withheld. |
 | `log_run_max_bytes` | `EGRET_WORKFLOW__LOG_RUN_MAX_BYTES` | `10485760` | Most bytes of log text stored per task-run attempt (10 MiB). |
-| `container_runner` | `EGRET_WORKFLOW__CONTAINER_RUNNER` | `none` | Where script tasks run: `none` (no script handler), `docker` (local development only) or `kubernetes` (one pod per task-run attempt). Any value other than `none` requires the `storage` credentials and `plugin_host.image`. |
+| `container_runner` | `EGRET_WORKFLOW__CONTAINER_RUNNER` | `none` | Where script tasks run: `none` (no script handler), `docker` (local development only) or `kubernetes` (one pod per task-run attempt). Any value other than `none` requires the `[storage]` bucket, `access_key` and `secret_key`. |
 | `plugin_configurations` | `EGRET_WORKFLOW__PLUGIN_CONFIGURATIONS` | empty list | Per-plugin settings in the `kestra.plugins.configurations` shape, whose name is kept: a list of `{type, values}`. The only values read are `allowed-images` (glob patterns for script task images; empty allows no image) and, on the `kestra` entry, `allowed-types` (glob patterns for plugin task types). |
 
 ### workflow.storage
@@ -426,7 +426,7 @@ same check. A failure prints one line and exits. These are the rules:
 | `engine.max_rows` and `query_timeout_secs` are at least 1; `preview_rows` is at most `max_rows` | `engine.max_rows and engine.query_timeout_secs must be >= 1` |
 | `workflow.kill_poll_ms` is at least 100 | `workflow.kill_poll_ms: ... is below the minimum 100` |
 | `workflow.max_concurrent_runs` is at least 1 | `workflow.max_concurrent_runs must be >= 1 (EGRET_WORKFLOW__MAX_CONCURRENT_RUNS)` |
-| `workflow.container_runner` other than `none` needs the storage credentials and `plugin_host.image` | `workflow.container_runner other than none requires [storage] ...` |
+| `workflow.container_runner` other than `none` needs the `[storage]` bucket and credentials | `workflow.container_runner other than none requires [storage] ...` |
 | `apps.origin` set: both origins are `scheme://host[:port]`, differ from each other, and the TTLs are at least 1 | `apps.origin must differ from apps.egret_origin ...` |
 | `apps.pod.launcher` is `none`, `subprocess` or `kubernetes`, with the keys each needs | `apps.pod.launcher must be none, subprocess or kubernetes ...` |
 | More than one `data_api.replicas` needs `data_api.shared_store_url` | The server refuses to start. |
