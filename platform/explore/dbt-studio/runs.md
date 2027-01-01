@@ -86,7 +86,8 @@ Cancelling a running run, or a run reaching its time limit, also cancels its que
 
 - **The run shows Cancelled straight away**, while the query can still run for a few seconds. A statement that finishes in that time stays committed, and the run still says Cancelled.
 - **Work that finished stays.** Models built before the cancel are not undone.
-- **Temporary objects can stay.** On Trino, a cancelled incremental model can leave its `<model>__dbt_tmp` view behind; the next run of that model succeeded with it in place. Other kinds of model, and incremental models on StarRocks, were not checked for leftovers.
+- **A StarRocks table can be missing until the next successful run.** By default dbt drops a table model on StarRocks before it builds it again, so a cancel or a time limit during the build leaves the table missing. With `on_table_exists: swap` on the model the old table stays.
+- **Temporary objects can stay.** On Trino, a cancelled incremental model can leave its `<model>__dbt_tmp` view behind; the next run of that model succeeded with it in place. Incremental models on StarRocks were not checked for leftovers.
 - **StarRocks behind a proxy or load balancer.** The query ends only when StarRocks sees the connection close. A proxy that keeps its own connection to StarRocks open can leave the query running until StarRocks' `query_timeout`. To check, run `SHOW FULL PROCESSLIST` as an administrator.
 
 ### Artifacts
