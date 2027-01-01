@@ -16,7 +16,7 @@ The read side is real: list, open, validate, convert and step types. Run now, re
 |---|---|---|
 | `dbt:read` | Read pipelines and pools. Every dbt permission below also needs it | `ws_admin`, `ws_editor` |
 | `dbt:run:read` | Read the workspace **Runs** list, a pipeline's partitions, backfills and run results (each also needs `dbt:read`). CI runs inside the list also need `dbt:cr:read`; without it they are left out, not refused | `ws_admin`, `ws_editor` |
-| `dbt:develop` | Validate a pipeline file and convert it between the form and YAML. With `workflow:read` also: the [report of your workflows](#move-your-workflows-to-pipelines) and exporting one as a draft | `ws_admin`, `ws_editor` |
+| `dbt:develop` | Validate a pipeline file and convert it between the form and YAML. | `ws_admin`, `ws_editor` |
 | `pipeline:manage` | Run now, rerun, pause and resume a pipeline. Run now and rerun also need `dbt:job:run` | `ws_admin` |
 | `pipeline:backfill` | Plan a backfill, start it, pause, resume, cancel and rerun its failed partitions. Approving or rejecting a backfill does not need it: it needs `dbt:deploy` and a place in the environment's access list (**can approve**), as for a deployment | `ws_admin` |
 | `pipeline:script` | Write or release a pipeline file that has a `script.container` step. Without it the file is refused with `script_disabled` when it is checked and when it is released | `ws_admin` |
@@ -131,7 +131,7 @@ The check names a problem of these steps in words, at the field it is about and 
 ![Problems of steps that cannot run yet, light](/img/platform/dbt-studio/step-kinds-problems-light.png)
 ![Problems of steps that cannot run yet, dark](/img/platform/dbt-studio/step-kinds-problems-dark.png)
 
-On a run's page, a step of these kinds shows its kind next to its status, and **Attempt N** when it was tried more than once (a step tried once shows nothing). **Run now**, the rerun buttons and a backfill that meet `409 engine_runtime_required` say that the pipeline has steps that run only on the Workflows engine and that the environment does not use it yet, and that the switch is in the environment's settings.
+On a run's page, a step of these kinds shows its kind next to its status, and **Attempt N** when it was tried more than once (a step tried once shows nothing). **Run now**, the rerun buttons and a backfill that meet `409 engine_runtime_required` say that the pipeline has steps that run only on Egret's pipeline engine and that the environment does not use it yet, and that the switch is in the environment's settings.
 
 ![A run with a SQL, an HTTP and a wait step; the HTTP step took three attempts](/img/platform/dbt-studio/step-kinds-run-light.png)
 ![A run with a SQL, an HTTP and a wait step, dark](/img/platform/dbt-studio/step-kinds-run-dark.png)
@@ -308,19 +308,19 @@ A `schedule` trigger starts the pipeline by itself. For each environment that pi
 - **Who it is.** A scheduled run has no user. It shows as triggered by `schedule` and, like the job schedules, is not written to the audit log; pause and resume are.
 - **Same name as a job.** If the environment pins a pipeline with the same name as a scheduled job, the pipeline replaces the job's schedule: the job's flow is switched off and a fire already on its way is skipped. The job is not changed and can still be run by hand.
 
-## Run scheduled pipelines on the Workflows engine
+## Run scheduled pipelines step by step
 
-Each environment has an `engine_runtime` setting. **Off** (the default) means scheduled runs behave as described above: the job runner executes the whole pipeline. **On** means a scheduled run is driven by the Workflows engine: the hidden flow starts the run, runs the steps one after another in a single dbt session, and then settles the run, so the engine's own timeout and kill apply to each step.
+Each environment has an `engine_runtime` setting. **Off** (the default) means scheduled runs behave as described above: the job runner executes the whole pipeline. **On** means a scheduled run is driven by Egret's pipeline engine: the hidden flow starts the run, runs the steps one after another in a single dbt session, and then settles the run, so the engine's own timeout and kill apply to each step.
 
-- **Turn it on or off.** In the web app, open **Environments** on the project and use the switch **Run scheduled pipelines on the Workflows engine** under the environment's name. It needs `dbt:environment:manage`; without it the row shows the current state as text and has no switch. A toast confirms the change was saved; it does not start anything at once. Over the API: `PATCH /api/ws/{workspace}/dbt/projects/{id}/environments/{env}` with `{"engine_runtime": true}` (or `false`). A change is audited: the `dbt_environment:update` entry lists `engine_runtime` under `changed`. The environment's hidden flows follow within the reconciler's period (about five minutes), the same as a schedule change. The current value is `engine_runtime` on the environment.
+- **Turn it on or off.** In the web app, open **Environments** on the project and use the switch **Run scheduled pipelines step by step** under the environment's name. It needs `dbt:environment:manage`; without it the row shows the current state as text and has no switch. A toast confirms the change was saved; it does not start anything at once. Over the API: `PATCH /api/ws/{workspace}/dbt/projects/{id}/environments/{env}` with `{"engine_runtime": true}` (or `false`). A change is audited: the `dbt_environment:update` entry lists `engine_runtime` under `changed`. The environment's hidden flows follow within the reconciler's period (about five minutes), the same as a schedule change. The current value is `engine_runtime` on the environment.
 - **Turning it off** returns the environment to the previous behaviour for the next scheduled run. A run already started finishes the way it started.
 - **What you see.** The run is in the pipeline's runs like any other, with its steps and their logs. If a step fails, the run shows that step's error; if the step timed out, the run ends `timed_out`. Killing the flow's execution cancels the running step and the run ends `cancelled`. A step marked `on_failure: continue` that fails still shows as failed (`error`), but the run goes on and ends `success` if no other step fails; the run shows the first failure of a step that stops the pipeline. This is the same on both runtimes. Cancelling the run from the API or the Runs page also stops a step that is still starting (no command is started and the pod is removed) and kills the flow's execution, so the execution ends `KILLED` rather than `FAILED` while the run is `cancelled`.
-- **Run now, reruns, backfills and asset runs.** With the switch on, these run on the Workflows engine too, not only scheduled runs. Egret creates the run and its steps first, marked as run by the engine (`executor` is `engine`) and in the `queued` state; the job runner never picks such a run up. It then starts the pipeline's hidden flow with the run, and the flow's first task moves the run to `running`. A pipeline with no schedule gets its hidden flow as soon as the switch is on, so a pipeline that is only run by hand or by an asset also works. A rerun from the failed step runs only the steps that did not succeed; the others are skipped by the flow. Cancelling the run works as described above.
-- **If the start fails.** If Egret cannot start the flow's execution, the run ends `error` with the message "the run could not be started on the Workflows engine".
+- **Run now, reruns, backfills and asset runs.** With the switch on, these run on Egret's pipeline engine too, not only scheduled runs. Egret creates the run and its steps first, marked as run by the engine (`executor` is `engine`) and in the `queued` state; the job runner never picks such a run up. It then starts the pipeline's hidden flow with the run, and the flow's first task moves the run to `running`. A pipeline with no schedule gets its hidden flow as soon as the switch is on, so a pipeline that is only run by hand or by an asset also works. A rerun from the failed step runs only the steps that did not succeed; the others are skipped by the flow. Cancelling the run works as described above.
+- **If the start fails.** If Egret cannot start the flow's execution, the run ends `error` with the message "the run could not be started on Egret's pipeline engine".
 - **A run stuck in `queued`.** An engine run that is still `queued` with no execution after 5 minutes (for example Egret stopped between creating the run and starting the flow) is ended `error` by the reaper. Turning the switch off does not move such a run to the job runner: a run that is still `queued` on the engine when you switch off ends `error` after the same 5 minutes, unless the flow's execution binds it first. A run that already started finishes on the engine.
 - **A safety net.** If an execution ends without settling its run (a worker died, or a kill arrived while the run was being settled), Egret settles the run itself about 30 seconds later, and records `dbt.run.swept` in the audit log.
 
-![The Workflows engine switch on the Environments tab](/img/platform/dbt-studio/engine-runtime-switch.png)
+![The step-by-step switch on the Environments tab](/img/platform/dbt-studio/engine-runtime-switch.png)
 
 Not supported through the engine yet, so these still use the job runner whatever the setting is:
 
@@ -357,7 +357,7 @@ steps:
 
 Unknown keys inside `retry` are refused. A step's own `retry` replaces the pipeline default whole, so `attempts: 0` turns retry off for that step. Retry works for every step type, and a dbt step reruns its whole command when it retries (so a failed model is built again; `dbt retry` that reruns only failed and skipped nodes is not here yet). A step with `on_failure: continue` retries first, and later steps continue after its last attempt fails.
 
-**Retries need the Workflows engine.** The environment's **Run scheduled pipelines on the Workflows engine** switch must be on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). With the switch off, the old job runner ignores `retry` and a failed step still fails the run.
+**Retries need the step-by-step switch.** The environment's **Run scheduled pipelines step by step** switch must be on (see [Run scheduled pipelines step by step](#run-scheduled-pipelines-step-by-step)). With the switch off, the old job runner ignores `retry` and a failed step still fails the run.
 
 In the pipeline editor, the step form has a **Retry** group for every step type: **Retries** (0–5; empty means use the pipeline default), **Wait (seconds)**, **Grow wait** (sets `backoff: exponential`), and **Longest wait (seconds)** when **Grow wait** is ticked. The pipeline-level default is set in YAML only, like `on_overlap`.
 
@@ -369,7 +369,7 @@ On a run's page, a step that was tried more than once shows **Attempt N** next t
 
 A step can publish assets with `publish_assets`. An asset name is one or more parts joined by dots; each part starts with a lowercase letter and holds only lowercase letters, digits and `_`, and the whole name is at most 128 characters (`sales.daily_revenue`). Anything else is `name_invalid`. When a run succeeds, each asset its steps published is recorded for that environment and partition (an unpartitioned pipeline publishes the asset without a partition). A failed, timed-out or cancelled run publishes nothing.
 
-- **`asset` trigger.** A pipeline with `triggers: [{kind: asset, asset: <name>}]` or `triggers: [{kind: asset, condition: ...}]` starts when another run publishes that asset, or when the condition over one or more assets becomes true, for the same partition. It needs a partitioned pipeline. The run shows as triggered by `asset` with the asset name, is not written to the audit log, and is skipped if the pipeline is paused, the partition is already running, or the pipeline is the one that published it. Any asset trigger, the single `asset:` form included, starts a pipeline at most once per partition, even if that run failed; to run it again, use **Rerun** or **Backfill** for that partition. Staging never starts production. See [External assets and conditions](#external-assets-and-conditions).
+- **`asset` trigger.** A pipeline with `triggers: [{kind: asset, asset: <name>}]` or `triggers: [{kind: asset, condition: ...}]` starts when another run publishes that asset, or when the condition over one or more assets becomes true, for the same partition. It needs a partitioned pipeline. The run shows as triggered by `asset` with the asset name, is not written to the audit log, and is skipped if the pipeline is paused, the partition is already running, or the pipeline is the one that published it. Any asset trigger, the single `asset:` form included, starts a pipeline at most once per partition, even if that run failed; to run it again, use **Rerun** or **Backfill** for that partition. Staging never starts production. While the workspace has **dbt Studio** turned off, publishing an asset starts no pipeline, and that publication does not start one when the switch is on again. See [External assets and conditions](#external-assets-and-conditions).
 - **`wait_asset` step.** `params: {asset | condition, timeout_s, partition}` holds the run until that partition of the asset (or its condition) has been published in the same environment. `partition` is `same` (default) or `previous` (the day before). While it waits, the partition shows `waiting_asset` with the asset name or the condition's assets. If the asset is not there when `timeout_s` ends (or the run's own time limit comes first) the step and the run end as `timed_out`; cancelling the run stops the wait. A `condition` uses `all` and `any` over several assets; see [External assets and conditions](#external-assets-and-conditions).
 
 ## External assets and conditions
@@ -636,7 +636,7 @@ Never written to the audit log, the server log, a step error or a stored paramet
 
 ## `dbt.run_operation`
 
-A `dbt.run_operation` step runs a macro from the project in the dbt job pod, as `dbt run-operation <macro> --args <json>`. It runs like `dbt.run`: in the dbt job pod, including on a pipeline whose other steps run on the Workflows engine, and it needs no `engine_runtime`. It does not take **Select**, **Exclude** or a time limit; its `params` are only `macro` and `args`.
+A `dbt.run_operation` step runs a macro from the project in the dbt job pod, as `dbt run-operation <macro> --args <json>`. It runs like `dbt.run`: in the dbt job pod, including on a pipeline whose other steps run on Egret's pipeline engine, and it needs no `engine_runtime`. It does not take **Select**, **Exclude** or a time limit; its `params` are only `macro` and `args`.
 
 ```yaml
 - id: iceberg_maintenance
@@ -744,11 +744,11 @@ Besides the dbt steps, `wait_asset` and `notify`, a pipeline can have steps of t
 | `script.container` | `script` | Runs a container of an allowed image with no network. Needs the `pipeline:script` permission. See [The `script.container` step](#the-scriptcontainer-step). | Yes |
 
 - **`timeout_s` is required** on these types; a step without it is `timeout_required`, and a value above the maximum for its type is `limit_exceeded`. The default and the maximum are 60 and 600 seconds for `http.request`, and 3600 and 172800 (48 hours) for `wait.time` and `wait.object`. `GET .../pipelines/step-types` returns them in `params_schema`.
-- **They need the engine runtime.** These steps run only in an environment with `engine_runtime` turned on (see [Run scheduled pipelines on the Workflows engine](#run-scheduled-pipelines-on-the-workflows-engine)). Starting a run that has one in an environment where it is off is `409 engine_runtime_required`.
+- **They need the engine runtime.** These steps run only in an environment with `engine_runtime` turned on (see [Run scheduled pipelines step by step](#run-scheduled-pipelines-step-by-step)). Starting a run that has one in an environment where it is off is `409 engine_runtime_required`.
 - **They run as the environment's run-as principal**, not as whoever wrote the file, and each attempt is a row in the run's steps with its `kind`, `attempts` and `outputs`. `outputs` is at most 64 KiB and never holds a response body or rows.
 - **Failure reasons are short.** The reason of a failed step is one line of at most 1000 characters; a longer engine message is cut with `…`.
 - **Validate warns about the runtime.** A file with one of these steps gets the warning `engine_runtime_required` on each such step when no environment of the project has `engine_runtime` turned on. It is a warning, not an error, because the switch is per environment and may be turned on later; starting the run is still `409 engine_runtime_required` where it is off.
-- **Failing softly.** Set `on_failure: continue` on the step to go on with the next steps when it fails. The step still shows as failed (`error`), but the run goes on and ends `success` if no other step fails. The same holds on both runtimes (the job runner and the Workflows engine).
+- **Failing softly.** Set `on_failure: continue` on the step to go on with the next steps when it fails. The step still shows as failed (`error`), but the run goes on and ends `success` if no other step fails. The same holds on both runtimes (the job runner and Egret's pipeline engine).
 - **Skipping on a timeout (`soft_fail`).** The four wait sensors (`wait.sql`, `wait.http`, `wait.object` and `wait_asset`) take `soft_fail: true` (optional boolean, default `false`). On a **timeout only**, the step ends `skipped` with reason `wait_timed_out`, and every step that has it in its `after` chain also ends `skipped` (reason `upstream_skipped`). A step that does not depend on it runs as usual. The run is not failed: if the other steps succeed it ends `success`. A skipped `publish_assets` is not published, and a `notify` with `when: success` still sends. A probe that fails for another reason stays an `error`; a cancel is `cancelled`, never `skipped`; a timeout caused by the run's own budget (not `timeout_s`) ends `timed_out` even with `soft_fail`. With retries, `soft_fail` applies to the last attempt only. `soft_fail` must be a boolean; any other value is `param_invalid` with `soft_fail is true or false`.
 
 ### `http.request`
@@ -1001,45 +1001,6 @@ steps:
 - **Result.** The step's outputs are `exit_code`, `lines` and `log_tail` (the last lines, at most 4 KiB). A non-zero exit fails the step with the exit code and the last line.
 - **Cancel and timeout.** Cancelling the run, or the step's timeout, stops and removes the container.
 - **Limit.** If the server dies while a container runs, nothing removes it: the workflow sweeper only looks at containers of workflow runs. Remove it by hand (`docker ps` shows the run id in its name).
-
-## Move your workflows to pipelines
-
-The report lists the workflows people wrote in the workspace and says, for each, whether it can become a pipeline. A workflow that can is exported as a **draft** `pipelines/<name>.yml`; one that cannot is listed with the reasons. Egret's own hidden schedule flows and trashed workflows are not listed.
-
-- **Read-only.** Nothing is stored. The workflow is not changed, disabled or deleted, and no trigger is added: the draft carries only the workflow's own schedules. To use it, commit the file to the project and deploy it like any pipeline (`pipeline:manage`).
-- **Who.** `GET /api/ws/{workspace}/dbt/projects/{id}/pipelines/legacy-flows` (the report) and `POST .../pipelines/legacy-flows/{flow}/export` need **both** `dbt:develop` and `workflow:read`: the draft shows the workflow's source. A secret appears only as the reference `{{ secret('NAME') }}`, never its value. Each export is audited as `dbt.pipeline.legacy_flow_export` (ids and names, never the source). The project only says where the draft will live; the report is of the whole workspace.
-- **One reason is enough.** A workflow maps only if everything in it has an equivalent, otherwise the draft would silently drop behaviour. A not-mappable export answers `mappable: false` with every reason and no draft.
-- **The draft is a start.** Steps run one after another in the order of the tasks. `errors` and `warnings` are what **Validate** says about the draft. An `egret.sql` task has no `catalog`, so the draft leaves it empty and Validate reports `param_invalid` until you pick one.
-
-| Workflow | Pipeline |
-|---|---|
-| `egret.sql` (`fetchType: NONE`, plain SQL) | `sql.query`; `database` becomes the connection name |
-| `flow.Sleep` | `wait.time` (`timeout_s` = duration + 60 s) |
-| `http.Request` (GET, POST, PUT, PATCH, DELETE) | `http.request`; `uri` is `url`, `contentType` a `Content-Type` header |
-| `scripts.shell.Commands` / `egret.container` | `script.container` |
-| `dbt.cli.DbtCLI` (`dbt build`, `run`, `test`, `seed`, `snapshot`, `source freshness` with `--select`/`--exclude`) | the matching `dbt.*` step |
-| `Schedule` trigger (`cron`, `timezone`) | `schedule` trigger (a disabled one is left out, with a note) |
-| `allowFailure: true` | `on_failure: continue` |
-| `timeout` | `timeout_s` |
-| `disabled: true` task | left out, with a note |
-
-| Reason `code` | Meaning |
-|---|---|
-| `source_invalid` | Not valid YAML, or not a flow |
-| `flow_property_unsupported` | A flow key with no equivalent: `inputs`, `outputs`, `concurrency`, `sla`, `pluginDefaults`, … |
-| `error_handlers_unsupported` | `errors`, `finally` or `afterExecution`. Use `on_failure` on a step |
-| `trigger_unsupported` | A trigger that is not a schedule (webhook, flow, polling) |
-| `trigger_option_unsupported` | A schedule option with no field (`backfill`, `recoverMissedSchedules`, …) |
-| `task_type_unsupported` | A task type with no step type (`Log`, `Return`, `Fail`, Python scripts, Data API, reports, other plugins) |
-| `flowable_unsupported` | `Parallel`, `If`, `Switch`, `Dag`, loops, `Subflow`, `Pause`, … Steps run one after another only |
-| `property_unsupported` | A task key with no equivalent (`runIf`, `taskRunner`, `options`, …) |
-| `retry_unsupported` | `retry:` on a task. Pipeline steps have no retries |
-| `template_unsupported` | `{{ }}` in SQL, a URL, a command or an `env` value, or anything but a whole `{{ secret('NAME') }}` in an HTTP header or body |
-| `value_unsupported` | A value the step does not accept: a method, a duration (ISO 8601, at least one second, a wait of at most 48 hours), a missing image, a dbt option other than `--select`/`--exclude` |
-| `sql_rows_unsupported` | `egret.sql` keeps rows (`fetchType` other than `NONE`); `sql.query` keeps none |
-| `connection_unknown` | The `database` is no connection of the workspace |
-
-The report lists at most 1000 workflows, newest first, and says when it cut the list (`truncated`).
 
 ## Selector preview
 

@@ -13,7 +13,7 @@ docs.
 | The sign-in page rejects you, answers *429*, loops back, or you are signed in and see nothing | [Cannot sign in](troubleshooting/cannot-sign-in) |
 | A query fails, times out or returns fewer rows than expected | [Queries fail](troubleshooting/queries-fail) |
 | *502 Bad Gateway*, or `http 406 Not Acceptable`, when you save a database, test a connection or create a dataset | [Engine 406 and 502 errors](troubleshooting/engine-406-502) |
-| A workflow execution stays in *Running*, or a schedule never fires | [Workflows stuck](troubleshooting/workflows-stuck) |
+| A dbt schedule passes and no run starts | [A dbt schedule does not start](troubleshooting/dbt-schedule-does-not-start) |
 | The server will not start because of storage, or a catalog or a stored secret is rejected | [Catalog and storage errors](troubleshooting/catalog-storage-errors) |
 | The identity provider redirects back with an error, or a plain-text error appears at `/api/auth/oidc/callback` | [SSO errors](troubleshooting/sso-errors) |
 
@@ -42,7 +42,7 @@ docs.
 |---|---|---|
 | *502 Bad Gateway* creating a dataset or testing a database on Trino | Trino answered HTTP 406. Set `http-server.process-forwarded=true` on Trino. | [406 and 502](troubleshooting/engine-406-502) |
 | *429 Too Many Requests* at sign-in | Five failed attempts within five minutes lock you out for five minutes. Wait the time the page gives. | [Cannot sign in](troubleshooting/cannot-sign-in) |
-| A workflow execution stays in *Running* | The worker is off by default: `EGRET_WORKFLOW__WORKER_ENABLED=true`. | [Workflows stuck](troubleshooting/workflows-stuck) |
+| A dbt schedule passes and no run starts | The worker and the scheduler are off by default: `EGRET_WORKFLOW__WORKER_ENABLED=true`, `EGRET_WORKFLOW__SCHEDULER_ENABLED=true`. | [A dbt schedule does not start](troubleshooting/dbt-schedule-does-not-start) |
 | `Error: the apps API requires [storage] bucket, access_key, secret_key` at start | The object-store credentials are always required. | [Catalog and storage errors](troubleshooting/catalog-storage-errors) |
 | *secrets master_key is not configured* when saving a connection | Set `EGRET_SECRETS__MASTER_KEY`. | [Catalog and storage errors](troubleshooting/catalog-storage-errors) |
 | *kubernetes unavailable; engine provisioning disabled* in the log | No cluster. **Register external engine** still works; **Add engine** does not, unless you use the Docker provisioner. | [Engines and Ranger setup](./engines-and-ranger) |

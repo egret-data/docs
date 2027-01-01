@@ -86,11 +86,10 @@ The control plane is platform-level administration: workspaces, engines, catalog
 groups, platform roles and the audit log. It is reached from **Control Plane** in the top bar and needs platform
 permissions, which the `platform_admin` role holds. See [Control plane](../control-plane/workspaces).
 
-## Data API and workflows
+## Data API
 
 A **Data API** endpoint publishes a parameterized SELECT as a REST endpoint with its own clients and rate limits ([Data
-API](../data-api/overview)). A **workflow** is a flow of tasks written in YAML, started manually or by a trigger
-([Flows](../workflows/flows)).
+API](../data-api/overview)).
 
 ## The three areas of the app
 

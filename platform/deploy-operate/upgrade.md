@@ -84,7 +84,30 @@ may not start on it.
 
 ## Version-specific notes
 
-These come from the repository's Helm chart README and apply to the releases that introduced them.
+These apply to the releases that introduced them; most come from the repository's Helm chart README.
+
+### Workflows removed: pipelines and dbt jobs are the only scheduled work
+
+The workflow screens, the workflow API, anonymous workflow webhooks and the Kestra plugin host are gone. dbt jobs and
+pipelines keep running on schedules, by hand, as backfills and from assets.
+
+**Stop the old Egret servers before this upgrade.** The migration waits for a quiet moment while an old server still
+runs workflows; after about a minute of waiting, the new server stops with `workflow tables are busy` and changes nothing.
+
+**Migrations `0326` and `0329` delete data and cannot be undone.** They delete the workflows people wrote with their
+executions, task runs and logs, the two workflow switches, the `workflow:read` and `workflow:manage` permissions and their
+grants, and workflow folders, bookmarks and tags. Restoring the pre-upgrade database backup is the only way back.
+
+- **Schedules follow the dbt switch.** A workspace with **dbt Studio** turned off runs no schedules. Times missed while a
+  schedule was off (also: workspace suspended, pipeline paused, job not enabled) or while the server was down are not
+  caught up: the next run is the next time of the cron.
+- **So do safe publish schedules and asset starts.** With **dbt Studio** off, a **Run again** schedule starts no
+  redeploy and moves on to its next time, and a published asset starts no pipeline. Neither is made up when the switch is
+  on again. Runs you start by hand are not part of this rule.
+- **Permissions.** `workflow:use_secrets` stays: a pipeline file that calls `secret()` still needs it.
+- **Script steps.** The `workflow_containers` feature is now called **Script steps**.
+- **Removed settings.** `workflow.webhooks_enabled`, `workflow.plugin_host.*`, and the Helm values
+  `workflow.webhooksEnabled` and `workflow.pluginHost`.
 
 ### The bundled object store is RustFS, not MinIO
 
@@ -591,8 +614,7 @@ No migration. `[governance.opa] enabled` stays `false` by default (changed in a 
 
 One migration adds columns for execution and task-run outputs; it only adds columns and applies at boot. There is no backfill: an
 execution that ended before the upgrade has no outputs. **Behaviour change for stored flows:** a flow saved earlier can give a
-different answer, because each change makes egret do what Kestra does. See [Flow control](../workflows/flows/flow-control.md#loop-outputs)
-and [Flow outputs](../workflows/flows/inputs-and-outputs.md#flow-outputs).
+different answer, because each change makes egret do what Kestra does. User workflows were removed later (see below).
 
 | Flow | Before | Now |
 |---|---|---|

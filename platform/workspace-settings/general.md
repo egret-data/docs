@@ -49,7 +49,7 @@ The slug does not change, so links keep working. See [Workspaces](../control-pla
 
 ## Which modules does this workspace have?
 
-The sidebar of a workspace shows only the modules that platform admins have enabled for it. To see or change the module switches (SQL Lab, Datasets, Charts, Dashboards, Data Apps, Alerts & Reports, Data API, Workflows and workflow extensions), ask a platform admin to open **Control Plane → Workspaces → \<workspace\> → Features** (see [Workspace details](../control-plane/workspaces/workspace-detail.md#features)).
+The sidebar of a workspace shows only the modules that platform admins have enabled for it. To see or change the module switches (SQL Lab, Datasets, Charts, Dashboards, Data Apps, Alerts & Reports, Data API, dbt Studio and Script steps), ask a platform admin to open **Control Plane → Workspaces → \<workspace\> → Features** (see [Workspace details](../control-plane/workspaces/workspace-detail.md#features)).
 
 ## Limits and known issues
 

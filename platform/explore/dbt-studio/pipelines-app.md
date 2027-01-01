@@ -30,7 +30,7 @@ The sidebar starts with the **Plan** group, then **Pipelines**, **Build**, **Ope
 
 **Plan** comes first: Issues, Pull requests, Projects and Milestones. **Changes** is no longer under **Build**; its old address still opens **Pull requests**. Issues, Projects and Milestones show only when the planning API answers and the reader holds `dbt:plan:read`; while it does not, only **Pull requests** is left in the group.
 
-Each group folds. **Connections** appears only for members who hold `dataset:read` or `query:run` in the workspace (any one is enough); for everyone else the item is left out of the menu, and opening its address shows a Forbidden page. **Pull requests** shows the number of open requests. In dark mode the menu is the same. **Legacy workflows** sits in its own **Legacy** group at the bottom when the workspace still has the workflows feature and the reader manages it.
+Each group folds. **Connections** appears only for members who hold `dataset:read` or `query:run` in the workspace (any one is enough); for everyone else the item is left out of the menu, and opening its address shows a Forbidden page. **Pull requests** shows the number of open requests. In dark mode the menu is the same.
 
 **Issues**, the board, milestones, labels, the `Closes EG-9` keywords and the `c` and `/` shortcuts are described in [Plan work with issues](./plan-work-with-issues).
 

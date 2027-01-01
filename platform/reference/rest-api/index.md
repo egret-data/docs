@@ -17,12 +17,11 @@ other roots is below. Requests and responses are JSON (`Content-Type: applicatio
 
 | Root | What it is |
 |---|---|
-| `/api/...` | The application API: sessions, workspaces, BI, workflows, control plane, governance |
+| `/api/...` | The application API: sessions, workspaces, BI, control plane, governance |
 | `/data-api/v1/{ws}/...` | Serving published [Data API](../data-api/overview) endpoints |
 | `/oauth/token`, `/.well-known/jwks.json`, `/.well-known/openid-configuration` | Egret's machine identity provider |
 | `/catalog/...` | The embedded Iceberg REST catalog (the Iceberg REST specification, not listed here) |
 | `/service/...` | The Ranger-compatible policy service polled by engine plugins |
-| `/workflows/v1/{ws}/executions/webhook/...` | Anonymous workflow webhooks, mounted only when `workflow.webhooks_enabled` is on |
 
 ### Authentication
 
@@ -142,7 +141,6 @@ described by their auth line here.
 | Explore (BI) | [Data Apps](rest-api/apps) | 19 |
 | Data API | [Data API management](rest-api/data-api) | 29 |
 | Data API | [Data API serving](rest-api/data-api-serving) | 3 |
-| Workflows | [Workflows](rest-api/workflow) | 120 |
 | Data governance | [Permission model](rest-api/perm) | 44 |
 | Data governance | [Policy administration](rest-api/policy-admin) | 16 |
 | Data governance | [Ranger-compatible policy service](rest-api/ranger) | 6 |

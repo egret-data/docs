@@ -189,19 +189,17 @@ through STS `AssumeRole`, so check that your S3 provider supports it. This was c
 
 | Value | Default | Meaning |
 |---|---|---|
-| `workflow.webhooksEnabled` | `false` | Mount the anonymous webhook routes **and** route only `/workflows/v1` to the backend (Helm ingress and frontend nginx), never `/workflows/` broadly. The key in the URL is the only credential; the backend bounds attempts (60 per 60 s per workspace/namespace/flow) and concurrent requests (16), per replica. Off leaves both edges unchanged. |
 | `workflow.workerEnabled` | `false` | Run the claim loop. **Without it executions never advance.** |
 | `workflow.schedulerEnabled` | `false` | Fire `cron:` triggers. Needs the worker. |
 | `workflow.containerRunner` | `none` | `none` or `kubernetes`. `docker` is refused by the chart, because a Docker socket in the server is root on the node. |
 | `workflow.pluginConfigurations` | empty | Allowed images, for example `'[{type="io.kestra.plugin.ee.kubernetes.runner.Kubernetes",values={allowed-images=["python:3.13-slim"]}}]'`. Empty allows no image. |
-| `workflow.pluginHost.image`, `.jvmMaxHeap`, `.killGraceS` | `egret-plugin-host:dev`, `384m`, `15` | The image that runs Kestra plugin tasks. Required with `containerRunner: kubernetes`. Published nowhere; build it from `deploy/docker/plugin-host.Dockerfile`. |
 | `workflow.tasks.namespace`, `.helperImage`, `.runAsUser`, `.imagePullSecrets` | `egret-tasks`, `egret-task-helper:dev`, `1000`, `[]` | Where task pods run and how. |
 | `workflow.tasks.defaultResources`, `.maxResources` | `{}` | Override the defaults (request 100m / 128Mi, limit 1 / 512Mi; maximum limit 2 / 2Gi, ephemeral storage 10Gi). |
 | `workflow.tasks.networkPolicy.podCidr`, `.serviceCidr`, `.apiServerCidrs` | empty (required) | The cluster's pod and service ranges and API server addresses. **The chart fails to render without them** when the runner is `kubernetes`: wrong values silently re-open PostgreSQL to task pods on some network plugins. |
 | `workflow.tasks.networkPolicy.deniedCidrs`, `.deniedNamespaces` | `["169.254.169.254/32"]`, `[]` | Addresses and namespaces task pods must not reach. The default blocks the cloud metadata service. |
 
 Running a script task also needs the workspace feature `workflow_containers` (off by default) and an image allowed by
-`pluginConfigurations`; a plugin task needs `workflow_kestra_plugins`.
+`pluginConfigurations`.
 
 ### Ranger, apps, engines
 
@@ -230,7 +228,7 @@ setup](./engines-and-ranger) and [Query engines](../control-plane/query-engines)
 
 ### Task runner permissions
 
-With `workflow.containerRunner=kubernetes`, a script task that puts `secret('NAME')` in its `env:` gets the value through a per-task Kubernetes `Secret` that the pod references with `secretKeyRef`, so the value never appears in the pod spec. For that, Egret's service account must be allowed to **`create` Secrets** in the task namespace (`workflow.tasks.namespace`, `egret-tasks` by default). Only `create` is needed: no update, patch or delete, because the `Secret` is owned by the pod and is garbage-collected with it. The chart's `egret-task-runner` Role carries this right; if you manage the RBAC yourself, add it. See [Secrets in a script task](../workflows/flows/expressions.md#secrets-in-a-script-task).
+With `workflow.containerRunner=kubernetes`, a script task that puts `secret('NAME')` in its `env:` gets the value through a per-task Kubernetes `Secret` that the pod references with `secretKeyRef`, so the value never appears in the pod spec. For that, Egret's service account must be allowed to **`create` Secrets** in the task namespace (`workflow.tasks.namespace`, `egret-tasks` by default). Only `create` is needed: no update, patch or delete, because the `Secret` is owned by the pod and is garbage-collected with it. The chart's `egret-task-runner` Role carries this right; if you manage the RBAC yourself, add it.
 
 ### Engine network policy
 
