@@ -179,7 +179,7 @@ A release whose commit is gone from the repository, or whose history is too long
 - Reverts of pull requests that were open or merged before this version was installed are read once from the stored descriptions, shortly after the server starts.
 - A squash merge into a branch other than the default one is found only if that same commit later reaches the default branch.
 - After a dbt project moves to another repository, older releases keep what was read before; one that was never read gets no text.
-- A history of more than 200,000 commits, or a clone over 1 GiB or 120 seconds, is not read.
+- A history of more than 200,000 commits, or a clone over 1 GiB, is not read. A clone that takes more than 120 seconds counts as a failed try and is tried again.
 :::
 
 ## What does and does not close an issue
