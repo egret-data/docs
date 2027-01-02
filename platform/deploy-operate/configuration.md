@@ -168,6 +168,15 @@ There is no endpoint that prints the loaded configuration. To check what the ser
 (`EGRET_LOG__FILTER=info,egret=debug`) and the validation messages. The route `/control-plane/config` exists in the web
 app but renders a blank page and is not linked from the UI.
 
+## Reading release history for dbt Studio
+
+To say [where a merged change is running](../explore/dbt-studio/plan-work-with-issues#see-where-a-change-is-running), the API server reads the commit history of each dbt project's repository with `git`, in the background. Give it:
+
+- **Outgoing access** to the Git host over HTTPS or SSH. A host on a private address must be listed in `automation.webhook_allow_hosts`.
+- **Temporary disk space** in the server's temporary directory (`TMPDIR`, else `/tmp`). Each read is a clone of the default branch's commits only, without files, and is removed when the read ends. One server process reads up to 4 projects at once, and a clone that grows over 1 GiB is stopped, so plan for up to about 4 GiB in the worst case. A Git host that does not support leaving files out sends the whole repository, under the same limit.
+
+A clone has 120 seconds. If the repository cannot be read, Egret tries again after 1, 5, 30 and 120 minutes, and after the fifth failed try once a day while an environment runs the release. A history of more than 200,000 commits, or a clone over 1 GiB, is not read and not retried.
+
 ## Further reading
 
 - [Configuration keys reference](../reference/configuration-keys)

@@ -30,6 +30,8 @@ On a **StarRocks** project the switch is disabled and the reason is shown under 
 ![Safe publish on the Environments tab, dark](/img/platform/dbt-studio/safe-publish-toggle-dark.png)
 ![Safe publish on the Environments tab, narrow](/img/platform/dbt-studio/safe-publish-toggle-narrow.png)
 
+A merged change whose pull request reads **Live in production** has its data published at that point only in an environment with safe publish on; see [See where a change is running](./plan-work-with-issues#see-where-a-change-is-running).
+
 ## The first deployment: adopt
 
 The first deployment into an environment that has the switch on but is not adopted answers `409 wap_adoption_required`. **Deploy** then asks you to confirm, and says what will happen:
