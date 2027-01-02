@@ -161,6 +161,11 @@ A merged pull request with none of these has no text, and neither has one of a d
 ![Development on an issue with three merged pull requests: live in production, in staging and reverted](/img/platform/dbt-studio/plan-delivery-development-light.png)
 ![The same Development block in dark mode](/img/platform/dbt-studio/plan-delivery-development-dark.png)
 
+In **Sub-issues**, a row shows the number of the linked pull request. Hover the icon, or read it with a screen reader, to get the stage.
+
+![Sub-issues of an issue, each row with the number of its merged pull request](/img/platform/dbt-studio/plan-delivery-sub-issues-light.png)
+![The same sub-issues in dark mode](/img/platform/dbt-studio/plan-delivery-sub-issues-dark.png)
+
 The text follows the release an environment runs. A deployment moves it when the environment takes the new release, and a [rollback](./releases-and-deployments) moves it back.
 
 :::warning[Without safe publish, the tables change later]
