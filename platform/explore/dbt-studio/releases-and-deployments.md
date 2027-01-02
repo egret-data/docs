@@ -75,6 +75,14 @@ Rules:
 - **Timeline.** Each deployment lists every step (requested, approved, activated, and so on) with who did it and when. Besides requested, approved and activated, it has `superseded` (when a newer deployment replaced it), `cancelled` and `rejected` (each with the actor and the reason).
 - **Reading a deployment.** The list and the detail carry `requested_by` (`id`, `display_name`), `activates_at` (only while `approved`, else `null`), `viewer_can` (`approve`, `reject`, `cancel`: what the caller may do now) and, for each approval, the approver's `display_name`.
 
+### The release page
+
+A release has one page, `/pipelines/{workspace}/deploy/{project}/releases/{release}`. Its header shows the label, the first line of the commit message, the commit, and who created the release and when. Under it there is one card for each environment of the project; two cards sit side by side on a wide screen.
+
+- A card shows that environment's newest deployment of this release, with its status, its actions and everything about it: the release it moves, the issues, the approvals and the timeline.
+- An environment that has not had the release shows **Not deployed** and what it runs now, with **Deploy…** for those who may deploy there.
+- A link to one deployment (`/pipelines/{workspace}/deploy/{project}/deployments/{dep}`, also the one in the inbox) opens the release page at that deployment. When it is not the newest one of its environment, the card says so and links to the newest.
+
 A deployment waiting for approval, and the same deployment once it is active:
 
 ![A deployment waiting for approval, light](/img/platform/dbt-studio/deployment-pending-light.png)
@@ -86,7 +94,7 @@ A deployment waiting for approval, and the same deployment once it is active:
 
 ## Issues in this deployment
 
-The page of a deployment lists the [issues](./plan-work-with-issues) whose change it moves, under **Issues in this deployment**. Egret compares the release being deployed with the release the environment ran before, and reads the pull requests that each one contains. An issue is listed through the pull requests linked to it. One delivered pull request is enough: an issue with one merged pull request and another that is still open is listed as delivered.
+The card of a deployment on the [release page](#the-release-page) lists the [issues](./plan-work-with-issues) whose change it moves, under **Issues in this deployment**. Egret compares the release being deployed with the release the environment ran before, and reads the pull requests that each one contains. An issue is listed through the pull requests linked to it. One delivered pull request is enough: an issue with one merged pull request and another that is still open is listed as delivered.
 
 ![The issues a deployment delivered and took back, light](/img/platform/dbt-studio/deployment-issues-light.png)
 ![The issues a deployment delivered and took back, dark](/img/platform/dbt-studio/deployment-issues-dark.png)

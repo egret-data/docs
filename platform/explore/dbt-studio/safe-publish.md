@@ -83,7 +83,7 @@ What a rerun does:
 - It builds into a fresh schema `<schema>__r<n>_<k>`, where `<n>` is the release number and `<k>` a unique build number. It does **not** write into the tables readers see (`<schema>__r<n>`).
 - It audits every test against the fresh schema. Readers keep seeing the previous data until the audit passes; a failed audit leaves the views and the running tables untouched, and the fresh schema is cleaned up like any failed deployment's.
 - On success the published views switch to the fresh schema, the environment stays on the same release. The schema that was live before is kept until the next successful deployment; after that, cleanup removes it, and never while a view still reads it.
-- Incremental models and snapshots keep their history: their tables are carried into the fresh schema before the build (partitioning, sort order and properties kept), so only what is new is added — an incremental model starts from its rows and a snapshot continues its versions. Views and tables are built again, so a rerun costs less than a full rebuild. A table that cannot be copied faithfully fails the run by name before anything is built. A model set to `full_refresh` starts again from empty, and the deployment page warns about it before approval. An ordinary deployment that builds again carries these tables over the same way, and dbt's own `on_schema_change` and full-refresh rules apply. The copy takes its models from the build's own manifest, so a deployment whose manifest cannot be read fails. Each copy costs a read and a write of the whole table and may take as long as the build itself.
+- Incremental models and snapshots keep their history: their tables are carried into the fresh schema before the build (partitioning, sort order and properties kept), so only what is new is added — an incremental model starts from its rows and a snapshot continues its versions. Views and tables are built again, so a rerun costs less than a full rebuild. A table that cannot be copied faithfully fails the run by name before anything is built. A model set to `full_refresh` starts again from empty, and the deployment's card warns about it before approval. An ordinary deployment that builds again carries these tables over the same way, and dbt's own `on_schema_change` and full-refresh rules apply. The copy takes its models from the build's own manifest, so a deployment whose manifest cannot be read fails. Each copy costs a read and a write of the whole table and may take as long as the build itself.
 
 **Taking a rerun back.** While a rerun is the latest deployment of the environment, `POST /api/ws/{workspace}/dbt/projects/{id}/environments/{env}/deployments` with a `rollback` to the running release points the views back where they were before it. This is available in the API only.
 
@@ -146,7 +146,7 @@ Collection is on by default. The per-environment field `wap.gc_enabled` (default
 
 ## Steps of a deployment
 
-The deployment page of a safe-publish environment shows the steps as a row, from the deployment's `phase` and `failed_phase`:
+On the [release page](./releases-and-deployments#the-release-page), the card of a safe-publish environment shows the steps as a row, from the deployment's `phase` and `failed_phase`:
 
 | Step | What happens |
 | --- | --- |
