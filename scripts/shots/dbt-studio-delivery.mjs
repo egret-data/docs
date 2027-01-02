@@ -189,12 +189,13 @@ export const releases = (dep, permissions = [...DEPLOY, 'dbt:release:create']) =
 };
 export const dialog = async (page) => page.getByRole('dialog').waitFor();
 const HOME = ['dbt:read', 'dbt:design:read', 'dbt:cr:read', 'dbt:release:read', 'dbt:deploy'];
+const ISSUES_LINKS = 'section[aria-labelledby="dep-issues"] a';
 const releasesPage = [
   ...both('create-release', 'deploy', releases(active), steps(button('Create release'), dialog)),
   ...both('deploy-page', 'deploy', releases(active), text('Rejected')),
   ...both('deploy-release-dialog', 'deploy', releases(active), steps(button(/Deploy release/), dialog)),
-  ...both('deployment-pending', `deploy/${PROJECT}/deployments/dep9`, releases(pending), async (page) => page.getByRole('button', {name: 'Approve'}).waitFor()),
-  ...both('deployment-active', `deploy/${PROJECT}/deployments/dep9`, releases(active), text('Finished')),
+  ...both('deployment-pending', `deploy/${PROJECT}/deployments/dep9`, issuesOf(pending), async (page) => { await page.getByRole('button', {name: 'Approve'}).waitFor(); await page.locator(ISSUES_LINKS).first().waitFor(); }),
+  ...both('deployment-active', `deploy/${PROJECT}/deployments/dep9`, issuesOf(active), async (page) => { await page.getByText('Finished').first().waitFor(); await page.locator(ISSUES_LINKS).first().waitFor(); }),
   ...both('deploy-home', 'home', releases(pending, HOME), text('Deploy r3 to prod')),
   // The words and the order of the server's inbox (crates/egret-dbt/src/freshness.rs, change_inbox.rs).
   shot('home-freshness-late', 'home', observed((s) => { s.inbox = [
@@ -206,15 +207,16 @@ const releasesPage = [
 
 // ---------------------------------------------------------------- the issues of a deployment
 const issueRef = (number, title, closed) => ({number, key: `EG-${number}`, title, state: closed ? 'closed' : 'open', close_reason: closed ? 'completed' : null, status: closed ? 'done' : 'in_progress'});
-const withIssues = (f) => {
-  const s = releases(active, [...DEPLOY, 'dbt:plan:read'])(f);
+/** `dep` with the issues it moves. */
+function issuesOf(dep) { return (f) => {
+  const s = releases(dep, [...DEPLOY, 'dbt:release:create', 'dbt:plan:read'])(f);
   s.deploymentIssues.dep9 = {status: 200, body: {state: 'ready', same_release: false, truncated: false,
     brings: [issueRef(7, 'Rename customer_id to account_id', true), issueRef(9, 'Daily rollup of orders', true), issueRef(14, 'Revenue by region in the orders mart', false)],
     takes_back: [issueRef(5, 'Round amounts to two decimals', false)]}};
   return s;
-};
+}; }
 const ISSUES_SECTION = 'section[aria-labelledby="dep-issues"]';
-const deploymentIssues = both('deployment-issues', `deploy/${PROJECT}/deployments/dep9`, withIssues, async (page) => page.locator(ISSUES_SECTION).getByRole('link').first().waitFor(), {width: WIDTH.narrow, ...slice((p) => p.locator(ISSUES_SECTION), (p) => p.locator(ISSUES_SECTION))});
+const deploymentIssues = both('deployment-issues', `deploy/${PROJECT}/deployments/dep9`, issuesOf(active), async (page) => page.locator(ISSUES_SECTION).getByRole('link').first().waitFor(), {width: WIDTH.narrow, ...slice((p) => p.locator(ISSUES_SECTION), (p) => p.locator(ISSUES_SECTION))});
 
 // ---------------------------------------------------------------- promotion policy
 const policyOf = (name) => steps(button(`Edit promotion policy of ${name}`), dialog);
