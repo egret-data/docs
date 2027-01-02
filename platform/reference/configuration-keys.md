@@ -124,7 +124,7 @@ This is a different issuer from `oidc`, which describes the external provider pe
 
 | Key | Environment variable | Default | Meaning |
 |---|---|---|---|
-| `master_key` | `EGRET_SECRETS__MASTER_KEY` | empty | Base64 key of at least 32 bytes used for AES-256-GCM encryption of stored credentials. Empty disables sealing: registering a database or storage connection **with a secret** then fails, and so does starting a workflow that declares a `SECRET` input (400). If set, it must decode to 32 bytes or more. |
+| `master_key` | `EGRET_SECRETS__MASTER_KEY` | empty | Base64 key of at least 32 bytes used for AES-256-GCM encryption of stored credentials and of the [token signing keys](deploy-operate/signing-keys.md). Empty disables sealing: the signing keys are stored as they are (the server warns at startup), registering a database or storage connection **with a secret** then fails, and so does starting a workflow that declares a `SECRET` input (400). If set, it must decode to 32 bytes or more. |
 
 ## catalog
 

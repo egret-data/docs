@@ -29,7 +29,8 @@ With default values `helm template` renders these objects:
 | `Deployment/egret-frontend`, `Service/egret-frontend` | The built web app behind nginx, as a NodePort Service (30080). |
 | `Deployment/egret-renderer`, `Service/egret-renderer` | The screenshot service used by reports. |
 | `Job/egret-init` | A post-install and post-upgrade hook that runs `egret init`, creating the administrator and the `default` workspace. It is idempotent. |
-| `Secret/egret-secrets` | `master-key`, `secret-key`, `catalog-auth-token`, storage credentials, the admin password and the OIDC client secret. The three keys are generated at install and **reused on upgrade** (looked up from the existing Secret). |
+| `Secret/egret-secrets` | `master-key`, `secret-key`, `catalog-auth-token`, storage credentials, the bundled PostgreSQL password (`postgres-password`), the admin password and the OIDC client secret. The three keys and the database password are generated at install and **reused on upgrade** (looked up from the existing Secret). |
+| `NetworkPolicy/egret-postgres-ingress`, `egret-rustfs-ingress`, `egret-valkey-ingress` | Who may connect to the bundled database and stores. See [Network policy of the bundled database and stores](#bundled-network-policy). |
 | `ConfigMap/egret-env` | Every `EGRET_*` setting that is not a secret. |
 | `ServiceAccount`, `Role` and `RoleBinding` `egret-engine-provisioner` | Lets Egret manage workloads in the engine namespace. |
 | `NetworkPolicy/egret-engine-isolation` | In the engine namespace: only that namespace's own pods, Egret's pods and the StarRocks operator (front end ports 8030 and 9030) may connect to the engines (since platform #828). See [Engine network policy](#engine-network-policy). |
@@ -100,6 +101,7 @@ The complete file is `deploy/helm/egret/values.yaml`. These are the values to kn
 |---|---|---|
 | `backend.image.repository`, `.tag`, `.pullPolicy` | `egret-backend`, `dev`, `IfNotPresent` | The server image. `frontend.image` and `renderer.image` are the same shape. |
 | `backend.replicas` | `1` | Server replicas. Above 1 the chart **fails to render** unless `sharedStore.enabled` or `sharedStore.url` is set. |
+| `backend.stopBeforeUpgrade` | `false` | `true` makes the backend Deployment `Recreate`: every old pod stops before a new one starts, and the API is down in between. With Helm 4 add `--server-side=false` to the upgrade that turns it on, or the API server refuses it (`rollingUpdate ... Forbidden`). |
 | `backend.resources` | requests 500m / 1Gi, limits 2000m / 4Gi | Container resources. |
 | `backend.terminationGracePeriodSeconds` | `65` | Keep above the 55 s drain. |
 | `frontend.nodePort` | `30080` | NodePort of the web app. |
@@ -146,9 +148,57 @@ external issuer.
 | Value | Default | Meaning |
 |---|---|---|
 | `deps.enabled` | `true` | Deploy PostgreSQL, RustFS and Mailpit in the release. |
-| `deps.postgres.image`, `.user`, `.password`, `.db` | `postgres:16`, `egret`, `egret`, `egret` | Bundled PostgreSQL. The data volume is a 1 GiB claim. |
+| `deps.postgres.image`, `.user`, `.password`, `.db` | `postgres:16`, `egret`, `""`, `egret` | Bundled PostgreSQL. The data volume is a 1 GiB claim. See [Database password](#database-password) for `password`. |
+| `deps.postgres.networkPolicy.enabled`, `.extraFrom` | `true`, `[]` | Admit only the backend and the `egret-init` job, plus these NetworkPolicy peers. |
+| `deps.rustfs.networkPolicy.enabled`, `.extraFrom` | `true`, `[]` | The same for the object store. |
+| `sharedStore.networkPolicy.enabled`, `.extraFrom` | `true`, `[]` | The same for the in-chart Valkey (`sharedStore.enabled` without `sharedStore.url`). |
 | `deps.rustfs.image`, `.rootUser`, `.rootPassword`, `.bucket` | `rustfs/rustfs:1.0.1`, `egret`, `egretsecret`, `warehouse` | Bundled object store. |
 | `storage.region`, `storage.pathStyle` | `us-east-1`, `true` | Passed to `EGRET_STORAGE__*`. |
+
+### Database password {#database-password}
+
+The bundled PostgreSQL password is kept in `Secret/egret-secrets` and read from there by PostgreSQL and Egret.
+
+- Leave `deps.postgres.password` empty on a fresh install and the chart generates one, kept over upgrades.
+- A release that is already running keeps the password it has (`egret` when it was installed with the defaults).
+- `helm template`, `helm install --dry-run` and Argo CD render without reading the cluster, so they require
+  `deps.postgres.password` and stop with a message without it. For a release installed with the defaults, set `egret`.
+- It may hold any characters. The chart keeps a percent-encoded copy in the same Secret (`postgres-password-url`) for the
+  connection URL.
+- If `egret-secrets` is gone but the database's volume is not, an upgrade keeps the password only of a release whose
+  Deployment `postgres` still holds it (one made before the password moved to the Secret). Otherwise it stops until you set
+  `deps.postgres.password` to the password the database was created with.
+
+PostgreSQL reads the password only when it creates the database. To change it later:
+
+```bash
+kubectl -n egret-system exec deploy/postgres -- psql -U egret -c "ALTER USER egret PASSWORD 'NEW'"
+helm upgrade egret deploy/helm/egret -n egret-system --reset-then-reuse-values --set deps.postgres.password=NEW
+kubectl -n egret-system rollout restart deploy/egret deploy/postgres
+```
+
+### Network policy of the bundled database and stores {#bundled-network-policy}
+
+| Policy | Port | Admitted |
+|---|---|---|
+| `egret-postgres-ingress` | 5432 | the backend (`app: egret`) and the `egret-init` job of the release |
+| `egret-rustfs-ingress` | 9000 | the backend, the `egret-init` and bucket jobs, every pod of `engineNamespace`, and the task namespace when `workflow.containerRunner=kubernetes` |
+| `egret-valkey-ingress` | 6379 | the backend |
+
+Each takes more peers in `...networkPolicy.extraFrom` (the object store's extra peers also reach its console on 9001),
+for example an engine you run outside `engineNamespace`:
+
+```yaml
+deps:
+  rustfs:
+    networkPolicy:
+      extraFrom:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: trino-prod } }
+```
+
+`kubectl exec` and `kubectl port-forward` are not affected, so database dumps work as before. The policies need a network
+plugin that enforces NetworkPolicy. Measured on kind 0.33 (Kubernetes 1.37): the admitted pods connected, and other pods
+of the release namespace, pods of other namespaces and task pods were refused, except where the table admits them.
 
 ### External PostgreSQL and S3
 

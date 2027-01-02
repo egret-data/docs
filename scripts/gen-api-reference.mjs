@@ -25,7 +25,7 @@ const sections = [
   ['Data API', ['data-api', 'data-api-serving']],
   ['Workflows', ['workflow']],
   ['Data governance', ['perm', 'policy-admin', 'ranger', 'control-plane-governance', 'control-plane-tags']],
-  ['Control plane', ['control-plane-access', 'control-plane-engines', 'control-plane-catalog-registry', 'control-plane-catalog', 'control-plane-storage', 'control-plane-secrets', 'control-plane-audit']],
+  ['Control plane', ['control-plane-access', 'control-plane-engines', 'control-plane-catalog-registry', 'control-plane-catalog', 'control-plane-storage', 'control-plane-secrets', 'control-plane-signing-keys', 'control-plane-audit']],
 ];
 const pageTitle = {
   auth: 'Authentication', oidc: 'OIDC single sign-on', idp: 'Machine identity provider', me: 'Current user',
